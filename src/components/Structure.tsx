@@ -83,7 +83,7 @@ export function ScrollArea({ maxHeight, children, ...rest }: ScrollAreaProps) {
       {(["vertical", "horizontal"] as const).map((o) => (
         <BaseScrollArea.Scrollbar key={o} orientation={o}
           className="adv:flex adv:p-0.5 adv:opacity-0 adv:transition-opacity adv:duration-150 adv:data-hovering:opacity-100 adv:data-scrolling:opacity-100 adv:data-[orientation=vertical]:w-2 adv:data-[orientation=horizontal]:h-2 adv:motion-reduce:transition-none">
-          <BaseScrollArea.Thumb className="adv:w-full adv:rounded-pill adv:bg-ink-muted" />
+          <BaseScrollArea.Thumb className="adv:w-full adv:rounded-pill adv:bg-ink-muted adv:fc-mark" />
         </BaseScrollArea.Scrollbar>
       ))}
     </BaseScrollArea.Root>
@@ -100,8 +100,8 @@ export function Separator(props: Locked<BaseSeparator.Props>) {
 /* ---------- Progress and Meter ---------- */
 
 /** Track and bar shared by Progress and Meter: thin, square, ink on subtle. */
-const barTrack = "adv:h-1.5 adv:w-full adv:overflow-hidden adv:bg-surface-subtle";
-const barFill = "adv:block adv:h-full adv:bg-ink adv:transition-[width] adv:duration-300 adv:motion-reduce:transition-none";
+const barTrack = "adv:h-1.5 adv:w-full adv:overflow-hidden adv:bg-track";
+const barFill = "adv:block adv:h-full adv:bg-ink adv:fc-mark adv:transition-[width] adv:duration-300 adv:motion-reduce:transition-none";
 const barHead = "adv:flex adv:justify-between adv:gap-4 adv:type-label adv:text-ink";
 
 export interface ProgressProps extends Locked<BaseProgress.Root.Props> {
@@ -119,7 +119,7 @@ export function Progress({ label, showValue = true, ...rest }: ProgressProps) {
         {showValue && <BaseProgress.Value />}
       </div>
       <BaseProgress.Track className={barTrack}>
-        <BaseProgress.Indicator className={cx(barFill, "adv:data-indeterminate:w-1/3 adv:data-indeterminate:animate-[adv-indeterminate_1.2s_ease-in-out_infinite]")} />
+        <BaseProgress.Indicator className={cx(barFill, "adv:data-indeterminate:w-1/3 adv:data-indeterminate:animate-[adv-indeterminate_1.2s_ease-in-out_infinite] adv:motion-reduce:data-indeterminate:w-full adv:motion-reduce:data-indeterminate:animate-pulse")} />
       </BaseProgress.Track>
     </BaseProgress.Root>
   );

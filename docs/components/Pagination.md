@@ -10,3 +10,4 @@ Previous, numbered pages with gaps, and next. The current page is the black pill
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+- `label` names the navigation (default "Pagination"). Give each its own when a page has two.

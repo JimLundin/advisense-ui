@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, ground, text, type Locked, own } from "../recipes";
+import { cx, focusRing, focusRingInset, ground, text, type Locked, own } from "../recipes";
 import { Eyebrow, Heading } from "./Typography";
 import { Tag } from "./Tag";
 import { Icon } from "./Icon";
@@ -13,6 +13,8 @@ export interface CardProps extends Locked<React.HTMLAttributes<HTMLElement>> {
   imageAlt?: string;
   eyebrow?: string;
   title: string;
+  /** Heading level of the title, so the page outline stays in order: 2 directly under the page title, 3 (default) inside a titled section. The look does not change. */
+  headingLevel?: 2 | 3 | 4;
   excerpt?: string;
   tags?: string[];
   /** Mono line at the bottom: date, author or reading time. */
@@ -20,7 +22,7 @@ export interface CardProps extends Locked<React.HTMLAttributes<HTMLElement>> {
 }
 
 /** Insight or article teaser: image, eyebrow, Playfair title, tags and a two-line excerpt. */
-export function Card({ variant = "article", href, image, imageAlt = "", eyebrow, title, excerpt, tags, meta, ...rest }: CardProps) {
+export function Card({ variant = "article", href, image, imageAlt = "", eyebrow, title, headingLevel = 3, excerpt, tags, meta, ...rest }: CardProps) {
   const accent = variant === "accent";
   const titleNode = href ? (
     <a href={href} className={cx("adv:text-current adv:no-underline adv:after:absolute adv:after:inset-0 adv:group-hover:underline adv:group-hover:underline-offset-4 adv:group-hover:decoration-1", focusRing)}>{title}</a>
@@ -33,7 +35,7 @@ export function Card({ variant = "article", href, image, imageAlt = "", eyebrow,
         </div>
       )}
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <Heading as="h3" size="xs">{titleNode}</Heading>
+      <Heading as={`h${headingLevel}`} size="xs">{titleNode}</Heading>
       {tags && tags.length > 0 && (
         <div className="adv:relative adv:z-1 adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
       )}
@@ -60,7 +62,7 @@ export function Stat({ label, value, delta, trend, note, accent, ...rest }: Stat
   return (
     <div className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:p-6") : "adv:border-t adv:border-ink adv:py-6 adv:text-ink")} {...own(rest)}>
       <Eyebrow>{label}</Eyebrow>
-      <span className="adv:type-headline-lg">{value}</span>
+      <span className="adv:wrap-anywhere adv:type-headline-lg">{value}</span>
       {delta && (
         <span className={cx(text.fieldLabel, "adv:inline-flex adv:items-center adv:gap-1")}>
           {trend && <Icon name={trend === "up" ? "arrow_upward" : "arrow_downward"} size={16} />}
@@ -92,7 +94,7 @@ export interface TileProps {
  * (384px) up, in a list or a wide cell, it sits beside it.
  */
 export function Tile({ icon, title, description, href, onClick, accent }: TileProps) {
-  const cls = cx(focusRing, "adv:flex adv:h-full adv:w-full adv:cursor-pointer adv:flex-col adv:items-start adv:gap-3 adv:border adv:p-4 adv:text-left adv:no-underline",
+  const cls = cx(accent ? focusRingInset : focusRing, "adv:flex adv:h-full adv:w-full adv:cursor-pointer adv:flex-col adv:items-start adv:gap-3 adv:border adv:p-4 adv:text-left adv:no-underline",
     "adv:@narrow:flex-row adv:@narrow:items-center adv:@narrow:gap-4",
     accent ? cx(ground.green, "adv:border-transparent") : "adv:border-hairline adv:bg-surface adv:text-ink adv:hover:border-ink");
   const body = (

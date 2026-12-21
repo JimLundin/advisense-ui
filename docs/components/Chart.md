@@ -5,7 +5,8 @@
 Bar, line, area and donut charts on Recharts. Every visual decision is fixed here: the data palette (`data-*` tokens, alternating blue and green families), mono axis labels, a hairline grid and a square tooltip.
 
 - Apps choose the type, data, series, `stacked` and `format`. They never choose colours or fonts.
-- `summary` is required: it is the chart's accessible name.
+- `summary` is required: it is the chart's accessible name and the caption of a table of the values that only screen readers see. Write the point of the chart, not "bar chart".
+- The drawing is not a Tab stop. Bars and slices are separated by a thin surface-colour line, because the data colours are close to each other.
 - **Responsive:** bar charts turn horizontal by themselves when the chart is under 360px wide.
 - Up to eight series. For more, the data needs a table.
 

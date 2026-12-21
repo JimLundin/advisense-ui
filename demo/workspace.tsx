@@ -267,10 +267,10 @@ function Reports() {
   return (
     <Page eyebrow="Library" title="Reports">
       <Grid>
-        <Card href="#/reports" image={shade("#3a3a38", "#b6b4ad")} eyebrow="Board report" title="Q4 risk and compliance overview" tags={["Board", "Q4"]} meta="2026 / 12 / 19" excerpt="Status of top risks, control testing and regulatory change for the board meeting." />
-        <Card href="#/reports" image={shade("#777670", "#e9e8e6")} eyebrow="Assessment" title="DORA readiness assessment" tags={["DORA"]} meta="2026 / 11 / 30" excerpt="Gap analysis against the ICT risk management framework and incident reporting rules." />
-        <Card href="#/reports" image={shade("#000000", "#777670")} eyebrow="Thematic review" title="Sanctions screening effectiveness" tags={["AML"]} meta="2026 / 10 / 14" excerpt="Sample testing of 2,400 alerts across correspondent banking flows." />
-        <Card variant="accent" title="Schedule the Q1 report" excerpt="Reports build themselves from the register on the first working day of the quarter." />
+        <Card headingLevel={2} href="#/reports" image={shade("#3a3a38", "#b6b4ad")} eyebrow="Board report" title="Q4 risk and compliance overview" tags={["Board", "Q4"]} meta="2026 / 12 / 19" excerpt="Status of top risks, control testing and regulatory change for the board meeting." />
+        <Card headingLevel={2} href="#/reports" image={shade("#777670", "#e9e8e6")} eyebrow="Assessment" title="DORA readiness assessment" tags={["DORA"]} meta="2026 / 11 / 30" excerpt="Gap analysis against the ICT risk management framework and incident reporting rules." />
+        <Card headingLevel={2} href="#/reports" image={shade("#000000", "#777670")} eyebrow="Thematic review" title="Sanctions screening effectiveness" tags={["AML"]} meta="2026 / 10 / 14" excerpt="Sample testing of 2,400 alerts across correspondent banking flows." />
+        <Card headingLevel={2} variant="accent" title="Schedule the Q1 report" excerpt="Reports build themselves from the register on the first working day of the quarter." />
       </Grid>
     </Page>
   );

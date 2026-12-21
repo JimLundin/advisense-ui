@@ -51,6 +51,12 @@ Why the library is built the way it is. Record new decisions here, newest last, 
 - `npm test` and CI enforce the rules from now on.
 - Still open from the review: the shell insets are set on the page root, which assumes one AppShell at the root and a header of NavBar height.
 
+## Accessibility and dark theme check (2026-12-21, v0.6.0)
+- A check of v0.5.0 found that the keyboard focus outline was never drawn, plus contrast failures for red text in dark and muted text on the subtle fill, states that vanished in forced colours, and fields that could sit under the sticky action bar. All fixed in v0.6.0; the full list, the cause and what is still unverified are in [Accessibility and themes](accessibility.md).
+- New in 0.6.0: tokens `status-red-text` and `track`; dark values for `status-green`, `status-blue` and `surface-subtle` (all proposed, pending brand confirmation); AppShell `skipLabel` and `sidebarLabel`; Card `headingLevel`; Pagination `label`; the `fc-*` forced-colours utilities; `focusRingInset`; `npm run test:a11y`.
+- Changed behaviour: an element with `data-adv-theme` now gets the theme's background and text colour; charts are no longer a Tab stop (the values are in a screen-reader table instead); calendar day names start with the day number ("21 December 2026, Monday").
+- Not done on purpose: chart colours on white stay as the brand guide has them (see Known limits).
+
 ## Brand interpretations (not stated in the brand guide)
 - **Shapes:** buttons, tags, toggles, segmented controls and pagination are pills with Source Code Pro labels, following the website example (guide p. 25). Panels, cards, inputs, tables and dialogs are square.
 - **Status colours:** `status-red`, `status-yellow`, `status-green` and `status-blue` were sampled from the PDF, which prints no codes. They are **provisional** until brand confirms the values.

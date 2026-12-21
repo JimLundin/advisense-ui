@@ -37,6 +37,8 @@ The frame of an application: top bar, navigation, the view's primary action and 
 - AppShell publishes the room its bars take as CSS variables (`--adv-shell-top`, `--adv-shell-left`, `--adv-shell-bottom`). SplitView, ActionBar and Toaster read them so they never sit under a bar. Apps don't need them.
 - Add `viewport-fit=cover` to the page's viewport meta: the bottom bar pads for the home indicator.
 
+- **Accessibility:** the first Tab stop is a "Skip to content" link (`skipLabel`) that moves focus to `<main>`. The side column is a landmark named by `sidebarLabel`. A focused field always scrolls clear of the top bar, the bottom bar, the floating action and a sticky ActionBar.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

@@ -13,7 +13,7 @@ export interface MenuItemProps extends Locked<BaseMenu.Item.Props> {
   icon?: string;
   /** Keyboard shortcut shown on the right, e.g. "⌘K". */
   shortcut?: string;
-  /** Destructive action: label in status-red. */
+  /** Destructive action: label in status-red-text. */
   destructive?: boolean;
 }
 
@@ -48,7 +48,7 @@ export function DropdownMenuContent({ side = "bottom", align = "start", sideOffs
 }
 export function DropdownMenuItem({ icon, shortcut: sc, destructive, children, ...rest }: MenuItemProps) {
   return (
-    <BaseMenu.Item className={cx(listItem, destructive && "adv:text-status-red")} {...own(rest)}>
+    <BaseMenu.Item className={cx(listItem, destructive && "adv:text-status-red-text")} {...own(rest)}>
       <ItemInner icon={icon} shortcut={sc}>{children}</ItemInner>
     </BaseMenu.Item>
   );
@@ -69,7 +69,7 @@ export const DropdownMenuRadioGroup = BaseMenu.RadioGroup as React.ComponentType
 export function DropdownMenuRadioItem({ children, ...rest }: Locked<BaseMenu.RadioItem.Props>) {
   return (
     <BaseMenu.RadioItem className={listItem} {...own(rest)}>
-      <span className={indicatorSlot}><BaseMenu.RadioItemIndicator><span className="adv:block adv:size-2 adv:rounded-full adv:bg-ink" /></BaseMenu.RadioItemIndicator></span>
+      <span className={indicatorSlot}><BaseMenu.RadioItemIndicator><span className="adv:block adv:size-2 adv:rounded-full adv:bg-ink adv:fc-mark" /></BaseMenu.RadioItemIndicator></span>
       <span className="adv:flex-1">{children}</span>
     </BaseMenu.RadioItem>
   );

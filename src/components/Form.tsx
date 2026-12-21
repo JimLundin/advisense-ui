@@ -234,8 +234,8 @@ export function Switch({ label, ...rest }: SwitchProps) {
   return (
     <label className={cx(choiceLabel, "adv:items-center")}>
       <BaseSwitch.Root className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-surface adv:p-0.75", motion,
-        "adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
-        <BaseSwitch.Thumb className="adv:size-4 adv:rounded-full adv:bg-ink-muted adv:transition-transform adv:duration-150 adv:data-checked:translate-x-4 adv:data-checked:bg-light-green adv:motion-reduce:transition-none" />
+        "adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
+        <BaseSwitch.Thumb className="adv:size-4 adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:transition-transform adv:duration-150 adv:data-checked:translate-x-4 adv:data-checked:bg-light-green adv:data-checked:fc-mark-selected adv:motion-reduce:transition-none" />
       </BaseSwitch.Root>
       {label}
     </label>
@@ -260,11 +260,11 @@ export function Slider({ label, showValue = true, ...rest }: SliderProps) {
         {showValue && <BaseSlider.Value className={text.fieldLabel} />}
       </div>
       <BaseSlider.Control className="adv:flex adv:h-5 adv:w-full adv:touch-none adv:items-center">
-        <BaseSlider.Track className="adv:relative adv:h-1 adv:w-full adv:bg-surface-subtle">
-          <BaseSlider.Indicator className="adv:bg-ink" />
+        <BaseSlider.Track className="adv:relative adv:h-1 adv:w-full adv:bg-track">
+          <BaseSlider.Indicator className="adv:bg-ink adv:fc-mark" />
           {values.map((_, i) => (
             <BaseSlider.Thumb key={i} index={values.length > 1 ? i : undefined}
-              className={cx("adv:size-4 adv:rounded-full adv:border-2 adv:border-ink adv:bg-surface adv:has-[:focus-visible]:outline-2 adv:has-[:focus-visible]:outline-offset-2 adv:has-[:focus-visible]:outline-focus-ring")} />
+              className={cx("adv:size-4 adv:rounded-full adv:border-2 adv:border-ink adv:bg-surface adv:has-[:focus-visible]:outline-solid adv:has-[:focus-visible]:outline-2 adv:has-[:focus-visible]:outline-offset-2 adv:has-[:focus-visible]:outline-focus-ring")} />
           ))}
         </BaseSlider.Track>
       </BaseSlider.Control>
@@ -279,7 +279,7 @@ export function NumberField(props: Locked<BaseNumberField.Root.Props>) {
     <BaseNumberField.Root {...own(props)}>
       <BaseNumberField.Group className={cx("adv:flex adv:border adv:border-control-border adv:hover:border-ink", controlHeight.md)}>
         <BaseNumberField.Decrement className={cx(stepButton, "adv:border-r")} aria-label="Decrease"><Icon name="remove" /></BaseNumberField.Decrement>
-        <BaseNumberField.Input className="adv:min-w-0 adv:flex-1 adv:bg-surface adv:px-3 adv:text-center adv:type-body-ui adv:text-ink adv:tabular-nums adv:outline-none adv:focus-visible:outline-2 adv:focus-visible:outline-focus-ring" />
+        <BaseNumberField.Input className="adv:min-w-0 adv:flex-1 adv:bg-surface adv:px-3 adv:text-center adv:type-body-ui adv:text-ink adv:tabular-nums adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:outline-focus-ring" />
         <BaseNumberField.Increment className={cx(stepButton, "adv:border-l")} aria-label="Increase"><Icon name="add" /></BaseNumberField.Increment>
       </BaseNumberField.Group>
     </BaseNumberField.Root>
@@ -316,7 +316,7 @@ export interface ToggleProps extends Locked<BaseToggle.Props> {
 export function Toggle({ icon, children, ...rest }: ToggleProps) {
   return (
     <BaseToggle className={cx(pill, text.fieldLabel, focusRing, motion, "adv:h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
-      "adv:data-pressed:border-ink adv:data-pressed:bg-ink adv:data-pressed:text-surface", disabled)} {...own(rest)}>
+      "adv:data-pressed:border-ink adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-pressed:fc-selected", disabled)} {...own(rest)}>
       {icon && <Icon name={icon} size={16} />}
       {children}
     </BaseToggle>

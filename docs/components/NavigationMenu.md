@@ -10,3 +10,4 @@ Site sections with drop-down panels of link cards (title plus one line), for the
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+- Pass `aria-label` ("Site", "Products") so the navigation landmark has a name.

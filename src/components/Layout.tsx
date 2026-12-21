@@ -9,7 +9,7 @@
  *   short    height ≤ 480px (phones held sideways)                 rail instead of bars, no top bar
  */
 import * as React from "react";
-import { cx, focusRing, motion, text, ground, hoverQuiet, pageGutter, touchTarget, type Locked, own } from "../recipes";
+import { cx, focusRing, focusRingInset, motion, text, ground, hoverQuiet, selected as selectedFill, pageGutter, touchTarget, type Locked, own } from "../recipes";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -38,6 +38,10 @@ export interface AppShellProps {
   navigation?: SideNavSection[];
   /** Accessible name of the navigation. Default "Main". */
   navLabel?: string;
+  /** Text of the link that jumps past the shell to the page content. It is the first Tab stop and shows only on keyboard focus. Default "Skip to content". */
+  skipLabel?: string;
+  /** Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". */
+  sidebarLabel?: string;
   /** The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. */
   primaryAction?: PrimaryAction;
   /** Top-bar actions: search, notifications, account. Use icon-only ghost Buttons and Avatars. */
@@ -65,7 +69,7 @@ function Destination({ label, icon, href, current, count, onClick }: { label: st
   const cls = cx(focusRing, "adv:group adv:flex adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:bg-transparent adv:px-1 adv:py-0 adv:text-ink adv:no-underline");
   const body = (
     <>
-      <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:w-14 adv:place-items-center adv:rounded-pill", current ? ground.green : "adv:group-hover:bg-surface-subtle")}>
+      <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:w-14 adv:place-items-center adv:rounded-pill", current ? cx(ground.green, "adv:fc-current") : "adv:group-hover:bg-surface-subtle")}>
         <Icon name={icon} />
         {count !== undefined && count > 0 && (
           <span className="adv:absolute adv:top-0 adv:right-2.5 adv:min-w-4 adv:rounded-pill adv:bg-ink adv:px-1 adv:text-center adv:type-eyebrow adv:text-surface">{count}</span>
@@ -88,8 +92,9 @@ function Destination({ label, icon, href, current, count, onClick }: { label: st
  * - expanded and up (tablets in landscape, laptops, desktops): a side column with every section.
  * - dual screens spanned across a hinge: the rail, so the left screen keeps room for a list.
  */
-export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main", primaryAction, actions, header, children }: AppShellProps) {
+export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main", skipLabel = "Skip to content", sidebarLabel = "Sidebar", primaryAction, actions, header, children }: AppShellProps) {
   const [moreOpen, setMoreOpen] = React.useState(false);
+  const mainId = React.useId();
   const sections = navigation ?? [];
   const all = sections.flatMap((s) => s.items);
   const hasNav = all.length > 0;
@@ -107,6 +112,10 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
 
   return (
     <div data-adv-shell-nav={hasNav || undefined} className="adv:flex adv:min-h-dvh adv:flex-col adv:bg-surface adv:type-body-ui adv:text-ink">
+      <a href={`#${mainId}`} onClick={(e) => { e.preventDefault(); document.getElementById(mainId)?.focus(); }}
+        className={cx(text.action, focusRing, selectedFill, "adv:sr-only adv:focus-visible:not-sr-only adv:focus-visible:fixed adv:focus-visible:top-2 adv:focus-visible:left-2 adv:focus-visible:z-50 adv:focus-visible:px-4 adv:focus-visible:py-3 adv:no-underline")}>
+        {skipLabel}
+      </a>
       {header ? (
         <div data-adv-header className="adv:sticky adv:top-0 adv:z-30">{header}</div>
       ) : (
@@ -126,7 +135,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
           </nav>
         )}
         {hasNav && (
-          <div className={cx(edge, "adv:hidden adv:w-(--adv-sidenav-width) adv:p-4 adv:expanded:tall:flex adv:dual:hidden")}>
+          <aside aria-label={sidebarLabel} className={cx(edge, "adv:hidden adv:w-(--adv-sidenav-width) adv:p-4 adv:expanded:tall:flex adv:dual:hidden")}>
             {primaryAction && (
               <div className="adv:mb-4 adv:flex">
                 {primaryAction.href !== undefined
@@ -135,9 +144,14 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
               </div>
             )}
             <SideNav sections={sections} label={navLabel} />
-          </div>
+          </aside>
         )}
-        <main className={cx("adv:min-w-0 adv:flex-1", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:medium:pb-0 adv:short:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
+        <main id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:medium:pb-0 adv:short:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
+          {primaryAction && (
+            <div data-adv-fab className={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-30 adv:rounded-pill adv:shadow-(--adv-shadow-overlay)", hasNav && "adv:medium:hidden adv:short:hidden")}>
+              <PrimaryActionButton action={primaryAction} extended />
+            </div>
+          )}
           {children}
         </main>
       </div>
@@ -147,11 +161,6 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
           className="adv:fixed adv:inset-x-0 adv:bottom-0 adv:z-30 adv:flex adv:h-(--adv-shell-bottom) adv:items-start adv:border-t adv:border-hairline adv:bg-surface adv:pt-2 adv:pb-[env(safe-area-inset-bottom)] adv:medium:hidden adv:short:hidden adv:*:flex-1">
           {destinations}
         </nav>
-      )}
-      {primaryAction && (
-        <div className={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-30 adv:rounded-pill adv:shadow-(--adv-shadow-overlay)", hasNav && "adv:medium:hidden adv:short:hidden")}>
-          <PrimaryActionButton action={primaryAction} extended />
-        </div>
       )}
       {overflow && (
         <Sheet side="left" open={moreOpen} onOpenChange={setMoreOpen}>
@@ -294,8 +303,8 @@ export interface ListItemProps {
 
 /** One row: optional icon, title, one line of description, meta and a status. The whole row is the target. */
 export function ListItem({ title, description, meta, icon, trailing, href, onClick, selected }: ListItemProps) {
-  const cls = cx(focusRing, motion, "adv:flex adv:w-full adv:cursor-pointer adv:items-start adv:gap-3 adv:border-0 adv:border-b adv:border-hairline adv:px-4 adv:py-3 adv:text-left adv:no-underline adv:medium:px-6",
-    selected ? ground.green : cx("adv:text-ink", hoverQuiet));
+  const cls = cx(selected ? focusRingInset : focusRing, motion, "adv:flex adv:w-full adv:cursor-pointer adv:items-start adv:gap-3 adv:border-0 adv:border-b adv:border-hairline adv:px-4 adv:py-3 adv:text-left adv:no-underline adv:medium:px-6",
+    selected ? cx(ground.green, "adv:fc-current") : cx("adv:text-ink", hoverQuiet));
   const body = (
     <>
       {icon && <span className="adv:grid adv:size-10 adv:flex-none adv:place-items-center adv:rounded-full adv:bg-surface-subtle adv:text-ink"><Icon name={icon} /></span>}
@@ -329,7 +338,7 @@ export function ListItem({ title, description, meta, icon, trailing, href, onCli
  */
 export function ActionBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className={cx(compactBleed,
+    <div data-adv-action-bar className={cx(compactBleed,
       "adv:sticky adv:bottom-(--adv-shell-bottom) adv:z-20 adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:pt-3 adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom))] adv:*:flex-1",
       "adv:medium:static adv:medium:mx-0 adv:medium:justify-end adv:medium:px-0 adv:medium:pt-6 adv:medium:pb-0 adv:medium:*:flex-none")}>
       {children}
