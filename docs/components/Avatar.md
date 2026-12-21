@@ -1,5 +1,7 @@
 # Avatar
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 A round portrait for experts and authors, in black and white. Initials show on light-blue while the photo loads, or when there is none.
 
 - **AvatarGroup** overlaps avatars for teams and co-authors.

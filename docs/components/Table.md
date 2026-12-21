@@ -1,5 +1,7 @@
 # Table
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Static tabular data with a mono upper-case header, in two looks only:
 
 - **report** (default): the guide's report table. Light-green header, 50% body rows, and a black rule after the key column.

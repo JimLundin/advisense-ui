@@ -22,6 +22,11 @@ export const motion = "adv:transition-colors adv:duration-150 adv:motion-reduce:
 /** The pill shape shared by buttons, tags, status pills, segmented tabs and pagination. */
 export const pill = "adv:inline-flex adv:items-center adv:justify-center adv:whitespace-nowrap adv:rounded-pill";
 
+/** Tag shape: small pill with a mono label. Tags and the chips of a multi-select. */
+export const tagShape = cx(pill, "adv:type-label adv:h-6.5 adv:gap-1 adv:px-3");
+/** The remove button inside a tag or chip. */
+export const tagRemove = cx("adv:-mr-1 adv:grid adv:size-4 adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing);
+
 /** Selected / current state: black ground, surface text. Tags, segmented tabs, pagination. */
 export const selected = "adv:bg-ink adv:text-surface";
 
@@ -45,16 +50,31 @@ export const controlSquare: Record<ControlSize, string> = {
   lg: "adv:size-(--control-lg)",
 };
 
-/** The box of every text-entry control: square, control-border, ink text. Width is set by each control. */
-export const controlBox = cx(
-  "adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:px-3.5 adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted",
-  /* 16px text on touch screens, so iOS Safari does not zoom into the field. */
-  "adv:pointer-coarse:text-[16px]",
-  "adv:outline-none adv:hover:border-ink adv:focus-visible:border-ink adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring",
+/** The surface every text-entry control shares: square, control-border, ink text, 16px text on touch screens (no iOS zoom). */
+const controlSurface = "adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[16px] adv:outline-none adv:hover:border-ink";
+
+/** The box of a single text-entry control (Input, Textarea, pickers). Width is set by each control. */
+export const controlBox = cx(controlSurface,
+  "adv:px-3.5 adv:placeholder:text-ink-muted",
+  "adv:focus-visible:border-ink adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring",
+  /* Invalid: red border plus a 1px inner line, so it does not rely on colour alone. */
   "adv:aria-[invalid=true]:border-status-red adv:aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--status-red)]",
   "adv:data-invalid:border-status-red adv:data-invalid:shadow-[inset_0_0_0_1px_var(--status-red)]",
   disabled,
 );
+
+/**
+ * The same box around several parts (InputGroup, Combobox): the frame takes focus, invalid and disabled from the
+ * input inside it. The input itself is groupInput.
+ */
+export const controlGroup = cx(controlSurface,
+  "adv:flex adv:w-full adv:items-center adv:focus-within:border-ink adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:outline-offset-0 adv:has-[input:focus-visible]:outline-focus-ring",
+  "adv:has-aria-[invalid=true]:border-status-red adv:has-aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--status-red)]",
+  "adv:has-data-invalid:border-status-red adv:has-data-invalid:shadow-[inset_0_0_0_1px_var(--status-red)]",
+  "adv:has-disabled:cursor-not-allowed adv:has-disabled:border-hairline adv:has-disabled:bg-surface-subtle adv:has-disabled:text-ink-muted",
+);
+/** The bare input inside a controlGroup. */
+export const groupInput = "adv:h-full adv:min-w-0 adv:flex-1 adv:border-0 adv:bg-transparent adv:px-3.5 adv:outline-none adv:placeholder:text-ink-muted adv:disabled:cursor-not-allowed";
 
 /**
  * Muted text colour. ink-muted by default; grounds reset it to on-accent, because mid-grey on the

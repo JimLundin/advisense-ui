@@ -45,6 +45,10 @@
   --breakpoint-expanded: 840px;
   --breakpoint-large: 1200px;
   --breakpoint-xlarge: 1600px;
+  --container-*: initial;
+  --container-narrow: 384px;
+  --container-regular: 576px;
+  --container-wide: 768px;
 }
 
 /* Phones held sideways and other very short windows. The bottom bar would eat the height, so navigation moves to a rail and the top bar folds into it. */

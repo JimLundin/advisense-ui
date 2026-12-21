@@ -1,5 +1,7 @@
 # ActionBar
 
+**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+
 The buttons that finish a task page: Save, Submit, Cancel. Put the primary action last.
 
 - **Phones:** sticks to the bottom of the screen, above the navigation bar, with full-width buttons side by side, so the main action is always within thumb reach while the form scrolls.

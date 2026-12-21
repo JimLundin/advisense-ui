@@ -1,5 +1,7 @@
 # Checkbox
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Square checkbox, black when checked. It supports the indeterminate state, for "select all" over a partly selected list.
 
 - Use **CheckboxGroup** for several boxes that share one array value, inside a **Fieldset** with a legend.

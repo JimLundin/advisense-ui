@@ -1,5 +1,7 @@
 # InputOTP
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 One-time code entry with one square per character. Pasting fills every box. Even lengths get a separator in the middle.
 
 ## Shared rules

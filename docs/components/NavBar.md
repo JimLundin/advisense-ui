@@ -1,5 +1,7 @@
 # NavBar
 
+**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+
 Website and app header: the logo upper-left (its primary placement), mono links, and actions on the right.
 
 **One component, two shapes.** It responds to its own width. Under 48rem the links and actions move into a sheet behind a menu button. Nothing for the app to switch.

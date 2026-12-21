@@ -1,0 +1,44 @@
+# How components compose
+
+Every component in the library belongs to one of three layers. The layer decides **what it adapts to** and **what it may contain**. Apps then build screens the same way every time, and adapting to the screen happens without anyone thinking about it.
+
+## The three layers
+
+| Layer | What it is | Adapts to | Members |
+| --- | --- | --- | --- |
+| **Frame** | The fixed parts of an app or site, one of each per screen. Typical, recognisable behaviour; always looks the same. | The **window**: the five size classes and `short`, `tall`, `dual` | AppShell (top bar, bottom bar, rail, side column, primary action), NavBar, Footer, Page, Hero, SplitView, ActionBar |
+| **Surfaces** | Things that float above the page: slide-ins, dialogs, popovers, menus, toasts. One shape each. | The **window** | Dialog, AlertDialog, Sheet, Popover, HoverCard, Tooltip, DropdownMenu, ContextMenu, Menubar, Command, Select and Combobox lists, DatePicker popups, Toaster |
+| **Content** | Everything that goes *inside* a frame or a surface. | **Its own width only** (container queries or auto-fit), never the window | Button, ButtonGroup, Input, InputGroup, Field, Select, Combobox, DatePicker, DateRangePicker, Card, Tile, Stat, Tag, Status, List, Table, DataTable, Chart, Tabs, Accordion, Alert, Grid, Stack… |
+
+Why the split matters: a content component can't know where it will be placed. A Table in the main column of a laptop has room; the same Table in a 360px SplitView pane does not. If it read the window it would get the second case wrong. So content components only ever ask *"how wide am I?"* and the frame is the only thing that asks *"how big is the screen?"*.
+
+## The rules
+
+1. **Only the frame and surfaces read the window.** In code that means only they use the `adv:medium:`, `adv:expanded:`, `adv:short:`… variants. A content component that needs to change shape declares itself a container (`adv:@container`) and uses the container sizes: `adv:@narrow:` (384px), `adv:@max-regular:` (576px), `adv:@wide:` (768px). Charts, which draw in SVG, read the same `--container-narrow` token.
+2. **One scale for each kind of question.** Window sizes are the `breakpoint` and `condition` tokens; container sizes are the `container` tokens. Tailwind's defaults for both are removed, so there is no second set to reach for.
+3. **Components compose through their public API only.** A component may render another public component (Alert renders a Button, AppShell renders SideNav and Button, DataTable renders Pagination). It never imports another component's internals, never styles another component's parts, and never relies on its markup. What two components share is a recipe in `src/recipes.ts`, not a private export.
+4. **A parent changes a child through context the child reads, never by reaching in.** ButtonGroup doesn't style its buttons: it provides a "joined" context and each Button styles its own corners. Combobox passes its anchor to its parts the same way.
+5. **The frame publishes its insets; nothing else guesses them.** AppShell sets `--shell-top`, `--shell-left`, `--shell-bottom` and `--shell-safe-bottom` on the page (in `base.css`, from the bars that are showing). SplitView, ActionBar and Toaster read them. That is the only contract between the frame and the parts placed against it.
+6. **Layout between components is a component too.** Apps don't write margins or breakpoints: Page spaces its children, Grid places tiles at a minimum width and reflows by itself, Stack spaces a column or a row. If a screen needs a layout these can't express, the layout is added here.
+7. **One shape per surface.** Every floating surface uses the same recipes (`popup`, `overlaySurface`, `backdrop`, `popMotion`): square, hairline, one shadow, the same enter and exit. Dialog and Sheet share their header, body and footer parts.
+
+## How a screen is built
+
+```
+AppShell                      frame: window → bottom bar / rail / side column, primary action
+└─ Page  or  SplitView        frame: gutters, rhythm, one pane or two
+   ├─ Grid / Stack            content layout: reflows by its own width
+   │  ├─ Stat, Tile, Card     content: change shape by their own width
+   │  └─ Chart, Table         content: horizontal bars / stacked rows when narrow
+   ├─ Field → Input / InputGroup / Combobox / DateRangePicker
+   └─ ActionBar               frame: sticky above the bottom bar on phones, inline elsewhere
+Dialog / Sheet / Popover      surfaces: window → bottom sheet or centred, same look everywhere
+```
+
+The same Tile is a tall square two-across on a phone and a wide row in a list on a desktop, and nobody wrote code for either: the Grid gave it a width and the Tile chose its shape from that width.
+
+## Checking a change
+
+- A new or changed component says in its guide which layer it is in.
+- Search for window variants in content components: `grep -n "adv:\(max-\)\?\(medium\|expanded\|large\|xlarge\|short\|tall\|dual\):" src/components` should only hit Layout, Navigation (NavBar, Footer), Panel (Hero), Overlays, Inputs' popups, Menus and Toast.
+- `npm run demo` and open the device lab to see the change at every size.

@@ -26,15 +26,15 @@ export function Contact() {
 - Dark theme: `data-theme="dark"` (or class `dark`) on any element. Accent grounds stay light by themselves.
 - Fonts and Material Symbols load from Google Fonts via the stylesheet.
 - Behaviour (focus, keyboard, ARIA, positioning, swipe) comes from [Base UI](https://base-ui.com), the primitive layer shadcn/ui uses by default. APIs follow shadcn's compound shapes (`Dialog`, `DialogTrigger`, `DialogContent`…).
-- Every screen from one set of components: phones, foldables, sideways phones, dual screens, tablets, laptops and desktops. `AppShell` puts navigation in a bottom bar, a rail or a side column; `SplitView` shows list and detail one at a time, side by side, or one per screen; Dialog becomes a bottom sheet on phones; tables stack into cards. Apps write no breakpoints. See [Screens and form factors](docs/adaptive.md); `npm run demo` builds demo apps and a device lab.
+- Every screen from one set of components: phones, foldables, sideways phones, dual screens, tablets, laptops and desktops. `AppShell` puts navigation in a bottom bar, a rail or a side column; `SplitView` shows list and detail one at a time, side by side, or one per screen; Dialog becomes a bottom sheet on phones; tables stack into cards. Apps write no breakpoints. See [How components compose](docs/composition.md) and [Screens and form factors](docs/adaptive.md); `npm run demo` builds demo apps and a device lab.
 - Give the app root `isolation: isolate` so portalled popups sit above app content.
 
 ## Components
 
 Foundations: `Logo`, `Icon`, `Heading`, `Eyebrow`, `Meta`, `Rule`
-Actions: `Button`, `Link`, `Toggle`, `ToggleGroup`
-Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Stat`, `Kbd`
-Forms: `Form`, `Field`, `Input`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`
+Actions: `Button`, `ButtonGroup`, `Link`, `Toggle`, `ToggleGroup`
+Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Kbd`
+Forms: `Form`, `Field`, `Input`, `InputGroup`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `DateRangePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`
 Overlays: `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `DropdownMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog`, `Toaster` / `toast`
 App frame: `AppShell`, `Page`, `Grid`, `Stack`, `SplitView`, `List`, `ListItem`, `ActionBar`
 Navigation: `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`

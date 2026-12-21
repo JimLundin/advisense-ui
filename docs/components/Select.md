@@ -1,5 +1,7 @@
 # Select
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Pick one option from a short list (up to about 15). For long or searchable lists use **Combobox**.
 
 ```tsx

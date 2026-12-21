@@ -71,3 +71,42 @@ export function Stat({ label, value, delta, trend, note, accent, ...rest }: Stat
     </div>
   );
 }
+
+/* ---------- Tile ---------- */
+
+export interface TileProps {
+  /** Material Symbols name: the large icon that identifies the tile. */
+  icon: string;
+  title: string;
+  /** One or two short lines: a count, a status, what is inside. */
+  description?: string;
+  href?: string;
+  onClick?: () => void;
+  /** Light-green ground, for the one tile that needs attention. */
+  accent?: boolean;
+}
+
+/**
+ * A shortcut to a place or a tool: a large icon with a title. It responds to its own width, not the screen: in a
+ * narrow slot (two across on a phone, a small grid cell) the icon sits above the text; from container-narrow
+ * (384px) up, in a list or a wide cell, it sits beside it.
+ */
+export function Tile({ icon, title, description, href, onClick, accent }: TileProps) {
+  const cls = cx(focusRing, "adv:flex adv:h-full adv:w-full adv:cursor-pointer adv:flex-col adv:items-start adv:gap-3 adv:border adv:p-4 adv:text-left adv:no-underline",
+    "adv:@narrow:flex-row adv:@narrow:items-center adv:@narrow:gap-4",
+    accent ? cx(ground.green, "adv:border-transparent") : "adv:border-hairline adv:bg-surface adv:text-ink adv:hover:border-ink");
+  const body = (
+    <>
+      <span className={cx("adv:grid adv:size-12 adv:flex-none adv:place-items-center", accent ? "adv:bg-white" : "adv:bg-surface-subtle")}><Icon name={icon} size={24} /></span>
+      <span className="adv:flex adv:min-w-0 adv:flex-col adv:gap-1">
+        <span className="adv:type-headline-xs">{title}</span>
+        {description && <span className={cx(text.muted, "adv:type-body-sm")}>{description}</span>}
+      </span>
+    </>
+  );
+  return (
+    <div className="adv:@container adv:min-w-0">
+      {href !== undefined ? <a href={href} onClick={onClick} className={cls}>{body}</a> : <button type="button" onClick={onClick} className={cls}>{body}</button>}
+    </div>
+  );
+}

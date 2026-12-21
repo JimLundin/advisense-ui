@@ -1,5 +1,7 @@
 # Slider
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Pick a value, or a range (pass an array), on a scale. The label and current value sit above the track.
 
 ## Shared rules

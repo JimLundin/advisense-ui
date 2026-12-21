@@ -1,5 +1,7 @@
 # Sheet
 
+**Layer:** surface. Adapts to the window. See [How components compose](../composition.md).
+
 A panel that slides in from an edge: filters, details and navigation on phones. Swipe it toward its edge to dismiss.
 
 - `side`: `right` (default), `left`, `bottom` (the mobile drawer, with a grab handle) or `top`.

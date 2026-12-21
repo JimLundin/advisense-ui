@@ -1,5 +1,7 @@
 # Heading
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Playfair Display headline in sentence case. It comes with the text helpers Eyebrow, Meta and Rule.
 
 - `size` maps one-to-one to the headline type styles: `display`, `lg` (`headline-lg`), `md` (`headline`), `sm` (`headline-sm`) and `xs` (`headline-xs`). `as` sets the semantic level separately.

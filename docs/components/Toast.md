@@ -1,5 +1,7 @@
 # Toast
 
+**Layer:** surface. Adapts to the window. See [How components compose](../composition.md).
+
 Brief, non-blocking messages, stacked bottom-right. The stack expands on hover or focus, and toasts can be swiped away.
 
 ```tsx

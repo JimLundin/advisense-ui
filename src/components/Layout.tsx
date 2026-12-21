@@ -9,12 +9,12 @@
  *   short    height ≤ 480px (phones held sideways)                 rail instead of bars, no top bar
  */
 import * as React from "react";
-import { cx, focusRing, motion, pill, text, ground, hoverQuiet, pageGutter, type Locked } from "../recipes";
+import { cx, focusRing, motion, text, ground, hoverQuiet, pageGutter, type Locked } from "../recipes";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
-import { Button, buttonVariant } from "./Button";
+import { Button } from "./Button";
 import { Sheet, SheetContent, SheetTitle, DialogHeader, DialogBody } from "./Overlays";
-import { NavDestination, SideNavLinks, type SideNavSection } from "./NavLinks";
+import { SideNav, type SideNavSection } from "./Navigation";
 
 /* ---------- App shell ---------- */
 
@@ -50,16 +50,33 @@ export interface AppShellProps {
 /** Most destinations the bottom bar and rail show before "More" takes over. */
 const MAX_DESTINATIONS = 5;
 
-/** The primary action as a floating pill: extended (icon and label) on phones, icon-only in the rail. */
-function FloatingAction({ action, extended, placement }: { action: PrimaryAction; extended: boolean; placement: string }) {
-  const cls = cx(pill, text.action, motion, focusRing, buttonVariant.primary, placement,
-    "adv:h-(--fab-size) adv:cursor-pointer adv:gap-2 adv:border adv:no-underline adv:shadow-(--shadow-overlay)",
-    extended ? "adv:px-6" : "adv:w-(--fab-size)");
-  const body = <><Icon name={action.icon} />{extended && action.label}</>;
-  const label = extended ? undefined : action.label;
-  return action.href !== undefined
-    ? <a href={action.href} onClick={action.onClick} aria-label={label} title={label} className={cls}>{body}</a>
-    : <button type="button" onClick={action.onClick} aria-label={label} title={label} className={cls}>{body}</button>;
+/**
+ * The primary action: a Button at the floating size. Extended (icon and label) on phones, icon-only in the rail.
+ * The floating shadow belongs to the placement, not to the button, so it is on the wrapper.
+ */
+function PrimaryActionButton({ action, extended }: { action: PrimaryAction; extended: boolean }) {
+  const label = extended ? action.label : undefined;
+  const common = { size: "xl" as const, icon: action.icon, onClick: action.onClick, "aria-label": extended ? undefined : action.label, title: extended ? undefined : action.label };
+  return action.href !== undefined ? <Button {...common} href={action.href}>{label}</Button> : <Button {...common}>{label}</Button>;
+}
+
+/** One destination in the bottom bar or the rail: icon over a short label; the current one on a light-green pill. */
+function Destination({ label, icon, href, current, count, onClick }: { label: string; icon: string; href?: string; current?: boolean; count?: number; onClick?: () => void }) {
+  const cls = cx(focusRing, "adv:group adv:flex adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:bg-transparent adv:px-1 adv:py-0 adv:text-ink adv:no-underline");
+  const body = (
+    <>
+      <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:w-14 adv:place-items-center adv:rounded-pill", current ? ground.green : "adv:group-hover:bg-surface-subtle")}>
+        <Icon name={icon} />
+        {count !== undefined && count > 0 && (
+          <span className="adv:absolute adv:top-0 adv:right-2.5 adv:min-w-4 adv:rounded-pill adv:bg-ink adv:px-1 adv:text-center adv:type-eyebrow adv:text-surface">{count}</span>
+        )}
+      </span>
+      <span className={cx("adv:max-w-full adv:truncate adv:type-label", current ? "adv:text-ink" : text.muted)}>{label}</span>
+    </>
+  );
+  return href !== undefined
+    ? <a href={href} onClick={onClick} aria-current={current ? "page" : undefined} className={cls}>{body}</a>
+    : <button type="button" onClick={onClick} className={cls}>{body}</button>;
 }
 
 /**
@@ -82,8 +99,8 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
   const moreCurrent = overflow && !shown.some((i) => i.current) && all.some((i) => i.current);
   const destinations = (
     <>
-      {shown.map((it) => <NavDestination key={it.href} label={it.label} icon={it.icon!} href={it.href} current={it.current} count={it.count} />)}
-      {overflow && <NavDestination label="More" icon="menu" current={moreCurrent} onClick={() => setMoreOpen(true)} />}
+      {shown.map((it) => <Destination key={it.href} label={it.label} icon={it.icon!} href={it.href} current={it.current} count={it.count} />)}
+      {overflow && <Destination label="More" icon="menu" current={moreCurrent} onClick={() => setMoreOpen(true)} />}
     </>
   );
   const edge = "adv:sticky adv:top-(--shell-top) adv:h-[calc(100dvh-var(--shell-top))] adv:flex-none adv:flex-col adv:overflow-y-auto adv:overscroll-contain adv:border-r adv:border-hairline adv:bg-surface";
@@ -103,13 +120,13 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
       <div className="adv:flex adv:flex-1">
         {hasNav && (
           <nav aria-label={navLabel} className={cx(edge, "adv:hidden adv:w-(--rail-width) adv:items-center adv:gap-2 adv:py-3 adv:medium:max-expanded:flex adv:short:flex adv:dual:flex")}>
-            {primaryAction && <FloatingAction action={primaryAction} extended={false} placement="adv:mb-2 adv:flex-none adv:shadow-none" />}
+            {primaryAction && <div className="adv:mb-2 adv:flex-none"><PrimaryActionButton action={primaryAction} extended={false} /></div>}
             {destinations}
             {actions && <div className="adv:mt-auto adv:hidden adv:flex-col adv:items-center adv:gap-1 adv:pt-2 adv:short:flex">{actions}</div>}
           </nav>
         )}
         {hasNav && (
-          <nav aria-label={navLabel} className={cx(edge, "adv:hidden adv:w-(--sidenav-width) adv:gap-0.5 adv:p-4 adv:expanded:tall:flex adv:dual:hidden")}>
+          <div className={cx(edge, "adv:hidden adv:w-(--sidenav-width) adv:p-4 adv:expanded:tall:flex adv:dual:hidden")}>
             {primaryAction && (
               <div className="adv:mb-4 adv:flex">
                 {primaryAction.href !== undefined
@@ -117,8 +134,8 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
                   : <Button icon={primaryAction.icon} onClick={primaryAction.onClick}>{primaryAction.label}</Button>}
               </div>
             )}
-            <SideNavLinks sections={sections} />
-          </nav>
+            <SideNav sections={sections} label={navLabel} />
+          </div>
         )}
         <main className={cx("adv:min-w-0 adv:flex-1", primaryAction ? "adv:pb-[calc(var(--shell-bottom)+var(--fab-size)+var(--space-3))] adv:medium:pb-0 adv:short:pb-0" : "adv:pb-(--shell-bottom)")}>
           {children}
@@ -132,15 +149,16 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
         </nav>
       )}
       {primaryAction && (
-        <FloatingAction action={primaryAction} extended
-          placement={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--shell-bottom)+var(--space-2))] adv:z-30", hasNav && "adv:medium:hidden adv:short:hidden")} />
+        <div className={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--shell-bottom)+var(--space-2))] adv:z-30 adv:rounded-pill adv:shadow-(--shadow-overlay)", hasNav && "adv:medium:hidden adv:short:hidden")}>
+          <PrimaryActionButton action={primaryAction} extended />
+        </div>
       )}
       {overflow && (
         <Sheet side="left" open={moreOpen} onOpenChange={setMoreOpen}>
           <SheetContent>
             <DialogHeader><SheetTitle>{navLabel === "Main" ? "Menu" : navLabel}</SheetTitle></DialogHeader>
             <DialogBody>
-              <nav aria-label={navLabel} className="adv:flex adv:flex-col adv:gap-0.5"><SideNavLinks sections={sections} onNavigate={() => setMoreOpen(false)} /></nav>
+              <SideNav sections={sections} label={navLabel} onNavigate={() => setMoreOpen(false)} />
             </DialogBody>
           </SheetContent>
         </Sheet>

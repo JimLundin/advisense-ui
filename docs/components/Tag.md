@@ -1,5 +1,7 @@
 # Tag
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Small pill in Source Code Pro for topics and practices, as on the website's insight cards ("Compliance", "Risk management").
 
 - **neutral** (default) for topics on white or black.

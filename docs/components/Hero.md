@@ -1,5 +1,7 @@
 # Hero
 
+**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+
 Full-width photograph with an InfoPanel at the lower left, as in the website example in the guide.
 
 - `image` must come from the Advisense image library: people & environments for people-led pages, abstract/forms for topic pages.

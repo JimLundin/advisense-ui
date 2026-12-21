@@ -1,5 +1,7 @@
 # DataTable
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 An application data grid on TanStack Table: sortable headers, search, row selection and paging. It always uses the data look.
 
 ```tsx

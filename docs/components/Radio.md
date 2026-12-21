@@ -1,5 +1,7 @@
 # Radio
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 One choice of a few, in a **RadioGroup** inside a **Fieldset**. Arrow keys move between options.
 
 - For two to five options. For more, use Select. To switch views, use ToggleGroup.

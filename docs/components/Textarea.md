@@ -1,5 +1,7 @@
 # Textarea
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Multi-line text in the same square box as Input. It resizes vertically. Put it inside a Field.
 
 ## Shared rules

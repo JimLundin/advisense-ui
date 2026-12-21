@@ -1,5 +1,7 @@
 # Tabs
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Switch between panels with Tabs, TabsList, TabsTrigger and TabsContent. Arrow keys move between tabs.
 
 - **underline** (default): sections of a page. On narrow screens the row scrolls sideways.

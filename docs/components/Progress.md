@@ -1,5 +1,7 @@
 # Progress, Meter, Spinner and Skeleton
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 - **Progress**: task progress from 0 to 100. Pass `value={null}` for indeterminate.
 - **Meter**: a measured amount in a range (coverage, utilisation). It looks like Progress but is announced as a meter.
 - **Spinner**: work with no measurable progress.

@@ -1,5 +1,7 @@
 # DropdownMenu, ContextMenu and Menubar
 
+**Layer:** surface. Adapts to the window. See [How components compose](../composition.md).
+
 A list of actions under a trigger. Arrow keys move, type-ahead jumps and Escape closes.
 
 - Items: DropdownMenuItem (`icon`, `shortcut`, `destructive`), DropdownMenuLinkItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup with DropdownMenuRadioItem, and submenus (DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent).

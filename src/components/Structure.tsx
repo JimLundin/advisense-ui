@@ -183,7 +183,7 @@ export function Skeleton({ shape = "line", width }: { shape?: "line" | "block" |
 /** Busy indicator for work that has no measurable progress. */
 export function Spinner({ label = "Loading", size = 20 }: { label?: string; size?: 16 | 20 | 24 }) {
   return (
-    <span role="status" aria-label={label} className="adv:inline-flex adv:animate-spin adv:text-ink adv:motion-reduce:animate-none">
+    <span role="status" aria-label={label} className="adv:inline-flex adv:animate-spin adv:text-current adv:motion-reduce:animate-none">
       <Icon name="progress_activity" size={size} />
     </span>
   );

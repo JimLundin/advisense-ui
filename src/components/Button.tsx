@@ -1,28 +1,41 @@
 import * as React from "react";
 import { cx, focusRing, motion, pill, disabled, controlHeight, controlSquare, text, type ControlSize, type Locked } from "../recipes";
 import { Icon } from "./Icon";
+import { Spinner } from "./Structure";
 
 export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost";
 
-/** Colours of each button variant. Exported for the floating action (AppShell); not part of the package API. */
-export const buttonVariant: Record<ButtonVariant, string> = {
+const variants: Record<ButtonVariant, string> = {
   primary: "adv:border-ink adv:bg-ink adv:text-surface adv:hover:border-mid-grey adv:hover:bg-mid-grey adv:hover:text-white",
   secondary: "adv:border-ink adv:bg-transparent adv:text-ink adv:hover:bg-ink adv:hover:text-surface",
   accent: "adv:border-light-green adv:bg-light-green adv:text-on-accent adv:hover:border-light-green-50 adv:hover:bg-light-green-50",
   ghost: "adv:border-transparent adv:bg-transparent adv:text-ink adv:hover:bg-surface-subtle",
 };
-const padding: Record<ControlSize, string> = { sm: "adv:px-3.5 adv:gap-1.5", md: "adv:px-5 adv:gap-2", lg: "adv:px-7 adv:gap-2" };
+/** sm, md, lg share the control heights with inputs; xl (56px, fab-size) is the floating primary action. */
+export type ButtonSize = ControlSize | "xl";
+const height: Record<ButtonSize, string> = { ...controlHeight, xl: "adv:h-(--fab-size)" };
+const square: Record<ButtonSize, string> = { ...controlSquare, xl: "adv:size-(--fab-size)" };
+const padding: Record<ButtonSize, string> = { sm: "adv:px-3.5 adv:gap-1.5", md: "adv:px-5 adv:gap-2", lg: "adv:px-7 adv:gap-2", xl: "adv:px-6 adv:gap-2" };
 
 export interface ButtonOwnProps {
   /** primary: the one main action (black pill). secondary: outline pill. accent: light-green, for dark or photo grounds. ghost: low emphasis. */
   variant?: ButtonVariant;
-  /** Control height: sm 32, md 40 (default), lg 48. */
-  size?: ControlSize;
+  /** Height: sm 32, md 40 (default), lg 48 (the control heights), xl 56 for the floating primary action. */
+  size?: ButtonSize;
   /** Material Symbols name before the label. With no children, the button is icon-only and needs aria-label. */
   icon?: string;
   /** Material Symbols name after the label, e.g. "arrow_forward". */
   iconAfter?: string;
+  /** Work in progress after a press: a spinner takes the icon's place and presses are ignored. Keep the label. */
+  loading?: boolean;
 }
+
+/**
+ * Set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders. The Button styles
+ * itself from this; the group never reaches into its children.
+ */
+const JoinedContext = React.createContext(false);
+const joined = "adv:not-first:-ml-px adv:not-first:rounded-l-none adv:not-last:rounded-r-none adv:hover:z-1 adv:focus-visible:z-2";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
@@ -30,19 +43,24 @@ export interface ButtonLinkProps extends ButtonOwnProps, Locked<React.AnchorHTML
 
 /** Pill-shaped action with a Source Code Pro label, as on the website ("Talk to an expert"). One primary per view. */
 export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps | ButtonLinkProps>(function Button(
-  { variant = "primary", size = "md", icon, iconAfter, children, ...rest }, ref,
+  { variant = "primary", size = "md", icon, iconAfter, loading, children, ...rest }, ref,
 ) {
+  const inGroup = React.useContext(JoinedContext);
   const iconOnly = children == null && !!icon;
   const className = cx(pill, text.action, motion, focusRing, disabled,
-    "adv:cursor-pointer adv:border adv:no-underline", controlHeight[size], iconOnly ? controlSquare[size] : padding[size], buttonVariant[variant]);
+    "adv:relative adv:cursor-pointer adv:border adv:no-underline", height[size], iconOnly ? square[size] : padding[size], variants[variant],
+    inGroup && joined, loading && "adv:cursor-progress");
   const glyph = size === "sm" ? 16 : 20;
   const content = (
     <>
-      {icon && <Icon name={icon} size={glyph} />}
+      {loading ? <Spinner size={glyph} label="Working" /> : icon && <Icon name={icon} size={glyph} />}
       {children}
-      {iconAfter && <Icon name={iconAfter} size={glyph} />}
+      {iconAfter && !loading && <Icon name={iconAfter} size={glyph} />}
     </>
   );
+  if (loading) {
+    Object.assign(rest, { "aria-busy": true, "aria-disabled": true, onClick: (e: React.MouseEvent) => e.preventDefault() });
+  }
   if (rest.href !== undefined) {
     return <a ref={ref as React.Ref<HTMLAnchorElement>} className={className} {...(rest as Locked<React.AnchorHTMLAttributes<HTMLAnchorElement>>)}>{content}</a>;
   }
@@ -52,6 +70,22 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
     </button>
   );
 });
+
+export interface ButtonGroupProps {
+  /** Accessible name of the group, e.g. "Text alignment". */
+  label: string;
+  /** Buttons, or triggers rendered as Buttons. Use the secondary variant: the shared borders draw the joins. */
+  children: React.ReactNode;
+}
+
+/** Related actions joined into one pill: "Previous / Next", "Save / ▾ more options". */
+export function ButtonGroup({ label, children }: ButtonGroupProps) {
+  return (
+    <div role="group" aria-label={label} className="adv:inline-flex adv:w-fit adv:items-stretch">
+      <JoinedContext.Provider value>{children}</JoinedContext.Provider>
+    </div>
+  );
+}
 
 export interface LinkProps extends Locked<React.AnchorHTMLAttributes<HTMLAnchorElement>> {
   /** "inline": underlined link in running text. "arrow": mono call to action with a trailing arrow ("Read the report →"). */

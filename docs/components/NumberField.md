@@ -1,5 +1,7 @@
 # NumberField
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 A numeric input with − and + steppers. The arrow keys, Page Up and Page Down also step the value. Put it inside a Field.
 
 ## Shared rules

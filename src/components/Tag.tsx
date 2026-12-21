@@ -1,9 +1,8 @@
 import * as React from "react";
-import { cx, focusRing, pill, ground, text, type Locked } from "../recipes";
+import { cx, ground, tagShape, tagRemove, text, type Locked } from "../recipes";
 
 export type TagTone = "neutral" | "green" | "blue";
 const tones: Record<TagTone, string> = { neutral: ground.subtle, green: ground.green, blue: ground.blue };
-const tagShape = cx(pill, text.fieldLabel, "adv:h-6.5 adv:gap-1 adv:px-3");
 
 export interface TagProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> {
   /** neutral (default) for topics; green or blue to match the accent of the surrounding layout. */
@@ -20,7 +19,7 @@ export function Tag({ tone = "neutral", onRemove, children, ...rest }: TagProps)
       {children}
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={`Remove ${children}`}
-          className={cx("adv:-mr-1 adv:grid adv:size-4 adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing)}>
+          className={tagRemove}>
           <span aria-hidden>×</span>
         </button>
       )}

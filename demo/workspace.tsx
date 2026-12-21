@@ -7,11 +7,11 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, Page, Grid, Stack, SplitView, List, ListItem, ActionBar,
-  Button, Stat, Chart, Alert, Status, Tag, Avatar, Heading, Eyebrow, Meta, Rule, Empty,
+  Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Tag, Avatar, Heading, Eyebrow, Meta, Rule, Empty,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
-  Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Fieldset,
+  Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Fieldset,
   CommandDialog, Toaster, toast,
-  type StatusLevel, type SideNavSection,
+  type StatusLevel, type SideNavSection, type DateRange,
 } from "@advisense/ui";
 
 /* ---------- Data ---------- */
@@ -83,6 +83,12 @@ function Overview() {
         <Stat label="Controls tested" value="82%" delta="+9 pts" trend="up" />
         <Stat label="Overdue actions" value="5" delta="−3 vs Q3" trend="down" />
       </Grid>
+      <Grid tile="sm" gap="sm">
+        <Tile icon="fact_check" title="Control tests" description="4 due this week" href="#/controls" accent />
+        <Tile icon="description" title="Board report" description="Draft ready" href="#/reports" />
+        <Tile icon="gavel" title="Regulatory change" description="2 new rules" href="#/reports" />
+        <Tile icon="group" title="Team" description="5 people" href="#/team" />
+      </Grid>
       <Grid tile="lg">
         <Stack gap="sm">
           <Heading as="h2" size="xs">Open risks by area</Heading>
@@ -105,7 +111,14 @@ function Overview() {
 function RiskDetail({ risk }: { risk: Risk }) {
   return (
     <Page eyebrow={`${risk.id} · ${risk.area}`} title={risk.title}
-      actions={<><Status level={risk.level} pill /><Button variant="secondary" size="sm" icon="edit">Edit</Button></>}>
+      actions={<>
+        <Status level={risk.level} pill />
+        <ButtonGroup label="Risk actions">
+          <Button variant="secondary" size="sm" icon="edit">Edit</Button>
+          <Button variant="secondary" size="sm" icon="content_copy">Duplicate</Button>
+          <Button variant="secondary" size="sm" icon="archive" aria-label="Archive" />
+        </ButtonGroup>
+      </>}>
       <Tabs defaultValue="details">
         <TabsList aria-label="Risk">
           <TabsTrigger value="details">Details</TabsTrigger>
@@ -173,9 +186,16 @@ function Risks({ selected }: { selected?: string }) {
   );
 }
 
+const processes = ["Payments", "Onboarding", "Lending", "Treasury", "Trading", "HR", "IT operations", "Procurement"];
+
 function NewRisk() {
   const [due, setDue] = React.useState<Date | undefined>();
-  const save = () => { toast.add({ title: "Risk saved", description: "R-105 was added to the register.", type: "success" }); go("risks"); };
+  const [period, setPeriod] = React.useState<DateRange | undefined>();
+  const [saving, setSaving] = React.useState(false);
+  const save = () => {
+    setSaving(true);
+    setTimeout(() => { toast.add({ title: "Risk saved", description: "R-105 was added to the register.", type: "success" }); go("risks"); }, 900);
+  };
   return (
     <Page eyebrow="Risk register" title="New risk" width="narrow" description="Describe the risk in a sentence. You can add controls and evidence after saving.">
       <Form onSubmit={(e) => { e.preventDefault(); save(); }}>
@@ -194,6 +214,21 @@ function NewRisk() {
             <Field label="Review by"><DatePicker value={due} onValueChange={setDue} /></Field>
           </Grid>
           <Field label="Description" optional><Textarea placeholder="Cause, event and consequence" /></Field>
+          <Field label="Affected processes" description="Pick all that apply.">
+            <Combobox items={processes} multiple defaultValue={["Payments"]}>
+              <ComboboxChips placeholder="Search processes" />
+              <ComboboxContent>{(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}</ComboboxContent>
+            </Combobox>
+          </Field>
+          <Grid tile="md" gap="sm">
+            <Field label="Estimated loss" optional>
+              <InputGroup>
+                <InputGroupInput inputMode="numeric" placeholder="0" />
+                <InputGroupAddon align="end">SEK</InputGroupAddon>
+              </InputGroup>
+            </Field>
+            <Field label="Assessment period"><DateRangePicker value={period} onValueChange={setPeriod} /></Field>
+          </Grid>
           <Fieldset legend="Likelihood">
             <RadioGroup defaultValue="possible">
               <Radio value="unlikely" label="Unlikely" description="Less than once in 10 years" />
@@ -204,7 +239,7 @@ function NewRisk() {
           <Switch label="Notify the risk owner" defaultChecked />
           <ActionBar>
             <Button variant="secondary" onClick={() => go("risks")}>Cancel</Button>
-            <Button type="submit">Save risk</Button>
+            <Button type="submit" loading={saving}>{saving ? "Saving" : "Save risk"}</Button>
           </ActionBar>
         </Stack>
       </Form>

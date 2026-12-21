@@ -1,0 +1,6 @@
+<!-- @dsCard group="Forms" height=200 -->
+<div id="root" style="padding:16px;background:var(--surface);max-width:360px"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack,{gap:'sm'},h(A.Field,{label:'Estimated loss'},h(A.InputGroup,null,h(A.InputGroupInput,{inputMode:'numeric',defaultValue:'250 000'}),h(A.InputGroupAddon,{align:'end'},'SEK'))),h(A.Field,{label:'Website'},h(A.InputGroup,null,h(A.InputGroupAddon,null,'https://'),h(A.InputGroupInput,{placeholder:'advisense.com'}),h(A.InputGroupAddon,{align:'end'},h(A.Button,{variant:'ghost',size:'sm',icon:'open_in_new','aria-label':'Open'}))))));
+</script>

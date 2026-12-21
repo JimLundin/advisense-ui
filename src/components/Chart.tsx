@@ -31,7 +31,7 @@ export interface ChartProps {
   series: ChartSeries[];
   /** Bar and area: stack the series. */
   stacked?: boolean;
-  /** Bar: horizontal bars. Left unset, bars turn horizontal by themselves when the chart is under 360px wide. */
+  /** Bar: horizontal bars. Left unset, bars turn horizontal by themselves when the chart is narrower than container-narrow (384px). */
   horizontal?: boolean;
   /** Pixel height. Default 280. Width always fills the parent. */
   height?: number;
@@ -72,21 +72,27 @@ function Legend({ items }: { items: string[] }) {
 }
 
 /** A chart in the Advisense data palette, with a legend above it. */
-function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number] {
+/**
+ * Whether the element is narrower than the container-narrow token. Charts draw in SVG, so they can't use a CSS
+ * container query; they read the same token instead, so they change shape at the same width as everything else.
+ */
+function useNarrow<T extends HTMLElement>(): [React.RefObject<T>, boolean] {
   const ref = React.useRef<T>(null);
-  const [w, setW] = React.useState(0);
+  const [narrow, setNarrow] = React.useState(false);
   React.useEffect(() => {
-    if (!ref.current) return;
-    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
-    ro.observe(ref.current);
+    const el = ref.current;
+    if (!el) return;
+    const limit = parseFloat(getComputedStyle(el).getPropertyValue("--container-narrow"));
+    const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width > 0 && e.contentRect.width < limit));
+    ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return [ref, w];
+  return [ref, narrow];
 }
 
 export function Chart({ type, data, xKey, series, stacked, horizontal: horizontalProp, height = 280, format = (v) => v.toLocaleString("en-GB"), summary }: ChartProps) {
-  const [box, width] = useWidth<HTMLDivElement>();
-  const horizontal = horizontalProp ?? (width > 0 && width < 360);
+  const [box, narrow] = useNarrow<HTMLDivElement>();
+  const horizontal = horizontalProp ?? narrow;
   const tooltip = <RTooltip cursor={{ fill: "var(--surface-subtle)", stroke: "var(--hairline)" }} content={(p) => <ChartTooltip {...(p as any)} format={format} />} />;
   const grid = <CartesianGrid stroke="var(--hairline)" vertical={false} horizontal={!horizontal} />;
   const stackId = stacked ? "s" : undefined;

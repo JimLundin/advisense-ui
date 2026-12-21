@@ -1,5 +1,7 @@
 # Page, Grid and Stack
 
+**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+
 Layout parts that adapt by themselves, so apps never write a breakpoint or a margin.
 
 **Page** is the content column of a view: gutters that grow with the screen (16px on phones, 24px from medium, 48px from large), vertical rhythm between its children, and the page header (eyebrow, h1 title, description, actions). The column stops at `content-max` (1280px) and centres on wide screens; `width="narrow"` (720px) is for forms and reading. On short screens (phones held sideways) the rhythm tightens and the title shrinks.

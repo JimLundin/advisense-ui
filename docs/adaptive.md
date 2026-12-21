@@ -22,7 +22,9 @@ The values live in `tokens/tokens.json` (`breakpoint` and `condition`) and are t
 
 In the library's own code these are Tailwind variants: `adv:medium:`, `adv:max-expanded:`, `adv:short:`, `adv:dual:` and so on. The default Tailwind breakpoints (`sm`, `md`, `lg`…) are removed so nobody can reach for a different set.
 
-**Viewport or container?** The frame (AppShell, SplitView, Page gutters, Dialog) follows the window, because it *is* the window. Components that can sit anywhere (Table, DataTable, Pagination, NavBar, Chart, Grid) follow their own width with container queries or auto-fit, so they also adapt inside a narrow pane on a big screen.
+Content components use a second, smaller scale of **container sizes** (`container` tokens): `narrow` 384px, `regular` 576px and `wide` 768px. Tailwind's default container sizes are removed too.
+
+**Viewport or container?** See [How components compose](composition.md) for the full model. In short: the frame (AppShell, SplitView, Page gutters, Dialog) follows the window, because it *is* the window. Components that can sit anywhere (Table, DataTable, Pagination, Tile, Chart, Grid, NavBar) follow their own width with container queries or auto-fit, so they also adapt inside a narrow pane on a big screen.
 
 ## What each form factor gets
 
