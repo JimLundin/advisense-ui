@@ -1,0 +1,9 @@
+<!-- @dsCard group="Navigation" height=360 -->
+<div id="root"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const rows=[['R-104','Sanctions screening gaps','high'],['R-097','Third-party cloud concentration','high'],['R-088','Privileged access reviews','medium']];
+function Demo(){const [id,setId]=React.useState('R-097');const r=rows.find(x=>x[0]===id);
+return h(A.SplitView,{listLabel:'Risks',onBack:()=>setId(null),list:h(A.List,{label:'Risks'},rows.map(x=>h(A.ListItem,{key:x[0],title:x[1],meta:x[0],trailing:h(A.Status,{level:x[2]}),selected:x[0]===id,onClick:()=>setId(x[0])}))),detail:r&&h(A.Page,{eyebrow:r[0],title:r[1]},'One pane on phones, two from 840px, one per screen on dual screens.'),placeholder:h(A.Empty,{title:'Select a risk'})});}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>

@@ -54,6 +54,16 @@
   --control-md: 40px;
   --control-lg: 48px;
   --nav-height: 72px;
+  --app-bar-height: 56px;
+  --bottom-bar-height: 64px;
+  --rail-width: 80px;
+  --sidenav-width: 240px;
+  --pane-width: 360px;
+  --fab-size: 56px;
+  --content-max: 1280px;
+  --tile-sm: 160px;
+  --tile-md: 280px;
+  --tile-lg: 360px;
   --radius-none: 0;
   --radius-pill: 999px;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;

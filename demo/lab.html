@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advisense UI · device lab</title>
+<!-- Development tool, not part of the package: shows each demo at the sizes Advisense supports. -->
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #e9e8e6; color: #000; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 24px; background: #fff; border-bottom: 1px solid #d6d6d4; }
+  header h1 { font-size: 15px; margin: 0 12px 0 0; }
+  .seg { display: inline-flex; border: 1px solid #b6b4ad; border-radius: 999px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+  .seg button { font: 600 12px "Source Code Pro", ui-monospace, monospace; border: 0; background: none; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #000; color: #fff; }
+  label { font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
+  main { display: flex; flex-wrap: wrap; gap: 32px 24px; padding: 24px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { font: 600 12px "Source Code Pro", ui-monospace, monospace; margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  figcaption span { font-weight: 400; color: #555; }
+  figcaption a { color: inherit; }
+  .device { position: relative; overflow: hidden; background: #fff; border: 8px solid #111; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+  .device.screen { border-radius: 6px; border-width: 6px; }
+  .device iframe { border: 0; transform-origin: 0 0; display: block; background: #fff; }
+  .hinge { position: absolute; top: 0; bottom: 0; background: #111; pointer-events: none; }
+  .class { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #def39c; color: #000; }
+</style></head>
+<body>
+<header>
+  <h1>Advisense UI · device lab</h1>
+  <div class="seg" id="demos" role="group" aria-label="Demo"></div>
+  <div class="seg" id="routes" role="group" aria-label="View"></div>
+  <label>Scale <input id="scale" type="range" min="0.3" max="1" step="0.05" value="0.5"></label>
+  <label><input id="dark" type="checkbox"> Dark theme</label>
+</header>
+<main id="frames"></main>
+<script>
+const DEMOS = /*DEMOS*/[];
+// CSS pixel sizes of common devices in each form factor. "hinge" draws the physical gap of dual-screen devices.
+const DEVICES = [
+  { name: "Phone", note: "iPhone 15", w: 393, h: 852 },
+  { name: "Foldable, folded", note: "Galaxy Z Fold cover", w: 344, h: 882 },
+  { name: "Phone, sideways", note: "iPhone 15 landscape", w: 852, h: 393 },
+  { name: "Foldable, open", note: "Galaxy Z Fold inner", w: 690, h: 829 },
+  { name: "Dual screen", note: "Surface Duo spanned", w: 1114, h: 705, hinge: 28 },
+  { name: "Tablet, portrait", note: "iPad Air", w: 820, h: 1180 },
+  { name: "Tablet, landscape", note: "iPad Air", w: 1180, h: 820 },
+  { name: "Laptop", note: "13–14 inch", w: 1440, h: 900, screen: true },
+  { name: "Desktop", note: "27 inch, 1080p scaled", w: 1920, h: 1080, screen: true },
+];
+const sizeClass = (w, h, dual) => (dual ? "dual · " : "") + (h <= 480 ? "short · " : "") + (w < 600 ? "compact" : w < 840 ? "medium" : w < 1200 ? "expanded" : w < 1600 ? "large" : "xlarge");
+const state = { demo: DEMOS[0].name, route: DEMOS[0].routes[0][1], scale: 0.5, dark: false };
+const $ = (id) => document.getElementById(id);
+function seg(el, items, current, onPick) {
+  el.replaceChildren(...items.map(([label, value]) => {
+    const b = document.createElement("button");
+    b.textContent = label; b.setAttribute("aria-pressed", String(value === current));
+    b.addEventListener("click", () => onPick(value));
+    return b;
+  }));
+}
+function render() {
+  const demo = DEMOS.find((d) => d.name === state.demo);
+  seg($("demos"), DEMOS.map((d) => [d.title, d.name]), state.demo, (v) => { state.demo = v; state.route = DEMOS.find((d) => d.name === v).routes[0][1]; render(); });
+  seg($("routes"), demo.routes, state.route, (v) => { state.route = v; render(); });
+  $("routes").hidden = demo.routes.length < 2;
+  const src = `${demo.name}.html${state.route}`;
+  $("frames").replaceChildren(...DEVICES.map((d) => {
+    const s = state.scale;
+    const fig = document.createElement("figure");
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = `${d.name} <span>${d.note} · ${d.w}×${d.h}</span> <span class="class">${sizeClass(d.w, d.h, d.hinge)}</span> <a href="${src}" target="_blank" rel="noopener">open</a>`;
+    const dev = document.createElement("div");
+    dev.className = "device" + (d.screen ? " screen" : "");
+    dev.style.width = `${Math.round(d.w * s)}px`; dev.style.height = `${Math.round(d.h * s)}px`;
+    const f = document.createElement("iframe");
+    f.title = `${demo.title} at ${d.name}`; f.width = d.w; f.height = d.h; f.style.transform = `scale(${s})`;
+    f.src = src;
+    if (state.dark) f.addEventListener("load", () => f.contentDocument.documentElement.setAttribute("data-theme", "dark"));
+    dev.append(f);
+    if (d.hinge) {
+      const hg = document.createElement("div"); hg.className = "hinge";
+      hg.style.left = `${Math.round(((d.w - d.hinge) / 2) * s)}px`; hg.style.width = `${Math.max(2, Math.round(d.hinge * s))}px`;
+      hg.title = "Hinge. Real dual-screen devices report it to CSS (viewport segments); the lab can only draw it.";
+      dev.append(hg);
+    }
+    fig.append(cap, dev);
+    return fig;
+  }));
+}
+$("scale").addEventListener("input", (e) => { state.scale = Number(e.target.value); render(); });
+$("dark").addEventListener("change", (e) => { state.dark = e.target.checked; render(); });
+render();
+</script>
+</body></html>

@@ -12,6 +12,8 @@ Each guide says what the component is for, its variants and its rules. Live prev
 
 **Overlays:** [Tooltip](Tooltip.md), [Dialog](Dialog.md), [Sheet](Sheet.md), [Popover](Popover.md), [DropdownMenu](DropdownMenu.md), [Command](Command.md)
 
+**App frame:** [AppShell](AppShell.md), [Page, Grid and Stack](Page.md), [SplitView](SplitView.md), [List](List.md), [ActionBar](ActionBar.md). How they adapt: [Screens and form factors](../adaptive.md).
+
 **Navigation:** [Tabs](Tabs.md), [NavBar](NavBar.md), [SideNav](SideNav.md), [Breadcrumb](Breadcrumb.md), [Pagination](Pagination.md), [Footer](Footer.md), [NavigationMenu](NavigationMenu.md)
 
 **Layout:** [Accordion](Accordion.md), [Empty](Empty.md)

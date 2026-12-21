@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "emitDeclarationOnly": false,
+    "declaration": false,
+    "paths": { "@advisense/ui": ["../src/index.ts"] }
+  },
+  "include": ["."]
+}

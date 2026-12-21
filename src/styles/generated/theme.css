@@ -40,7 +40,19 @@
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-sans: Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+  --breakpoint-*: initial;
+  --breakpoint-medium: 600px;
+  --breakpoint-expanded: 840px;
+  --breakpoint-large: 1200px;
+  --breakpoint-xlarge: 1600px;
 }
+
+/* Phones held sideways and other very short windows. The bottom bar would eat the height, so navigation moves to a rail and the top bar folds into it. */
+@custom-variant short (@media (max-height: 480px));
+/* The opposite of short. */
+@custom-variant tall (@media (min-height: 481px));
+/* Dual-screen and folding devices spanned across a hinge (Surface Duo, some foldables). SplitView puts list and detail on either side of the hinge. */
+@custom-variant dual (@media (horizontal-viewport-segments: 2));
 
 /* Headlines: Covers, exhibition walls, hero areas. Sentence case. Screen size, derived from the guide's ratios. */
 @utility type-display {

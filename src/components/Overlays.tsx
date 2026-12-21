@@ -29,7 +29,7 @@ export function DialogBody({ children }: { children: React.ReactNode }) {
 }
 /** Action row: buttons right-aligned, primary last. */
 export function DialogFooter({ children }: { children: React.ReactNode }) {
-  return <div className="adv:flex adv:flex-col-reverse adv:gap-2 adv:px-6 adv:pb-6 adv:*:w-full adv:sm:flex-row adv:sm:flex-wrap adv:sm:justify-end adv:sm:*:w-auto">{children}</div>;
+  return <div className="adv:flex adv:flex-col-reverse adv:gap-2 adv:px-6 adv:pb-6 adv:*:w-full adv:medium:flex-row adv:medium:flex-wrap adv:medium:justify-end adv:medium:*:w-auto">{children}</div>;
 }
 
 const titleClass = "adv:m-0 adv:type-headline-xs adv:text-ink";
@@ -50,11 +50,11 @@ export interface DialogContentProps extends Locked<BaseDialog.Popup.Props> {
   /** Hides the corner close button (for dialogs that must be answered). */
   hideClose?: boolean;
 }
-const dialogWidth = { sm: "adv:sm:max-w-100", md: "adv:sm:max-w-130", lg: "adv:sm:max-w-180" } as const;
+const dialogWidth = { sm: "adv:medium:max-w-100", md: "adv:medium:max-w-130", lg: "adv:medium:max-w-180" } as const;
 /** Phones: a bottom sheet across the full width. From sm up: centred over the scrim. One component, two shapes. */
-const centered = "adv:fixed adv:inset-0 adv:z-50 adv:grid adv:items-end adv:sm:place-items-center adv:sm:p-6";
-const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-hairline adv:max-sm:border-x-0 adv:max-sm:border-b-0 adv:max-sm:max-h-[90dvh] adv:max-sm:pb-[env(safe-area-inset-bottom)] adv:sm:max-h-[calc(100dvh-3rem)]", overlaySurface,
-  popMotion, "adv:max-sm:data-starting-style:translate-y-full adv:max-sm:data-ending-style:translate-y-full adv:sm:data-starting-style:translate-y-2 adv:sm:data-ending-style:translate-y-2");
+const centered = "adv:fixed adv:inset-0 adv:z-50 adv:grid adv:items-end adv:medium:place-items-center adv:medium:p-6";
+const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-hairline adv:max-medium:border-x-0 adv:max-medium:border-b-0 adv:max-medium:max-h-[90dvh] adv:max-medium:pb-[env(safe-area-inset-bottom)] adv:medium:max-h-[calc(100dvh-3rem)]", overlaySurface,
+  popMotion, "adv:max-medium:data-starting-style:translate-y-full adv:max-medium:data-ending-style:translate-y-full adv:medium:data-starting-style:translate-y-2 adv:medium:data-ending-style:translate-y-2");
 
 /** The modal surface: square, flat, over a scrim; focus is trapped and returned. */
 export function DialogContent({ size = "md", hideClose, children, ...rest }: DialogContentProps) {
@@ -92,7 +92,7 @@ export function AlertDialogContent({ children, ...rest }: Locked<BaseAlertDialog
     <BaseAlertDialog.Portal>
       <BaseAlertDialog.Backdrop className={backdrop} />
       <BaseAlertDialog.Viewport className={centered}>
-        <BaseAlertDialog.Popup className={cx(dialogShape, "adv:sm:max-w-110")} {...rest}>
+        <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...rest}>
           {children}
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Viewport>

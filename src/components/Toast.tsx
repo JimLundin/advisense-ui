@@ -38,7 +38,7 @@ export function Toaster({ limit = 3, timeout = 5000 }: { limit?: number; timeout
   return (
     <BaseToast.Provider toastManager={toast} limit={limit} timeout={timeout}>
       <BaseToast.Portal>
-        <BaseToast.Viewport className="adv:fixed adv:right-4 adv:bottom-4 adv:z-60 adv:w-[calc(100vw-2rem)] adv:sm:right-8 adv:sm:bottom-8 adv:sm:w-95">
+        <BaseToast.Viewport className="adv:fixed adv:right-4 adv:bottom-[calc(var(--shell-bottom)+var(--space-2))] adv:z-60 adv:w-[calc(100vw-2rem)] adv:medium:right-8 adv:medium:bottom-8 adv:medium:w-95">
           <ToastList />
         </BaseToast.Viewport>
       </BaseToast.Portal>

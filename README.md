@@ -26,7 +26,7 @@ export function Contact() {
 - Dark theme: `data-theme="dark"` (or class `dark`) on any element. Accent grounds stay light by themselves.
 - Fonts and Material Symbols load from Google Fonts via the stylesheet.
 - Behaviour (focus, keyboard, ARIA, positioning, swipe) comes from [Base UI](https://base-ui.com), the primitive layer shadcn/ui uses by default. APIs follow shadcn's compound shapes (`Dialog`, `DialogTrigger`, `DialogContent`…).
-- Responsive by default: one component per pattern. Dialog becomes a bottom sheet on phones, NavBar and SideNav fold into sheets, tables stack into cards (container queries), and touch screens get 48px targets and 16px input text. Use `AppShell` for the page frame.
+- Every screen from one set of components: phones, foldables, sideways phones, dual screens, tablets, laptops and desktops. `AppShell` puts navigation in a bottom bar, a rail or a side column; `SplitView` shows list and detail one at a time, side by side, or one per screen; Dialog becomes a bottom sheet on phones; tables stack into cards. Apps write no breakpoints. See [Screens and form factors](docs/adaptive.md); `npm run demo` builds demo apps and a device lab.
 - Give the app root `isolation: isolate` so portalled popups sit above app content.
 
 ## Components
@@ -36,7 +36,8 @@ Actions: `Button`, `Link`, `Toggle`, `ToggleGroup`
 Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Stat`, `Kbd`
 Forms: `Form`, `Field`, `Input`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`
 Overlays: `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `DropdownMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog`, `Toaster` / `toast`
-Navigation: `AppShell`, `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`
+App frame: `AppShell`, `Page`, `Grid`, `Stack`, `SplitView`, `List`, `ListItem`, `ActionBar`
+Navigation: `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`
 Layout: `InfoPanel`, `Hero`, `Accordion`, `Collapsible`, `ScrollArea`, `Separator`, `Empty`
 Feedback: `Alert`, `Progress`, `Meter`, `Spinner`, `Skeleton`
 Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts)
@@ -67,6 +68,7 @@ Rules for contributors:
 ```bash
 npm install
 npm run build   # tokens → CSS vars + Tailwind theme → dist/advisense-ui.css, dist/index.js, dist/types
+npm run demo    # demo apps + device lab → dist/demo/index.html
 ```
 
 The build also writes `dist/advisense-ui.iife.js` (`window.Advisense`), which the design system uses for its live previews.

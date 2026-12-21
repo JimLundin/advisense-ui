@@ -27,6 +27,15 @@ Why the library is built the way it is. Record new decisions here, newest last, 
 - On touch screens, controls grow to 48px and text inputs use 16px text, so iOS does not zoom in.
 - Accessibility comes from the Base UI primitives (focus, keyboard, ARIA), plus contrast rules in the tokens. Status never relies on colour alone.
 
+## Screens and form factors (2026-12-21)
+- Jim asked for support beyond phone and desktop: foldables (folded and open), dual-screen devices, phones held sideways, tablets, laptops and desktops. Not a bespoke layout per device, but sensible transitions with the conventions of each format, such as bottom navigation on phones.
+- We adopted Material 3's window size classes (compact under 600, medium 600, expanded 840, large 1200, xlarge 1600) as tokens, plus three conditions: `short` (height ≤ 480px, sideways phones), `tall`, and `dual` (two viewport segments). They replace Tailwind's default breakpoints, which are removed. Existing components moved from `sm`/`md` to `medium`/`expanded`.
+- Navigation follows the M3 pattern: bottom bar on compact, rail on medium and short screens, side column from expanded. The primary action floats above the bottom bar on phones (thumb reach) and moves to the top of the rail or column elsewhere.
+- Sideways phones are treated as short, not by width: they are wide enough for two panes but too short for top and bottom bars.
+- On dual screens, SplitView follows the hinge using the CSS viewport-segment environment variables, and the shell uses the rail to leave the left screen room for the list.
+- Layout parts (Page, Grid, Stack, SplitView, ActionBar) are in the library so apps don't write breakpoints or margins. Grid uses auto-fit tiles instead of breakpoints.
+- `AppShell` now takes `navigation` sections instead of a `sideNav` element (breaking change in 0.3.0). SideNav stays as a standalone component.
+
 ## Brand interpretations (not stated in the brand guide)
 - **Shapes:** buttons, tags, toggles, segmented controls and pagination are pills with Source Code Pro labels, following the website example (guide p. 25). Panels, cards, inputs, tables and dialogs are square.
 - **Status colours:** `status-red`, `status-yellow`, `status-green` and `status-blue` were sampled from the PDF, which prints no codes. They are **provisional** until brand confirms the values.
