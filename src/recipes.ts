@@ -35,21 +35,24 @@ export const disabled =
 /** Control heights (size tokens), shared by buttons, inputs and selects so they line up. */
 export type ControlSize = "sm" | "md" | "lg";
 export const controlHeight: Record<ControlSize, string> = {
-  sm: "adv:h-(--control-sm)",
-  md: "adv:h-(--control-md)",
+  sm: "adv:h-(--control-sm) adv:pointer-coarse:h-(--control-lg)",
+  md: "adv:h-(--control-md) adv:pointer-coarse:h-(--control-lg)",
   lg: "adv:h-(--control-lg)",
 };
 export const controlSquare: Record<ControlSize, string> = {
-  sm: "adv:size-(--control-sm)",
-  md: "adv:size-(--control-md)",
+  sm: "adv:size-(--control-sm) adv:pointer-coarse:size-(--control-lg)",
+  md: "adv:size-(--control-md) adv:pointer-coarse:size-(--control-lg)",
   lg: "adv:size-(--control-lg)",
 };
 
-/** The box of every text-entry control: square, control-border, ink text. */
+/** The box of every text-entry control: square, control-border, ink text. Width is set by each control. */
 export const controlBox = cx(
-  "adv:w-full adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:px-3.5 adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted",
+  "adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:px-3.5 adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted",
+  /* 16px text on touch screens, so iOS Safari does not zoom into the field. */
+  "adv:pointer-coarse:text-[16px]",
   "adv:outline-none adv:hover:border-ink adv:focus-visible:border-ink adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring",
   "adv:aria-[invalid=true]:border-status-red adv:aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--status-red)]",
+  "adv:data-invalid:border-status-red adv:data-invalid:shadow-[inset_0_0_0_1px_var(--status-red)]",
   disabled,
 );
 
@@ -81,3 +84,71 @@ export const ground: Record<Ground, string> = {
   white: "light adv:bg-white adv:text-on-accent adv:[--muted:var(--on-accent)]",
   subtle: "adv:bg-surface-subtle adv:text-ink",
 };
+
+/* ---------- Floating and overlay surfaces (Base UI parts) ---------- */
+
+/** Enter/exit transition driven by Base UI's data-starting-style / data-ending-style. */
+export const popMotion =
+  "adv:transition-[opacity,scale,translate] adv:duration-150 adv:ease-out adv:data-starting-style:opacity-0 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none";
+
+/** Every floating surface: menus, popovers, select and combobox lists, hover cards. Square, hairline, overlay shadow. */
+export const popup = cx(
+  "adv:z-50 adv:min-w-(--anchor-width) adv:border adv:border-hairline adv:bg-surface adv:text-ink adv:shadow-(--shadow-overlay) adv:outline-none",
+  "adv:origin-(--transform-origin) adv:data-starting-style:scale-97 adv:data-ending-style:scale-97",
+  popMotion,
+);
+
+/** Positioner wrapper: keeps the popup above page content. */
+export const positioner = "adv:z-50 adv:outline-none";
+
+/** Dialog-level surfaces: dialogs, alert dialogs, sheets, the command palette. */
+export const overlaySurface = "adv:bg-surface adv:text-ink adv:shadow-(--shadow-overlay) adv:outline-none";
+
+/** Scrim behind modal surfaces. */
+export const backdrop = cx("adv:fixed adv:inset-0 adv:z-50 adv:bg-scrim", popMotion);
+
+/** A row in any list of choices: menu items, select options, combobox and command items, navigation links. */
+export const listItem = cx(
+  "adv:relative adv:flex adv:min-h-(--control-sm) adv:pointer-coarse:min-h-(--control-lg) adv:cursor-default adv:select-none adv:items-center adv:gap-2 adv:px-3 adv:py-1.5 adv:type-body-sm adv:text-ink adv:outline-none",
+  "adv:data-highlighted:bg-surface-subtle adv:data-disabled:pointer-events-none adv:data-disabled:text-ink-muted",
+);
+
+/** Group label inside lists. */
+export const listLabel = cx(text.eyebrow, "adv:px-3 adv:pt-2.5 adv:pb-1");
+
+/** Hairline separator inside lists and toolbars. */
+export const listSeparator = "adv:my-1 adv:h-px adv:bg-hairline";
+
+/** Padding of every list popup. */
+export const listPadding = "adv:py-1";
+
+/** Trailing keyboard shortcut / meta text in a list row. */
+export const shortcut = "adv:ml-auto adv:pl-4 adv:type-label adv:text-ink-muted";
+
+/* ---------- Segmented control (ToggleGroup, Tabs "segmented") ---------- */
+export const segmentedTrack = "adv:inline-flex adv:w-fit adv:gap-0.5 adv:rounded-pill adv:border adv:border-control-border adv:p-0.75";
+export const segmentedItem = cx(pill, text.action, focusRing, motion, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
+/** Pressed / selected segment. Base UI marks it with data-pressed (toggles) or data-active (tabs). */
+export const segmentedOn = "adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-active:bg-ink adv:data-active:text-surface";
+
+/** The 18px box shared by checkbox and radio. Checked = ink. */
+export const choiceBox = cx(
+  "adv:m-0 adv:mt-0.5 adv:grid adv:size-4.5 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border adv:border-control-border adv:bg-surface adv:text-surface",
+  "adv:hover:border-ink adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
+  focusRing,
+);
+/** Label beside a checkbox, radio or switch. */
+export const choiceLabel = "adv:inline-flex adv:cursor-pointer adv:items-start adv:gap-2.5 adv:type-body-ui adv:text-ink adv:has-data-disabled:cursor-not-allowed adv:has-data-disabled:text-ink-muted";
+
+/* ---------- Lists of options (Select, Combobox) ---------- */
+
+/** Scrolling popup that holds a list of options. */
+export const listPopup = cx(popup, listPadding, "adv:max-h-[min(22.5rem,var(--available-height))] adv:overflow-y-auto adv:overscroll-contain");
+/** An option row with room for the check mark on the right. */
+export const optionItem = cx(listItem, "adv:pr-8");
+/** Check mark of the selected option. */
+export const optionIndicator = "adv:absolute adv:right-3 adv:flex";
+/** Closed trigger of a picker (Select, DatePicker): a control box with value and a trailing icon. */
+export const pickerTrigger = cx(controlBox, "adv:w-full adv:flex adv:cursor-pointer adv:items-center adv:justify-between adv:gap-2 adv:text-left adv:data-placeholder:text-ink-muted");
+/** Square icon-only button inside a control or a calendar header. */
+export const iconButton = cx(focusRing, motion, hoverQuiet, "adv:grid adv:flex-none adv:cursor-pointer adv:place-items-center adv:text-ink adv:disabled:cursor-not-allowed adv:disabled:opacity-40");

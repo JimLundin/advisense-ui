@@ -1,0 +1,139 @@
+import * as React from "react";
+import {
+  ResponsiveContainer, BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, type TooltipContentProps,
+} from "recharts";
+import { cx, text } from "../recipes";
+
+/**
+ * Charts on Recharts, with every visual decision fixed here: the data palette (tokens: data-*), mono axis labels,
+ * hairline grid, square tooltip. Apps choose the chart type, data and series; never colours or fonts.
+ */
+
+/** Series colours in order. Alternates blue and green families so neighbours stay distinct. */
+const palette = ["--data-blue", "--data-green", "--data-periwinkle", "--data-lime", "--data-sky", "--data-sage", "--data-aqua", "--data-pale-lime"];
+const colour = (i: number) => `var(${palette[i % palette.length]})`;
+
+export interface ChartSeries {
+  /** Field of each data row. */
+  key: string;
+  /** Legend and tooltip label. */
+  label: string;
+}
+
+export interface ChartProps {
+  type: "bar" | "line" | "area" | "donut";
+  /** Rows: one per category (x value), with a field per series. */
+  data: Array<Record<string, string | number>>;
+  /** Category field (x axis; slice name for donut). */
+  xKey: string;
+  /** Up to 8. Donut uses the first series only. */
+  series: ChartSeries[];
+  /** Bar and area: stack the series. */
+  stacked?: boolean;
+  /** Bar: horizontal bars. Left unset, bars turn horizontal by themselves when the chart is under 360px wide. */
+  horizontal?: boolean;
+  /** Pixel height. Default 280. Width always fills the parent. */
+  height?: number;
+  /** Formats values on the axis and in the tooltip, e.g. (v) => `${v}%`. */
+  format?: (v: number) => string;
+  /** Accessible summary of what the chart shows. Required: the chart image itself is hidden from screen readers. */
+  summary: string;
+}
+
+const axis = { stroke: "var(--hairline)", tick: { fill: "var(--ink-muted)", fontFamily: "var(--font-mono)", fontSize: 12 }, tickLine: false };
+
+function ChartTooltip({ active, payload, label, format }: Partial<TooltipContentProps<number, string>> & { format: (v: number) => string }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="adv:min-w-36 adv:border adv:border-hairline adv:bg-surface adv:px-3 adv:py-2 adv:text-ink adv:shadow-(--shadow-overlay)">
+      {label != null && <p className={cx(text.eyebrow, "adv:mb-1.5")}>{String(label)}</p>}
+      {payload.map((p) => (
+        <p key={String(p.dataKey)} className="adv:m-0 adv:flex adv:items-center adv:gap-2 adv:type-body-sm">
+          <span aria-hidden className="adv:block adv:size-2.5 adv:flex-none" style={{ background: (p.payload?.fill as string) ?? p.color }} />
+          <span className="adv:flex-1">{p.name}</span>
+          <span className="adv:type-label adv:tabular-nums">{format(Number(p.value))}</span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function Legend({ items }: { items: string[] }) {
+  return (
+    <ul className="adv:m-0 adv:flex adv:list-none adv:flex-wrap adv:gap-x-4 adv:gap-y-1 adv:p-0" aria-hidden>
+      {items.map((l, i) => (
+        <li key={l} className={cx(text.meta, "adv:flex adv:items-center adv:gap-1.5")}>
+          <span className="adv:block adv:size-2.5" style={{ background: colour(i) }} />{l}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A chart in the Advisense data palette, with a legend above it. */
+function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number] {
+  const ref = React.useRef<T>(null);
+  const [w, setW] = React.useState(0);
+  React.useEffect(() => {
+    if (!ref.current) return;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
+
+export function Chart({ type, data, xKey, series, stacked, horizontal: horizontalProp, height = 280, format = (v) => v.toLocaleString("en-GB"), summary }: ChartProps) {
+  const [box, width] = useWidth<HTMLDivElement>();
+  const horizontal = horizontalProp ?? (width > 0 && width < 360);
+  const tooltip = <RTooltip cursor={{ fill: "var(--surface-subtle)", stroke: "var(--hairline)" }} content={(p) => <ChartTooltip {...(p as any)} format={format} />} />;
+  const grid = <CartesianGrid stroke="var(--hairline)" vertical={false} horizontal={!horizontal} />;
+  const stackId = stacked ? "s" : undefined;
+  const legend = type === "donut" ? data.map((d) => String(d[xKey])) : series.map((s) => s.label);
+
+  let chart: React.ReactElement;
+  if (type === "donut") {
+    chart = (
+      <PieChart>
+        {tooltip}
+        <Pie data={data} dataKey={series[0].key} nameKey={xKey} innerRadius="58%" outerRadius="90%" stroke="var(--surface)" strokeWidth={2} isAnimationActive={false}>
+          {data.map((_, i) => <Cell key={i} fill={colour(i)} />)}
+        </Pie>
+      </PieChart>
+    );
+  } else if (type === "bar") {
+    chart = (
+      <BarChart data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        {grid}
+        {horizontal
+          ? <><XAxis type="number" {...axis} tickFormatter={format} /><YAxis type="category" dataKey={xKey} {...axis} width={120} /></>
+          : <><XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={format} width={48} axisLine={false} /></>}
+        {tooltip}
+        {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={colour(i)} stackId={stackId} maxBarSize={48} isAnimationActive={false} />)}
+      </BarChart>
+    );
+  } else {
+    const Chart = type === "line" ? LineChart : AreaChart;
+    chart = (
+      <Chart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        {grid}
+        <XAxis dataKey={xKey} {...axis} />
+        <YAxis {...axis} tickFormatter={format} width={48} axisLine={false} />
+        {tooltip}
+        {series.map((s, i) => type === "line"
+          ? <Line key={s.key} dataKey={s.key} name={s.label} stroke={colour(i)} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--surface)" }} isAnimationActive={false} />
+          : <Area key={s.key} dataKey={s.key} name={s.label} stroke={colour(i)} fill={colour(i)} fillOpacity={0.35} strokeWidth={2} stackId={stackId} isAnimationActive={false} />)}
+      </Chart>
+    );
+  }
+
+  return (
+    <figure className="adv:m-0 adv:flex adv:w-full adv:flex-col adv:gap-3">
+      <Legend items={legend} />
+      <div ref={box} role="img" aria-label={summary} style={{ height }} className="adv:w-full">
+        <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
+      </div>
+    </figure>
+  );
+}
