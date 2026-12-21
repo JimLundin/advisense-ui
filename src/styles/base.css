@@ -1,20 +1,29 @@
 /* Hand-written base. Kept tiny: everything else is generated or a utility. */
 
-/* Neutralise app-level element styles on library elements only. Same specificity as utilities and
-   placed before them, so any utility wins; app element selectors (button, h2…) lose to it. */
-[class*="adv:"], [class*="adv:"]::before, [class*="adv:"]::after {
+/* Neutralise app-level styles on library elements only. The selector is given the weight of two ids (the
+   :not(#adv) pairs match everything and only add weight), so an app selector such as `button`, `.app button` or
+   `#save` loses to it. The declarations are deliberately not important: the utilities are, so they always win over
+   this, and so do the inline styles Base UI and the charts use to place elements. It covers the properties that
+   make up the look: type, colour, spacing, borders, shape and shadow. Size and position are left alone. */
+[class*="adv:"]:not(#adv):not(#adv),
+[class*="adv:"]:not(#adv):not(#adv)::before,
+[class*="adv:"]:not(#adv):not(#adv)::after {
   box-sizing: border-box;
   margin: 0;
+  padding: 0;
   font: inherit;
   color: inherit;
   background-color: transparent;
   border-width: 0;
   border-style: solid;
   border-color: currentColor;
+  border-radius: 0;
+  box-shadow: none;
   font-feature-settings: normal;
   text-transform: none;
   letter-spacing: 0;
   text-shadow: none;
+  text-indent: 0;
 }
 
 /* Material Symbols, the only icon family. */

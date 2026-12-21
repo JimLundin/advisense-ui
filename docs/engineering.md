@@ -7,11 +7,11 @@ The Advisense components are built as one versioned React package, `@advisense/u
 1. **One source for every value.** `tokens/tokens.json` is the only place a colour, typeface, type size, spacing step, radius, control height or shadow is defined. The package's CSS variables, its Tailwind theme and its `type-*` text styles are generated from that file by `scripts/generate-tokens.mjs`. Nobody edits the generated files.
 2. **One definition per pattern.** Anything used by more than one component is a recipe in `src/recipes.ts`: focus ring, pill shape, selected state, quiet hover, disabled look, control box, control heights, text roles and grounds. Components compose recipes and never restate them.
 3. **One variant map per component.** If a variant isn't in the component's map, it doesn't exist. The library has no one-off sizes, colours or near-duplicates. For example, buttons and inputs share the same three control heights.
-4. **A locked look.** Components accept no `className` or `style`. Apps choose `variant`, `size` and content. Layout around components (grids, spacing between them) belongs to the app.
-5. **Isolation.** Every class carries the `adv:` prefix, and the stylesheet is compiled and unlayered. An app's own Tailwind setup or CSS can't collide with the library's classes or outrank them.
+4. **A locked look.** Components accept no `className` or `style`. The types leave them out, and `own()` in `src/recipes.ts` drops them at runtime from every set of props a component forwards, so plain JavaScript, a cast or a spread of untyped props can't get one through either. Apps choose `variant`, `size` and content.
+5. **Isolation.** Every class carries the `adv:` prefix and every custom property the `--adv-` prefix (theme classes are `adv-light` and `adv-dark`), so nothing collides with an app's own names. The stylesheet is compiled and unlayered, every utility and token declaration is `!important`, and a base reset with the weight of two ids clears app styles from library elements. An app's CSS can't outrank the library by layer, by a more specific selector or by redefining a variable on the page root. See [Where the lock ends](#where-the-lock-ends).
 6. **Accessible primitives.** Interactive behaviour comes from [Base UI](https://base-ui.com) (`@base-ui/react`), the primitive layer shadcn/ui has used by default since July 2026: focus management, keyboard navigation, ARIA, positioning, swipe gestures. The library follows shadcn's component list and compound API shapes (`Dialog`, `DialogTrigger`, `DialogContent`…), but every part is styled here and none takes a class.
 7. **Three layers.** Frame and surfaces adapt to the window; content components adapt only to their own width; components compose only through each other's public API. See [How components compose](composition.md).
-8. **One component, every screen.** There are no mobile variants. Five window size classes and three screen conditions (`short`, `tall`, `dual`) come from `tokens.json` and are the only breakpoints; Tailwind's defaults are removed. AppShell turns its navigation into a bottom bar, a rail or a side column; SplitView shows one pane or two (or one per screen on dual-screen devices); Dialog becomes a bottom sheet on phones; Table, DataTable, Pagination and NavBar respond to their own width (container queries), so they also adapt inside narrow panels. On touch screens, controls grow to 48px and inputs use 16px text. See [Screens and form factors](adaptive.md).
+8. **One component, every screen.** There are no mobile variants. Five window size classes and three screen conditions (`short`, `tall`, `dual`) come from `tokens.json` and are the only breakpoints; Tailwind's defaults are removed. AppShell turns its navigation into a bottom bar, a rail or a side column; SplitView shows one pane or two (or one per screen on dual-screen devices); Dialog becomes a bottom sheet on phones; Table, DataTable, Pagination and NavBar respond to their own width (container queries), so they also adapt inside narrow panels. On touch screens, controls grow to 48px, small or text-only targets get an invisible 48px hit area (the `touchTarget` recipe), and inputs use 16px text. Calendar days are the one exception at 44px, so seven fit across a folded phone. See [Screens and form factors](adaptive.md).
 
 ## How it is built
 
@@ -50,8 +50,31 @@ import { AppShell, Page, ActionBar, Button, Field, Input, Toaster } from "@advis
 - **React 18+** is a peer dependency.
 - **Portals:** menus, dialogs and toasts render at the end of `<body>`. Give the app root `isolation: isolate` so they always sit above app content.
 
+## Where the lock ends
+
+The lock covers the look: type, colour, spacing, borders, shape and shadow. Three things are outside it, and `npm test` does not test them:
+
+- **Size and position.** An app selector that targets a library element directly (`.app button { height: 80px }`) can still set `width`, `height`, `display` or `position`. The reset leaves these alone because Base UI and the charts place elements with inline styles.
+- **Variables redefined inside the page.** The token declarations on the page root are important, but an app that sets `--adv-ink` on an element inside the page changes it for everything in that element. It has to use the package's own prefixed names to do it.
+- **`!important` in app CSS aimed at library elements** can beat the reset (never the utilities).
+
+None of these happens by accident. Closing them fully would need Shadow DOM, which would cost theming by inheritance and Base UI's portals.
+
+## Checks
+
+`npm test` runs everything below, and CI (`.github/workflows/ci.yml`) runs it on every pull request and on main.
+
+| Check | What it enforces |
+| --- | --- |
+| `npm run check` (`scripts/check.mjs`) | Window variants only in frame and surface files; every forwarded-props spread goes through `own()`; every custom property is `--adv-*` or one of Base UI's; no raw colours; prefixed theme classes; generated styles match `tokens.json` |
+| `npm run typecheck` | The library and the demos compile |
+| `npm run test:isolation` (`tests/isolation.mjs`) | In a real browser: a class or style passed at runtime never reaches the DOM; hostile app CSS (element, class, id, universal, layered, variable overrides) changes nothing; content components fit slots of 240 to 600px; NavBar with seven links folds into its menu instead of overflowing |
+| `npm run test:adaptive` (`tests/adaptive.mjs`) | Every demo view at 15 window sizes, including each size-class boundary: no sideways scroll, nothing outside the window, no console errors, no touch target under 44px |
+
+The browser checks need Chromium once: `npx playwright install chromium`. When you add a component, add it to the narrow-slot scene in `tests/isolation.mjs`; when you add a demo view, add it to `tests/adaptive.mjs`.
+
 ## Changing the design
 
 1. Change a value in `tokens/tokens.json`. Never edit the generated CSS.
 2. Change a component or recipe in `src/`, and its guideline in `docs/components/<Name>.md`. If it changes what a component looks like, update its preview in `docs/previews/<Name>.html` and check it with `npm run gallery`.
-3. Run `npm run build`, bump the version and publish. Apps get the change when they upgrade, without touching their own code.
+3. Run `npm test`, bump the version and publish. Apps get the change when they upgrade, without touching their own code.

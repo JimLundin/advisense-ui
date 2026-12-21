@@ -21,8 +21,8 @@ export function Contact() {
 }
 ```
 
-- No Tailwind is needed in the app. The stylesheet is precompiled and every class is prefixed `adv:`, so the app's own CSS or Tailwind can't collide with it.
-- Components take no `className` or `style`. Layout around them (grids, gaps) is the app's.
+- No Tailwind is needed in the app. The stylesheet is precompiled, every class is prefixed `adv:` and every CSS variable `--adv-`, so the app's own CSS or Tailwind can't collide with it or restyle it.
+- Components take no `className` or `style`, in the types and at runtime. Lay out with `Page`, `Grid` and `Stack`. What the lock covers and where it ends: [docs/engineering.md](docs/engineering.md#where-the-lock-ends).
 - Dark theme: `data-adv-theme="dark"` (or class `adv-dark`) on any element. Accent grounds stay light by themselves.
 - Fonts and Material Symbols load from Google Fonts via the stylesheet.
 - Behaviour (focus, keyboard, ARIA, positioning, swipe) comes from [Base UI](https://base-ui.com), the primitive layer shadcn/ui uses by default. APIs follow shadcn's compound shapes (`Dialog`, `DialogTrigger`, `DialogContent`…).
@@ -62,6 +62,7 @@ Rules for contributors:
 - Never type a colour, font, size or radius into a component. If a value is missing, add a token to the design system.
 - If two components need the same styling, it becomes a recipe.
 - No `className`/`style` props, and no one-off variants.
+- `npm test` must pass: static rules, typecheck, and the isolation and adaptivity checks in a browser. CI runs it on every pull request.
 
 ## Build
 
@@ -69,6 +70,7 @@ Rules for contributors:
 npm install
 npm run build   # tokens → CSS vars + Tailwind theme → dist/advisense-ui.css, dist/index.js, dist/types
 npm run demo    # demo apps + device lab → dist/demo/index.html
+npm test        # rules, typecheck, build, isolation and adaptivity checks (once: npx playwright install chromium)
 ```
 
 The build also writes `dist/advisense-ui.iife.js` (`window.Advisense`), which the design system uses for its live previews.

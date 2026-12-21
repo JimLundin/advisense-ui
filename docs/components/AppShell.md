@@ -34,7 +34,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
 - **Destinations.** The first section holds the main destinations (3 to 5, each with an icon). They make the bottom bar and the rail. The side column shows every section. When there are more destinations than fit, the bar and rail end with **More**, which opens every section in a drawer. `count` shows as a badge on the icon and as a number in the column.
 - **primaryAction** is the one main action of the current view. Leave it out on task pages that end in an ActionBar.
 - **header** replaces the built-in top bar, for example with a website `NavBar`. Without `navigation`, AppShell is just a sticky header over the content.
-- AppShell publishes the room its bars take as CSS variables (`--shell-top`, `--shell-left`, `--shell-bottom`). SplitView, ActionBar and Toaster read them so they never sit under a bar. Apps don't need them.
+- AppShell publishes the room its bars take as CSS variables (`--adv-shell-top`, `--adv-shell-left`, `--adv-shell-bottom`). SplitView, ActionBar and Toaster read them so they never sit under a bar. Apps don't need them.
 - Add `viewport-fit=cover` to the page's viewport meta: the bottom bar pads for the home indicator.
 
 ## Shared rules

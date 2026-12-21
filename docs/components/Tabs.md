@@ -4,7 +4,7 @@
 
 Switch between panels with Tabs, TabsList, TabsTrigger and TabsContent. Arrow keys move between tabs.
 
-- **underline** (default): sections of a page. On narrow screens the row scrolls sideways.
+- **underline** (default): sections of a page. When the tabs don't fit their slot the row scrolls sideways and fades at the end that has more tabs behind it. Tabs are 48px tall on touch screens.
 - **segmented**: views of the same data (table or chart). It shares its shape with ToggleGroup.
 
 ## Shared rules

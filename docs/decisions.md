@@ -42,6 +42,15 @@ Why the library is built the way it is. Record new decisions here, newest last, 
 - Cleanups made for it: AppShell no longer imports Button's private colour map (the floating action is a Button at the new `xl` size) or a private navigation part (it renders the public SideNav). SideNav lost its own phone drawer and is now a plain list. Calendar months wrap instead of reading the window. Chart reads the container token instead of a hard-coded 360px. Tag shape and the control frame are recipes shared by Tag, Combobox chips, Input and InputGroup.
 - Added in 0.4.0: InputGroup, ButtonGroup (joins via context), Button `loading`, multi-select Combobox (ComboboxChips), DateRangePicker, Tile.
 
+## Robustness review (2026-12-21, v0.5.0)
+- A review of v0.4.0 against Jim's requirements found the structure sound but the lock on the look enforced only by types, the tokens global and unprefixed, no automated checks, and some adaptivity defects. Jim asked for all of it to be fixed.
+- **Breaking in 0.5.0:** CSS variables are `--adv-*` (was `--ink`, `--surface`…); the theme switch is `data-adv-theme` / `adv-dark` / `adv-light` (was `data-theme` / `dark` / `light`). `tokens.json` keeps the design system's plain names; the generator adds the prefix.
+- The lock: `own()` drops `className`/`style` at runtime; utilities and token declarations are important; the base reset has the weight of two ids and also clears margin, padding, radius and shadow. The reset is deliberately not important, so Base UI's inline placement styles still apply. What stays outside the lock is listed in [engineering.md](engineering.md#where-the-lock-ends).
+- Touch: one `touchTarget` recipe gives small and text-only targets a 48px hit area. Line tabs are 48px tall on touch. Checkbox, radio and switch labels are padded to 48px on touch. Pagination and the one-time-code boxes now use the shared control heights (pagination 32px on desktop, was 36px; code boxes 48px, was 44px).
+- Fit: NavBar measures whether its links fit instead of switching at a fixed width. Tabs fade at the hidden end. Buttons in a ButtonGroup share the width and truncate.
+- `npm test` and CI enforce the rules from now on.
+- Still open from the review: the shell insets are set on the page root, which assumes one AppShell at the root and a header of NavBar height.
+
 ## Brand interpretations (not stated in the brand guide)
 - **Shapes:** buttons, tags, toggles, segmented controls and pagination are pills with Source Code Pro labels, following the website example (guide p. 25). Panels, cards, inputs, tables and dialogs are square.
 - **Status colours:** `status-red`, `status-yellow`, `status-green` and `status-blue` were sampled from the PDF, which prints no codes. They are **provisional** until brand confirms the values.

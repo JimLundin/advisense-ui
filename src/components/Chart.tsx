@@ -43,6 +43,9 @@ export interface ChartProps {
 
 const axis = { stroke: "var(--adv-hairline)", tick: { fill: "var(--adv-ink-muted)", fontFamily: "var(--adv-font-mono)", fontSize: 12 }, tickLine: false };
 
+/** Series colour key. The colour arrives as a variable, so the square's look stays in the stylesheet. */
+const swatch = "adv:block adv:size-2.5 adv:bg-(--adv-swatch)";
+
 function ChartTooltip({ active, payload, label, format }: Partial<TooltipContentProps<number, string>> & { format: (v: number) => string }) {
   if (!active || !payload?.length) return null;
   return (
@@ -50,7 +53,7 @@ function ChartTooltip({ active, payload, label, format }: Partial<TooltipContent
       {label != null && <p className={cx(text.eyebrow, "adv:mb-1.5")}>{String(label)}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="adv:m-0 adv:flex adv:items-center adv:gap-2 adv:type-body-sm">
-          <span aria-hidden className="adv:block adv:size-2.5 adv:flex-none" style={{ background: (p.payload?.fill as string) ?? p.color }} />
+          <span aria-hidden className={cx(swatch, "adv:flex-none")} style={{ "--adv-swatch": (p.payload?.fill as string) ?? p.color } as React.CSSProperties} />
           <span className="adv:flex-1">{p.name}</span>
           <span className="adv:type-label adv:tabular-nums">{format(Number(p.value))}</span>
         </p>
@@ -64,7 +67,7 @@ function Legend({ items }: { items: string[] }) {
     <ul className="adv:m-0 adv:flex adv:list-none adv:flex-wrap adv:gap-x-4 adv:gap-y-1 adv:p-0" aria-hidden>
       {items.map((l, i) => (
         <li key={l} className={cx(text.meta, "adv:flex adv:items-center adv:gap-1.5")}>
-          <span className="adv:block adv:size-2.5" style={{ background: colour(i) }} />{l}
+          <span className={swatch} style={{ "--adv-swatch": colour(i) } as React.CSSProperties} />{l}
         </li>
       ))}
     </ul>

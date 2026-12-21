@@ -1,0 +1,142 @@
+// Isolation and narrow-slot check, against the built package.
+//  1. A class or style passed to a component at runtime must not reach the DOM.
+//  2. App stylesheets (element, class, id and variable overrides) must not change a component's look. Two things are
+//     outside the lock on purpose and not tested (docs/engineering.md, "Where the lock ends"): size and position set by
+//     a selector that targets a library element, and --adv-* variables redefined on an element inside the page.
+//  3. Content components must fit the slot they are given, down to 240px.
+//  4. With many links, NavBar must fold into its menu button instead of overflowing.
+// Run: npm run test:isolation
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { launch, fileUrl, reporter, root } from "./lib.mjs";
+
+const report = reporter("isolation");
+const browser = await launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+page.on("pageerror", (e) => report.fail(`page error: ${String(e).slice(0, 200)}`));
+// The harness page is written next to the build so it can load the stylesheet and scripts from disk.
+mkdirSync(resolve(root, "dist/test"), { recursive: true });
+writeFileSync(resolve(root, "dist/test/harness.html"), `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../advisense-ui.css"><style id="app"></style></head>
+<body style="margin:0"><div id="root"></div>
+<script src="../../node_modules/react/umd/react.production.min.js"></script>
+<script src="../../node_modules/react-dom/umd/react-dom.production.min.js"></script>
+<script src="../advisense-ui.iife.js"></script></body></html>`);
+await page.goto(fileUrl("dist/test/harness.html"));
+
+/** Renders `code` (an expression using A = the library, h = createElement). */
+const render = (code) => page.evaluate(async (src) => {
+  const el = new Function("A", "h", "React", "return " + src)(window.Advisense, React.createElement, React);
+  const host = document.getElementById("root");
+  ReactDOM.unmountComponentAtNode(host);
+  ReactDOM.render(el, host);
+  await new Promise((r) => setTimeout(r, 200));
+}, code);
+const appCss = (css) => page.evaluate((c) => { document.getElementById("app").textContent = c; }, css);
+const PROPS = ["backgroundColor", "color", "borderRadius", "borderTopWidth", "fontFamily", "fontSize", "textTransform", "letterSpacing",
+  "paddingLeft", "paddingTop", "marginTop", "marginLeft", "height", "boxShadow"];
+const styles = (sel) => page.evaluate(([s, props]) => {
+  const c = getComputedStyle(document.querySelector(s));
+  return Object.fromEntries(props.map((p) => [p, c[p]]));
+}, [sel, PROPS]);
+const changed = (a, b) => PROPS.filter((p) => a[p] !== b[p]).map((p) => `${p} ${a[p]} → ${b[p]}`);
+
+/* ---- 1. Runtime class and style ---- */
+const subjects = {
+  Button: (extra) => `h(A.Button, {id:'s', ${extra}}, 'Save')`,
+  Card: (extra) => `h(A.Card, {id:'s', title:'Title', ${extra}})`,
+  Input: (extra) => `h(A.Input, {id:'s', ${extra}})`,
+  Heading: (extra) => `h(A.Heading, {id:'s', as:'h2', ${extra}}, 'Title')`,
+  Tag: (extra) => `h(A.Tag, {id:'s', ${extra}}, 'AML')`,
+  Page: (extra) => `h(A.Page, {id:'s', title:'Page', ${extra}})`,
+  Alert: (extra) => `h(A.Alert, {id:'s', title:'Note', ${extra}})`,
+};
+for (const [name, make] of Object.entries(subjects)) {
+  await render(make(""));
+  const before = await styles("#s");
+  await render(make("className:'mine', style:{background:'red', borderRadius:0, padding:40}"));
+  const leaked = await page.evaluate(() => {
+    const e = document.querySelector("#s");
+    return [e.classList.contains("mine") && "class", e.getAttribute("style") && "style"].filter(Boolean);
+  });
+  if (leaked.length) report.fail(`${name}: ${leaked.join(" and ")} passed at runtime reached the DOM`);
+  const diff = changed(before, await styles("#s"));
+  if (diff.length) report.fail(`${name}: runtime class/style changed the look: ${diff.join("; ")}`);
+}
+
+/* ---- 2. App stylesheets ---- */
+const hostile = {
+  "element selectors": "button,h2,input,a,span{background:red;color:red;border-radius:0;border-width:5px;text-transform:uppercase;letter-spacing:4px;padding:40px;margin:30px;font-family:serif;font-size:30px;box-shadow:0 0 9px red}",
+  "class + element": ".app button,.app h2,.app input,.app span{background:red;color:red;border-radius:0;padding:40px;margin:30px;font-family:serif;font-size:30px}",
+  "id selector": "#b,#hd,#in,#tg{background:red;color:red;border-radius:0;padding:40px;margin:30px;font-family:serif;font-size:30px}",
+  "universal reset": "*{margin:0;padding:0;border-radius:0;font-family:serif;box-sizing:content-box}",
+  // The design system's plain names anywhere, and the package's own names on the page root.
+  "token variables": ".app{--ink:red;--surface:red;--radius-pill:0px;--control-md:80px;--font-mono:serif} :root,html{--adv-ink:red;--adv-surface:red;--adv-radius-pill:0px;--adv-control-md:80px;--adv-font-mono:serif}",
+  "layered app css": "@layer app{button,h2,input{background:red;border-radius:0;padding:40px}}",
+};
+const scene = `h('div',{className:'app'}, h(A.Button,{id:'b'},'Save'), h(A.Heading,{id:'hd',as:'h2'},'Title'), h(A.Input,{id:'in'}), h(A.Tag,{id:'tg'},'AML'))`;
+await render(scene);
+const ids = ["#b", "#hd", "#in", "#tg"];
+const base = {};
+for (const id of ids) base[id] = await styles(id);
+for (const [name, css] of Object.entries(hostile)) {
+  await appCss(css);
+  for (const id of ids) {
+    const diff = changed(base[id], await styles(id));
+    if (diff.length) report.fail(`app CSS (${name}) changed ${id}: ${diff.join("; ")}`);
+  }
+}
+await appCss("");
+
+/* ---- 3. Content in narrow slots ---- */
+const slot = (w) => `h('div',{id:'slot',style:{width:${w}}},
+  h(A.Grid,null,h(A.Stat,{label:'Open risks',value:'1,284',delta:'+4 vs Q3'}),h(A.Tile,{icon:'shield',title:'Control tests',description:'12 due this week'})),
+  h(A.Pagination,{page:5,pageCount:20,onChange(){}}),
+  h(A.Tabs,{defaultValue:'a'},h(A.TabsList,null,h(A.TabsTrigger,{value:'a'},'Details'),h(A.TabsTrigger,{value:'b'},'Controls and tests'),h(A.TabsTrigger,{value:'c'},'History'),h(A.TabsTrigger,{value:'d'},'Attachments'))),
+  h(A.ButtonGroup,{label:'Quarter'},h(A.Button,{variant:'secondary'},'Previous quarter'),h(A.Button,{variant:'secondary'},'Next quarter')),
+  h(A.Alert,{title:'Assessment overdue',tone:'error'},'The annual assessment for this risk was due three weeks ago.'),
+  h(A.Field,{label:'Owner'},h(A.Input,null)),
+  h(A.Stack,{direction:'row'},h(A.Button,null,'Save changes'),h(A.Button,{variant:'secondary'},'Discard')),
+  h(A.Progress,{value:40,label:'Done'}),
+  h(A.Card,{title:'DORA one year in: what supervisors expect',excerpt:'A short excerpt of the article.',tags:['Resilience','Regulation']}))`;
+for (const w of [240, 320, 400, 600]) {
+  await render(slot(w));
+  const over = await page.evaluate((width) => {
+    const box = document.getElementById("slot");
+    const left = box.getBoundingClientRect().left;
+    const scrolls = (e) => { for (let a = e.parentElement; a && a !== box; a = a.parentElement) if (getComputedStyle(a).overflowX !== "visible") return true; return false; };
+    const out = [];
+    for (const child of box.children) {
+      let max = 0;
+      for (const e of [child, ...child.querySelectorAll("*")]) {
+        const r = e.getBoundingClientRect();
+        if (r.width && !scrolls(e)) max = Math.max(max, r.right - left);
+      }
+      if (max > width + 1) out.push(`${child.getAttribute("role") || child.tagName.toLowerCase()} "${child.textContent.trim().slice(0, 24)}" is ${Math.round(max)}px wide`);
+    }
+    return out;
+  }, w);
+  for (const o of over) report.fail(`in a ${w}px slot: ${o}`);
+}
+// A scrolling tab row must show that there is more.
+await render(slot(320));
+const fade = await page.evaluate(() => getComputedStyle(document.querySelector("[role=tablist]")).maskImage);
+if (!fade || fade === "none") report.fail("Tabs: a row that overflows shows no fade at the hidden end");
+
+/* ---- 4. NavBar with more links than fit ---- */
+const many = `h(A.NavBar,{items:['Services','Insights and research','Industries','About Advisense','Careers','Sustainability','Contact us'].map((l,i)=>({label:l,href:'#'+i})),actions:h(A.Button,null,'Talk to an expert')})`;
+for (const w of [800, 1000, 1200, 1400, 1700]) {
+  await page.setViewportSize({ width: w, height: 800 });
+  await render(many);
+  const r = await page.evaluate(() => ({
+    over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    links: [...document.querySelectorAll("header nav")].some((n) => n.getBoundingClientRect().width > 0),
+    menu: !!document.querySelector("header button[aria-label=Menu]")?.getBoundingClientRect().width,
+  }));
+  if (r.over > 0) report.fail(`NavBar with 7 links at ${w}px overflows by ${r.over}px`);
+  if (r.links === r.menu) report.fail(`NavBar with 7 links at ${w}px shows ${r.links ? "both the links and the menu button" : "neither the links nor the menu button"}`);
+  if (w === 1700 && !r.links) report.fail("NavBar with 7 links at 1700px should show its links inline");
+}
+
+await browser.close();
+report.done("runtime props, app CSS, narrow slots, NavBar fit");

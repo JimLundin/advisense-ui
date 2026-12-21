@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, text, type Locked, own } from "../recipes";
+import { cx, focusRing, ground, text, type Locked, own } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -55,7 +55,7 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 }
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
-  const cls = header ? cx(stackHeadRow, report && "adv:@max-regular:hidden") : cx(stackRow, report || selected ? "light adv:bg-light-green-50 adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]" : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, report && "adv:@max-regular:hidden") : cx(stackRow, report || selected ? "adv-light adv:bg-light-green-50 adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]" : "adv:hover:bg-surface-subtle");
   return <tr aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
@@ -76,7 +76,7 @@ export function TableHead({ numeric, keyColumn, control, ...rest }: TableHeadPro
   const report = useVariant() === "report";
   return (
     <th scope="col" className={cx(cellBase, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
-      report ? "light adv:bg-light-green adv:text-on-accent" : cx("adv:border-b adv:border-ink", text.muted),
+      report ? ground.green : cx("adv:border-b adv:border-ink", text.muted),
       report && keyColumn && "adv:border-r adv:border-black", stackHead)} {...own(rest)} />
   );
 }

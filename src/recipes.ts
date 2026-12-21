@@ -35,10 +35,17 @@ export const motion = "adv:transition-colors adv:duration-150 adv:motion-reduce:
 /** The pill shape shared by buttons, tags, status pills, segmented tabs and pagination. */
 export const pill = "adv:inline-flex adv:items-center adv:justify-center adv:whitespace-nowrap adv:rounded-pill";
 
+/**
+ * Touch target. On touch screens, a small or text-only target (an inline link, the × on a tag) gets an invisible
+ * hit area the height of the large control (48px) and at least as wide, centred on it. The visible size is unchanged.
+ */
+export const touchTarget =
+  "adv:pointer-coarse:relative adv:pointer-coarse:after:absolute adv:pointer-coarse:after:top-1/2 adv:pointer-coarse:after:left-1/2 adv:pointer-coarse:after:h-(--adv-control-lg) adv:pointer-coarse:after:w-full adv:pointer-coarse:after:min-w-(--adv-control-lg) adv:pointer-coarse:after:-translate-1/2 adv:pointer-coarse:after:content-['']";
+
 /** Tag shape: small pill with a mono label. Tags and the chips of a multi-select. */
 export const tagShape = cx(pill, "adv:type-label adv:h-6.5 adv:gap-1 adv:px-3");
 /** The remove button inside a tag or chip. */
-export const tagRemove = cx("adv:-mr-1 adv:grid adv:size-4 adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing);
+export const tagRemove = cx("adv:-mr-1 adv:grid adv:size-4 adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing, touchTarget);
 
 /** Selected / current state: black ground, surface text. Tags, segmented tabs, pagination. */
 export const selected = "adv:bg-ink adv:text-surface";
@@ -170,8 +177,8 @@ export const choiceBox = cx(
   "adv:hover:border-ink adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
   focusRing,
 );
-/** Label beside a checkbox, radio or switch. */
-export const choiceLabel = "adv:inline-flex adv:cursor-pointer adv:items-start adv:gap-2.5 adv:type-body-ui adv:text-ink adv:has-data-disabled:cursor-not-allowed adv:has-data-disabled:text-ink-muted";
+/** Label beside a checkbox, radio or switch. The whole label is the target: on touch screens it is padded to 48px. */
+export const choiceLabel = "adv:pointer-coarse:py-3 adv:inline-flex adv:cursor-pointer adv:items-start adv:gap-2.5 adv:type-body-ui adv:text-ink adv:has-data-disabled:cursor-not-allowed adv:has-data-disabled:text-ink-muted";
 
 /* ---------- Lists of options (Select, Combobox) ---------- */
 
@@ -185,6 +192,16 @@ export const optionIndicator = "adv:absolute adv:right-3 adv:flex";
 export const pickerTrigger = cx(controlBox, "adv:w-full adv:flex adv:cursor-pointer adv:items-center adv:justify-between adv:gap-2 adv:text-left adv:data-placeholder:text-ink-muted");
 /** Square icon-only button inside a control or a calendar header. */
 export const iconButton = cx(focusRing, motion, hoverQuiet, "adv:grid adv:flex-none adv:cursor-pointer adv:place-items-center adv:text-ink adv:disabled:cursor-not-allowed adv:disabled:opacity-40");
+
+/* ---------- Scrolling rows ---------- */
+
+/** Fades the end of a horizontally scrolling row that has more behind it (see useScrollEdges). */
+export const scrollFade = {
+  none: "",
+  start: "adv:mask-l-from-[calc(100%-var(--adv-space-4))]",
+  end: "adv:mask-r-from-[calc(100%-var(--adv-space-4))]",
+  both: "adv:mask-x-from-[calc(100%-var(--adv-space-4))]",
+} as const;
 
 /* ---------- Page gutters ---------- */
 

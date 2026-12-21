@@ -9,7 +9,7 @@
  *   short    height ≤ 480px (phones held sideways)                 rail instead of bars, no top bar
  */
 import * as React from "react";
-import { cx, focusRing, motion, text, ground, hoverQuiet, pageGutter, type Locked, own } from "../recipes";
+import { cx, focusRing, motion, text, ground, hoverQuiet, pageGutter, touchTarget, type Locked, own } from "../recipes";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -111,7 +111,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
         <div data-adv-header className="adv:sticky adv:top-0 adv:z-30">{header}</div>
       ) : (
         <header data-adv-app-bar className="adv:sticky adv:top-0 adv:z-30 adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:short:hidden">
-          <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:flex-none adv:text-ink", focusRing)}><Logo height={20} /></a>
+          <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={20} /></a>
           {title && <span className={cx(text.action, "adv:min-w-0 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>}
           {actions && <div className="adv:ml-auto adv:flex adv:items-center adv:gap-1">{actions}</div>}
         </header>

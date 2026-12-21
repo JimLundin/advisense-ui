@@ -4,7 +4,7 @@
 
 Website and app header: the logo upper-left (its primary placement), mono links, and actions on the right.
 
-**One component, two shapes.** It responds to its own width. Under 48rem the links and actions move into a sheet behind a menu button. Nothing for the app to switch.
+**One component, two shapes.** It responds to its own width and its own content. When the links and actions no longer fit on one line, and always under 768px, they move into a sheet behind a menu button. There is no limit on the number of links to remember and nothing for the app to switch.
 
 - Mark the current page with `current: true`. It is underlined and announced as the current page.
 

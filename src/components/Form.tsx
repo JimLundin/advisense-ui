@@ -18,7 +18,7 @@ import {
   cx, type Locked, controlBox, controlHeight, focusRing, motion, text, pill, disabled,
   popup, positioner, listItem, listLabel, listSeparator, listPadding,
   choiceBox, choiceLabel, segmentedTrack, segmentedItem, segmentedOn, listPopup, optionItem, optionIndicator, pickerTrigger,
-  controlGroup, groupInput, own } from "../recipes";
+  controlGroup, groupInput, controlSquare, own } from "../recipes";
 import { Icon } from "./Icon";
 
 /* ---------- Form and Field: layout + validation ---------- */
@@ -299,7 +299,7 @@ export function InputOTP({ length, ...rest }: InputOTPProps) {
         <React.Fragment key={i}>
           {i === half && <BaseOTPField.Separator className="adv:h-px adv:w-3 adv:bg-ink" />}
           <BaseOTPField.Input aria-label={i === 0 ? undefined : `Character ${i + 1} of ${length}`}
-            className={cx(controlBox, "adv:size-11 adv:pointer-coarse:size-12 adv:px-0 adv:text-center adv:type-headline-xs adv:font-mono")} />
+            className={cx(controlBox, controlSquare.lg, "adv:px-0 adv:text-center adv:type-headline-xs adv:font-mono")} />
         </React.Fragment>
       ))}
     </BaseOTPField.Root>

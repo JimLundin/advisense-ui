@@ -31,11 +31,12 @@ export interface ButtonOwnProps {
 }
 
 /**
- * Set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders. The Button styles
+ * Set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders; when the group is
+ * wider than its slot the buttons share the width and their labels truncate. The Button styles
  * itself from this; the group never reaches into its children.
  */
 const JoinedContext = React.createContext(false);
-const joined = "adv:not-first:-ml-px adv:not-first:rounded-l-none adv:not-last:rounded-r-none adv:hover:z-1 adv:focus-visible:z-2";
+const joined = "adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:not-last:rounded-r-none adv:hover:z-1 adv:focus-visible:z-2";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
@@ -54,7 +55,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const content = (
     <>
       {loading ? <Spinner size={glyph} label="Working" /> : icon && <Icon name={icon} size={glyph} />}
-      {children}
+      {inGroup && children != null ? <span className="adv:min-w-0 adv:truncate">{children}</span> : children}
       {iconAfter && !loading && <Icon name={iconAfter} size={glyph} />}
     </>
   );
@@ -81,7 +82,7 @@ export interface ButtonGroupProps {
 /** Related actions joined into one pill: "Previous / Next", "Save / ▾ more options". */
 export function ButtonGroup({ label, children }: ButtonGroupProps) {
   return (
-    <div role="group" aria-label={label} className="adv:inline-flex adv:w-fit adv:items-stretch">
+    <div role="group" aria-label={label} className="adv:inline-flex adv:w-fit adv:max-w-full adv:min-w-0 adv:items-stretch">
       <JoinedContext.Provider value>{children}</JoinedContext.Provider>
     </div>
   );

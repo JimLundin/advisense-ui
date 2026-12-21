@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
-import { cx, focusRing, motion, pill, selected, hoverQuiet, text, ground, type Locked, segmentedTrack, segmentedItem, segmentedOn, positioner, overlaySurface, popMotion, own } from "../recipes";
+import { cx, focusRing, motion, pill, selected, hoverQuiet, text, ground, type Locked, segmentedTrack, segmentedItem, segmentedOn, positioner, overlaySurface, popMotion, own, touchTarget, scrollFade, controlHeight } from "../recipes";
+import { useFits, useScrollEdges } from "../hooks";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -27,20 +28,24 @@ export function Tabs({ variant = "underline", ...rest }: TabsProps) {
 }
 
 const tabsList: Record<TabsVariant, string> = {
-  underline: "adv:flex adv:gap-6 adv:overflow-x-auto adv:border-b adv:border-hairline",
+  underline: "adv:flex adv:gap-6 adv:overflow-x-auto adv:overscroll-x-contain adv:border-b adv:border-hairline adv:[scrollbar-width:none]",
   segmented: segmentedTrack,
 };
 const tabsTrigger: Record<TabsVariant, string> = {
   underline: cx(text.action, focusRing, motion,
-    "adv:-mb-px adv:cursor-pointer adv:whitespace-nowrap adv:border-0 adv:border-b-2 adv:border-transparent adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
+    "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:pointer-coarse:min-h-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
     "adv:data-active:border-ink adv:data-active:text-ink adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted"),
   segmented: cx(segmentedItem, segmentedOn),
 };
 
-/** The row of tabs. Give it an aria-label. */
+/**
+ * The row of tabs. Give it an aria-label. When the tabs don't fit their slot the row scrolls sideways and fades at
+ * the end that has more tabs behind it.
+ */
 export function TabsList(props: Locked<BaseTabs.List.Props>) {
   const v = React.useContext(TabsVariantContext);
-  return <BaseTabs.List className={tabsList[v]} {...own(props)} />;
+  const [ref, edges] = useScrollEdges<HTMLDivElement>();
+  return <BaseTabs.List ref={ref} className={cx(tabsList[v], v === "underline" && scrollFade[edges])} {...own(props)} />;
 }
 
 /** One tab. `value` links it to the TabsContent with the same value. */
@@ -135,28 +140,32 @@ export interface NavBarProps extends Locked<React.HTMLAttributes<HTMLElement>> {
   actions?: React.ReactNode;
 }
 
-const navLink = cx(text.action, focusRing, "adv:border-b adv:border-transparent adv:py-1.5 adv:text-ink adv:no-underline adv:hover:border-ink adv:aria-[current=page]:border-ink");
+const navLink = cx(text.action, focusRing, touchTarget, "adv:whitespace-nowrap adv:border-b adv:border-transparent adv:py-1.5 adv:text-ink adv:no-underline adv:hover:border-ink adv:aria-[current=page]:border-ink");
 
 /**
  * Website and app header: logo upper-left (its primary placement), mono links, actions on the right.
- * Responds to its own width: when the links no longer fit (under 48rem) they move, with the actions, into a sheet
- * behind a menu button. One component; nothing for the app to switch.
+ * Responds to its own width and its own content: when the links and actions no longer fit on one line (and always
+ * under container-wide, 768px) they move into a sheet behind a menu button. One component; nothing for the app to
+ * switch, and no limit on the number of links to remember.
  */
 export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps) {
   const [open, setOpen] = React.useState(false);
+  const [row, fits] = useFits<HTMLElement>(items.map((it) => it.label).join("|"));
+  /* Shown from container-wide up while the row fits; otherwise the menu button takes over. */
+  const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
   return (
     <div className="adv:@container">
-      <header className="adv:flex adv:h-(--adv-nav-height) adv:short:h-(--adv-app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...own(rest)}>
-        <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:text-ink", focusRing)}><Logo height={22} /></a>
-        <nav aria-label="Main" className="adv:mx-auto adv:hidden adv:@wide:block">
+      <header ref={row} className="adv:flex adv:h-(--adv-nav-height) adv:short:h-(--adv-app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...own(rest)}>
+        <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={22} /></a>
+        <nav aria-label="Main" className={cx("adv:mx-auto", inline("adv:@wide:block"))}>
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
             {items.map((it) => (
               <li key={it.href}><a href={it.href} aria-current={it.current ? "page" : undefined} className={navLink}>{it.label}</a></li>
             ))}
           </ul>
         </nav>
-        {actions && <div className="adv:hidden adv:items-center adv:gap-2 adv:@wide:flex">{actions}</div>}
-        <div className="adv:ml-auto adv:@wide:hidden">
+        {actions && <div className={cx("adv:items-center adv:gap-2", inline("adv:@wide:flex"))}>{actions}</div>}
+        <div className={cx("adv:ml-auto adv:flex-none", fits && "adv:@wide:hidden")}>
           <Sheet side="right" open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label="Menu" />} />
             <SheetContent>
@@ -266,7 +275,7 @@ function pagesToShow(page: number, count: number): Array<number | "gap"> {
  * Responds to its own width: under 24rem the numbers give way to "3 of 12".
  */
 export function Pagination({ page, pageCount, onChange }: PaginationProps) {
-  const shape = cx(pill, text.action, focusRing, "adv:h-9 adv:min-w-9 adv:pointer-coarse:h-11 adv:pointer-coarse:min-w-11 adv:cursor-pointer adv:px-2");
+  const shape = cx(pill, text.action, focusRing, controlHeight.sm, "adv:min-w-(--adv-control-sm) adv:pointer-coarse:min-w-(--adv-control-lg) adv:cursor-pointer adv:px-2");
   const btn = cx(shape, hoverQuiet, "adv:text-ink adv:disabled:cursor-not-allowed adv:disabled:bg-transparent adv:disabled:text-hairline");
   return (
     <div className="adv:@container adv:min-w-0 adv:flex-1">
@@ -301,7 +310,7 @@ export function Footer({ links, cities = [] }: FooterProps) {
         <Logo height={24} />
       </div>
       <ul className="adv:m-0 adv:flex adv:list-none adv:flex-wrap adv:gap-6 adv:p-0">
-        {links.map((l) => <li key={l.href}><a href={l.href} className={cx(text.action, focusRing, "adv:text-white adv:no-underline adv:hover:underline")}>{l.label}</a></li>)}
+        {links.map((l) => <li key={l.href}><a href={l.href} className={cx(text.action, focusRing, touchTarget, "adv:text-white adv:no-underline adv:hover:underline")}>{l.label}</a></li>)}
       </ul>
       {cities.length > 0 && <p className={text.eyebrow}>{cities.join(" / ")}</p>}
     </footer>

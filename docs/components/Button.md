@@ -17,7 +17,7 @@ Pill-shaped action with a Source Code Pro label, taken from the website design (
 `loading` shows a spinner in place of the icon and ignores presses, while the button keeps its variant and label ("Saving"). It sets `aria-busy`.
 
 ## ButtonGroup
-Related actions joined into one pill ("Edit / Duplicate / Archive", "Save / more options ▾"). Give it a `label`. Use secondary buttons inside it; the shared borders draw the joins. The group provides context and each Button squares its own inner corners, so menu triggers rendered as Buttons join too.
+Related actions joined into one pill ("Edit / Duplicate / Archive", "Save / more options ▾"). Give it a `label`. Use secondary buttons inside it; the shared borders draw the joins. The group provides context and each Button squares its own inner corners, so menu triggers rendered as Buttons join too. When the group is wider than its slot, the buttons share the width and their labels truncate.
 
 ```tsx
 <ButtonGroup label="Risk actions">
