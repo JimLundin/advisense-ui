@@ -1,0 +1,8 @@
+<!-- @dsCard group="Content" height=110 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, row(h(A.Status,{level:'high'}),h(A.Status,{level:'medium'}),h(A.Status,{level:'low'}),h(A.Status,{level:'info'}),h(A.Status,{level:'none'})),
+row(h(A.Status,{level:'high',pill:true},'Overdue'),h(A.Status,{level:'low',pill:true},'On track'))));
+</script>

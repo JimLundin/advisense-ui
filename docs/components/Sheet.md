@@ -1,0 +1,10 @@
+# Sheet
+
+A panel that slides in from an edge: filters, details and navigation on phones. Swipe it toward its edge to dismiss.
+
+- `side`: `right` (default), `left`, `bottom` (the mobile drawer, with a grab handle) or `top`.
+- NavBar and SideNav use it on narrow screens.
+
+## Shared rules
+- Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
+- Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

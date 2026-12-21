@@ -1,0 +1,16 @@
+# Toast
+
+Brief, non-blocking messages, stacked bottom-right. The stack expands on hover or focus, and toasts can be swiped away.
+
+```tsx
+<Toaster />                     // once, near the app root
+toast.add({ title: "Report saved", description: "Q3 risk review", type: "success" });
+toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: undo } });
+```
+
+- `type`: `info`, `success`, `warning` or `error`, shown as a status dot. The title still carries the meaning.
+- Use Alert, not a toast, for anything the user must act on.
+
+## Shared rules
+- Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
+- Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

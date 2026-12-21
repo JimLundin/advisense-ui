@@ -1,0 +1,7 @@
+<!-- @dsCard group="Navigation" height=260 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(A.NavigationMenu,{defaultValue:'x'},h(A.NavigationMenuList,null,h(A.NavigationMenuItem,{value:'x'},h(A.NavigationMenuTrigger,null,'Expertise'),h(A.NavigationMenuContent,null,h(A.NavigationMenuLink,{href:'#',title:'Operational risk',description:'Frameworks, RCSA and KRIs.'}),h(A.NavigationMenuLink,{href:'#',title:'Financial crime',description:'AML, sanctions and fraud.'}),h(A.NavigationMenuLink,{href:'#',title:'Cyber security',description:'DORA, NIS2 and testing.'}))),h(A.NavigationMenuItem,null,h(A.NavigationMenuPlainLink,{href:'#'},'Insights'))))));
+</script>

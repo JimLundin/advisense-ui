@@ -1,0 +1,7 @@
+<!-- @dsCard group="Layout" height=260 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(A.Accordion,{defaultValue:['a']},h(A.AccordionItem,{value:'a'},h(A.AccordionTrigger,null,'What is DORA?'),h(A.AccordionContent,null,'The Digital Operational Resilience Act applies from 17 January 2025.')),h(A.AccordionItem,{value:'b'},h(A.AccordionTrigger,null,'Who does it apply to?'),h(A.AccordionContent,null,'Financial entities and their critical ICT providers.')),h(A.AccordionItem,{value:'c'},h(A.AccordionTrigger,null,'How do we prepare?'),h(A.AccordionContent,null,'Start with a gap analysis.')))));
+</script>

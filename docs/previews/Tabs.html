@@ -1,0 +1,7 @@
+<!-- @dsCard group="Navigation" height=170 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{display:'grid',gap:20}},h(A.Tabs,{defaultValue:'o'},h(A.TabsList,{'aria-label':'Report'},h(A.TabsTrigger,{value:'o'},'Overview'),h(A.TabsTrigger,{value:'r'},'Risks'),h(A.TabsTrigger,{value:'c'},'Controls')),h(A.TabsContent,{value:'o'},'Overview of the assessment.'),h(A.TabsContent,{value:'r'},'Risks.'),h(A.TabsContent,{value:'c'},'Controls.')),h(A.Tabs,{variant:'segmented',defaultValue:'t'},h(A.TabsList,{'aria-label':'View'},h(A.TabsTrigger,{value:'t'},'Table'),h(A.TabsTrigger,{value:'c'},'Chart'))))));
+</script>

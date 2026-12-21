@@ -1,173 +1,306 @@
 import * as React from "react";
-import { cx, focusRing, motion, controlBox, controlHeight, disabled, text, type Locked } from "../recipes";
+import { Field as BaseField } from "@base-ui/react/field";
+import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
+import { Form as BaseForm } from "@base-ui/react/form";
+import { Input as BaseInput } from "@base-ui/react/input";
+import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
+import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
+import { Radio as BaseRadio } from "@base-ui/react/radio";
+import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
+import { Switch as BaseSwitch } from "@base-ui/react/switch";
+import { Select as BaseSelect } from "@base-ui/react/select";
+import { Slider as BaseSlider } from "@base-ui/react/slider";
+import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
+import { OTPField as BaseOTPField } from "@base-ui/react/otp-field";
+import { Toggle as BaseToggle } from "@base-ui/react/toggle";
+import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
+import {
+  cx, type Locked, controlBox, controlHeight, focusRing, motion, text, pill, disabled,
+  popup, positioner, listItem, listLabel, listSeparator, listPadding,
+  choiceBox, choiceLabel, segmentedTrack, segmentedItem, segmentedOn, listPopup, optionItem, optionIndicator, pickerTrigger,
+} from "../recipes";
 import { Icon } from "./Icon";
 
-interface FieldOwnProps {
+/* ---------- Form and Field: layout + validation ---------- */
+
+/** Form with Base UI validation: fields validate on submit, then live; `errors` shows server errors by field name. */
+export function Form(props: Locked<React.ComponentProps<typeof BaseForm>>) {
+  return <BaseForm className="adv:flex adv:flex-col adv:gap-6" {...props} />;
+}
+
+export interface FieldProps extends Locked<BaseField.Root.Props> {
   /** Visible label in sentence case. Required: a placeholder is not a label. */
   label: string;
   /** Help text under the control. */
-  hint?: string;
-  /** Error message. Sets aria-invalid and replaces the hint. */
+  description?: string;
+  /** Error message to show now (e.g. from the server). Validation messages from `validate` or native constraints show automatically. */
   error?: string;
   /** Adds "(optional)" to the label. Mark the optional fields, not the required ones. */
   optional?: boolean;
+  children: React.ReactNode;
 }
 
-/** Label, control and message: the one layout every field uses. */
-function Field({ id, label, hint, error, optional, children }: FieldOwnProps & { id: string; children: React.ReactNode }) {
+/** The one layout every form control uses: mono label, control, help text, error. Wraps Input, Textarea, Select, NumberField, InputOTP, Slider… */
+export function Field({ label, description, error, optional, invalid, children, ...rest }: FieldProps) {
   return (
-    <div className="adv:flex adv:min-w-0 adv:flex-col adv:gap-1.5">
-      <label htmlFor={id} className={text.fieldLabel}>
+    <BaseField.Root className="adv:flex adv:min-w-0 adv:flex-col adv:gap-1.5" invalid={invalid ?? (error ? true : undefined)} {...rest}>
+      <BaseField.Label className={text.fieldLabel}>
         {label}
         {optional && <span className={cx("adv:font-normal", text.muted)}> (optional)</span>}
-      </label>
+      </BaseField.Label>
       {children}
-      {error ? (
-        <p id={`${id}-msg`} className={cx(text.error, "adv:flex adv:items-center adv:gap-1.5")}><Icon name="error" size={16} />{error}</p>
-      ) : hint ? (
-        <p id={`${id}-msg`} className={text.help}>{hint}</p>
-      ) : null}
-    </div>
+      {description && <BaseField.Description className={text.help}>{description}</BaseField.Description>}
+      <BaseField.Error className={cx(text.error, "adv:flex adv:items-center adv:gap-1.5")} match={error ? true : undefined}>
+        <Icon name="error" size={16} />
+        {error}
+      </BaseField.Error>
+    </BaseField.Root>
   );
 }
 
-/** Shared wiring for every field: id, aria-invalid, aria-describedby. */
-function useField(id: string | undefined, f: FieldOwnProps) {
-  const auto = React.useId();
-  const fid = id ?? auto;
-  return {
-    fid,
-    aria: { "aria-invalid": f.error ? true : undefined, "aria-describedby": f.error || f.hint ? `${fid}-msg` : undefined } as const,
-  };
+/** A label for a control outside Field. */
+export function Label(props: Locked<React.LabelHTMLAttributes<HTMLLabelElement>>) {
+  return <label className={text.fieldLabel} {...props} />;
 }
 
-export interface TextFieldProps extends FieldOwnProps, Locked<React.InputHTMLAttributes<HTMLInputElement>> {
+export interface InputProps extends Locked<BaseInput.Props> {
   /** Material Symbols name inside the field on the left, e.g. "search". */
   icon?: string;
 }
-
-/** Single-line text input: square, control-md tall, mono label above. */
-export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hint, error, optional, icon, id, ...rest }, ref,
-) {
-  const { fid, aria } = useField(id, { label, hint, error });
+/** Single-line text input: square, control-md tall. Put it inside Field for its label and messages. */
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input({ icon, ...rest }, ref) {
+  const input = <BaseInput ref={ref} className={cx(controlBox, controlHeight.md, "adv:w-full", icon && "adv:pl-10")} {...rest} />;
+  if (!icon) return input;
   return (
-    <Field id={fid} label={label} hint={hint} error={error} optional={optional}>
-      <div className="adv:relative adv:flex adv:items-center adv:text-ink-muted">
-        {icon && <span className="adv:pointer-events-none adv:absolute adv:left-3 adv:flex"><Icon name={icon} /></span>}
-        <input ref={ref} id={fid} {...aria} className={cx(controlBox, controlHeight.md, icon && "adv:pl-10")} {...rest} />
-      </div>
-    </Field>
+    <div className="adv:relative adv:flex adv:items-center adv:text-ink-muted">
+      <span className="adv:pointer-events-none adv:absolute adv:left-3 adv:flex"><Icon name={icon} /></span>
+      {input}
+    </div>
   );
 });
 
-export interface TextareaProps extends FieldOwnProps, Locked<React.TextareaHTMLAttributes<HTMLTextAreaElement>> {}
-
-/** Multi-line text input; same box as TextField. */
-export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { label, hint, error, optional, id, rows = 4, ...rest }, ref,
-) {
-  const { fid, aria } = useField(id, { label, hint, error });
-  return (
-    <Field id={fid} label={label} hint={hint} error={error} optional={optional}>
-      <textarea ref={ref} id={fid} rows={rows} {...aria} className={cx(controlBox, "adv:resize-y adv:py-2.5")} {...rest} />
-    </Field>
-  );
+/** Multi-line text input in the same box as Input. */
+export const Textarea = React.forwardRef<HTMLTextAreaElement, Locked<React.TextareaHTMLAttributes<HTMLTextAreaElement>>>(function Textarea({ rows = 4, ...rest }, ref) {
+  return <BaseField.Control render={<textarea ref={ref} rows={rows} />} className={cx(controlBox, "adv:w-full adv:resize-y adv:py-2.5")} {...(rest as object)} />;
 });
 
-export interface SelectProps extends FieldOwnProps, Locked<React.SelectHTMLAttributes<HTMLSelectElement>> {
-  options: Array<{ value: string; label: string } | string>;
-  /** First, empty option, e.g. "Choose a practice". */
+/* ---------- Select ---------- */
+
+/** Root. Pass `items` ({ value, label }[] or a value→label record) so the closed trigger shows the label, not the raw value. */
+export const Select = BaseSelect.Root;
+export interface SelectTriggerProps extends Locked<BaseSelect.Trigger.Props> {
+  /** Text shown when nothing is selected. */
   placeholder?: string;
 }
-
-/** Native select in the TextField box, with a chevron. */
-export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { label, hint, error, optional, id, options, placeholder, ...rest }, ref,
-) {
-  const { fid, aria } = useField(id, { label, hint, error });
+/** The closed select: TextField box with the value and a chevron. */
+export function SelectTrigger({ placeholder, ...rest }: SelectTriggerProps) {
   return (
-    <Field id={fid} label={label} hint={hint} error={error} optional={optional}>
-      <div className="adv:relative adv:flex adv:items-center adv:text-ink">
-        <select ref={ref} id={fid} {...aria} className={cx(controlBox, controlHeight.md, "adv:cursor-pointer adv:appearance-none adv:pr-10")} {...rest}>
-          {placeholder && <option value="">{placeholder}</option>}
-          {options.map((o) => {
-            const opt = typeof o === "string" ? { value: o, label: o } : o;
-            return <option key={opt.value} value={opt.value}>{opt.label}</option>;
-          })}
-        </select>
-        <span className="adv:pointer-events-none adv:absolute adv:right-3 adv:flex"><Icon name="expand_more" /></span>
-      </div>
-    </Field>
+    <BaseSelect.Trigger className={cx(pickerTrigger, controlHeight.md)} {...rest}>
+      <BaseSelect.Value placeholder={placeholder} className="adv:truncate" />
+      <BaseSelect.Icon className="adv:flex adv:text-ink"><Icon name="expand_more" /></BaseSelect.Icon>
+    </BaseSelect.Trigger>
   );
-});
+}
+/** The list of options. Opens over the trigger with the selected option aligned to it (as native selects do). */
+export function SelectContent({ children, ...rest }: Locked<BaseSelect.Popup.Props>) {
+  return (
+    <BaseSelect.Portal>
+      <BaseSelect.Positioner className={positioner} sideOffset={4}>
+        <BaseSelect.Popup className={listPopup} {...rest}>
+          <BaseSelect.List>{children}</BaseSelect.List>
+        </BaseSelect.Popup>
+      </BaseSelect.Positioner>
+    </BaseSelect.Portal>
+  );
+}
+export function SelectItem({ children, ...rest }: Locked<BaseSelect.Item.Props>) {
+  return (
+    <BaseSelect.Item className={optionItem} {...rest}>
+      <BaseSelect.ItemText>{children}</BaseSelect.ItemText>
+      <BaseSelect.ItemIndicator className={optionIndicator}><Icon name="check" size={16} /></BaseSelect.ItemIndicator>
+    </BaseSelect.Item>
+  );
+}
+export const SelectGroup = BaseSelect.Group as React.ComponentType<Locked<BaseSelect.Group.Props>>;
+export function SelectLabel(props: Locked<BaseSelect.GroupLabel.Props>) {
+  return <BaseSelect.GroupLabel className={listLabel} {...props} />;
+}
+export function SelectSeparator(props: Locked<BaseSelect.Separator.Props>) {
+  return <BaseSelect.Separator className={listSeparator} {...props} />;
+}
 
-/** The 18px box shared by checkbox and radio. */
-const choiceBox = cx(
-  "adv:m-0 adv:mt-0.5 adv:grid adv:size-4.5 adv:flex-none adv:cursor-pointer adv:appearance-none adv:place-content-center adv:border adv:border-control-border adv:bg-surface",
-  "adv:hover:border-ink adv:checked:border-ink adv:checked:bg-ink", disabled, focusRing,
-);
-const checkMark = "adv:checked:after:h-1.25 adv:checked:after:w-2.5 adv:checked:after:-translate-y-px adv:checked:after:-rotate-45 adv:checked:after:border-b-2 adv:checked:after:border-l-2 adv:checked:after:border-surface adv:checked:after:content-['']";
-const radioMark = "adv:rounded-full adv:checked:after:size-2 adv:checked:after:rounded-full adv:checked:after:bg-surface adv:checked:after:content-['']";
-const choiceLabel = "adv:inline-flex adv:cursor-pointer adv:items-start adv:gap-2.5 adv:type-body-ui adv:text-ink adv:has-[:disabled]:cursor-not-allowed adv:has-[:disabled]:text-ink-muted";
+/* ---------- Checkbox, radio, switch ---------- */
 
-export interface ChoiceProps extends Locked<Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">> {
-  label: string;
-  /** Secondary line under the label. */
+interface ChoiceText {
+  /** Label beside the control. Omit only when the control is labelled elsewhere (then pass aria-label). */
+  label?: string;
+  /** Quiet second line under the label. */
   description?: string;
 }
-
-function makeChoice(type: "checkbox" | "radio", mark: string, displayName: string) {
-  const C = React.forwardRef<HTMLInputElement, ChoiceProps>(function Choice({ label, description, ...rest }, ref) {
-    return (
-      <label className={choiceLabel}>
-        <input ref={ref} type={type} className={cx(choiceBox, mark)} {...rest} />
-        <span>
-          {label}
-          {description && <span className={cx("adv:block", text.help)}>{description}</span>}
-        </span>
-      </label>
-    );
-  });
-  C.displayName = displayName;
-  return C;
-}
-
-/** Square checkbox, black when checked. */
-export const Checkbox = makeChoice("checkbox", checkMark, "Checkbox");
-/** Round radio, black when checked. Group with ChoiceGroup and a shared name. */
-export const Radio = makeChoice("radio", radioMark, "Radio");
-
-export interface ChoiceGroupProps extends Locked<React.FieldsetHTMLAttributes<HTMLFieldSetElement>> {
-  legend: string;
-  hint?: string;
-}
-
-/** Fieldset with a mono legend, for a set of checkboxes or radios. */
-export function ChoiceGroup({ legend, hint, children, ...rest }: ChoiceGroupProps) {
+function ChoiceText({ label, description }: ChoiceText) {
+  if (!label) return null;
   return (
-    <fieldset className="adv:m-0 adv:flex adv:flex-col adv:gap-2 adv:border-0 adv:p-0" {...rest}>
-      <legend className={cx(text.fieldLabel, "adv:mb-2 adv:p-0")}>{legend}</legend>
-      {hint && <p className={cx(text.help, "adv:-mt-1")}>{hint}</p>}
-      {children}
-    </fieldset>
+    <span>
+      {label}
+      {description && <span className={cx("adv:block", text.help)}>{description}</span>}
+    </span>
   );
 }
 
-export interface SwitchProps extends Locked<Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">> {
-  label: string;
+export interface CheckboxProps extends ChoiceText, Locked<BaseCheckbox.Root.Props> {}
+/** Square checkbox, black when checked; supports the indeterminate state. */
+export function Checkbox({ label, description, ...rest }: CheckboxProps) {
+  return (
+    <label className={choiceLabel}>
+      <BaseCheckbox.Root className={choiceBox} {...rest}>
+        <BaseCheckbox.Indicator className="adv:flex adv:data-unchecked:hidden">
+          {rest.indeterminate ? <Icon name="remove" size={16} /> : <Icon name="check" size={16} />}
+        </BaseCheckbox.Indicator>
+      </BaseCheckbox.Root>
+      <ChoiceText label={label} description={description} />
+    </label>
+  );
+}
+/** Holds several checkboxes that share one array value (pass `value` on each Checkbox). */
+export function CheckboxGroup(props: Locked<React.ComponentProps<typeof BaseCheckboxGroup>>) {
+  return <BaseCheckboxGroup className="adv:flex adv:flex-col adv:gap-2" {...props} />;
 }
 
+/** One of a set of choices. Use inside RadioGroup. */
+export interface RadioProps extends ChoiceText, Locked<BaseRadio.Root.Props> {}
+export function Radio({ label, description, ...rest }: RadioProps) {
+  return (
+    <label className={choiceLabel}>
+      <BaseRadio.Root className={cx(choiceBox, "adv:rounded-full")} {...rest}>
+        <BaseRadio.Indicator className="adv:block adv:size-2 adv:rounded-full adv:bg-surface adv:data-unchecked:hidden" />
+      </BaseRadio.Root>
+      <ChoiceText label={label} description={description} />
+    </label>
+  );
+}
+/** Exactly one choice of a few. Arrow keys move between options. */
+export function RadioGroup(props: Locked<React.ComponentProps<typeof BaseRadioGroup>>) {
+  return <BaseRadioGroup className="adv:flex adv:flex-col adv:gap-2" {...props} />;
+}
+
+export interface FieldsetProps extends Locked<BaseFieldset.Root.Props> {
+  legend: string;
+  description?: string;
+}
+/** A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields. */
+export function Fieldset({ legend, description, children, ...rest }: FieldsetProps) {
+  return (
+    <BaseFieldset.Root className="adv:m-0 adv:flex adv:flex-col adv:gap-2 adv:border-0 adv:p-0" {...rest}>
+      <BaseFieldset.Legend className={cx(text.fieldLabel, "adv:mb-1 adv:p-0")}>{legend}</BaseFieldset.Legend>
+      {description && <p className={cx(text.help, "adv:-mt-1")}>{description}</p>}
+      {children}
+    </BaseFieldset.Root>
+  );
+}
+
+export interface SwitchProps extends Locked<BaseSwitch.Root.Props> { label: string }
 /** On/off toggle for settings that apply at once. On = black track, light-green knob. */
-export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function Switch({ label, ...rest }, ref) {
+export function Switch({ label, ...rest }: SwitchProps) {
   return (
     <label className={cx(choiceLabel, "adv:items-center")}>
-      <input ref={ref} type="checkbox" role="switch" className={cx(
-        "adv:relative adv:m-0 adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:appearance-none adv:rounded-pill adv:border adv:border-control-border adv:bg-surface", motion,
-        "adv:after:absolute adv:after:top-0.75 adv:after:left-0.75 adv:after:size-4 adv:after:rounded-full adv:after:bg-ink-muted adv:after:transition-transform adv:after:content-[''] adv:motion-reduce:after:transition-none",
-        "adv:checked:border-ink adv:checked:bg-ink adv:checked:after:translate-x-4 adv:checked:after:bg-light-green", disabled, focusRing,
-      )} {...rest} />
+      <BaseSwitch.Root className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-surface adv:p-0.75", motion,
+        "adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...rest}>
+        <BaseSwitch.Thumb className="adv:size-4 adv:rounded-full adv:bg-ink-muted adv:transition-transform adv:duration-150 adv:data-checked:translate-x-4 adv:data-checked:bg-light-green adv:motion-reduce:transition-none" />
+      </BaseSwitch.Root>
       {label}
     </label>
   );
-});
+}
+
+/* ---------- Slider, number field, one-time code ---------- */
+
+export interface SliderProps extends Locked<BaseSlider.Root.Props> {
+  /** Accessible name; shown above the track with the current value. */
+  label: string;
+  /** Shows the value on the right of the label. Default true. */
+  showValue?: boolean;
+}
+/** Pick a value or a range on a scale. Black track fill, square-cornered thumb in ink. */
+export function Slider({ label, showValue = true, ...rest }: SliderProps) {
+  const values = Array.isArray(rest.value ?? rest.defaultValue) ? (rest.value ?? rest.defaultValue) as number[] : [0];
+  return (
+    <BaseSlider.Root className="adv:flex adv:w-full adv:flex-col adv:gap-2" {...rest}>
+      <div className="adv:flex adv:justify-between">
+        <BaseSlider.Label className={text.fieldLabel}>{label}</BaseSlider.Label>
+        {showValue && <BaseSlider.Value className={text.fieldLabel} />}
+      </div>
+      <BaseSlider.Control className="adv:flex adv:h-5 adv:w-full adv:touch-none adv:items-center">
+        <BaseSlider.Track className="adv:relative adv:h-1 adv:w-full adv:bg-surface-subtle">
+          <BaseSlider.Indicator className="adv:bg-ink" />
+          {values.map((_, i) => (
+            <BaseSlider.Thumb key={i} index={values.length > 1 ? i : undefined}
+              className={cx("adv:size-4 adv:rounded-full adv:border-2 adv:border-ink adv:bg-surface adv:has-[:focus-visible]:outline-2 adv:has-[:focus-visible]:outline-offset-2 adv:has-[:focus-visible]:outline-focus-ring")} />
+          ))}
+        </BaseSlider.Track>
+      </BaseSlider.Control>
+    </BaseSlider.Root>
+  );
+}
+
+const stepButton = cx("adv:grid adv:h-full adv:w-10 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border-control-border adv:bg-surface adv:text-ink adv:hover:bg-surface-subtle adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted", focusRing);
+/** Numeric input with − and + steppers. Put it inside Field. */
+export function NumberField(props: Locked<BaseNumberField.Root.Props>) {
+  return (
+    <BaseNumberField.Root {...props}>
+      <BaseNumberField.Group className={cx("adv:flex adv:border adv:border-control-border adv:hover:border-ink", controlHeight.md)}>
+        <BaseNumberField.Decrement className={cx(stepButton, "adv:border-r")} aria-label="Decrease"><Icon name="remove" /></BaseNumberField.Decrement>
+        <BaseNumberField.Input className="adv:min-w-0 adv:flex-1 adv:bg-surface adv:px-3 adv:text-center adv:type-body-ui adv:text-ink adv:tabular-nums adv:outline-none adv:focus-visible:outline-2 adv:focus-visible:outline-focus-ring" />
+        <BaseNumberField.Increment className={cx(stepButton, "adv:border-l")} aria-label="Increase"><Icon name="add" /></BaseNumberField.Increment>
+      </BaseNumberField.Group>
+    </BaseNumberField.Root>
+  );
+}
+
+export interface InputOTPProps extends Locked<BaseOTPField.Root.Props> {
+  /** Characters, usually 6. A separator is drawn in the middle for even lengths. */
+  length: number;
+}
+/** One-time code entry, one square per character, in Source Code Pro. Paste fills every box. */
+export function InputOTP({ length, ...rest }: InputOTPProps) {
+  const half = length % 2 === 0 ? length / 2 : -1;
+  return (
+    <BaseOTPField.Root length={length} className="adv:flex adv:items-center adv:gap-2" {...rest}>
+      {Array.from({ length }, (_, i) => (
+        <React.Fragment key={i}>
+          {i === half && <BaseOTPField.Separator className="adv:h-px adv:w-3 adv:bg-ink" />}
+          <BaseOTPField.Input aria-label={i === 0 ? undefined : `Character ${i + 1} of ${length}`}
+            className={cx(controlBox, "adv:size-11 adv:pointer-coarse:size-12 adv:px-0 adv:text-center adv:type-headline-xs adv:font-mono")} />
+        </React.Fragment>
+      ))}
+    </BaseOTPField.Root>
+  );
+}
+
+/* ---------- Toggle, toggle group ---------- */
+
+export interface ToggleProps extends Locked<BaseToggle.Props> {
+  /** Material Symbols name. With no children, the toggle is icon-only and needs aria-label. */
+  icon?: string;
+}
+/** A pill that stays pressed: filter chips, "Show archived". Pressed = black. */
+export function Toggle({ icon, children, ...rest }: ToggleProps) {
+  return (
+    <BaseToggle className={cx(pill, text.fieldLabel, focusRing, motion, "adv:h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
+      "adv:data-pressed:border-ink adv:data-pressed:bg-ink adv:data-pressed:text-surface", disabled)} {...rest}>
+      {icon && <Icon name={icon} size={16} />}
+      {children}
+    </BaseToggle>
+  );
+}
+/** Segmented control: one (or with `multiple`, several) of a few options. Items are ToggleGroupItem. */
+export function ToggleGroup(props: Locked<React.ComponentProps<typeof BaseToggleGroup>>) {
+  return <BaseToggleGroup className={segmentedTrack} {...props} />;
+}
+export function ToggleGroupItem({ icon, children, ...rest }: ToggleProps) {
+  return (
+    <BaseToggle className={cx(segmentedItem, segmentedOn, "adv:gap-1.5")} {...rest}>
+      {icon && <Icon name={icon} size={16} />}
+      {children}
+    </BaseToggle>
+  );
+}

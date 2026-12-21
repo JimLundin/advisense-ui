@@ -1,0 +1,7 @@
+<!-- @dsCard group="Forms" height=420 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, (function(){function D(){const [d,setD]=React.useState(new Date(2026,11,21));return h('div',{style:{display:'flex',gap:32,flexWrap:'wrap',alignItems:'flex-start'}},h('div',{style:{width:260}},h(A.Field,{label:'Review date'},h(A.DatePicker,{value:d,onValueChange:setD}))),h(A.Calendar,{mode:'single',selected:d,onSelect:setD,month:new Date(2026,11,1)}))}return h(D)})()));
+</script>

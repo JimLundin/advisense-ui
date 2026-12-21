@@ -1,0 +1,7 @@
+<!-- @dsCard group="Foundations" height=260 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{display:'grid',gap:16}},h(A.Eyebrow,null,'Advisense | Operational risk'),h(A.Heading,{as:'h1',size:'lg'},'Your ',h('em',null,'partner'),' in risk, resilience and governance'),h(A.Heading,{size:'md'},'Established processes remain essential'),h(A.Heading,{size:'sm'},'Monitoring and reporting serve different purposes'),h(A.Heading,{size:'xs'},'This is a heading and can be in'),h(A.Meta,null,'Advisense / Newsletter · 2027 / 01 / 28'))));
+</script>

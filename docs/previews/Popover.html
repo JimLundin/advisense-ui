@@ -1,0 +1,7 @@
+<!-- @dsCard group="Overlays" height=200 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, row(h(A.Popover,{defaultOpen:true,modal:false},h(A.PopoverTrigger,{render:h(A.Button,{variant:'secondary',icon:'info'})},'Scoring'),h(A.PopoverContent,{side:'right',align:'start'},h(A.PopoverTitle,null,'How scores work'),h(A.PopoverDescription,null,'Impact × likelihood, each 1–5, gives a score from 1 to 25.'))))));
+</script>

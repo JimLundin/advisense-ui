@@ -1,0 +1,11 @@
+# Popover and HoverCard
+
+**Popover** is an anchored, non-modal panel for short content: a small explanation, quick settings or a filter form. It opens on click.
+
+**HoverCard** is a preview that opens on hover or focus: a person's card or a linked report. Never put actions only in a hover card.
+
+- `side`, `align` and `sideOffset` set the placement. The panel flips and shifts to stay on screen.
+
+## Shared rules
+- Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
+- Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

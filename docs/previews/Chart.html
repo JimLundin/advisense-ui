@@ -1,0 +1,7 @@
+<!-- @dsCard group="Data" height=360 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:24}},h(A.Chart,{type:'bar',summary:'Findings by quarter',xKey:'q',series:[{key:'h',label:'High'},{key:'m',label:'Medium'}],data:[{q:'Q1',h:4,m:9},{q:'Q2',h:6,m:7},{q:'Q3',h:3,m:11},{q:'Q4',h:5,m:8}],height:240}),h(A.Chart,{type:'line',summary:'Incidents per month',xKey:'q',series:[{key:'a',label:'Incidents'},{key:'b',label:'Near misses'}],data:[{q:'Jan',a:4,b:9},{q:'Feb',a:6,b:7},{q:'Mar',a:3,b:11},{q:'Apr',a:5,b:8}],height:240}),h(A.Chart,{type:'donut',summary:'Share of findings by practice',xKey:'n',series:[{key:'v',label:'Share'}],data:[{n:'AML',v:40},{n:'Cyber',v:25},{n:'Op risk',v:35}],height:240}))));
+</script>
