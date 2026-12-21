@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, ground, text, type Locked } from "../recipes";
+import { cx, focusRing, ground, text, type Locked, own } from "../recipes";
 import { Eyebrow, Heading } from "./Typography";
 import { Tag } from "./Tag";
 import { Icon } from "./Icon";
@@ -26,7 +26,7 @@ export function Card({ variant = "article", href, image, imageAlt = "", eyebrow,
     <a href={href} className={cx("adv:text-current adv:no-underline adv:after:absolute adv:after:inset-0 adv:group-hover:underline adv:group-hover:underline-offset-4 adv:group-hover:decoration-1", focusRing)}>{title}</a>
   ) : title;
   return (
-    <article className={cx("adv:group adv:relative adv:flex adv:min-w-0 adv:flex-col adv:gap-3", accent ? cx(ground.green, "adv:p-6") : "adv:text-ink")} {...rest}>
+    <article className={cx("adv:group adv:relative adv:flex adv:min-w-0 adv:flex-col adv:gap-3", accent ? cx(ground.green, "adv:p-6") : "adv:text-ink")} {...own(rest)}>
       {image && !accent && (
         <div className="adv:aspect-4/3 adv:overflow-hidden adv:bg-surface-subtle">
           <img src={image} alt={imageAlt} className="adv:size-full adv:object-cover adv:transition-transform adv:duration-300 adv:group-hover:scale-103 adv:motion-reduce:transition-none" />
@@ -58,7 +58,7 @@ export interface StatProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
 /** Key figure: mono label, large Playfair number, optional change and note. */
 export function Stat({ label, value, delta, trend, note, accent, ...rest }: StatProps) {
   return (
-    <div className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:p-6") : "adv:border-t adv:border-ink adv:py-6 adv:text-ink")} {...rest}>
+    <div className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:p-6") : "adv:border-t adv:border-ink adv:py-6 adv:text-ink")} {...own(rest)}>
       <Eyebrow>{label}</Eyebrow>
       <span className="adv:type-headline-lg">{value}</span>
       {delta && (

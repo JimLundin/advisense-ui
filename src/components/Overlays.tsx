@@ -5,7 +5,7 @@ import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { cx, type Locked, backdrop, overlaySurface, popup, positioner, popMotion, selected, text } from "../recipes";
+import { cx, type Locked, backdrop, overlaySurface, popup, positioner, popMotion, selected, text, own } from "../recipes";
 import { Heading } from "./Typography";
 import { Button } from "./Button";
 
@@ -62,7 +62,7 @@ export function DialogContent({ size = "md", hideClose, children, ...rest }: Dia
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className={backdrop} />
       <BaseDialog.Viewport className={centered}>
-        <BaseDialog.Popup className={cx(dialogShape, dialogWidth[size])} {...rest}>
+        <BaseDialog.Popup className={cx(dialogShape, dialogWidth[size])} {...own(rest)}>
           {children}
           {!hideClose && (
             <span className={closeCorner}>
@@ -75,10 +75,10 @@ export function DialogContent({ size = "md", hideClose, children, ...rest }: Dia
   );
 }
 export function DialogTitle(props: Locked<BaseDialog.Title.Props>) {
-  return <BaseDialog.Title className={titleClass} {...props} />;
+  return <BaseDialog.Title className={titleClass} {...own(props)} />;
 }
 export function DialogDescription(props: Locked<BaseDialog.Description.Props>) {
-  return <BaseDialog.Description className={descriptionClass} {...props} />;
+  return <BaseDialog.Description className={descriptionClass} {...own(props)} />;
 }
 
 /* ---------- Alert dialog ---------- */
@@ -92,7 +92,7 @@ export function AlertDialogContent({ children, ...rest }: Locked<BaseAlertDialog
     <BaseAlertDialog.Portal>
       <BaseAlertDialog.Backdrop className={backdrop} />
       <BaseAlertDialog.Viewport className={centered}>
-        <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...rest}>
+        <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...own(rest)}>
           {children}
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Viewport>
@@ -100,10 +100,10 @@ export function AlertDialogContent({ children, ...rest }: Locked<BaseAlertDialog
   );
 }
 export function AlertDialogTitle(props: Locked<BaseAlertDialog.Title.Props>) {
-  return <BaseAlertDialog.Title className={titleClass} {...props} />;
+  return <BaseAlertDialog.Title className={titleClass} {...own(props)} />;
 }
 export function AlertDialogDescription(props: Locked<BaseAlertDialog.Description.Props>) {
-  return <BaseAlertDialog.Description className={descriptionClass} {...props} />;
+  return <BaseAlertDialog.Description className={descriptionClass} {...own(props)} />;
 }
 /** Secondary button that closes the alert dialog. */
 export function AlertDialogCancel({ children = "Cancel" }: { children?: string }) {
@@ -134,7 +134,7 @@ export interface SheetProps extends Omit<BaseDrawer.Root.Props, "swipeDirection"
 export function Sheet({ side = "right", ...rest }: SheetProps) {
   return (
     <SheetSideContext.Provider value={side}>
-      <BaseDrawer.Root swipeDirection={swipe[side]} {...rest} />
+      <BaseDrawer.Root swipeDirection={swipe[side]} {...own(rest)} />
     </SheetSideContext.Provider>
   );
 }
@@ -148,7 +148,7 @@ export function SheetContent({ children, ...rest }: Locked<BaseDrawer.Popup.Prop
     <BaseDrawer.Portal>
       <BaseDrawer.Backdrop className={backdrop} />
       <BaseDrawer.Viewport className="adv:fixed adv:inset-0 adv:z-50 adv:pointer-events-none">
-        <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:transition-transform adv:duration-300 adv:ease-out adv:motion-reduce:transition-none", overlaySurface, sheetPlace[side])} {...rest}>
+        <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:transition-transform adv:duration-300 adv:ease-out adv:motion-reduce:transition-none", overlaySurface, sheetPlace[side])} {...own(rest)}>
           {side === "bottom" && <span aria-hidden className="adv:mx-auto adv:mt-3 adv:h-1 adv:w-10 adv:flex-none adv:rounded-pill adv:bg-hairline" />}
           <BaseDrawer.Content className="adv:relative adv:flex adv:min-h-0 adv:flex-1 adv:flex-col">
             {children}
@@ -162,10 +162,10 @@ export function SheetContent({ children, ...rest }: Locked<BaseDrawer.Popup.Prop
   );
 }
 export function SheetTitle(props: Locked<BaseDrawer.Title.Props>) {
-  return <BaseDrawer.Title className={titleClass} {...props} />;
+  return <BaseDrawer.Title className={titleClass} {...own(props)} />;
 }
 export function SheetDescription(props: Locked<BaseDrawer.Description.Props>) {
-  return <BaseDrawer.Description className={descriptionClass} {...props} />;
+  return <BaseDrawer.Description className={descriptionClass} {...own(props)} />;
 }
 
 /* ---------- Popover ---------- */
@@ -180,16 +180,16 @@ export function PopoverContent({ side = "bottom", align = "center", sideOffset =
   return (
     <BasePopover.Portal>
       <BasePopover.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BasePopover.Popup className={cx(popup, "adv:w-72 adv:p-4 adv:type-body-sm")} {...rest}>{children}</BasePopover.Popup>
+        <BasePopover.Popup className={cx(popup, "adv:w-72 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePopover.Popup>
       </BasePopover.Positioner>
     </BasePopover.Portal>
   );
 }
 export function PopoverTitle(props: Locked<BasePopover.Title.Props>) {
-  return <BasePopover.Title className={cx(titleClass, "adv:mb-1 adv:type-body-ui adv:font-bold")} {...props} />;
+  return <BasePopover.Title className={cx(titleClass, "adv:mb-1 adv:type-body-ui adv:font-bold")} {...own(props)} />;
 }
 export function PopoverDescription(props: Locked<BasePopover.Description.Props>) {
-  return <BasePopover.Description className={descriptionClass} {...props} />;
+  return <BasePopover.Description className={descriptionClass} {...own(props)} />;
 }
 
 /* ---------- Hover card ---------- */
@@ -202,7 +202,7 @@ export function HoverCardContent({ side = "bottom", align = "center", sideOffset
   return (
     <BasePreviewCard.Portal>
       <BasePreviewCard.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BasePreviewCard.Popup className={cx(popup, "adv:w-80 adv:p-4 adv:type-body-sm")} {...rest}>{children}</BasePreviewCard.Popup>
+        <BasePreviewCard.Popup className={cx(popup, "adv:w-80 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePreviewCard.Popup>
       </BasePreviewCard.Positioner>
     </BasePreviewCard.Portal>
   );
@@ -221,7 +221,7 @@ export function TooltipContent({ side = "top", align = "center", sideOffset = 6,
   return (
     <BaseTooltip.Portal>
       <BaseTooltip.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BaseTooltip.Popup className={cx(selected, "adv:type-label adv:z-50 adv:px-2.5 adv:py-1.5 adv:origin-(--transform-origin)", popMotion)} {...rest} />
+        <BaseTooltip.Popup className={cx(selected, "adv:type-label adv:z-50 adv:px-2.5 adv:py-1.5 adv:origin-(--transform-origin)", popMotion)} {...own(rest)} />
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>
   );

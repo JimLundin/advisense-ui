@@ -1,0 +1,68 @@
+// Adaptivity check. Opens every view of the demo apps at every supported form factor (and at the size-class
+// boundaries) and fails when a view scrolls sideways, puts something outside the window, logs an error, or, on a
+// touch screen, offers a target smaller than 44px. Run: npm run test:adaptive
+import { launch, fileUrl, reporter } from "./lib.mjs";
+
+// [name, width, height, touch]
+const sizes = [
+  ["small phone", 320, 568, 1], ["foldable folded", 344, 882, 1], ["phone", 390, 844, 1], ["phone sideways", 844, 390, 1],
+  ["foldable open", 673, 841, 1], ["compact edge", 599, 900, 1], ["medium edge", 600, 900, 1], ["tablet portrait", 768, 1024, 1],
+  ["container-wide edge", 790, 1000, 0], ["medium top", 839, 700, 1], ["expanded edge", 840, 700, 1], ["tablet landscape", 1180, 820, 1],
+  ["laptop", 1366, 768, 0], ["desktop", 1920, 1080, 0], ["short laptop", 1280, 460, 0],
+];
+const views = [
+  ["workspace", "#/overview"], ["workspace", "#/risks"], ["workspace", "#/risks/R-104"], ["workspace", "#/new"],
+  ["workspace", "#/controls"], ["workspace", "#/reports"], ["website", "#"],
+];
+const MIN_TARGET = 44;
+
+/** Runs in the page. */
+function inspect(min) {
+  const vw = document.documentElement.clientWidth;
+  const out = { overflow: document.documentElement.scrollWidth - vw, outside: [], small: [] };
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const name = (e) => `<${e.tagName.toLowerCase()}> "${(e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 32)}"`;
+  const clipped = (e) => { for (let a = e.parentElement; a; a = a.parentElement) if (getComputedStyle(a).overflowX !== "visible") return true; return false; };
+  const px = (v) => (v.endsWith("px") ? parseFloat(v) : 0);
+  for (const e of document.querySelectorAll("body *")) {
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const cs = getComputedStyle(e);
+    if (cs.visibility === "hidden") continue;
+    if ((r.right > vw + 1 || r.left < -1) && !clipped(e)) out.outside.push(`${name(e)} spans ${Math.round(r.left)}–${Math.round(r.right)}px`);
+    if (!coarse || !e.matches("a,button,input,select,textarea,[role=button],[role=tab],[role=checkbox],[role=switch],[role=radio]")) continue;
+    if (r.width <= 1 || cs.opacity === "0") continue; // the hidden native input behind a custom control
+    // The target is the element, or the invisible hit area it carries (::after), or the label or field box around it.
+    let w = r.width, h = r.height;
+    const after = getComputedStyle(e, "::after");
+    if (after.content !== "none" && after.position === "absolute") { w = Math.max(w, px(after.width)); h = Math.max(h, px(after.height)); }
+    const box = e.closest("label") || (e.matches("input,textarea") && px(cs.borderTopWidth) === 0 ? e.closest("[class*='has-[input']") : null);
+    if (box) { const b = box.getBoundingClientRect(); w = Math.max(w, b.width); h = Math.max(h, b.height); }
+    if (w < min || h < min) out.small.push(`${name(e)} is ${Math.round(w)}×${Math.round(h)}px`);
+  }
+  return out;
+}
+
+const report = reporter("adaptive");
+const browser = await launch();
+let count = 0;
+for (const [label, width, height, touch] of sizes) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch });
+  for (const [demo, route] of views) {
+    const page = await context.newPage();
+    const where = `${demo}${route} at ${label} (${width}×${height})`;
+    page.on("console", (m) => m.type() === "error" && report.fail(`${where}: console error: ${m.text().slice(0, 160)}`));
+    page.on("pageerror", (e) => report.fail(`${where}: ${String(e).slice(0, 160)}`));
+    await page.goto(fileUrl(`dist/demo/${demo}.html`) + route);
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(inspect, MIN_TARGET);
+    if (r.overflow > 0) report.fail(`${where}: page scrolls sideways by ${r.overflow}px`);
+    for (const o of r.outside.slice(0, 3)) report.fail(`${where}: outside the window: ${o}`);
+    for (const s of [...new Set(r.small)].slice(0, 5)) report.fail(`${where}: touch target under ${MIN_TARGET}px: ${s}`);
+    await page.close();
+    count++;
+  }
+  await context.close();
+}
+await browser.close();
+report.done(`${count} views × sizes`);

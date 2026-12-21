@@ -22,8 +22,8 @@ for (const file of readdirSync("docs/previews").filter((f) => f.endsWith(".html"
   const src = readFileSync(`docs/previews/${file}`, "utf8");
   const [, group = "", height = "200"] = src.match(/@dsCard group="([^"]*)" height=(\d+)/) ?? [];
   for (const theme of ["light", "dark"]) {
-    const page = `<!doctype html><html data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="advisense-ui.css"><style>body{margin:0;background:var(--surface)}</style></head><body>
+    const page = `<!doctype html><html data-adv-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="advisense-ui.css"><style>body{margin:0;background:var(--adv-surface)}</style></head><body>
 <script src="react.js"></script><script src="react-dom.js"></script><script src="advisense-ui.iife.js"></script>
 <script>var IMG_HERO=${JSON.stringify(placeholder)}, IMG_CARD=IMG_HERO;</script>
 ${src}</body></html>`;

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, text, type Locked } from "../recipes";
+import { cx, focusRing, ground, text, type Locked, own } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -22,7 +22,7 @@ const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-
 const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
 const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-2";
 const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
-  "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase adv:@max-regular:before:text-[var(--muted,var(--ink-muted))]");
+  "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase adv:@max-regular:before:text-[var(--adv-muted,var(--adv-ink-muted))]");
 
 export interface TableRootProps extends Locked<React.TableHTMLAttributes<HTMLTableElement>> {
   /**
@@ -36,7 +36,7 @@ export function TableRoot({ variant = "report", children, ...rest }: TableRootPr
   return (
     <TableVariantContext.Provider value={variant}>
       <div className="adv:@container adv:w-full adv:overflow-x-auto adv:overscroll-x-contain">
-        <table className={cx("adv:w-full adv:border-separate adv:border-spacing-0 adv:type-body-sm adv:text-ink", stackBlock)} {...rest}>{children}</table>
+        <table className={cx("adv:w-full adv:border-separate adv:border-spacing-0 adv:type-body-sm adv:text-ink", stackBlock)} {...own(rest)}>{children}</table>
       </div>
     </TableVariantContext.Provider>
   );
@@ -55,8 +55,8 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 }
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
-  const cls = header ? cx(stackHeadRow, report && "adv:@max-regular:hidden") : cx(stackRow, report || selected ? "light adv:bg-light-green-50 adv:text-on-accent adv:[--muted:var(--on-accent)]" : "adv:hover:bg-surface-subtle");
-  return <tr aria-selected={report || header ? undefined : selected} className={cls} {...rest} />;
+  const cls = header ? cx(stackHeadRow, report && "adv:@max-regular:hidden") : cx(stackRow, report || selected ? "adv-light adv:bg-light-green-50 adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]" : "adv:hover:bg-surface-subtle");
+  return <tr aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
 interface CellOwn {
@@ -76,8 +76,8 @@ export function TableHead({ numeric, keyColumn, control, ...rest }: TableHeadPro
   const report = useVariant() === "report";
   return (
     <th scope="col" className={cx(cellBase, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
-      report ? "light adv:bg-light-green adv:text-on-accent" : cx("adv:border-b adv:border-ink", text.muted),
-      report && keyColumn && "adv:border-r adv:border-black", stackHead)} {...rest} />
+      report ? ground.green : cx("adv:border-b adv:border-ink", text.muted),
+      report && keyColumn && "adv:border-r adv:border-black", stackHead)} {...own(rest)} />
   );
 }
 export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLAttributes<HTMLTableCellElement>> {}
@@ -85,7 +85,7 @@ export function TableCell({ numeric, keyColumn, control, label, ...rest }: Table
   const report = useVariant() === "report";
   return (
     <td data-label={label} className={cx(cellBase, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", control ? cx(stackBlock, "adv:@max-regular:border-0 adv:@max-regular:px-0") : stackCell,
-      report ? cx("adv:border-b-2 adv:border-surface", keyColumn && "adv:border-r adv:border-r-black adv:font-medium") : "adv:border-b adv:border-hairline")} {...rest} />
+      report ? cx("adv:border-b-2 adv:border-surface", keyColumn && "adv:border-r adv:border-r-black adv:font-medium") : "adv:border-b adv:border-hairline")} {...own(rest)} />
   );
 }
 
@@ -128,7 +128,7 @@ export function Table<Row extends Record<string, unknown>>({
   columns, rows, rowKey, caption, sort, onSortChange, selectedKeys = [], ...rest
 }: TableProps<Row>) {
   return (
-    <TableRoot {...rest}>
+    <TableRoot {...own(rest)}>
       {caption && <TableCaption>{caption}</TableCaption>}
       <TableHeader>
         <TableRow header>

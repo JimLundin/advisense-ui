@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
-import { cx, focusRing, motion, pill, selected, hoverQuiet, text, ground, type Locked, segmentedTrack, segmentedItem, segmentedOn, positioner, overlaySurface, popMotion } from "../recipes";
+import { cx, focusRing, motion, pill, selected, hoverQuiet, text, ground, type Locked, segmentedTrack, segmentedItem, segmentedOn, positioner, overlaySurface, popMotion, own, touchTarget, scrollFade, controlHeight } from "../recipes";
+import { useFits, useScrollEdges } from "../hooks";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -21,54 +22,58 @@ export interface TabsProps extends Locked<BaseTabs.Root.Props> {
 export function Tabs({ variant = "underline", ...rest }: TabsProps) {
   return (
     <TabsVariantContext.Provider value={variant}>
-      <BaseTabs.Root className="adv:flex adv:flex-col adv:gap-4" {...rest} />
+      <BaseTabs.Root className="adv:flex adv:flex-col adv:gap-4" {...own(rest)} />
     </TabsVariantContext.Provider>
   );
 }
 
 const tabsList: Record<TabsVariant, string> = {
-  underline: "adv:flex adv:gap-6 adv:overflow-x-auto adv:border-b adv:border-hairline",
+  underline: "adv:flex adv:gap-6 adv:overflow-x-auto adv:overscroll-x-contain adv:border-b adv:border-hairline adv:[scrollbar-width:none]",
   segmented: segmentedTrack,
 };
 const tabsTrigger: Record<TabsVariant, string> = {
   underline: cx(text.action, focusRing, motion,
-    "adv:-mb-px adv:cursor-pointer adv:whitespace-nowrap adv:border-0 adv:border-b-2 adv:border-transparent adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
+    "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:pointer-coarse:min-h-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
     "adv:data-active:border-ink adv:data-active:text-ink adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted"),
   segmented: cx(segmentedItem, segmentedOn),
 };
 
-/** The row of tabs. Give it an aria-label. */
+/**
+ * The row of tabs. Give it an aria-label. When the tabs don't fit their slot the row scrolls sideways and fades at
+ * the end that has more tabs behind it.
+ */
 export function TabsList(props: Locked<BaseTabs.List.Props>) {
   const v = React.useContext(TabsVariantContext);
-  return <BaseTabs.List className={tabsList[v]} {...props} />;
+  const [ref, edges] = useScrollEdges<HTMLDivElement>();
+  return <BaseTabs.List ref={ref} className={cx(tabsList[v], v === "underline" && scrollFade[edges])} {...own(props)} />;
 }
 
 /** One tab. `value` links it to the TabsContent with the same value. */
 export function TabsTrigger(props: Locked<BaseTabs.Tab.Props>) {
   const v = React.useContext(TabsVariantContext);
-  return <BaseTabs.Tab className={tabsTrigger[v]} {...props} />;
+  return <BaseTabs.Tab className={tabsTrigger[v]} {...own(props)} />;
 }
 
 /** The panel shown for the tab with the same value. */
 export function TabsContent(props: Locked<BaseTabs.Panel.Props>) {
-  return <BaseTabs.Panel className={cx(focusRing, "adv:type-body-ui adv:text-ink")} {...props} />;
+  return <BaseTabs.Panel className={cx(focusRing, "adv:type-body-ui adv:text-ink")} {...own(props)} />;
 }
 
 /* ---------- Navigation menu (site sections with drop-down panels) ---------- */
 
 export const NavigationMenu = (props: Locked<BaseNavigationMenu.Root.Props>) => (
-  <BaseNavigationMenu.Root className="adv:text-ink" {...props} />
+  <BaseNavigationMenu.Root className="adv:text-ink" {...own(props)} />
 );
 export const NavigationMenuItem = BaseNavigationMenu.Item as React.ComponentType<Locked<BaseNavigationMenu.Item.Props>>;
 
 const navTrigger = cx(text.action, focusRing, motion,
-  "adv:flex adv:h-(--control-md) adv:cursor-pointer adv:items-center adv:gap-1 adv:px-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle");
+  "adv:flex adv:h-(--adv-control-md) adv:cursor-pointer adv:items-center adv:gap-1 adv:px-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle");
 
 /** Top-level row of the menu. Contains NavigationMenuItem elements. */
 export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationMenu.List.Props>) {
   return (
     <>
-      <BaseNavigationMenu.List className="adv:relative adv:m-0 adv:flex adv:list-none adv:gap-1 adv:p-0" {...rest}>{children}</BaseNavigationMenu.List>
+      <BaseNavigationMenu.List className="adv:relative adv:m-0 adv:flex adv:list-none adv:gap-1 adv:p-0" {...own(rest)}>{children}</BaseNavigationMenu.List>
       <BaseNavigationMenu.Portal>
         <BaseNavigationMenu.Positioner sideOffset={8} collisionPadding={16}
           className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-200 adv:ease-out adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
@@ -84,7 +89,7 @@ export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationM
 /** A section with a drop-down panel. */
 export function NavigationMenuTrigger({ children, ...rest }: Locked<BaseNavigationMenu.Trigger.Props>) {
   return (
-    <BaseNavigationMenu.Trigger className={navTrigger} {...rest}>
+    <BaseNavigationMenu.Trigger className={navTrigger} {...own(rest)}>
       {children}
       <BaseNavigationMenu.Icon className="adv:flex adv:transition-transform adv:duration-150 adv:data-popup-open:rotate-180 adv:motion-reduce:transition-none">
         <Icon name="expand_more" size={16} />
@@ -96,7 +101,7 @@ export function NavigationMenuTrigger({ children, ...rest }: Locked<BaseNavigati
 /** The panel of a section: a grid of NavigationMenuLink cards. */
 export function NavigationMenuContent({ children, ...rest }: Locked<BaseNavigationMenu.Content.Props>) {
   return (
-    <BaseNavigationMenu.Content className={cx("adv:w-max adv:max-w-130 adv:p-2", popMotion)} {...rest}>
+    <BaseNavigationMenu.Content className={cx("adv:w-max adv:max-w-130 adv:p-2", popMotion)} {...own(rest)}>
       <ul className="adv:m-0 adv:grid adv:list-none adv:grid-cols-2 adv:gap-1 adv:p-0 adv:max-medium:grid-cols-1">{children}</ul>
     </BaseNavigationMenu.Content>
   );
@@ -111,7 +116,7 @@ export interface NavigationMenuLinkProps extends Locked<BaseNavigationMenu.Link.
 export function NavigationMenuLink({ title, description, ...rest }: NavigationMenuLinkProps) {
   return (
     <li>
-      <BaseNavigationMenu.Link className={cx(focusRing, motion, "adv:block adv:p-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle")} {...rest}>
+      <BaseNavigationMenu.Link className={cx(focusRing, motion, "adv:block adv:p-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle")} {...own(rest)}>
         <span className="adv:block adv:type-body-ui adv:font-medium">{title}</span>
         {description && <span className={cx(text.muted, "adv:mt-1 adv:block adv:type-body-sm")}>{description}</span>}
       </BaseNavigationMenu.Link>
@@ -121,7 +126,7 @@ export function NavigationMenuLink({ title, description, ...rest }: NavigationMe
 
 /** A top-level link without a panel. */
 export function NavigationMenuPlainLink(props: Locked<BaseNavigationMenu.Link.Props>) {
-  return <BaseNavigationMenu.Link className={navTrigger} {...props} />;
+  return <BaseNavigationMenu.Link className={navTrigger} {...own(props)} />;
 }
 
 /* ---------- Top navigation ---------- */
@@ -135,28 +140,32 @@ export interface NavBarProps extends Locked<React.HTMLAttributes<HTMLElement>> {
   actions?: React.ReactNode;
 }
 
-const navLink = cx(text.action, focusRing, "adv:border-b adv:border-transparent adv:py-1.5 adv:text-ink adv:no-underline adv:hover:border-ink adv:aria-[current=page]:border-ink");
+const navLink = cx(text.action, focusRing, touchTarget, "adv:whitespace-nowrap adv:border-b adv:border-transparent adv:py-1.5 adv:text-ink adv:no-underline adv:hover:border-ink adv:aria-[current=page]:border-ink");
 
 /**
  * Website and app header: logo upper-left (its primary placement), mono links, actions on the right.
- * Responds to its own width: when the links no longer fit (under 48rem) they move, with the actions, into a sheet
- * behind a menu button. One component; nothing for the app to switch.
+ * Responds to its own width and its own content: when the links and actions no longer fit on one line (and always
+ * under container-wide, 768px) they move into a sheet behind a menu button. One component; nothing for the app to
+ * switch, and no limit on the number of links to remember.
  */
 export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps) {
   const [open, setOpen] = React.useState(false);
+  const [row, fits] = useFits<HTMLElement>(items.map((it) => it.label).join("|"));
+  /* Shown from container-wide up while the row fits; otherwise the menu button takes over. */
+  const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
   return (
     <div className="adv:@container">
-      <header className="adv:flex adv:h-(--nav-height) adv:short:h-(--app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...rest}>
-        <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:text-ink", focusRing)}><Logo height={22} /></a>
-        <nav aria-label="Main" className="adv:mx-auto adv:hidden adv:@wide:block">
+      <header ref={row} className="adv:flex adv:h-(--adv-nav-height) adv:short:h-(--adv-app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...own(rest)}>
+        <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={22} /></a>
+        <nav aria-label="Main" className={cx("adv:mx-auto", inline("adv:@wide:block"))}>
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
             {items.map((it) => (
               <li key={it.href}><a href={it.href} aria-current={it.current ? "page" : undefined} className={navLink}>{it.label}</a></li>
             ))}
           </ul>
         </nav>
-        {actions && <div className="adv:hidden adv:items-center adv:gap-2 adv:@wide:flex">{actions}</div>}
-        <div className="adv:ml-auto adv:@wide:hidden">
+        {actions && <div className={cx("adv:items-center adv:gap-2", inline("adv:@wide:flex"))}>{actions}</div>}
+        <div className={cx("adv:ml-auto adv:flex-none", fits && "adv:@wide:hidden")}>
           <Sheet side="right" open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label="Menu" />} />
             <SheetContent>
@@ -167,7 +176,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
                     {items.map((it) => (
                       <li key={it.href}>
                         <a href={it.href} onClick={() => setOpen(false)} aria-current={it.current ? "page" : undefined}
-                          className={cx(focusRing, "adv:flex adv:min-h-(--control-lg) adv:items-center adv:border-b adv:border-hairline adv:type-headline-xs adv:text-ink adv:no-underline adv:aria-[current=page]:font-medium")}>
+                          className={cx(focusRing, "adv:flex adv:min-h-(--adv-control-lg) adv:items-center adv:border-b adv:border-hairline adv:type-headline-xs adv:text-ink adv:no-underline adv:aria-[current=page]:font-medium")}>
                           {it.label}
                         </a>
                       </li>
@@ -210,7 +219,7 @@ export function SideNav({ sections, label = "Sections", onNavigate }: SideNavPro
           {s.title && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.title}</p>}
           {s.items.map((it) => (
             <a key={it.href} href={it.href} onClick={onNavigate} aria-current={it.current ? "page" : undefined}
-              className={cx("adv:flex adv:h-(--control-md) adv:pointer-coarse:h-(--control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", focusRing,
+              className={cx("adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", focusRing,
                 it.current ? cx(ground.green, "adv:font-medium") : cx("adv:text-ink", hoverQuiet))}>
               {it.icon && <Icon name={it.icon} />}
               {it.label}
@@ -266,7 +275,7 @@ function pagesToShow(page: number, count: number): Array<number | "gap"> {
  * Responds to its own width: under 24rem the numbers give way to "3 of 12".
  */
 export function Pagination({ page, pageCount, onChange }: PaginationProps) {
-  const shape = cx(pill, text.action, focusRing, "adv:h-9 adv:min-w-9 adv:pointer-coarse:h-11 adv:pointer-coarse:min-w-11 adv:cursor-pointer adv:px-2");
+  const shape = cx(pill, text.action, focusRing, controlHeight.sm, "adv:min-w-(--adv-control-sm) adv:pointer-coarse:min-w-(--adv-control-lg) adv:cursor-pointer adv:px-2");
   const btn = cx(shape, hoverQuiet, "adv:text-ink adv:disabled:cursor-not-allowed adv:disabled:bg-transparent adv:disabled:text-hairline");
   return (
     <div className="adv:@container adv:min-w-0 adv:flex-1">
@@ -295,13 +304,13 @@ export interface FooterProps {
 /** Black site footer: tagline, logo lower-right (its primary placement), links and the office list. */
 export function Footer({ links, cities = [] }: FooterProps) {
   return (
-    <footer data-theme="dark" className="adv:grid adv:gap-6 adv:bg-black adv:p-6 adv:text-white adv:expanded:p-12">
+    <footer data-adv-theme="dark" className="adv:grid adv:gap-6 adv:bg-black adv:p-6 adv:text-white adv:expanded:p-12">
       <div className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-6">
         <p className="adv:m-0 adv:type-headline-sm">Risk, Resilience &amp; Compliance</p>
         <Logo height={24} />
       </div>
       <ul className="adv:m-0 adv:flex adv:list-none adv:flex-wrap adv:gap-6 adv:p-0">
-        {links.map((l) => <li key={l.href}><a href={l.href} className={cx(text.action, focusRing, "adv:text-white adv:no-underline adv:hover:underline")}>{l.label}</a></li>)}
+        {links.map((l) => <li key={l.href}><a href={l.href} className={cx(text.action, focusRing, touchTarget, "adv:text-white adv:no-underline adv:hover:underline")}>{l.label}</a></li>)}
       </ul>
       {cities.length > 0 && <p className={text.eyebrow}>{cities.join(" / ")}</p>}
     </footer>

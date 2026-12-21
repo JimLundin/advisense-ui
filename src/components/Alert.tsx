@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, type Locked } from "../recipes";
+import { cx, ground, type Locked, own } from "../recipes";
 import { StatusDot, type StatusLevel } from "./Tag";
 import { Button } from "./Button";
 
@@ -8,7 +8,7 @@ const look: Record<AlertTone, { ground: string; dot: StatusLevel }> = {
   info: { ground: ground.blue, dot: "info" },
   success: { ground: ground.green, dot: "low" },
   warning: { ground: ground.subtle, dot: "medium" },
-  error: { ground: "adv:bg-surface adv:text-ink adv:shadow-[inset_0_0_0_1px_var(--status-red)]", dot: "high" },
+  error: { ground: "adv:bg-surface adv:text-ink adv:shadow-[inset_0_0_0_1px_var(--adv-status-red)]", dot: "high" },
 };
 
 export interface AlertProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
@@ -26,7 +26,7 @@ export function Alert({ tone = "info", title, children, onDismiss, action, ...re
   const l = look[tone];
   return (
     <div role={tone === "error" || tone === "warning" ? "alert" : "status"}
-      className={cx("adv:grid adv:grid-cols-[auto_1fr_auto] adv:items-start adv:gap-x-3 adv:gap-y-1 adv:px-4 adv:py-3.5", l.ground)} {...rest}>
+      className={cx("adv:grid adv:grid-cols-[auto_1fr_auto] adv:items-start adv:gap-x-3 adv:gap-y-1 adv:px-4 adv:py-3.5", l.ground)} {...own(rest)}>
       <span className="adv:row-span-2 adv:mt-1.5"><StatusDot level={l.dot} /></span>
       <p className="adv:m-0 adv:type-body-ui adv:font-bold">{title}</p>
       {onDismiss ? (

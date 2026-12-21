@@ -1,5 +1,5 @@
 import * as React from "react";
-import { type Locked } from "../recipes";
+import { type Locked, own } from "../recipes";
 
 export interface IconProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> {
   /** Material Symbols name, e.g. "search", "arrow_forward". */
@@ -16,7 +16,7 @@ const sizes = { 16: "adv:size-4 adv:text-[16px]", 20: "adv:size-5 adv:text-[20px
 export function Icon({ name, size = 20, label, ...rest }: IconProps) {
   return (
     <span className={`adv:material-symbol ${sizes[size]}`} aria-hidden={label ? undefined : true}
-      role={label ? "img" : undefined} aria-label={label} {...rest}>
+      role={label ? "img" : undefined} aria-label={label} {...own(rest)}>
       {name}
     </span>
   );

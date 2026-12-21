@@ -14,11 +14,11 @@ Why the split matters: a content component can't know where it will be placed. A
 
 ## The rules
 
-1. **Only the frame and surfaces read the window.** In code that means only they use the `adv:medium:`, `adv:expanded:`, `adv:short:`… variants. A content component that needs to change shape declares itself a container (`adv:@container`) and uses the container sizes: `adv:@narrow:` (384px), `adv:@max-regular:` (576px), `adv:@wide:` (768px). Charts, which draw in SVG, read the same `--container-narrow` token.
+1. **Only the frame and surfaces read the window.** In code that means only they use the `adv:medium:`, `adv:expanded:`, `adv:short:`… variants. A content component that needs to change shape declares itself a container (`adv:@container`) and uses the container sizes: `adv:@narrow:` (384px), `adv:@max-regular:` (576px), `adv:@wide:` (768px). Charts, which draw in SVG, read the same `--adv-container-narrow` token. When the question is not "how wide am I?" but "does my content fit?", which depends on what the app put in, a component measures itself with a hook from `src/hooks.ts`: NavBar folds into its menu when its links stop fitting (`useFits`), and a row of Tabs fades at the end that has more behind it (`useScrollEdges`).
 2. **One scale for each kind of question.** Window sizes are the `breakpoint` and `condition` tokens; container sizes are the `container` tokens. Tailwind's defaults for both are removed, so there is no second set to reach for.
 3. **Components compose through their public API only.** A component may render another public component (Alert renders a Button, AppShell renders SideNav and Button, DataTable renders Pagination). It never imports another component's internals, never styles another component's parts, and never relies on its markup. What two components share is a recipe in `src/recipes.ts`, not a private export.
 4. **A parent changes a child through context the child reads, never by reaching in.** ButtonGroup doesn't style its buttons: it provides a "joined" context and each Button styles its own corners. Combobox passes its anchor to its parts the same way.
-5. **The frame publishes its insets; nothing else guesses them.** AppShell sets `--shell-top`, `--shell-left`, `--shell-bottom` and `--shell-safe-bottom` on the page (in `base.css`, from the bars that are showing). SplitView, ActionBar and Toaster read them. That is the only contract between the frame and the parts placed against it.
+5. **The frame publishes its insets; nothing else guesses them.** AppShell sets `--adv-shell-top`, `--adv-shell-left`, `--adv-shell-bottom` and `--adv-shell-safe-bottom` on the page (in `base.css`, from the bars that are showing). SplitView, ActionBar and Toaster read them. That is the only contract between the frame and the parts placed against it.
 6. **Layout between components is a component too.** Apps don't write margins or breakpoints: Page spaces its children, Grid places tiles at a minimum width and reflows by itself, Stack spaces a column or a row. If a screen needs a layout these can't express, the layout is added here.
 7. **One shape per surface.** Every floating surface uses the same recipes (`popup`, `overlaySurface`, `backdrop`, `popMotion`): square, hairline, one shadow, the same enter and exit. Dialog and Sheet share their header, body and footer parts.
 
@@ -40,5 +40,5 @@ The same Tile is a tall square two-across on a phone and a wide row in a list on
 ## Checking a change
 
 - A new or changed component says in its guide which layer it is in.
-- Search for window variants in content components: `grep -n "adv:\(max-\)\?\(medium\|expanded\|large\|xlarge\|short\|tall\|dual\):" src/components` should only hit Layout, Navigation (NavBar, Footer), Panel (Hero), Overlays, Inputs' popups, Menus and Toast.
+- Run `npm test`. `npm run check` fails if a content component uses a window variant, and the browser checks open every demo view at 15 sizes and every content component in narrow slots. See [Checks](engineering.md#checks).
 - `npm run demo` and open the device lab to see the change at every size.

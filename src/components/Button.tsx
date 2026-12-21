@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, motion, pill, disabled, controlHeight, controlSquare, text, type ControlSize, type Locked } from "../recipes";
+import { cx, focusRing, motion, pill, disabled, controlHeight, controlSquare, text, type ControlSize, type Locked, own } from "../recipes";
 import { Icon } from "./Icon";
 import { Spinner } from "./Structure";
 
@@ -13,8 +13,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 /** sm, md, lg share the control heights with inputs; xl (56px, fab-size) is the floating primary action. */
 export type ButtonSize = ControlSize | "xl";
-const height: Record<ButtonSize, string> = { ...controlHeight, xl: "adv:h-(--fab-size)" };
-const square: Record<ButtonSize, string> = { ...controlSquare, xl: "adv:size-(--fab-size)" };
+const height: Record<ButtonSize, string> = { ...controlHeight, xl: "adv:h-(--adv-fab-size)" };
+const square: Record<ButtonSize, string> = { ...controlSquare, xl: "adv:size-(--adv-fab-size)" };
 const padding: Record<ButtonSize, string> = { sm: "adv:px-3.5 adv:gap-1.5", md: "adv:px-5 adv:gap-2", lg: "adv:px-7 adv:gap-2", xl: "adv:px-6 adv:gap-2" };
 
 export interface ButtonOwnProps {
@@ -31,11 +31,12 @@ export interface ButtonOwnProps {
 }
 
 /**
- * Set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders. The Button styles
+ * Set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders; when the group is
+ * wider than its slot the buttons share the width and their labels truncate. The Button styles
  * itself from this; the group never reaches into its children.
  */
 const JoinedContext = React.createContext(false);
-const joined = "adv:not-first:-ml-px adv:not-first:rounded-l-none adv:not-last:rounded-r-none adv:hover:z-1 adv:focus-visible:z-2";
+const joined = "adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:not-last:rounded-r-none adv:hover:z-1 adv:focus-visible:z-2";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
@@ -54,7 +55,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const content = (
     <>
       {loading ? <Spinner size={glyph} label="Working" /> : icon && <Icon name={icon} size={glyph} />}
-      {children}
+      {inGroup && children != null ? <span className="adv:min-w-0 adv:truncate">{children}</span> : children}
       {iconAfter && !loading && <Icon name={iconAfter} size={glyph} />}
     </>
   );
@@ -62,10 +63,10 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
     Object.assign(rest, { "aria-busy": true, "aria-disabled": true, onClick: (e: React.MouseEvent) => e.preventDefault() });
   }
   if (rest.href !== undefined) {
-    return <a ref={ref as React.Ref<HTMLAnchorElement>} className={className} {...(rest as Locked<React.AnchorHTMLAttributes<HTMLAnchorElement>>)}>{content}</a>;
+    return <a ref={ref as React.Ref<HTMLAnchorElement>} className={className} {...own(rest as Locked<React.AnchorHTMLAttributes<HTMLAnchorElement>>)}>{content}</a>;
   }
   return (
-    <button ref={ref as React.Ref<HTMLButtonElement>} type="button" className={className} {...(rest as Locked<React.ButtonHTMLAttributes<HTMLButtonElement>>)}>
+    <button ref={ref as React.Ref<HTMLButtonElement>} type="button" className={className} {...own(rest as Locked<React.ButtonHTMLAttributes<HTMLButtonElement>>)}>
       {content}
     </button>
   );
@@ -81,7 +82,7 @@ export interface ButtonGroupProps {
 /** Related actions joined into one pill: "Previous / Next", "Save / ▾ more options". */
 export function ButtonGroup({ label, children }: ButtonGroupProps) {
   return (
-    <div role="group" aria-label={label} className="adv:inline-flex adv:w-fit adv:items-stretch">
+    <div role="group" aria-label={label} className="adv:inline-flex adv:w-fit adv:max-w-full adv:min-w-0 adv:items-stretch">
       <JoinedContext.Provider value>{children}</JoinedContext.Provider>
     </div>
   );
@@ -96,7 +97,7 @@ export interface LinkProps extends Locked<React.AnchorHTMLAttributes<HTMLAnchorE
 export function Link({ variant = "inline", children, ...rest }: LinkProps) {
   return (
     <a className={cx("adv:text-ink adv:underline-offset-4 adv:decoration-1", focusRing,
-      variant === "inline" ? "adv:underline adv:hover:decoration-2" : cx("adv:group adv:inline-flex adv:items-center adv:gap-1.5 adv:no-underline adv:hover:underline", text.action))} {...rest}>
+      variant === "inline" ? "adv:underline adv:hover:decoration-2" : cx("adv:group adv:inline-flex adv:items-center adv:gap-1.5 adv:no-underline adv:hover:underline", text.action))} {...own(rest)}>
       {children}
       {variant === "arrow" && <span aria-hidden className="adv:transition-transform adv:group-hover:translate-x-0.5 adv:motion-reduce:transition-none">→</span>}
     </a>

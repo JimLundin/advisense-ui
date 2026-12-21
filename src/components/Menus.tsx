@@ -2,7 +2,7 @@ import * as React from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
-import { cx, type Locked, popup, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion } from "../recipes";
+import { cx, type Locked, popup, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own } from "../recipes";
 import { Icon } from "./Icon";
 import type { PlacementProps } from "./Overlays";
 
@@ -41,25 +41,25 @@ export function DropdownMenuContent({ side = "bottom", align = "start", sideOffs
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BaseMenu.Popup className={cx(popup, listPadding, "adv:min-w-48")} {...rest} />
+        <BaseMenu.Popup className={cx(popup, listPadding, "adv:min-w-48")} {...own(rest)} />
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   );
 }
 export function DropdownMenuItem({ icon, shortcut: sc, destructive, children, ...rest }: MenuItemProps) {
   return (
-    <BaseMenu.Item className={cx(listItem, destructive && "adv:text-status-red")} {...rest}>
+    <BaseMenu.Item className={cx(listItem, destructive && "adv:text-status-red")} {...own(rest)}>
       <ItemInner icon={icon} shortcut={sc}>{children}</ItemInner>
     </BaseMenu.Item>
   );
 }
 /** A menu item that navigates. */
 export function DropdownMenuLinkItem({ icon, children, ...rest }: Locked<BaseMenu.LinkItem.Props> & { icon?: string }) {
-  return <BaseMenu.LinkItem className={cx(listItem, "adv:no-underline")} {...rest}><ItemInner icon={icon}>{children}</ItemInner></BaseMenu.LinkItem>;
+  return <BaseMenu.LinkItem className={cx(listItem, "adv:no-underline")} {...own(rest)}><ItemInner icon={icon}>{children}</ItemInner></BaseMenu.LinkItem>;
 }
 export function DropdownMenuCheckboxItem({ children, ...rest }: Locked<BaseMenu.CheckboxItem.Props>) {
   return (
-    <BaseMenu.CheckboxItem className={listItem} {...rest}>
+    <BaseMenu.CheckboxItem className={listItem} {...own(rest)}>
       <span className={indicatorSlot}><BaseMenu.CheckboxItemIndicator><Icon name="check" size={16} /></BaseMenu.CheckboxItemIndicator></span>
       <span className="adv:flex-1">{children}</span>
     </BaseMenu.CheckboxItem>
@@ -68,7 +68,7 @@ export function DropdownMenuCheckboxItem({ children, ...rest }: Locked<BaseMenu.
 export const DropdownMenuRadioGroup = BaseMenu.RadioGroup as React.ComponentType<Locked<BaseMenu.RadioGroup.Props>>;
 export function DropdownMenuRadioItem({ children, ...rest }: Locked<BaseMenu.RadioItem.Props>) {
   return (
-    <BaseMenu.RadioItem className={listItem} {...rest}>
+    <BaseMenu.RadioItem className={listItem} {...own(rest)}>
       <span className={indicatorSlot}><BaseMenu.RadioItemIndicator><span className="adv:block adv:size-2 adv:rounded-full adv:bg-ink" /></BaseMenu.RadioItemIndicator></span>
       <span className="adv:flex-1">{children}</span>
     </BaseMenu.RadioItem>
@@ -81,19 +81,19 @@ export interface DropdownMenuGroupProps extends Locked<BaseMenu.Group.Props> {
 /** Related items under an optional label. */
 export function DropdownMenuGroup({ label, children, ...rest }: DropdownMenuGroupProps) {
   return (
-    <BaseMenu.Group {...rest}>
+    <BaseMenu.Group {...own(rest)}>
       {label && <BaseMenu.GroupLabel className={listLabel}>{label}</BaseMenu.GroupLabel>}
       {children}
     </BaseMenu.Group>
   );
 }
 export function DropdownMenuSeparator(props: Locked<BaseMenu.Separator.Props>) {
-  return <BaseMenu.Separator className={listSeparator} {...props} />;
+  return <BaseMenu.Separator className={listSeparator} {...own(props)} />;
 }
 export const DropdownMenuSub = BaseMenu.SubmenuRoot;
 export function DropdownMenuSubTrigger({ icon, children, ...rest }: Locked<BaseMenu.SubmenuTrigger.Props> & { icon?: string }) {
   return (
-    <BaseMenu.SubmenuTrigger className={cx(listItem, "adv:data-popup-open:bg-surface-subtle")} {...rest}>
+    <BaseMenu.SubmenuTrigger className={cx(listItem, "adv:data-popup-open:bg-surface-subtle")} {...own(rest)}>
       <ItemInner icon={icon}>{children}</ItemInner>
       <Icon name="chevron_right" size={16} />
     </BaseMenu.SubmenuTrigger>
@@ -101,7 +101,7 @@ export function DropdownMenuSubTrigger({ icon, children, ...rest }: Locked<BaseM
 }
 /** Submenu list; opens to the side of its trigger. */
 export function DropdownMenuSubContent(props: Locked<BaseMenu.Popup.Props>) {
-  return <DropdownMenuContent side="right" align="start" sideOffset={0} {...props} />;
+  return <DropdownMenuContent side="right" align="start" sideOffset={0} {...own(props)} />;
 }
 
 /* ---------- Context menu (right-click / long-press) ---------- */
@@ -114,7 +114,7 @@ export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
   return (
     <BaseContextMenu.Portal>
       <BaseContextMenu.Positioner className={positioner}>
-        <BaseContextMenu.Popup className={cx(popup, listPadding, "adv:min-w-48")} {...props} />
+        <BaseContextMenu.Popup className={cx(popup, listPadding, "adv:min-w-48")} {...own(props)} />
       </BaseContextMenu.Positioner>
     </BaseContextMenu.Portal>
   );
@@ -124,8 +124,8 @@ export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
 
 /** Horizontal bar of menus for document-style applications. Each menu is a DropdownMenu with a MenubarTrigger. */
 export function Menubar(props: Locked<React.ComponentProps<typeof BaseMenubar>>) {
-  return <BaseMenubar className="adv:flex adv:h-(--control-md) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...props} />;
+  return <BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)} />;
 }
 export function MenubarTrigger(props: Locked<BaseMenu.Trigger.Props>) {
-  return <BaseMenu.Trigger className={cx(text.action, focusRing, motion, "adv:h-(--control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...props} />;
+  return <BaseMenu.Trigger className={cx(text.action, focusRing, motion, "adv:h-(--adv-control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...own(props)} />;
 }

@@ -1,5 +1,5 @@
 <!-- @dsCard group="Actions" height=120 -->
-<div id="root" style="padding:16px;background:var(--surface)"></div>
+<div id="root" style="padding:16px;background:var(--adv-surface)"></div>
 <script>
 const h = React.createElement, A = window.Advisense;
 ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack,{direction:'row',gap:'sm'},h(A.ButtonGroup,{label:'Risk actions'},h(A.Button,{variant:'secondary',size:'sm',icon:'edit'},'Edit'),h(A.Button,{variant:'secondary',size:'sm',icon:'content_copy'},'Duplicate'),h(A.Button,{variant:'secondary',size:'sm',icon:'archive','aria-label':'Archive'})),h(A.Button,{loading:true},'Saving')));
