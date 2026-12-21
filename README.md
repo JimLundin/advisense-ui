@@ -43,7 +43,7 @@ Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts)
 
 Helpers: `formatDate` prints the brand date format `YYYY / MM / DD`.
 
-Guidelines and live previews for each are in the Advisense design system.
+Guidelines for each are in [docs/components](docs/components/README.md); see [docs/](docs/README.md) for brand foundations, engineering and decisions. `npm run gallery` builds a local preview page.
 
 ## Structure: one definition for everything
 

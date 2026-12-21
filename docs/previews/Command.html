@@ -1,0 +1,7 @@
+<!-- @dsCard group="Overlays" height=330 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{maxWidth:520,border:'1px solid var(--hairline)'}},h(A.Command,{placeholder:'Search commands…',groups:[{label:'Navigate',items:[{value:'d',label:'Dashboard',icon:'dashboard',shortcut:'G D',onSelect(){}},{value:'r',label:'Risk register',icon:'warning',onSelect(){}}]},{label:'Actions',items:[{value:'n',label:'New assessment',icon:'add',shortcut:'⌘N',onSelect(){}},{value:'e',label:'Export register',icon:'download',onSelect(){}}]}]}))));
+</script>

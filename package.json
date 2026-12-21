@@ -24,7 +24,8 @@
   "scripts": {
     "tokens": "node scripts/generate-tokens.mjs",
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc -p . --noEmit false"
+    "typecheck": "tsc -p . --noEmit false",
+    "gallery": "node scripts/gallery.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

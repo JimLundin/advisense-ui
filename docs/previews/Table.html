@@ -1,0 +1,7 @@
+<!-- @dsCard group="Data" height=230 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(A.Table,{caption:'Advisense | Operational risk',columns:[{key:'p',header:'Process'},{key:'c',header:'Contribution to the risk picture'}],rowKey:r=>r.p,rows:[{p:'RCSA',c:'Risk ownership, judgement and an assessment of the control environment.'},{p:'Key risk indicators',c:'Signals that the risk profile may be changing.'},{p:'Incidents',c:'Learning, root-cause analysis and clear accountability.'}]})));
+</script>

@@ -1,0 +1,11 @@
+<!-- @dsCard group="Feedback" height=330 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{display:'grid',gap:12,maxWidth:640}},
+ h(A.Alert,{tone:'info',title:'New regulation in force',onDismiss:()=>{}},'DORA has applied since 17 January 2025.'),
+ h(A.Alert,{tone:'success',title:'Assessment submitted'}),
+ h(A.Alert,{tone:'warning',title:'Review due in 5 days',action:{label:'Open review',onClick:()=>{}}}),
+ h(A.Alert,{tone:'error',title:'Upload failed'},'The file is larger than 25 MB. Compress it or split it into parts.'))));
+</script>

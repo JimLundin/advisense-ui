@@ -1,0 +1,10 @@
+<!-- @dsCard group="Forms" height=330 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{display:'grid',gap:16,maxWidth:420}},
+ h(A.Field,{label:'Work email',description:"We'll only use this to reply."},h(A.Input,{placeholder:'name@company.com'})),
+ h(A.Field,{label:'Search'},h(A.Input,{icon:'search',placeholder:'Search insights'})),
+ h(A.Field,{label:'Organisation number',error:'Enter a 10-digit number',invalid:true},h(A.Input,{defaultValue:'5560'})))));
+</script>

@@ -1,0 +1,7 @@
+<!-- @dsCard group="Data" height=420 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(A.DataTable,{caption:'Risk register',searchPlaceholder:'Search risks',selectable:true,pageSize:4,getRowId:r=>r.id,data:[{id:'R-101',t:'Third-party outage',o:'IT operations',l:'high',s:18},{id:'R-102',t:'Sanctions screening gaps',o:'Compliance',l:'medium',s:12},{id:'R-103',t:'Model drift',o:'Risk analytics',l:'low',s:6},{id:'R-104',t:'Key person dependency',o:'HR',l:'medium',s:10},{id:'R-105',t:'Data retention',o:'Legal',l:'info',s:4}],columns:[{accessorKey:'id',header:'ID'},{accessorKey:'t',header:'Risk'},{accessorKey:'o',header:'Owner'},{accessorKey:'l',header:'Status',cell:c=>h(A.Status,{level:c.getValue()})},{accessorKey:'s',header:'Score',meta:{numeric:true}}]})));
+</script>

@@ -1,0 +1,7 @@
+<!-- @dsCard group="Feedback" height=200 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, (function(){function T(){React.useEffect(()=>{A.toast.add({title:'Report saved',description:'Q3 risk review',type:'success',timeout:0});},[]);return h(F2,null,h(A.Toaster),row(h(A.Button,{variant:'secondary',onClick:()=>A.toast.add({title:'Upload failed',description:'The file is larger than 25 MB.',type:'error'})},'Show a toast')))}const F2=React.Fragment;return h(T)})()));
+</script>

@@ -1,0 +1,7 @@
+<!-- @dsCard group="Overlays" height=120 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{paddingTop:44}},row(h(A.Tooltip,{open:true},h(A.TooltipTrigger,{render:h(A.Button,{variant:'ghost',icon:'download','aria-label':'Download'})}),h(A.TooltipContent,null,'Export as PDF'))))));
+</script>

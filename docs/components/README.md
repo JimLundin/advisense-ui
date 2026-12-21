@@ -1,0 +1,23 @@
+# Components
+
+Each guide says what the component is for, its variants and its rules. Live previews: `npm run gallery`.
+
+**Foundations:** [Heading](Heading.md), [Icon](Icon.md), [Logo](Logo.md)
+
+**Actions:** [Button](Button.md), [Link](Link.md), [Toggle](Toggle.md)
+
+**Content:** [Tag](Tag.md), [Status](Status.md), [Avatar](Avatar.md), [Card](Card.md)
+
+**Forms:** [Textarea](Textarea.md), [Select](Select.md), [Checkbox](Checkbox.md), [Radio](Radio.md), [Switch](Switch.md), [Field](Field.md), [Combobox](Combobox.md), [DatePicker](DatePicker.md), [Slider](Slider.md), [NumberField](NumberField.md), [InputOTP](InputOTP.md)
+
+**Overlays:** [Tooltip](Tooltip.md), [Dialog](Dialog.md), [Sheet](Sheet.md), [Popover](Popover.md), [DropdownMenu](DropdownMenu.md), [Command](Command.md)
+
+**Navigation:** [Tabs](Tabs.md), [NavBar](NavBar.md), [SideNav](SideNav.md), [Breadcrumb](Breadcrumb.md), [Pagination](Pagination.md), [Footer](Footer.md), [NavigationMenu](NavigationMenu.md)
+
+**Layout:** [Accordion](Accordion.md), [Empty](Empty.md)
+
+**Feedback:** [Alert](Alert.md), [Progress](Progress.md), [Toast](Toast.md)
+
+**Data:** [Stat](Stat.md), [Table](Table.md), [DataTable](DataTable.md), [Chart](Chart.md)
+
+**Brand layouts:** [InfoPanel](InfoPanel.md), [Hero](Hero.md)

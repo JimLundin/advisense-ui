@@ -1,0 +1,8 @@
+<!-- @dsCard group="Brand layouts" height=300 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, row(h(A.InfoPanel,{ground:'blue',eyebrow:'Advisense | Operational risk',title:h(React.Fragment,null,'From periodic assessment to ',h('em',null,'connected'),' risk intelligence'),meta:'Advisense / Report · 2026 / 10 / 28'},'How operational risk functions can use automation and AI without diluting accountability.'),
+    h(A.InfoPanel,{ground:'green',eyebrow:'Our vision',title:'We see a future where risk feels like confidence, not constraint',actions:h(A.Button,null,'About us')}))));
+</script>

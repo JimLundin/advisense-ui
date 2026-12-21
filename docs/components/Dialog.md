@@ -1,0 +1,24 @@
+# Dialog and AlertDialog
+
+A modal surface over a scrim. Focus is trapped inside it and returned to the trigger when it closes.
+
+**One component, two shapes.** On phones it is a bottom sheet across the full width, with its buttons stacked full-width. From `sm` (640px) up it is a centred dialog with the buttons on the right.
+
+```tsx
+<Dialog>
+  <DialogTrigger render={<Button>Submit</Button>} />
+  <DialogContent size="md">
+    <DialogHeader><DialogTitle>Submit assessment?</DialogTitle><DialogDescription>…</DialogDescription></DialogHeader>
+    <DialogBody>…</DialogBody>
+    <DialogFooter><DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose><Button>Submit</Button></DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+- Sizes: `sm` 400px, `md` 520px (default) and `lg` 720px.
+- **AlertDialog** is for confirmations that must be answered (deletes, irreversible submits). It has no close corner and does not close on an outside click.
+- DialogHeader, DialogBody and DialogFooter are shared by Dialog, AlertDialog and Sheet.
+
+## Shared rules
+- Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
+- Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

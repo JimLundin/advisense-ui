@@ -1,0 +1,7 @@
+<!-- @dsCard group="Feedback" height=200 -->
+<div id="root" style="padding:24px;background:var(--surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{display:'grid',gap:20,maxWidth:480}},h(A.Progress,{label:'Assessment complete',value:64}),h(A.Meter,{label:'Control coverage',value:82}),row(h(A.Spinner,null),h(A.Kbd,null,'⌘K')),h('div',{style:{display:'grid',gap:8,maxWidth:280}},h(A.Skeleton,{shape:'circle'}),h(A.Skeleton,null),h(A.Skeleton,{width:'60%'})))));
+</script>
