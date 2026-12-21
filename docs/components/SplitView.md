@@ -1,5 +1,7 @@
 # SplitView
 
+**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+
 List and detail, the most common app layout (a register and one risk, an inbox and one message).
 
 | Size | Shape |

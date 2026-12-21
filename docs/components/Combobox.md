@@ -1,10 +1,22 @@
 # Combobox
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 A text box that filters a list as you type: for long lists such as owners, entities and countries.
 
 - Pass `items` to the root. ComboboxContent takes a render function for each item.
 - `showClear` (default on) adds a clear button. The chevron opens the full list.
 - `emptyText` replaces "No results." when nothing matches.
+
+## Multi-select
+Add `multiple` to the root and use **ComboboxChips** in place of ComboboxInput. Each chosen value is a chip with a remove button, followed by the text box that filters the list. Backspace removes the last chip, and the box grows as chips wrap. The list opens under the whole box.
+
+```tsx
+<Combobox items={processes} multiple defaultValue={["Payments"]}>
+  <ComboboxChips placeholder="Search processes" />
+  <ComboboxContent>{(p) => <ComboboxItem key={p} value={p}>{p}</ComboboxItem>}</ComboboxContent>
+</Combobox>
+```
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.

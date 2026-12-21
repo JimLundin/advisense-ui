@@ -1,5 +1,7 @@
 # Button
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Pill-shaped action with a Source Code Pro label, taken from the website design ("Talk to an expert", "Our solutions").
 
 ## Variants
@@ -9,7 +11,20 @@ Pill-shaped action with a Source Code Pro label, taken from the website design (
 - **ghost**: no frame. Low-emphasis and toolbar actions; icon-only buttons.
 
 ## Sizes
-`sm`, `md` (default) and `lg` use the shared control heights `control-sm` 32px, `control-md` 40px and `control-lg` 48px, the same ones inputs use, so a button lines up with a field beside it.
+`sm`, `md` (default) and `lg` use the shared control heights `control-sm` 32px, `control-md` 40px and `control-lg` 48px, the same ones inputs use, so a button lines up with a field beside it. `xl` (56px, `fab-size`) is the floating primary action that AppShell places; apps rarely use it directly.
+
+## Loading
+`loading` shows a spinner in place of the icon and ignores presses, while the button keeps its variant and label ("Saving"). It sets `aria-busy`.
+
+## ButtonGroup
+Related actions joined into one pill ("Edit / Duplicate / Archive", "Save / more options ▾"). Give it a `label`. Use secondary buttons inside it; the shared borders draw the joins. The group provides context and each Button squares its own inner corners, so menu triggers rendered as Buttons join too.
+
+```tsx
+<ButtonGroup label="Risk actions">
+  <Button variant="secondary" size="sm" icon="edit">Edit</Button>
+  <Button variant="secondary" size="sm" icon="archive" aria-label="Archive" />
+</ButtonGroup>
+```
 
 ## Rules
 - Labels are sentence case, short and verbal: "Download report", not "Click here".

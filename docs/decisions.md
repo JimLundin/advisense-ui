@@ -36,6 +36,12 @@ Why the library is built the way it is. Record new decisions here, newest last, 
 - Layout parts (Page, Grid, Stack, SplitView, ActionBar) are in the library so apps don't write breakpoints or margins. Grid uses auto-fit tiles instead of breakpoints.
 - `AppShell` now takes `navigation` sections instead of a `sideNav` element (breaking change in 0.3.0). SideNav stays as a standalone component.
 
+## Composition model (2026-12-21)
+- Jim: adapting between sizes is the central requirement, and it should happen without anyone thinking about it. Components should compose through one clear, structured process, with no tying components into each other and no shortcuts. Frame parts (sidebars, headers, footers, slide-ins, popovers) have typical behaviour and always look the same; generic content (buttons, grids, widgets) changes size, position or layout by itself.
+- So the library has three layers: frame and surfaces read the window; content reads only its own width (container tokens `narrow`/`regular`/`wide`, replacing Tailwind's defaults). Documented in [composition.md](composition.md).
+- Cleanups made for it: AppShell no longer imports Button's private colour map (the floating action is a Button at the new `xl` size) or a private navigation part (it renders the public SideNav). SideNav lost its own phone drawer and is now a plain list. Calendar months wrap instead of reading the window. Chart reads the container token instead of a hard-coded 360px. Tag shape and the control frame are recipes shared by Tag, Combobox chips, Input and InputGroup.
+- Added in 0.4.0: InputGroup, ButtonGroup (joins via context), Button `loading`, multi-select Combobox (ComboboxChips), DateRangePicker, Tile.
+
 ## Brand interpretations (not stated in the brand guide)
 - **Shapes:** buttons, tags, toggles, segmented controls and pagination are pills with Source Code Pro labels, following the website example (guide p. 25). Panels, cards, inputs, tables and dialogs are square.
 - **Status colours:** `status-red`, `status-yellow`, `status-green` and `status-blue` were sampled from the PDF, which prints no codes. They are **provisional** until brand confirms the values.

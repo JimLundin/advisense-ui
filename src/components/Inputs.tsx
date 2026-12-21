@@ -7,7 +7,7 @@ import { DayPicker, type DayPickerProps } from "react-day-picker";
 import {
   cx, type Locked, controlBox, controlHeight, controlSquare, text, focusRing,
   positioner, popup, listPopup, listItem, listLabel, listSeparator, optionItem, optionIndicator,
-  pickerTrigger, iconButton, backdrop, overlaySurface, popMotion, shortcut,
+  pickerTrigger, iconButton, backdrop, overlaySurface, popMotion, shortcut, controlGroup, groupInput, tagShape, tagRemove, ground,
 } from "../recipes";
 import { Icon } from "./Icon";
 import { Kbd } from "./Structure";
@@ -22,8 +22,19 @@ const emptyClass = cx(text.muted, "adv:px-3 adv:py-6 adv:text-center adv:type-bo
 
 /* ---------- Combobox: pick from a long list by typing ---------- */
 
-/** Root. Pass `items` (strings or {value,label}) and render ComboboxInput + ComboboxContent. */
-export const Combobox = BaseCombobox.Root;
+/** The frame the list opens under: the input row, or the chips box of a multi-select. */
+const AnchorContext = React.createContext<React.RefObject<HTMLDivElement> | null>(null);
+
+/**
+ * Root. Pass `items` (strings or {value,label}) and render ComboboxInput (one value) or ComboboxChips
+ * (`multiple`), then ComboboxContent.
+ */
+export function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(props: BaseCombobox.Root.Props<Value, Multiple, Item>) {
+  const anchor = React.useRef<HTMLDivElement>(null);
+  return <AnchorContext.Provider value={anchor}><BaseCombobox.Root {...props} /></AnchorContext.Provider>;
+}
+
+const comboTrigger = cx(iconButton, controlSquare.sm, "adv:rounded-full");
 
 export interface ComboboxInputProps extends Locked<BaseCombobox.Input.Props> {
   /** Shows a clear button when there is a value. */
@@ -31,18 +42,56 @@ export interface ComboboxInputProps extends Locked<BaseCombobox.Input.Props> {
 }
 /** Text box that filters the list; the chevron opens it. Put it inside Field for a label. */
 export function ComboboxInput({ showClear = true, ...rest }: ComboboxInputProps) {
+  const anchor = React.useContext(AnchorContext);
   return (
-    <BaseCombobox.InputGroup className={cx(controlBox, controlHeight.md, "adv:w-full adv:flex adv:items-center adv:gap-1 adv:px-0 adv:pr-1 adv:focus-within:border-ink")}>
-      <BaseCombobox.Input className="adv:h-full adv:min-w-0 adv:flex-1 adv:bg-transparent adv:px-3.5 adv:outline-none adv:placeholder:text-ink-muted" {...rest} />
+    <BaseCombobox.InputGroup ref={anchor ?? undefined} className={cx(controlGroup, controlHeight.md, "adv:gap-1 adv:pr-1")}>
+      <BaseCombobox.Input className={groupInput} {...rest} />
       {showClear && (
-        <BaseCombobox.Clear className={cx(iconButton, controlSquare.sm, "adv:rounded-full")} aria-label="Clear">
+        <BaseCombobox.Clear className={comboTrigger} aria-label="Clear">
           <Icon name="close" size={16} />
         </BaseCombobox.Clear>
       )}
-      <BaseCombobox.Trigger className={cx(iconButton, controlSquare.sm, "adv:rounded-full")} aria-label="Open list">
+      <BaseCombobox.Trigger className={comboTrigger} aria-label="Open list">
         <Icon name="expand_more" />
       </BaseCombobox.Trigger>
     </BaseCombobox.InputGroup>
+  );
+}
+
+export interface ComboboxChipsProps extends Locked<BaseCombobox.Input.Props> {
+  /** Text for a chip's value. Default: the item itself, or its `label`. */
+  chipLabel?: (item: any) => string;
+}
+const labelOf = (item: any): string => (typeof item === "object" && item !== null ? String(item.label ?? item.value) : String(item));
+
+/**
+ * The box of a multi-select (`<Combobox multiple>`): each chosen value is a chip with a remove button, followed by
+ * the text box that filters the list. Backspace removes the last chip. The box grows in height as chips wrap.
+ */
+export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: ComboboxChipsProps) {
+  const anchor = React.useContext(AnchorContext);
+  return (
+    <BaseCombobox.Chips ref={anchor ?? undefined} className={cx(controlGroup, "adv:min-h-(--control-md) adv:pointer-coarse:min-h-(--control-lg) adv:flex-wrap adv:gap-1 adv:py-1 adv:pr-1 adv:pl-1.5")}>
+      <BaseCombobox.Value>
+        {(value: unknown[]) => (
+          <>
+            {value.map((item) => {
+              const label = chipLabel(item);
+              return (
+                <BaseCombobox.Chip key={label} className={cx(tagShape, ground.subtle)} aria-label={label}>
+                  {label}
+                  <BaseCombobox.ChipRemove className={tagRemove} aria-label={`Remove ${label}`}><span aria-hidden>×</span></BaseCombobox.ChipRemove>
+                </BaseCombobox.Chip>
+              );
+            })}
+            <BaseCombobox.Input className={cx(groupInput, "adv:h-7 adv:min-w-24 adv:px-1.5")} placeholder={value.length ? undefined : placeholder} {...rest} />
+          </>
+        )}
+      </BaseCombobox.Value>
+      <BaseCombobox.Trigger className={cx(comboTrigger, "adv:ml-auto")} aria-label="Open list">
+        <Icon name="expand_more" />
+      </BaseCombobox.Trigger>
+    </BaseCombobox.Chips>
   );
 }
 
@@ -54,9 +103,10 @@ export interface ComboboxContentProps {
 }
 /** The filtered list under the input. */
 export function ComboboxContent({ emptyText = "No results.", children }: ComboboxContentProps) {
+  const anchor = React.useContext(AnchorContext);
   return (
     <BaseCombobox.Portal>
-      <BaseCombobox.Positioner className={positioner} sideOffset={4}>
+      <BaseCombobox.Positioner className={positioner} sideOffset={4} anchor={anchor ?? undefined}>
         <BaseCombobox.Popup className={cx(listPopup, "adv:max-w-(--available-width)")}>
           <BaseCombobox.Empty className={emptyClass}>{emptyText}</BaseCombobox.Empty>
           <BaseCombobox.List className="adv:data-empty:p-0">{children}</BaseCombobox.List>
@@ -166,7 +216,7 @@ export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProp
 const dayCell = "adv:size-9 adv:pointer-coarse:size-11";
 const calendarClasses = {
   root: "adv:relative adv:w-fit adv:p-3 adv:text-ink",
-  months: "adv:relative adv:flex adv:flex-col adv:gap-6 adv:medium:flex-row",
+  months: "adv:relative adv:flex adv:flex-wrap adv:gap-6",
   month: "adv:flex adv:flex-col adv:gap-2",
   nav: "adv:absolute adv:inset-x-0 adv:top-0 adv:flex adv:items-center adv:justify-between",
   button_previous: cx(iconButton, controlSquare.sm, "adv:rounded-full"),
@@ -235,6 +285,44 @@ export function DatePicker({ value, onValueChange, placeholder = "YYYY / MM / DD
           <BasePopover.Popup className={cx(popup, "adv:min-w-0")}>
             <Calendar mode="single" selected={value} defaultMonth={value} disabled={disabledDays}
               onSelect={(d: Date | undefined) => { onValueChange(d); setOpen(false); }} autoFocus />
+          </BasePopover.Popup>
+        </BasePopover.Positioner>
+      </BasePopover.Portal>
+    </BasePopover.Root>
+  );
+}
+
+/* ---------- Date range picker ---------- */
+
+export interface DateRange { from: Date | undefined; to?: Date | undefined }
+
+export interface DateRangePickerProps {
+  value: DateRange | undefined;
+  onValueChange: (range: DateRange | undefined) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  "aria-label"?: string;
+  disabledDays?: DayPickerProps["disabled"];
+}
+
+/**
+ * A start and end date in one trigger ("2027 / 01 / 01 – 2027 / 03 / 31"). Opens two months side by side; where
+ * the popup has no room for two, they stack and it scrolls. Closes once both ends are picked.
+ */
+export function DateRangePicker({ value, onValueChange, placeholder = "Start – end", disabled, disabledDays, ...aria }: DateRangePickerProps) {
+  const [open, setOpen] = React.useState(false);
+  const label = value?.from ? `${formatDate(value.from)} – ${value.to ? formatDate(value.to) : "…"}` : placeholder;
+  return (
+    <BasePopover.Root open={open} onOpenChange={setOpen}>
+      <BasePopover.Trigger disabled={disabled} className={cx(pickerTrigger, controlHeight.md, "adv:tabular-nums")} data-placeholder={value?.from ? undefined : ""} {...aria}>
+        <span className="adv:truncate">{label}</span>
+        <Icon name="date_range" />
+      </BasePopover.Trigger>
+      <BasePopover.Portal>
+        <BasePopover.Positioner className={positioner} side="bottom" align="start" sideOffset={4} collisionPadding={8}>
+          <BasePopover.Popup className={cx(popup, "adv:min-w-0 adv:max-w-(--available-width) adv:max-h-(--available-height) adv:overflow-y-auto")}>
+            <Calendar mode="range" numberOfMonths={2} selected={value} defaultMonth={value?.from} disabled={disabledDays}
+              onSelect={(r: DateRange | undefined) => { onValueChange(r); if (r?.from && r?.to && r.from.getTime() !== r.to.getTime()) setOpen(false); }} autoFocus />
           </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>

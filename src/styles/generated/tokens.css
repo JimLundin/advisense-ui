@@ -66,6 +66,9 @@
   --tile-lg: 360px;
   --radius-none: 0;
   --radius-pill: 999px;
+  --container-narrow: 384px;
+  --container-regular: 576px;
+  --container-wide: 768px;
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-sans: Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;

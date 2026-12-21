@@ -1,5 +1,7 @@
 # Command
 
+**Layer:** surface. Adapts to the window. See [How components compose](../composition.md).
+
 A search box over grouped actions. It is built on Base UI Autocomplete, with the first match always highlighted, so Enter runs it.
 
 - **CommandDialog** is the ⌘K palette: Command in a dialog near the top of the screen. Bind the shortcut in the app and control `open`.

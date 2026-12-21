@@ -1,5 +1,7 @@
 # List and ListItem
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Rows for list panes and simple collections: an optional icon, a title, one or two lines of description, mono metadata and a status on the right. The whole row is one target, at least 48px tall on touch screens.
 
 ```tsx

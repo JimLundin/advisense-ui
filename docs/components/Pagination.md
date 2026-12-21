@@ -1,5 +1,7 @@
 # Pagination
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Previous, numbered pages with gaps, and next. The current page is the black pill.
 
 - When exactly one page would hide behind a gap, it is shown instead.

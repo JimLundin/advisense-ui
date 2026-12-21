@@ -1,5 +1,7 @@
 # AppShell
 
+**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+
 The frame of an application: top bar, navigation, the view's primary action and the main content. One component that changes shape with the window (see [Screens and form factors](../adaptive.md)):
 
 | Size | Navigation | Primary action | Top bar |

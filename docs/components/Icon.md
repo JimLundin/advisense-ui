@@ -1,5 +1,7 @@
 # Icon
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 A Google Material Symbols icon (Outlined, weight 300), the only icon family the guide allows.
 
 - Icons take the current text colour, so they are black or white depending on the ground. Never an accent or data colour.

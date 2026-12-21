@@ -17,12 +17,12 @@ const cellBase = "adv:px-3.5 adv:py-2.5 adv:text-left adv:align-top";
  * Stacked layout. A table responds to its own width: under 36rem every row becomes a card of label/value pairs,
  * and the header row becomes a wrapping row of sort controls. Same markup, so screen readers still get a table.
  */
-const stackBlock = "adv:@max-xl:block";
-const stackHeadRow = "adv:@max-xl:flex adv:@max-xl:flex-wrap adv:@max-xl:gap-x-4 adv:@max-xl:border-b adv:@max-xl:border-ink";
-const stackHead = "adv:@max-xl:block adv:@max-xl:border-0 adv:@max-xl:bg-transparent adv:@max-xl:px-0 adv:@max-xl:text-ink-muted";
-const stackRow = "adv:@max-xl:block adv:@max-xl:border-b adv:@max-xl:border-hairline adv:@max-xl:py-2";
-const stackCell = cx("adv:@max-xl:grid adv:@max-xl:grid-cols-[minmax(0,2fr)_3fr] adv:@max-xl:gap-3 adv:@max-xl:border-0 adv:@max-xl:px-0 adv:@max-xl:py-1 adv:@max-xl:text-left",
-  "adv:@max-xl:before:break-words adv:@max-xl:before:content-[attr(data-label)] adv:@max-xl:before:type-eyebrow adv:@max-xl:before:uppercase adv:@max-xl:before:text-[var(--muted,var(--ink-muted))]");
+const stackBlock = "adv:@max-regular:block";
+const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-ink";
+const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
+const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-2";
+const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
+  "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase adv:@max-regular:before:text-[var(--muted,var(--ink-muted))]");
 
 export interface TableRootProps extends Locked<React.TableHTMLAttributes<HTMLTableElement>> {
   /**
@@ -55,7 +55,7 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 }
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
-  const cls = header ? cx(stackHeadRow, report && "adv:@max-xl:hidden") : cx(stackRow, report || selected ? "light adv:bg-light-green-50 adv:text-on-accent adv:[--muted:var(--on-accent)]" : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, report && "adv:@max-regular:hidden") : cx(stackRow, report || selected ? "light adv:bg-light-green-50 adv:text-on-accent adv:[--muted:var(--on-accent)]" : "adv:hover:bg-surface-subtle");
   return <tr aria-selected={report || header ? undefined : selected} className={cls} {...rest} />;
 }
 
@@ -84,7 +84,7 @@ export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLA
 export function TableCell({ numeric, keyColumn, control, label, ...rest }: TableCellProps) {
   const report = useVariant() === "report";
   return (
-    <td data-label={label} className={cx(cellBase, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", control ? cx(stackBlock, "adv:@max-xl:border-0 adv:@max-xl:px-0") : stackCell,
+    <td data-label={label} className={cx(cellBase, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", control ? cx(stackBlock, "adv:@max-regular:border-0 adv:@max-regular:px-0") : stackCell,
       report ? cx("adv:border-b-2 adv:border-surface", keyColumn && "adv:border-r adv:border-r-black adv:font-medium") : "adv:border-b adv:border-hairline")} {...rest} />
   );
 }

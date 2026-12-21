@@ -1,5 +1,7 @@
 # Toggle and ToggleGroup
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 **Toggle** is a pill that stays pressed: filter chips, or "Show archived". When pressed it turns black. It replaces the old FilterChip.
 
 **ToggleGroup** is the segmented control: one option of a few (or several, with `multiple`). It has the same shape as the segmented Tabs.

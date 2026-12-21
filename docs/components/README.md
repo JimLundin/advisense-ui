@@ -6,11 +6,13 @@ Each guide says what the component is for, its variants and its rules. Live prev
 
 **Actions:** [Button](Button.md), [Link](Link.md), [Toggle](Toggle.md)
 
-**Content:** [Tag](Tag.md), [Status](Status.md), [Avatar](Avatar.md), [Card](Card.md)
+**Content:** [Tag](Tag.md), [Status](Status.md), [Avatar](Avatar.md), [Card and Tile](Card.md)
 
 **Forms:** [Textarea](Textarea.md), [Select](Select.md), [Checkbox](Checkbox.md), [Radio](Radio.md), [Switch](Switch.md), [Field](Field.md), [Combobox](Combobox.md), [DatePicker](DatePicker.md), [Slider](Slider.md), [NumberField](NumberField.md), [InputOTP](InputOTP.md)
 
 **Overlays:** [Tooltip](Tooltip.md), [Dialog](Dialog.md), [Sheet](Sheet.md), [Popover](Popover.md), [DropdownMenu](DropdownMenu.md), [Command](Command.md)
+
+Every guide names its layer; see [How components compose](../composition.md).
 
 **App frame:** [AppShell](AppShell.md), [Page, Grid and Stack](Page.md), [SplitView](SplitView.md), [List](List.md), [ActionBar](ActionBar.md). How they adapt: [Screens and form factors](../adaptive.md).
 

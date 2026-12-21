@@ -1,5 +1,7 @@
 # InfoPanel
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 The identity's signature device: a solid, square panel that holds headline, text and information on top of photography.
 
 ## Grounds (the guide's photo rule)

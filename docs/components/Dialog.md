@@ -1,5 +1,7 @@
 # Dialog and AlertDialog
 
+**Layer:** surface. Adapts to the window. See [How components compose](../composition.md).
+
 A modal surface over a scrim. Focus is trapped inside it and returned to the trigger when it closes.
 
 **One component, two shapes.** On phones it is a bottom sheet across the full width, with its buttons stacked full-width. From the medium size class (600px) up it is a centred dialog with the buttons on the right.

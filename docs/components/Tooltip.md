@@ -1,5 +1,7 @@
 # Tooltip
 
+**Layer:** surface. Adapts to the window. See [How components compose](../composition.md).
+
 A short mono hint on hover and keyboard focus. It is never the only place information lives.
 
 - Wrap the app once in **TooltipProvider** so neighbouring tooltips open instantly.

@@ -6,9 +6,6 @@ import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle, DialogHeader, DialogBody } from "./Overlays";
-import { SideNavLinks, type NavItem, type SideNavSection } from "./NavLinks";
-
-export type { NavItem, SideNavItem, SideNavSection } from "./NavLinks";
 
 /* ---------- Tabs ---------- */
 
@@ -129,6 +126,8 @@ export function NavigationMenuPlainLink(props: Locked<BaseNavigationMenu.Link.Pr
 
 /* ---------- Top navigation ---------- */
 
+export interface NavItem { label: string; href: string; current?: boolean }
+
 export interface NavBarProps extends Locked<React.HTMLAttributes<HTMLElement>> {
   items: NavItem[];
   homeHref?: string;
@@ -147,17 +146,17 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
   const [open, setOpen] = React.useState(false);
   return (
     <div className="adv:@container">
-      <header className="adv:flex adv:h-(--nav-height) adv:short:h-(--app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@3xl:px-12" {...rest}>
+      <header className="adv:flex adv:h-(--nav-height) adv:short:h-(--app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...rest}>
         <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:text-ink", focusRing)}><Logo height={22} /></a>
-        <nav aria-label="Main" className="adv:mx-auto adv:hidden adv:@3xl:block">
+        <nav aria-label="Main" className="adv:mx-auto adv:hidden adv:@wide:block">
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
             {items.map((it) => (
               <li key={it.href}><a href={it.href} aria-current={it.current ? "page" : undefined} className={navLink}>{it.label}</a></li>
             ))}
           </ul>
         </nav>
-        {actions && <div className="adv:hidden adv:items-center adv:gap-2 adv:@3xl:flex">{actions}</div>}
-        <div className="adv:ml-auto adv:@3xl:hidden">
+        {actions && <div className="adv:hidden adv:items-center adv:gap-2 adv:@wide:flex">{actions}</div>}
+        <div className="adv:ml-auto adv:@wide:hidden">
           <Sheet side="right" open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label="Menu" />} />
             <SheetContent>
@@ -185,36 +184,42 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
   );
 }
 
-/* ---------- Side navigation (applications) ---------- */
+/* ---------- Side navigation ---------- */
 
-export interface SideNavProps extends Locked<React.HTMLAttributes<HTMLElement>> {
+export interface SideNavItem extends NavItem { icon?: string; count?: number }
+export interface SideNavSection { title?: string; items: SideNavItem[] }
+
+export interface SideNavProps {
   sections: SideNavSection[];
+  /** Accessible name. Default "Sections". */
   label?: string;
+  /** Called when a link is chosen; a Sheet around the list uses it to close. */
+  onNavigate?: () => void;
 }
 
 /**
- * Vertical navigation for applications. The current page sits on light-green.
- * From the expanded size class up it is a fixed column; on smaller screens it becomes a button (showing the current page) that opens
- * the same links in a drawer from the left.
+ * A vertical list of links in sections; the current page sits on light-green. It has no screen behaviour of its
+ * own: it fills whatever holds it. AppShell places it in the side column and in the "More" drawer; inside a page it
+ * can sit in a column, and in a Sheet it becomes a drawer.
  */
-export function SideNav({ sections, label = "Sections", ...rest }: SideNavProps) {
-  const [open, setOpen] = React.useState(false);
-  const current = sections.flatMap((s) => s.items).find((i) => i.current);
+export function SideNav({ sections, label = "Sections", onNavigate }: SideNavProps) {
   return (
-    <>
-      <nav aria-label={label} className="adv:hidden adv:w-(--sidenav-width) adv:flex-none adv:flex-col adv:gap-0.5 adv:border-r adv:border-hairline adv:bg-surface adv:p-4 adv:text-ink adv:expanded:flex" {...rest}>
-        <SideNavLinks sections={sections} />
-      </nav>
-      <div className="adv:w-full adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:py-2 adv:expanded:hidden">
-        <Sheet side="left" open={open} onOpenChange={setOpen}>
-          <SheetTrigger render={<Button variant="ghost" icon="menu">{current?.label ?? label}</Button>} />
-          <SheetContent>
-            <DialogHeader><SheetTitle>{label}</SheetTitle></DialogHeader>
-            <DialogBody><nav aria-label={label} className="adv:flex adv:flex-col adv:gap-0.5"><SideNavLinks sections={sections} onNavigate={() => setOpen(false)} /></nav></DialogBody>
-          </SheetContent>
-        </Sheet>
-      </div>
-    </>
+    <nav aria-label={label} className="adv:flex adv:flex-col adv:gap-0.5 adv:text-ink">
+      {sections.map((s, si) => (
+        <div key={si} className="adv:flex adv:flex-col adv:gap-0.5">
+          {s.title && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.title}</p>}
+          {s.items.map((it) => (
+            <a key={it.href} href={it.href} onClick={onNavigate} aria-current={it.current ? "page" : undefined}
+              className={cx("adv:flex adv:h-(--control-md) adv:pointer-coarse:h-(--control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", focusRing,
+                it.current ? cx(ground.green, "adv:font-medium") : cx("adv:text-ink", hoverQuiet))}>
+              {it.icon && <Icon name={it.icon} />}
+              {it.label}
+              {it.count !== undefined && <span className={cx("adv:ml-auto", text.meta)}>{it.count}</span>}
+            </a>
+          ))}
+        </div>
+      ))}
+    </nav>
   );
 }
 
@@ -267,8 +272,8 @@ export function Pagination({ page, pageCount, onChange }: PaginationProps) {
     <div className="adv:@container adv:min-w-0 adv:flex-1">
       <nav aria-label="Pagination" className="adv:flex adv:items-center adv:justify-end adv:gap-1">
         <button type="button" className={btn} disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Previous page"><Icon name="chevron_left" /></button>
-        <span className={cx(text.meta, "adv:whitespace-nowrap adv:px-2 adv:tabular-nums adv:@sm:hidden")} aria-current="page">{page} of {pageCount}</span>
-        <span className="adv:hidden adv:@sm:contents">
+        <span className={cx(text.meta, "adv:whitespace-nowrap adv:px-2 adv:tabular-nums adv:@narrow:hidden")} aria-current="page">{page} of {pageCount}</span>
+        <span className="adv:hidden adv:@narrow:contents">
           {pagesToShow(page, pageCount).map((p, i) => p === "gap"
             ? <span key={`g${i}`} className={cx(text.meta, "adv:min-w-6 adv:text-center")}>…</span>
             : <button key={p} type="button" className={p === page ? cx(shape, selected) : btn} aria-current={p === page ? "page" : undefined} onClick={() => onChange(p)}>{p}</button>)}

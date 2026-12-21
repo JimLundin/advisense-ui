@@ -1,5 +1,7 @@
 # Chart
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Bar, line, area and donut charts on Recharts. Every visual decision is fixed here: the data palette (`data-*` tokens, alternating blue and green families), mono axis labels, a hairline grid and a square tooltip.
 
 - Apps choose the type, data, series, `stacked` and `format`. They never choose colours or fonts.

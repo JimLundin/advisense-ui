@@ -26,7 +26,7 @@ const perTheme = (family) => {
 };
 const colors = perTheme(t.color);
 const shadows = perTheme(t.shadow);
-const plain = ["spacing", "size", "radius"].flatMap((f) => (t[f]?.tokens ?? []).map((x) => `  --${x.name}: ${x.value};`));
+const plain = ["spacing", "size", "radius", "container"].flatMap((f) => (t[f]?.tokens ?? []).map((x) => `  --${x.name}: ${x.value};`));
 const fonts = Object.entries(t.type.families).map(([k, v]) => `  --font-${k}: ${v};`);
 
 let css = header;
@@ -45,7 +45,9 @@ let theme = header + `@theme inline {\n  --color-*: initial;\n  --radius-*: init
 // Viewport breakpoints: only the brand's window size classes exist (adv:medium:, adv:max-expanded: …). Media queries can't
 // read CSS variables, so the values are written in directly.
 const bpMap = t.breakpoint.tokens.map((x) => `  --breakpoint-${x.name}: ${x.value};`);
-theme += `@theme {\n  --font-*: initial;\n${fontMap.join("\n")}\n  --breakpoint-*: initial;\n${bpMap.join("\n")}\n}\n\n`;
+// Container sizes for container queries (adv:@narrow: …): the same names as the CSS variables, written in directly.
+const cMap = t.container.tokens.map((x) => `  --${x.name}: ${x.value};`);
+theme += `@theme {\n  --font-*: initial;\n${fontMap.join("\n")}\n  --breakpoint-*: initial;\n${bpMap.join("\n")}\n  --container-*: initial;\n${cMap.join("\n")}\n}\n\n`;
 // Screen conditions that are not a width: adv:short:, adv:tall:, adv:dual:.
 for (const c of t.condition.tokens) theme += `/* ${c.usage} */\n@custom-variant ${c.name} (@media ${c.value});\n`;
 theme += "\n";

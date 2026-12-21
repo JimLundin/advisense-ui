@@ -1,5 +1,7 @@
 # Empty
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 The empty state for lists, tables and search results with nothing to show: an icon, a Playfair title, one line and usually one action.
 
 - DataTable uses it when a search matches nothing.

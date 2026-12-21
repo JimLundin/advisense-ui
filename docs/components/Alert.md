@@ -1,5 +1,7 @@
 # Alert
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Inline message with a status dot and a bold title, optional body, action and dismiss.
 
 | tone | ground | dot |

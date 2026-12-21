@@ -1,5 +1,7 @@
 # Status
 
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
 Risk and status indicator from the guide's status reporting & risk assessment palette: a coloured dot and a mono label.
 
 | level | dot | default label |
