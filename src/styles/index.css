@@ -1,10 +1,11 @@
 /* Build entry for dist/advisense-ui.css. Tailwind is the authoring tool only: apps receive the compiled file.
-   Order matters: tokens, theme, base, then utilities (unlayered, so app stylesheets can't outrank them by layer). */
+   Order matters: tokens, theme, base, then utilities. The utilities are unlayered and marked important, so an app
+   stylesheet can't outrank them by layer or by a more specific selector. */
 @import "./fonts.css";
 @import "./generated/tokens.css";
 @import "tailwindcss/theme.css" prefix(adv);
 @import "./generated/theme.css";
 @import "./base.css";
-@import "tailwindcss/utilities.css" source(none);
+@import "tailwindcss/utilities.css" source(none) important;
 @source "../recipes.ts";
 @source "../components";

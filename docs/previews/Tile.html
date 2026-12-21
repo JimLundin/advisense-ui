@@ -1,5 +1,5 @@
 <!-- @dsCard group="Content" height=300 -->
-<div id="root" style="padding:16px;background:var(--surface)"></div>
+<div id="root" style="padding:16px;background:var(--adv-surface)"></div>
 <script>
 const h = React.createElement, A = window.Advisense;
 ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack,{gap:'sm'},h(A.Grid,{tile:'sm',gap:'sm'},h(A.Tile,{icon:'fact_check',title:'Control tests',description:'4 due this week',accent:true,onClick:()=>{}}),h(A.Tile,{icon:'description',title:'Board report',description:'Draft ready',onClick:()=>{}})),h(A.Tile,{icon:'gavel',title:'Regulatory change',description:'Wide slot: icon beside the text',onClick:()=>{}})));

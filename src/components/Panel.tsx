@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, text, bandGutter, type Locked } from "../recipes";
+import { cx, ground, text, bandGutter, type Locked, own } from "../recipes";
 import { Eyebrow, Heading, Rule } from "./Typography";
 
 export type PanelGround = "green" | "blue" | "white";
@@ -23,7 +23,7 @@ export interface InfoPanelProps extends Locked<Omit<React.HTMLAttributes<HTMLEle
 /** The signature layout device: a solid, square panel holding headline, text and information, placed on photography. */
 export function InfoPanel({ ground: g = "blue", eyebrow, title, titleAs = "h2", titleSize = "sm", meta, actions, children, ...rest }: InfoPanelProps) {
   return (
-    <section className={cx("adv:flex adv:max-w-120 adv:flex-col adv:gap-4 adv:p-6", ground[g])} {...rest}>
+    <section className={cx("adv:flex adv:max-w-120 adv:flex-col adv:gap-4 adv:p-6", ground[g])} {...own(rest)}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Heading as={titleAs} size={titleSize}>{title}</Heading>
       {children && <div className="adv:type-body-sm">{children}</div>}
@@ -45,8 +45,8 @@ export interface HeroProps extends Locked<React.HTMLAttributes<HTMLElement>> {
 /** Full-width photograph with an InfoPanel at the lower left, as on the website. */
 export function Hero({ image, monochrome = true, panel, ...rest }: HeroProps) {
   return (
-    <header className={cx(bandGutter, "adv:relative adv:flex adv:min-h-105 adv:items-end adv:bg-mid-grey adv:bg-cover adv:bg-center adv:py-6 adv:medium:py-12 adv:short:min-h-0")} style={{ backgroundImage: `url("${image}")` }} {...rest}>
-      <InfoPanel titleAs="h1" titleSize="lg" ground={panel.ground ?? (monochrome ? "blue" : "white")} {...panel} />
+    <header className={cx(bandGutter, "adv:relative adv:flex adv:min-h-105 adv:items-end adv:bg-mid-grey adv:bg-cover adv:bg-center adv:py-6 adv:medium:py-12 adv:short:min-h-0")} style={{ backgroundImage: `url("${image}")` }} {...own(rest)}>
+      <InfoPanel titleAs="h1" titleSize="lg" ground={panel.ground ?? (monochrome ? "blue" : "white")} {...own(panel)} />
     </header>
   );
 }

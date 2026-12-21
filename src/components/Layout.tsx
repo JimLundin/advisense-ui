@@ -9,7 +9,7 @@
  *   short    height ≤ 480px (phones held sideways)                 rail instead of bars, no top bar
  */
 import * as React from "react";
-import { cx, focusRing, motion, text, ground, hoverQuiet, pageGutter, type Locked } from "../recipes";
+import { cx, focusRing, motion, text, ground, hoverQuiet, pageGutter, type Locked, own } from "../recipes";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -103,14 +103,14 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
       {overflow && <Destination label="More" icon="menu" current={moreCurrent} onClick={() => setMoreOpen(true)} />}
     </>
   );
-  const edge = "adv:sticky adv:top-(--shell-top) adv:h-[calc(100dvh-var(--shell-top))] adv:flex-none adv:flex-col adv:overflow-y-auto adv:overscroll-contain adv:border-r adv:border-hairline adv:bg-surface";
+  const edge = "adv:sticky adv:top-(--adv-shell-top) adv:h-[calc(100dvh-var(--adv-shell-top))] adv:flex-none adv:flex-col adv:overflow-y-auto adv:overscroll-contain adv:border-r adv:border-hairline adv:bg-surface";
 
   return (
     <div data-adv-shell-nav={hasNav || undefined} className="adv:flex adv:min-h-dvh adv:flex-col adv:bg-surface adv:type-body-ui adv:text-ink">
       {header ? (
         <div data-adv-header className="adv:sticky adv:top-0 adv:z-30">{header}</div>
       ) : (
-        <header data-adv-app-bar className="adv:sticky adv:top-0 adv:z-30 adv:flex adv:h-(--app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:short:hidden">
+        <header data-adv-app-bar className="adv:sticky adv:top-0 adv:z-30 adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:short:hidden">
           <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:flex-none adv:text-ink", focusRing)}><Logo height={20} /></a>
           {title && <span className={cx(text.action, "adv:min-w-0 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>}
           {actions && <div className="adv:ml-auto adv:flex adv:items-center adv:gap-1">{actions}</div>}
@@ -119,14 +119,14 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
 
       <div className="adv:flex adv:flex-1">
         {hasNav && (
-          <nav aria-label={navLabel} className={cx(edge, "adv:hidden adv:w-(--rail-width) adv:items-center adv:gap-2 adv:py-3 adv:medium:max-expanded:flex adv:short:flex adv:dual:flex")}>
+          <nav aria-label={navLabel} className={cx(edge, "adv:hidden adv:w-(--adv-rail-width) adv:items-center adv:gap-2 adv:py-3 adv:medium:max-expanded:flex adv:short:flex adv:dual:flex")}>
             {primaryAction && <div className="adv:mb-2 adv:flex-none"><PrimaryActionButton action={primaryAction} extended={false} /></div>}
             {destinations}
             {actions && <div className="adv:mt-auto adv:hidden adv:flex-col adv:items-center adv:gap-1 adv:pt-2 adv:short:flex">{actions}</div>}
           </nav>
         )}
         {hasNav && (
-          <div className={cx(edge, "adv:hidden adv:w-(--sidenav-width) adv:p-4 adv:expanded:tall:flex adv:dual:hidden")}>
+          <div className={cx(edge, "adv:hidden adv:w-(--adv-sidenav-width) adv:p-4 adv:expanded:tall:flex adv:dual:hidden")}>
             {primaryAction && (
               <div className="adv:mb-4 adv:flex">
                 {primaryAction.href !== undefined
@@ -137,19 +137,19 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
             <SideNav sections={sections} label={navLabel} />
           </div>
         )}
-        <main className={cx("adv:min-w-0 adv:flex-1", primaryAction ? "adv:pb-[calc(var(--shell-bottom)+var(--fab-size)+var(--space-3))] adv:medium:pb-0 adv:short:pb-0" : "adv:pb-(--shell-bottom)")}>
+        <main className={cx("adv:min-w-0 adv:flex-1", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:medium:pb-0 adv:short:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
           {children}
         </main>
       </div>
 
       {hasNav && (
         <nav aria-label={navLabel}
-          className="adv:fixed adv:inset-x-0 adv:bottom-0 adv:z-30 adv:flex adv:h-(--shell-bottom) adv:items-start adv:border-t adv:border-hairline adv:bg-surface adv:pt-2 adv:pb-[env(safe-area-inset-bottom)] adv:medium:hidden adv:short:hidden adv:*:flex-1">
+          className="adv:fixed adv:inset-x-0 adv:bottom-0 adv:z-30 adv:flex adv:h-(--adv-shell-bottom) adv:items-start adv:border-t adv:border-hairline adv:bg-surface adv:pt-2 adv:pb-[env(safe-area-inset-bottom)] adv:medium:hidden adv:short:hidden adv:*:flex-1">
           {destinations}
         </nav>
       )}
       {primaryAction && (
-        <div className={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--shell-bottom)+var(--space-2))] adv:z-30 adv:rounded-pill adv:shadow-(--shadow-overlay)", hasNav && "adv:medium:hidden adv:short:hidden")}>
+        <div className={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-30 adv:rounded-pill adv:shadow-(--adv-shadow-overlay)", hasNav && "adv:medium:hidden adv:short:hidden")}>
           <PrimaryActionButton action={primaryAction} extended />
         </div>
       )}
@@ -188,7 +188,7 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
 export function Page({ eyebrow, title, description, actions, width = "default", children, ...rest }: PageProps) {
   return (
     <div className={cx(pageGutter, "adv:mx-auto adv:flex adv:w-full adv:flex-col adv:gap-6 adv:py-6 adv:type-body-ui adv:text-ink adv:medium:gap-8 adv:medium:py-8 adv:large:py-12 adv:short:gap-4 adv:short:py-4",
-      width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--content-max)")} {...rest}>
+      width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
       {(title || eyebrow || actions) && (
         <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
           <div className="adv:flex adv:min-w-0 adv:flex-col adv:gap-2">
@@ -213,9 +213,9 @@ export interface GridProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
   gap?: "sm" | "md";
 }
 const tileCols = {
-  sm: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--tile-sm),100%),1fr))]",
-  md: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--tile-md),100%),1fr))]",
-  lg: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--tile-lg),100%),1fr))]",
+  sm: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-sm),100%),1fr))]",
+  md: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-md),100%),1fr))]",
+  lg: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-lg),100%),1fr))]",
 } as const;
 const gridGap = { sm: "adv:gap-4", md: "adv:gap-6" } as const;
 
@@ -224,7 +224,7 @@ const gridGap = { sm: "adv:gap-4", md: "adv:gap-6" } as const;
  * No breakpoints to set, so it adapts the same way in a full page, a pane or a dialog.
  */
 export function Grid({ tile = "md", gap = "md", ...rest }: GridProps) {
-  return <div className={cx("adv:grid adv:min-w-0", tileCols[tile], gridGap[gap])} {...rest} />;
+  return <div className={cx("adv:grid adv:min-w-0", tileCols[tile], gridGap[gap])} {...own(rest)} />;
 }
 
 /* ---------- Split view (list and detail) ---------- */
@@ -251,15 +251,15 @@ export interface SplitViewProps {
 export function SplitView({ list, detail, placeholder, onBack, backLabel = "Back", listLabel }: SplitViewProps) {
   const open = detail !== undefined && detail !== null && detail !== false;
   return (
-    <div className={cx("adv:grid adv:min-w-0 adv:expanded:h-[calc(100dvh-var(--shell-top))] adv:expanded:grid-cols-[var(--pane-width)_minmax(0,1fr)]",
-      "adv:dual:grid-cols-[calc(env(viewport-segment-right_0_0)-var(--shell-left))_minmax(0,1fr)] adv:dual:gap-x-[calc(env(viewport-segment-left_1_0)-env(viewport-segment-right_0_0))]")}>
+    <div className={cx("adv:grid adv:min-w-0 adv:expanded:h-[calc(100dvh-var(--adv-shell-top))] adv:expanded:grid-cols-[var(--adv-pane-width)_minmax(0,1fr)]",
+      "adv:dual:grid-cols-[calc(env(viewport-segment-right_0_0)-var(--adv-shell-left))_minmax(0,1fr)] adv:dual:gap-x-[calc(env(viewport-segment-left_1_0)-env(viewport-segment-right_0_0))]")}>
       <section aria-label={listLabel} className={cx("adv:min-w-0 adv:expanded:overflow-y-auto adv:expanded:overscroll-contain adv:expanded:border-r adv:expanded:border-hairline", open && "adv:max-expanded:hidden")}>
         {list}
       </section>
       <section className={cx("adv:min-w-0 adv:expanded:overflow-y-auto adv:expanded:overscroll-contain", !open && "adv:max-expanded:hidden")}>
         {open ? (
           <>
-            <div className="adv:sticky adv:top-(--shell-top) adv:z-10 adv:border-b adv:border-hairline adv:bg-surface adv:px-2 adv:py-1 adv:expanded:hidden">
+            <div className="adv:sticky adv:top-(--adv-shell-top) adv:z-10 adv:border-b adv:border-hairline adv:bg-surface adv:px-2 adv:py-1 adv:expanded:hidden">
               <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel}</Button>
             </div>
             {detail}
@@ -330,7 +330,7 @@ export function ListItem({ title, description, meta, icon, trailing, href, onCli
 export function ActionBar({ children }: { children: React.ReactNode }) {
   return (
     <div className={cx(compactBleed,
-      "adv:sticky adv:bottom-(--shell-bottom) adv:z-20 adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:pt-3 adv:pb-[calc(var(--space-1)+var(--space-half)+var(--shell-safe-bottom))] adv:*:flex-1",
+      "adv:sticky adv:bottom-(--adv-shell-bottom) adv:z-20 adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:pt-3 adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom))] adv:*:flex-1",
       "adv:medium:static adv:medium:mx-0 adv:medium:justify-end adv:medium:px-0 adv:medium:pt-6 adv:medium:pb-0 adv:medium:*:flex-none")}>
       {children}
     </div>
@@ -349,5 +349,5 @@ const stackGap = { xs: "adv:gap-2", sm: "adv:gap-4", md: "adv:gap-6" } as const;
 
 /** Even spacing between blocks, so apps never set margins between components. */
 export function Stack({ direction = "column", gap = "md", ...rest }: StackProps) {
-  return <div className={cx("adv:flex adv:min-w-0", direction === "row" ? "adv:flex-row adv:flex-wrap adv:items-center" : "adv:flex-col", stackGap[gap])} {...rest} />;
+  return <div className={cx("adv:flex adv:min-w-0", direction === "row" ? "adv:flex-row adv:flex-wrap adv:items-center" : "adv:flex-col", stackGap[gap])} {...own(rest)} />;
 }

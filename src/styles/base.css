@@ -4,6 +4,7 @@
    placed before them, so any utility wins; app element selectors (button, h2…) lose to it. */
 [class*="adv:"], [class*="adv:"]::before, [class*="adv:"]::after {
   box-sizing: border-box;
+  margin: 0;
   font: inherit;
   color: inherit;
   background-color: transparent;
@@ -41,27 +42,27 @@
 
 /* Toast stacking (Base UI Toast). Values computed from Base UI's --toast-* variables; colours from tokens. */
 [data-adv-toast] {
-  --gap: 0.75rem;
-  --peek: 0.75rem;
-  --scale: calc(max(0, 1 - (var(--toast-index) * 0.1)));
-  --shrink: calc(1 - var(--scale));
-  --height: var(--toast-frontmost-height, var(--toast-height));
-  --offset-y: calc(var(--toast-offset-y) * -1 + (var(--toast-index) * var(--gap) * -1) + var(--toast-swipe-movement-y));
+  --adv-gap: 0.75rem;
+  --adv-peek: 0.75rem;
+  --adv-scale: calc(max(0, 1 - (var(--toast-index) * 0.1)));
+  --adv-shrink: calc(1 - var(--adv-scale));
+  --adv-height: var(--toast-frontmost-height, var(--toast-height));
+  --adv-offset-y: calc(var(--toast-offset-y) * -1 + (var(--toast-index) * var(--adv-gap) * -1) + var(--toast-swipe-movement-y));
   position: absolute;
   right: 0;
   bottom: 0;
   width: 100%;
   z-index: calc(1000 - var(--toast-index));
-  height: var(--height);
+  height: var(--adv-height);
   transform-origin: bottom center;
   user-select: none;
   transform: translateX(var(--toast-swipe-movement-x))
-    translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height))))
-    scale(var(--scale));
+    translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--adv-peek)) - (var(--adv-shrink) * var(--adv-height))))
+    scale(var(--adv-scale));
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s, height 0.15s;
 }
 [data-adv-toast][data-expanded] {
-  transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--offset-y));
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--adv-offset-y));
   height: var(--toast-height);
 }
 [data-adv-toast][data-starting-style],
@@ -70,37 +71,37 @@
 [data-adv-toast][data-ending-style] { opacity: 0; }
 [data-adv-toast][data-ending-style][data-swipe-direction="up"] { transform: translateY(calc(var(--toast-swipe-movement-y) - 150%)); }
 [data-adv-toast][data-ending-style][data-swipe-direction="down"] { transform: translateY(calc(var(--toast-swipe-movement-y) + 150%)); }
-[data-adv-toast][data-ending-style][data-swipe-direction="left"] { transform: translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--offset-y)); }
-[data-adv-toast][data-ending-style][data-swipe-direction="right"] { transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--offset-y)); }
-[data-adv-toast]::after { content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: calc(var(--gap) + 1px); }
+[data-adv-toast][data-ending-style][data-swipe-direction="left"] { transform: translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--adv-offset-y)); }
+[data-adv-toast][data-ending-style][data-swipe-direction="right"] { transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--adv-offset-y)); }
+[data-adv-toast]::after { content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: calc(var(--adv-gap) + 1px); }
 @media (prefers-reduced-motion: reduce) { [data-adv-toast] { transition: opacity 0.2s; } }
 
 /* App shell insets. AppShell marks itself with data attributes; these variables then tell everything that is
    placed against the screen edges (sticky panes, the action bar, toasts) how much room the shell's own bars take.
    Defined once, here, so the shell, SplitView, ActionBar and Toaster agree at every size. */
 :root {
-  --shell-top: 0px;
-  --shell-left: 0px;
-  --shell-bottom: 0px;
-  --shell-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --adv-shell-top: 0px;
+  --adv-shell-left: 0px;
+  --adv-shell-bottom: 0px;
+  --adv-shell-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
-:root:has([data-adv-app-bar]) { --shell-top: var(--app-bar-height); }
-:root:has([data-adv-header]) { --shell-top: var(--nav-height); }
+:root:has([data-adv-app-bar]) { --adv-shell-top: var(--adv-app-bar-height); }
+:root:has([data-adv-header]) { --adv-shell-top: var(--adv-nav-height); }
 @variant short {
-  :root:has([data-adv-app-bar]) { --shell-top: 0px; }
-  :root:has([data-adv-header]) { --shell-top: var(--app-bar-height); }
+  :root:has([data-adv-app-bar]) { --adv-shell-top: 0px; }
+  :root:has([data-adv-header]) { --adv-shell-top: var(--adv-app-bar-height); }
 }
 /* Compact and tall: the bottom navigation bar. */
 @variant max-medium {
   @variant tall {
     :root:has([data-adv-shell-nav]) {
-      --shell-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px));
-      --shell-safe-bottom: 0px;
+      --adv-shell-bottom: calc(var(--adv-bottom-bar-height) + env(safe-area-inset-bottom, 0px));
+      --adv-shell-safe-bottom: 0px;
     }
   }
 }
 /* Medium, short or dual-screen: the rail. Expanded and tall: the side column. */
-@variant medium { :root:has([data-adv-shell-nav]) { --shell-left: var(--rail-width); } }
-@variant expanded { @variant tall { :root:has([data-adv-shell-nav]) { --shell-left: var(--sidenav-width); } } }
-@variant short { :root:has([data-adv-shell-nav]) { --shell-left: var(--rail-width); } }
-@variant dual { :root:has([data-adv-shell-nav]) { --shell-left: var(--rail-width); } }
+@variant medium { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-rail-width); } }
+@variant expanded { @variant tall { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-sidenav-width); } } }
+@variant short { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-rail-width); } }
+@variant dual { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-rail-width); } }

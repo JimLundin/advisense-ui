@@ -7,8 +7,7 @@ import { DayPicker, type DayPickerProps } from "react-day-picker";
 import {
   cx, type Locked, controlBox, controlHeight, controlSquare, text, focusRing,
   positioner, popup, listPopup, listItem, listLabel, listSeparator, optionItem, optionIndicator,
-  pickerTrigger, iconButton, backdrop, overlaySurface, popMotion, shortcut, controlGroup, groupInput, tagShape, tagRemove, ground,
-} from "../recipes";
+  pickerTrigger, iconButton, backdrop, overlaySurface, popMotion, shortcut, controlGroup, groupInput, tagShape, tagRemove, ground, own } from "../recipes";
 import { Icon } from "./Icon";
 import { Kbd } from "./Structure";
 
@@ -31,7 +30,7 @@ const AnchorContext = React.createContext<React.RefObject<HTMLDivElement> | null
  */
 export function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(props: BaseCombobox.Root.Props<Value, Multiple, Item>) {
   const anchor = React.useRef<HTMLDivElement>(null);
-  return <AnchorContext.Provider value={anchor}><BaseCombobox.Root {...props} /></AnchorContext.Provider>;
+  return <AnchorContext.Provider value={anchor}><BaseCombobox.Root {...own(props)} /></AnchorContext.Provider>;
 }
 
 const comboTrigger = cx(iconButton, controlSquare.sm, "adv:rounded-full");
@@ -45,7 +44,7 @@ export function ComboboxInput({ showClear = true, ...rest }: ComboboxInputProps)
   const anchor = React.useContext(AnchorContext);
   return (
     <BaseCombobox.InputGroup ref={anchor ?? undefined} className={cx(controlGroup, controlHeight.md, "adv:gap-1 adv:pr-1")}>
-      <BaseCombobox.Input className={groupInput} {...rest} />
+      <BaseCombobox.Input className={groupInput} {...own(rest)} />
       {showClear && (
         <BaseCombobox.Clear className={comboTrigger} aria-label="Clear">
           <Icon name="close" size={16} />
@@ -71,7 +70,7 @@ const labelOf = (item: any): string => (typeof item === "object" && item !== nul
 export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: ComboboxChipsProps) {
   const anchor = React.useContext(AnchorContext);
   return (
-    <BaseCombobox.Chips ref={anchor ?? undefined} className={cx(controlGroup, "adv:min-h-(--control-md) adv:pointer-coarse:min-h-(--control-lg) adv:flex-wrap adv:gap-1 adv:py-1 adv:pr-1 adv:pl-1.5")}>
+    <BaseCombobox.Chips ref={anchor ?? undefined} className={cx(controlGroup, "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:flex-wrap adv:gap-1 adv:py-1 adv:pr-1 adv:pl-1.5")}>
       <BaseCombobox.Value>
         {(value: unknown[]) => (
           <>
@@ -84,7 +83,7 @@ export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: Com
                 </BaseCombobox.Chip>
               );
             })}
-            <BaseCombobox.Input className={cx(groupInput, "adv:h-7 adv:min-w-24 adv:px-1.5")} placeholder={value.length ? undefined : placeholder} {...rest} />
+            <BaseCombobox.Input className={cx(groupInput, "adv:h-7 adv:min-w-24 adv:px-1.5")} placeholder={value.length ? undefined : placeholder} {...own(rest)} />
           </>
         )}
       </BaseCombobox.Value>
@@ -117,7 +116,7 @@ export function ComboboxContent({ emptyText = "No results.", children }: Combobo
 }
 export function ComboboxItem({ children, ...rest }: Locked<BaseCombobox.Item.Props>) {
   return (
-    <BaseCombobox.Item className={optionItem} {...rest}>
+    <BaseCombobox.Item className={optionItem} {...own(rest)}>
       {children}
       <BaseCombobox.ItemIndicator className={optionIndicator}><Icon name="check" size={16} /></BaseCombobox.ItemIndicator>
     </BaseCombobox.Item>
@@ -126,10 +125,10 @@ export function ComboboxItem({ children, ...rest }: Locked<BaseCombobox.Item.Pro
 export const ComboboxGroup = BaseCombobox.Group as React.ComponentType<Locked<BaseCombobox.Group.Props>>;
 export const ComboboxCollection = BaseCombobox.Collection;
 export function ComboboxLabel(props: Locked<BaseCombobox.GroupLabel.Props>) {
-  return <BaseCombobox.GroupLabel className={listLabel} {...props} />;
+  return <BaseCombobox.GroupLabel className={listLabel} {...own(props)} />;
 }
 export function ComboboxSeparator(props: Locked<BaseCombobox.Separator.Props>) {
-  return <BaseCombobox.Separator className={listSeparator} {...props} />;
+  return <BaseCombobox.Separator className={listSeparator} {...own(props)} />;
 }
 
 /* ---------- Command: searchable list of actions ---------- */
@@ -162,7 +161,7 @@ export function Command({ groups, placeholder = "Search…", emptyText = "No res
       <div className="adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted">
         <Icon name="search" />
         <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
-          className="adv:h-(--control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:outline-none adv:placeholder:text-ink-muted adv:pointer-coarse:text-[16px]" />
+          className="adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:outline-none adv:placeholder:text-ink-muted adv:pointer-coarse:text-[16px]" />
       </div>
       <div className="adv:max-h-[min(60dvh,24rem)] adv:overflow-y-auto adv:overscroll-contain adv:py-1">
         <BaseAutocomplete.Empty className={emptyClass}>{emptyText}</BaseAutocomplete.Empty>
@@ -203,7 +202,7 @@ export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProp
         <BaseDialog.Viewport className="adv:fixed adv:inset-0 adv:z-50 adv:flex adv:items-start adv:justify-center adv:px-3 adv:pt-[12vh]">
           <BaseDialog.Popup aria-label="Command palette"
             className={cx(overlaySurface, popMotion, "adv:w-full adv:max-w-140 adv:border adv:border-hairline adv:data-starting-style:scale-97 adv:data-ending-style:scale-97")}>
-            <Command {...rest} onDone={() => onOpenChange(false)} />
+            <Command {...own(rest)} onDone={() => onOpenChange(false)} />
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>
@@ -221,7 +220,7 @@ const calendarClasses = {
   nav: "adv:absolute adv:inset-x-0 adv:top-0 adv:flex adv:items-center adv:justify-between",
   button_previous: cx(iconButton, controlSquare.sm, "adv:rounded-full"),
   button_next: cx(iconButton, controlSquare.sm, "adv:rounded-full"),
-  month_caption: "adv:flex adv:h-(--control-sm) adv:pointer-coarse:h-(--control-lg) adv:items-center adv:justify-center",
+  month_caption: "adv:flex adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:justify-center",
   caption_label: "adv:type-label",
   month_grid: "adv:border-collapse",
   weekdays: "",
@@ -229,7 +228,7 @@ const calendarClasses = {
   week: "",
   day: cx(dayCell, "adv:p-0 adv:text-center"),
   day_button: cx(dayCell, focusRing, "adv:cursor-pointer adv:rounded-full adv:type-body-sm adv:tabular-nums adv:text-ink adv:hover:bg-surface-subtle"),
-  today: "adv:[&>button]:shadow-[inset_0_0_0_1px_var(--ink)]",
+  today: "adv:[&>button]:shadow-[inset_0_0_0_1px_var(--adv-ink)]",
   selected: cx("adv:[&>button]:bg-ink adv:[&>button]:text-surface adv:[&>button]:hover:bg-ink"),
   range_middle: "adv:[&>button]:rounded-none adv:[&>button]:bg-surface-subtle adv:[&>button]:text-ink adv:[&>button]:hover:bg-surface-subtle",
   range_start: "", range_end: "",
@@ -245,6 +244,8 @@ function Chevron({ orientation }: { orientation?: "up" | "down" | "left" | "righ
   return <Icon name={orientation === "left" ? "chevron_left" : "chevron_right"} />;
 }
 
+/** react-day-picker's styling hooks: removed from the types and dropped at runtime. */
+const calendarLocked = ["classNames", "styles", "components", "modifiersClassNames", "modifiersStyles", "unstyled"] as const;
 /** react-day-picker props, minus the styling hooks. */
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 export type CalendarProps = DistOmit<DayPickerProps, "className" | "style" | "classNames" | "styles" | "components" | "modifiersClassNames" | "modifiersStyles" | "unstyled">;
@@ -254,7 +255,7 @@ export function Calendar(props: CalendarProps) {
   return (
     <DayPicker weekStartsOn={1} showOutsideDays classNames={calendarClasses} components={{ Chevron }}
       formatters={{ formatWeekdayName: (d) => d.toLocaleDateString("en-GB", { weekday: "narrow" }) }}
-      {...(props as DayPickerProps)} />
+      {...own(props as DayPickerProps, calendarLocked)} />
   );
 }
 

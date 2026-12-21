@@ -12,6 +12,19 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
 /** Strips the styling hooks from a props type: apps choose variants and content, never the look. */
 export type Locked<T> = Omit<T, "className" | "style">;
 
+/**
+ * The same lock at runtime. Every component passes the props it forwards through this, so a class or style that
+ * reaches it anyway (plain JavaScript, a cast, a spread of untyped props) is dropped instead of replacing the look.
+ * `also` names further styling hooks of a wrapped library (react-day-picker's classNames, for example).
+ */
+export function own<T extends object>(props: T, also: readonly string[] = []): T {
+  const out = { ...props } as Record<string, unknown>;
+  delete out.className;
+  delete out.style;
+  for (const key of also) delete out[key];
+  return out as T;
+}
+
 /** Keyboard focus: 2px focus-ring outline, offset 2px. On every interactive element. */
 export const focusRing =
   "adv:outline-none adv:focus-visible:outline-2 adv:focus-visible:outline-offset-2 adv:focus-visible:outline-focus-ring";
@@ -40,14 +53,14 @@ export const disabled =
 /** Control heights (size tokens), shared by buttons, inputs and selects so they line up. */
 export type ControlSize = "sm" | "md" | "lg";
 export const controlHeight: Record<ControlSize, string> = {
-  sm: "adv:h-(--control-sm) adv:pointer-coarse:h-(--control-lg)",
-  md: "adv:h-(--control-md) adv:pointer-coarse:h-(--control-lg)",
-  lg: "adv:h-(--control-lg)",
+  sm: "adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg)",
+  md: "adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg)",
+  lg: "adv:h-(--adv-control-lg)",
 };
 export const controlSquare: Record<ControlSize, string> = {
-  sm: "adv:size-(--control-sm) adv:pointer-coarse:size-(--control-lg)",
-  md: "adv:size-(--control-md) adv:pointer-coarse:size-(--control-lg)",
-  lg: "adv:size-(--control-lg)",
+  sm: "adv:size-(--adv-control-sm) adv:pointer-coarse:size-(--adv-control-lg)",
+  md: "adv:size-(--adv-control-md) adv:pointer-coarse:size-(--adv-control-lg)",
+  lg: "adv:size-(--adv-control-lg)",
 };
 
 /** The surface every text-entry control shares: square, control-border, ink text, 16px text on touch screens (no iOS zoom). */
@@ -58,8 +71,8 @@ export const controlBox = cx(controlSurface,
   "adv:px-3.5 adv:placeholder:text-ink-muted",
   "adv:focus-visible:border-ink adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring",
   /* Invalid: red border plus a 1px inner line, so it does not rely on colour alone. */
-  "adv:aria-[invalid=true]:border-status-red adv:aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--status-red)]",
-  "adv:data-invalid:border-status-red adv:data-invalid:shadow-[inset_0_0_0_1px_var(--status-red)]",
+  "adv:aria-[invalid=true]:border-status-red adv:aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
+  "adv:data-invalid:border-status-red adv:data-invalid:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   disabled,
 );
 
@@ -69,8 +82,8 @@ export const controlBox = cx(controlSurface,
  */
 export const controlGroup = cx(controlSurface,
   "adv:flex adv:w-full adv:items-center adv:focus-within:border-ink adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:outline-offset-0 adv:has-[input:focus-visible]:outline-focus-ring",
-  "adv:has-aria-[invalid=true]:border-status-red adv:has-aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--status-red)]",
-  "adv:has-data-invalid:border-status-red adv:has-data-invalid:shadow-[inset_0_0_0_1px_var(--status-red)]",
+  "adv:has-aria-[invalid=true]:border-status-red adv:has-aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
+  "adv:has-data-invalid:border-status-red adv:has-data-invalid:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:has-disabled:cursor-not-allowed adv:has-disabled:border-hairline adv:has-disabled:bg-surface-subtle adv:has-disabled:text-ink-muted",
 );
 /** The bare input inside a controlGroup. */
@@ -80,7 +93,7 @@ export const groupInput = "adv:h-full adv:min-w-0 adv:flex-1 adv:border-0 adv:bg
  * Muted text colour. ink-muted by default; grounds reset it to on-accent, because mid-grey on the
  * accents is only 3.6:1. Every secondary text role uses this, so it is correct on any ground.
  */
-const muted = "adv:text-[var(--muted,var(--ink-muted))]";
+const muted = "adv:text-[var(--adv-muted,var(--adv-ink-muted))]";
 
 /** Text roles. */
 export const text = {
@@ -94,14 +107,14 @@ export const text = {
 } as const;
 
 /**
- * Grounds: the accent panels and quiet fill. Accent grounds carry the "light" class, which re-applies the
+ * Grounds: the accent panels and quiet fill. Accent grounds carry the "adv-light" class, which re-applies the
  * light theme inside them: everything placed on an accent stays black-on-colour, even in the dark theme.
  */
 export type Ground = "green" | "blue" | "white" | "subtle";
 export const ground: Record<Ground, string> = {
-  green: "light adv:bg-light-green adv:text-on-accent adv:[--muted:var(--on-accent)]",
-  blue: "light adv:bg-light-blue adv:text-on-accent adv:[--muted:var(--on-accent)]",
-  white: "light adv:bg-white adv:text-on-accent adv:[--muted:var(--on-accent)]",
+  green: "adv-light adv:bg-light-green adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
+  blue: "adv-light adv:bg-light-blue adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
+  white: "adv-light adv:bg-white adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
   subtle: "adv:bg-surface-subtle adv:text-ink",
 };
 
@@ -113,7 +126,7 @@ export const popMotion =
 
 /** Every floating surface: menus, popovers, select and combobox lists, hover cards. Square, hairline, overlay shadow. */
 export const popup = cx(
-  "adv:z-50 adv:min-w-(--anchor-width) adv:border adv:border-hairline adv:bg-surface adv:text-ink adv:shadow-(--shadow-overlay) adv:outline-none",
+  "adv:z-50 adv:min-w-(--anchor-width) adv:border adv:border-hairline adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none",
   "adv:origin-(--transform-origin) adv:data-starting-style:scale-97 adv:data-ending-style:scale-97",
   popMotion,
 );
@@ -122,14 +135,14 @@ export const popup = cx(
 export const positioner = "adv:z-50 adv:outline-none";
 
 /** Dialog-level surfaces: dialogs, alert dialogs, sheets, the command palette. */
-export const overlaySurface = "adv:bg-surface adv:text-ink adv:shadow-(--shadow-overlay) adv:outline-none";
+export const overlaySurface = "adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none";
 
 /** Scrim behind modal surfaces. */
 export const backdrop = cx("adv:fixed adv:inset-0 adv:z-50 adv:bg-scrim", popMotion);
 
 /** A row in any list of choices: menu items, select options, combobox and command items, navigation links. */
 export const listItem = cx(
-  "adv:relative adv:flex adv:min-h-(--control-sm) adv:pointer-coarse:min-h-(--control-lg) adv:cursor-default adv:select-none adv:items-center adv:gap-2 adv:px-3 adv:py-1.5 adv:type-body-sm adv:text-ink adv:outline-none",
+  "adv:relative adv:flex adv:min-h-(--adv-control-sm) adv:pointer-coarse:min-h-(--adv-control-lg) adv:cursor-default adv:select-none adv:items-center adv:gap-2 adv:px-3 adv:py-1.5 adv:type-body-sm adv:text-ink adv:outline-none",
   "adv:data-highlighted:bg-surface-subtle adv:data-disabled:pointer-events-none adv:data-disabled:text-ink-muted",
 );
 
@@ -181,4 +194,4 @@ export const pageGutter = "adv:px-4 adv:medium:px-6 adv:large:px-12";
  * The same gutter for a full-width band (a Hero): its content lines up with the Page column, including when the
  * column stops at content-max and centres on wide screens.
  */
-export const bandGutter = "adv:px-4 adv:medium:px-6 adv:large:px-[max(var(--space-4),calc((100%-var(--content-max))/2+var(--space-4)))]";
+export const bandGutter = "adv:px-4 adv:medium:px-6 adv:large:px-[max(var(--adv-space-4),calc((100%-var(--adv-content-max))/2+var(--adv-space-4)))]";

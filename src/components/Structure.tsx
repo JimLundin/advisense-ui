@@ -6,7 +6,7 @@ import { Separator as BaseSeparator } from "@base-ui/react/separator";
 import { Progress as BaseProgress } from "@base-ui/react/progress";
 import { Meter as BaseMeter } from "@base-ui/react/meter";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
-import { cx, focusRing, motion, text, ground, type Locked } from "../recipes";
+import { cx, focusRing, motion, text, ground, type Locked, own } from "../recipes";
 import { Icon } from "./Icon";
 
 /** Height transition shared by Accordion and Collapsible panels (Base UI measures the height). */
@@ -19,11 +19,11 @@ const panelMotion = cx(
 
 /** Stacked sections that open one at a time (or several, with `multiple`). Hairline rules between rows. */
 export function Accordion(props: Locked<BaseAccordion.Root.Props>) {
-  return <BaseAccordion.Root className="adv:flex adv:w-full adv:flex-col adv:border-t adv:border-hairline" {...props} />;
+  return <BaseAccordion.Root className="adv:flex adv:w-full adv:flex-col adv:border-t adv:border-hairline" {...own(props)} />;
 }
 
 export function AccordionItem(props: Locked<BaseAccordion.Item.Props>) {
-  return <BaseAccordion.Item className="adv:border-b adv:border-hairline" {...props} />;
+  return <BaseAccordion.Item className="adv:border-b adv:border-hairline" {...own(props)} />;
 }
 
 /** The row heading. Renders an h3 with the toggle button inside. */
@@ -31,7 +31,7 @@ export function AccordionTrigger({ children, ...rest }: Locked<BaseAccordion.Tri
   return (
     <BaseAccordion.Header className="adv:m-0">
       <BaseAccordion.Trigger className={cx(focusRing, motion,
-        "adv:group adv:flex adv:w-full adv:cursor-pointer adv:items-center adv:justify-between adv:gap-4 adv:px-0 adv:py-4 adv:text-left adv:type-headline-xs adv:text-ink adv:hover:text-ink-muted adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted")} {...rest}>
+        "adv:group adv:flex adv:w-full adv:cursor-pointer adv:items-center adv:justify-between adv:gap-4 adv:px-0 adv:py-4 adv:text-left adv:type-headline-xs adv:text-ink adv:hover:text-ink-muted adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted")} {...own(rest)}>
         {children}
         <span className="adv:flex adv:flex-none adv:transition-transform adv:duration-200 adv:group-data-panel-open:rotate-45 adv:motion-reduce:transition-none"><Icon name="add" /></span>
       </BaseAccordion.Trigger>
@@ -41,7 +41,7 @@ export function AccordionTrigger({ children, ...rest }: Locked<BaseAccordion.Tri
 
 export function AccordionContent({ children, ...rest }: Locked<BaseAccordion.Panel.Props>) {
   return (
-    <BaseAccordion.Panel className={cx(panelMotion, "adv:h-(--accordion-panel-height)")} {...rest}>
+    <BaseAccordion.Panel className={cx(panelMotion, "adv:h-(--accordion-panel-height)")} {...own(rest)}>
       <div className="adv:pb-5 adv:type-body-ui adv:text-ink">{children}</div>
     </BaseAccordion.Panel>
   );
@@ -53,9 +53,9 @@ export const Collapsible = BaseCollapsible.Root as React.ComponentType<Locked<Ba
 
 /** Text trigger with a chevron that turns when open. Pass `render={<Button …/>}` for a button trigger. */
 export function CollapsibleTrigger({ children, render, ...rest }: Locked<BaseCollapsible.Trigger.Props>) {
-  if (render) return <BaseCollapsible.Trigger render={render} {...rest}>{children}</BaseCollapsible.Trigger>;
+  if (render) return <BaseCollapsible.Trigger render={render} {...own(rest)}>{children}</BaseCollapsible.Trigger>;
   return (
-    <BaseCollapsible.Trigger className={cx(focusRing, text.action, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...rest}>
+    <BaseCollapsible.Trigger className={cx(focusRing, text.action, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
       <span className="adv:flex adv:transition-transform adv:duration-150 adv:group-data-panel-open:rotate-90 adv:motion-reduce:transition-none"><Icon name="chevron_right" /></span>
       {children}
     </BaseCollapsible.Trigger>
@@ -63,7 +63,7 @@ export function CollapsibleTrigger({ children, render, ...rest }: Locked<BaseCol
 }
 
 export function CollapsibleContent(props: Locked<BaseCollapsible.Panel.Props>) {
-  return <BaseCollapsible.Panel className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")} {...props} />;
+  return <BaseCollapsible.Panel className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")} {...own(props)} />;
 }
 
 /* ---------- Scroll area ---------- */
@@ -76,7 +76,7 @@ export interface ScrollAreaProps extends Locked<BaseScrollArea.Root.Props> {
 /** Scroll container with a thin ink scrollbar that appears on hover and while scrolling. */
 export function ScrollArea({ maxHeight, children, ...rest }: ScrollAreaProps) {
   return (
-    <BaseScrollArea.Root className="adv:relative adv:flex adv:min-h-0 adv:w-full adv:flex-col" {...rest}>
+    <BaseScrollArea.Root className="adv:relative adv:flex adv:min-h-0 adv:w-full adv:flex-col" {...own(rest)}>
       <BaseScrollArea.Viewport className={cx(focusRing, "adv:min-h-0 adv:flex-1 adv:overscroll-contain")} style={maxHeight ? { maxHeight } : undefined}>
         <BaseScrollArea.Content>{children}</BaseScrollArea.Content>
       </BaseScrollArea.Viewport>
@@ -94,7 +94,7 @@ export function ScrollArea({ maxHeight, children, ...rest }: ScrollAreaProps) {
 
 /** Hairline rule between groups of content. Vertical in toolbars. */
 export function Separator(props: Locked<BaseSeparator.Props>) {
-  return <BaseSeparator className="adv:shrink-0 adv:bg-hairline adv:data-[orientation=horizontal]:h-px adv:data-[orientation=horizontal]:w-full adv:data-[orientation=vertical]:w-px adv:data-[orientation=vertical]:self-stretch" {...props} />;
+  return <BaseSeparator className="adv:shrink-0 adv:bg-hairline adv:data-[orientation=horizontal]:h-px adv:data-[orientation=horizontal]:w-full adv:data-[orientation=vertical]:w-px adv:data-[orientation=vertical]:self-stretch" {...own(props)} />;
 }
 
 /* ---------- Progress and Meter ---------- */
@@ -113,7 +113,7 @@ export interface ProgressProps extends Locked<BaseProgress.Root.Props> {
 /** Task progress (0–100). Pass `value={null}` for indeterminate. */
 export function Progress({ label, showValue = true, ...rest }: ProgressProps) {
   return (
-    <BaseProgress.Root className="adv:flex adv:flex-col adv:gap-1.5" {...rest}>
+    <BaseProgress.Root className="adv:flex adv:flex-col adv:gap-1.5" {...own(rest)}>
       <div className={barHead}>
         <BaseProgress.Label>{label}</BaseProgress.Label>
         {showValue && <BaseProgress.Value />}
@@ -133,7 +133,7 @@ export interface MeterProps extends Locked<BaseMeter.Root.Props> {
 /** A measured amount within a range (scores, utilisation). Looks like Progress; announced as a meter. */
 export function Meter({ label, showValue = true, ...rest }: MeterProps) {
   return (
-    <BaseMeter.Root className="adv:flex adv:flex-col adv:gap-1.5" {...rest}>
+    <BaseMeter.Root className="adv:flex adv:flex-col adv:gap-1.5" {...own(rest)}>
       <div className={barHead}>
         <BaseMeter.Label>{label}</BaseMeter.Label>
         {showValue && <BaseMeter.Value />}

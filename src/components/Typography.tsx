@@ -1,9 +1,9 @@
 import * as React from "react";
-import { cx, text, type Locked } from "../recipes";
+import { cx, text, type Locked, own } from "../recipes";
 
 /** Information label in capitals: "OUR VISION", "ADVISENSE | OPERATIONAL RISK". */
 export function Eyebrow(props: Locked<React.HTMLAttributes<HTMLParagraphElement>>) {
-  return <p className={text.eyebrow} {...props} />;
+  return <p className={text.eyebrow} {...own(props)} />;
 }
 
 export type HeadingSize = "display" | "lg" | "md" | "sm" | "xs";
@@ -24,15 +24,15 @@ export interface HeadingProps extends Locked<React.HTMLAttributes<HTMLHeadingEle
 
 /** Playfair Display headline in sentence case. Wrap one word in <em> for the italic emphasis used on the website. */
 export function Heading({ size = "md", as: Tag = "h2", ...rest }: HeadingProps) {
-  return <Tag className={cx("adv:m-0 adv:text-ink adv:[&_em]:italic", headingStyle[size])} {...rest} />;
+  return <Tag className={cx("adv:m-0 adv:text-ink adv:[&_em]:italic", headingStyle[size])} {...own(rest)} />;
 }
 
 /** Monospace metadata: dates (2026 / 10 / 28), sources, authors. */
 export function Meta(props: Locked<React.HTMLAttributes<HTMLSpanElement>>) {
-  return <span className={text.meta} {...props} />;
+  return <span className={text.meta} {...own(props)} />;
 }
 
 /** Horizontal rule. "strong" is the black rule under panel headlines; default is the hairline. */
 export function Rule({ strong = false, ...rest }: Locked<React.HTMLAttributes<HTMLHRElement>> & { strong?: boolean }) {
-  return <hr className={cx("adv:m-0 adv:border-0 adv:border-t", strong ? "adv:border-current" : "adv:border-hairline")} {...rest} />;
+  return <hr className={cx("adv:m-0 adv:border-0 adv:border-t", strong ? "adv:border-current" : "adv:border-hairline")} {...own(rest)} />;
 }

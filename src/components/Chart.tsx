@@ -11,7 +11,7 @@ import { cx, text } from "../recipes";
  */
 
 /** Series colours in order. Alternates blue and green families so neighbours stay distinct. */
-const palette = ["--data-blue", "--data-green", "--data-periwinkle", "--data-lime", "--data-sky", "--data-sage", "--data-aqua", "--data-pale-lime"];
+const palette = ["--adv-data-blue", "--adv-data-green", "--adv-data-periwinkle", "--adv-data-lime", "--adv-data-sky", "--adv-data-sage", "--adv-data-aqua", "--adv-data-pale-lime"];
 const colour = (i: number) => `var(${palette[i % palette.length]})`;
 
 export interface ChartSeries {
@@ -41,12 +41,12 @@ export interface ChartProps {
   summary: string;
 }
 
-const axis = { stroke: "var(--hairline)", tick: { fill: "var(--ink-muted)", fontFamily: "var(--font-mono)", fontSize: 12 }, tickLine: false };
+const axis = { stroke: "var(--adv-hairline)", tick: { fill: "var(--adv-ink-muted)", fontFamily: "var(--adv-font-mono)", fontSize: 12 }, tickLine: false };
 
 function ChartTooltip({ active, payload, label, format }: Partial<TooltipContentProps<number, string>> & { format: (v: number) => string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="adv:min-w-36 adv:border adv:border-hairline adv:bg-surface adv:px-3 adv:py-2 adv:text-ink adv:shadow-(--shadow-overlay)">
+    <div className="adv:min-w-36 adv:border adv:border-hairline adv:bg-surface adv:px-3 adv:py-2 adv:text-ink adv:shadow-(--adv-shadow-overlay)">
       {label != null && <p className={cx(text.eyebrow, "adv:mb-1.5")}>{String(label)}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="adv:m-0 adv:flex adv:items-center adv:gap-2 adv:type-body-sm">
@@ -82,7 +82,7 @@ function useNarrow<T extends HTMLElement>(): [React.RefObject<T>, boolean] {
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const limit = parseFloat(getComputedStyle(el).getPropertyValue("--container-narrow"));
+    const limit = parseFloat(getComputedStyle(el).getPropertyValue("--adv-container-narrow"));
     const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width > 0 && e.contentRect.width < limit));
     ro.observe(el);
     return () => ro.disconnect();
@@ -93,8 +93,8 @@ function useNarrow<T extends HTMLElement>(): [React.RefObject<T>, boolean] {
 export function Chart({ type, data, xKey, series, stacked, horizontal: horizontalProp, height = 280, format = (v) => v.toLocaleString("en-GB"), summary }: ChartProps) {
   const [box, narrow] = useNarrow<HTMLDivElement>();
   const horizontal = horizontalProp ?? narrow;
-  const tooltip = <RTooltip cursor={{ fill: "var(--surface-subtle)", stroke: "var(--hairline)" }} content={(p) => <ChartTooltip {...(p as any)} format={format} />} />;
-  const grid = <CartesianGrid stroke="var(--hairline)" vertical={false} horizontal={!horizontal} />;
+  const tooltip = <RTooltip cursor={{ fill: "var(--adv-surface-subtle)", stroke: "var(--adv-hairline)" }} content={(p) => <ChartTooltip {...(p as any)} format={format} />} />;
+  const grid = <CartesianGrid stroke="var(--adv-hairline)" vertical={false} horizontal={!horizontal} />;
   const stackId = stacked ? "s" : undefined;
   const legend = type === "donut" ? data.map((d) => String(d[xKey])) : series.map((s) => s.label);
 
@@ -103,7 +103,7 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
     chart = (
       <PieChart>
         {tooltip}
-        <Pie data={data} dataKey={series[0].key} nameKey={xKey} innerRadius="58%" outerRadius="90%" stroke="var(--surface)" strokeWidth={2} isAnimationActive={false}>
+        <Pie data={data} dataKey={series[0].key} nameKey={xKey} innerRadius="58%" outerRadius="90%" stroke="var(--adv-surface)" strokeWidth={2} isAnimationActive={false}>
           {data.map((_, i) => <Cell key={i} fill={colour(i)} />)}
         </Pie>
       </PieChart>
@@ -128,7 +128,7 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
         <YAxis {...axis} tickFormatter={format} width={48} axisLine={false} />
         {tooltip}
         {series.map((s, i) => type === "line"
-          ? <Line key={s.key} dataKey={s.key} name={s.label} stroke={colour(i)} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--surface)" }} isAnimationActive={false} />
+          ? <Line key={s.key} dataKey={s.key} name={s.label} stroke={colour(i)} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--adv-surface)" }} isAnimationActive={false} />
           : <Area key={s.key} dataKey={s.key} name={s.label} stroke={colour(i)} fill={colour(i)} fillOpacity={0.35} strokeWidth={2} stackId={stackId} isAnimationActive={false} />)}
       </Chart>
     );

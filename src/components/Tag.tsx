@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, tagShape, tagRemove, text, type Locked } from "../recipes";
+import { cx, ground, tagShape, tagRemove, text, type Locked, own } from "../recipes";
 
 export type TagTone = "neutral" | "green" | "blue";
 const tones: Record<TagTone, string> = { neutral: ground.subtle, green: ground.green, blue: ground.blue };
@@ -15,7 +15,7 @@ export interface TagProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> 
 /** Small pill for topics and practices ("Compliance", "Risk management"). */
 export function Tag({ tone = "neutral", onRemove, children, ...rest }: TagProps) {
   return (
-    <span className={cx(tagShape, tones[tone])} {...rest}>
+    <span className={cx(tagShape, tones[tone])} {...own(rest)}>
       {children}
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={`Remove ${children}`}
@@ -48,7 +48,7 @@ export interface StatusProps extends Locked<React.HTMLAttributes<HTMLSpanElement
 /** Risk and status indicator from the status reporting palette: a coloured dot plus a mono label. */
 export function Status({ level, pill: asPill, children, ...rest }: StatusProps) {
   return (
-    <span className={cx("adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...rest}>
+    <span className={cx("adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...own(rest)}>
       <StatusDot level={level} />
       {children ?? defaultLabel[level]}
     </span>

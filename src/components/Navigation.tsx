@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
-import { cx, focusRing, motion, pill, selected, hoverQuiet, text, ground, type Locked, segmentedTrack, segmentedItem, segmentedOn, positioner, overlaySurface, popMotion } from "../recipes";
+import { cx, focusRing, motion, pill, selected, hoverQuiet, text, ground, type Locked, segmentedTrack, segmentedItem, segmentedOn, positioner, overlaySurface, popMotion, own } from "../recipes";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -21,7 +21,7 @@ export interface TabsProps extends Locked<BaseTabs.Root.Props> {
 export function Tabs({ variant = "underline", ...rest }: TabsProps) {
   return (
     <TabsVariantContext.Provider value={variant}>
-      <BaseTabs.Root className="adv:flex adv:flex-col adv:gap-4" {...rest} />
+      <BaseTabs.Root className="adv:flex adv:flex-col adv:gap-4" {...own(rest)} />
     </TabsVariantContext.Provider>
   );
 }
@@ -40,35 +40,35 @@ const tabsTrigger: Record<TabsVariant, string> = {
 /** The row of tabs. Give it an aria-label. */
 export function TabsList(props: Locked<BaseTabs.List.Props>) {
   const v = React.useContext(TabsVariantContext);
-  return <BaseTabs.List className={tabsList[v]} {...props} />;
+  return <BaseTabs.List className={tabsList[v]} {...own(props)} />;
 }
 
 /** One tab. `value` links it to the TabsContent with the same value. */
 export function TabsTrigger(props: Locked<BaseTabs.Tab.Props>) {
   const v = React.useContext(TabsVariantContext);
-  return <BaseTabs.Tab className={tabsTrigger[v]} {...props} />;
+  return <BaseTabs.Tab className={tabsTrigger[v]} {...own(props)} />;
 }
 
 /** The panel shown for the tab with the same value. */
 export function TabsContent(props: Locked<BaseTabs.Panel.Props>) {
-  return <BaseTabs.Panel className={cx(focusRing, "adv:type-body-ui adv:text-ink")} {...props} />;
+  return <BaseTabs.Panel className={cx(focusRing, "adv:type-body-ui adv:text-ink")} {...own(props)} />;
 }
 
 /* ---------- Navigation menu (site sections with drop-down panels) ---------- */
 
 export const NavigationMenu = (props: Locked<BaseNavigationMenu.Root.Props>) => (
-  <BaseNavigationMenu.Root className="adv:text-ink" {...props} />
+  <BaseNavigationMenu.Root className="adv:text-ink" {...own(props)} />
 );
 export const NavigationMenuItem = BaseNavigationMenu.Item as React.ComponentType<Locked<BaseNavigationMenu.Item.Props>>;
 
 const navTrigger = cx(text.action, focusRing, motion,
-  "adv:flex adv:h-(--control-md) adv:cursor-pointer adv:items-center adv:gap-1 adv:px-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle");
+  "adv:flex adv:h-(--adv-control-md) adv:cursor-pointer adv:items-center adv:gap-1 adv:px-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle");
 
 /** Top-level row of the menu. Contains NavigationMenuItem elements. */
 export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationMenu.List.Props>) {
   return (
     <>
-      <BaseNavigationMenu.List className="adv:relative adv:m-0 adv:flex adv:list-none adv:gap-1 adv:p-0" {...rest}>{children}</BaseNavigationMenu.List>
+      <BaseNavigationMenu.List className="adv:relative adv:m-0 adv:flex adv:list-none adv:gap-1 adv:p-0" {...own(rest)}>{children}</BaseNavigationMenu.List>
       <BaseNavigationMenu.Portal>
         <BaseNavigationMenu.Positioner sideOffset={8} collisionPadding={16}
           className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-200 adv:ease-out adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
@@ -84,7 +84,7 @@ export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationM
 /** A section with a drop-down panel. */
 export function NavigationMenuTrigger({ children, ...rest }: Locked<BaseNavigationMenu.Trigger.Props>) {
   return (
-    <BaseNavigationMenu.Trigger className={navTrigger} {...rest}>
+    <BaseNavigationMenu.Trigger className={navTrigger} {...own(rest)}>
       {children}
       <BaseNavigationMenu.Icon className="adv:flex adv:transition-transform adv:duration-150 adv:data-popup-open:rotate-180 adv:motion-reduce:transition-none">
         <Icon name="expand_more" size={16} />
@@ -96,7 +96,7 @@ export function NavigationMenuTrigger({ children, ...rest }: Locked<BaseNavigati
 /** The panel of a section: a grid of NavigationMenuLink cards. */
 export function NavigationMenuContent({ children, ...rest }: Locked<BaseNavigationMenu.Content.Props>) {
   return (
-    <BaseNavigationMenu.Content className={cx("adv:w-max adv:max-w-130 adv:p-2", popMotion)} {...rest}>
+    <BaseNavigationMenu.Content className={cx("adv:w-max adv:max-w-130 adv:p-2", popMotion)} {...own(rest)}>
       <ul className="adv:m-0 adv:grid adv:list-none adv:grid-cols-2 adv:gap-1 adv:p-0 adv:max-medium:grid-cols-1">{children}</ul>
     </BaseNavigationMenu.Content>
   );
@@ -111,7 +111,7 @@ export interface NavigationMenuLinkProps extends Locked<BaseNavigationMenu.Link.
 export function NavigationMenuLink({ title, description, ...rest }: NavigationMenuLinkProps) {
   return (
     <li>
-      <BaseNavigationMenu.Link className={cx(focusRing, motion, "adv:block adv:p-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle")} {...rest}>
+      <BaseNavigationMenu.Link className={cx(focusRing, motion, "adv:block adv:p-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle")} {...own(rest)}>
         <span className="adv:block adv:type-body-ui adv:font-medium">{title}</span>
         {description && <span className={cx(text.muted, "adv:mt-1 adv:block adv:type-body-sm")}>{description}</span>}
       </BaseNavigationMenu.Link>
@@ -121,7 +121,7 @@ export function NavigationMenuLink({ title, description, ...rest }: NavigationMe
 
 /** A top-level link without a panel. */
 export function NavigationMenuPlainLink(props: Locked<BaseNavigationMenu.Link.Props>) {
-  return <BaseNavigationMenu.Link className={navTrigger} {...props} />;
+  return <BaseNavigationMenu.Link className={navTrigger} {...own(props)} />;
 }
 
 /* ---------- Top navigation ---------- */
@@ -146,7 +146,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
   const [open, setOpen] = React.useState(false);
   return (
     <div className="adv:@container">
-      <header className="adv:flex adv:h-(--nav-height) adv:short:h-(--app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...rest}>
+      <header className="adv:flex adv:h-(--adv-nav-height) adv:short:h-(--adv-app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...own(rest)}>
         <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:text-ink", focusRing)}><Logo height={22} /></a>
         <nav aria-label="Main" className="adv:mx-auto adv:hidden adv:@wide:block">
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
@@ -167,7 +167,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
                     {items.map((it) => (
                       <li key={it.href}>
                         <a href={it.href} onClick={() => setOpen(false)} aria-current={it.current ? "page" : undefined}
-                          className={cx(focusRing, "adv:flex adv:min-h-(--control-lg) adv:items-center adv:border-b adv:border-hairline adv:type-headline-xs adv:text-ink adv:no-underline adv:aria-[current=page]:font-medium")}>
+                          className={cx(focusRing, "adv:flex adv:min-h-(--adv-control-lg) adv:items-center adv:border-b adv:border-hairline adv:type-headline-xs adv:text-ink adv:no-underline adv:aria-[current=page]:font-medium")}>
                           {it.label}
                         </a>
                       </li>
@@ -210,7 +210,7 @@ export function SideNav({ sections, label = "Sections", onNavigate }: SideNavPro
           {s.title && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.title}</p>}
           {s.items.map((it) => (
             <a key={it.href} href={it.href} onClick={onNavigate} aria-current={it.current ? "page" : undefined}
-              className={cx("adv:flex adv:h-(--control-md) adv:pointer-coarse:h-(--control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", focusRing,
+              className={cx("adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", focusRing,
                 it.current ? cx(ground.green, "adv:font-medium") : cx("adv:text-ink", hoverQuiet))}>
               {it.icon && <Icon name={it.icon} />}
               {it.label}
@@ -295,7 +295,7 @@ export interface FooterProps {
 /** Black site footer: tagline, logo lower-right (its primary placement), links and the office list. */
 export function Footer({ links, cities = [] }: FooterProps) {
   return (
-    <footer data-theme="dark" className="adv:grid adv:gap-6 adv:bg-black adv:p-6 adv:text-white adv:expanded:p-12">
+    <footer data-adv-theme="dark" className="adv:grid adv:gap-6 adv:bg-black adv:p-6 adv:text-white adv:expanded:p-12">
       <div className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-6">
         <p className="adv:m-0 adv:type-headline-sm">Risk, Resilience &amp; Compliance</p>
         <Logo height={24} />

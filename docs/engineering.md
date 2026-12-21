@@ -45,7 +45,7 @@ import { AppShell, Page, ActionBar, Button, Field, Input, Toaster } from "@advis
 </AppShell>
 ```
 
-- **Themes:** light by default. Set `data-theme="dark"` (or the class `dark`) on any element to switch it and everything inside it. Accent grounds stay light automatically.
+- **Themes:** light by default. Set `data-adv-theme="dark"` (or the class `adv-dark`) on any element to switch it and everything inside it. Accent grounds stay light automatically.
 - **Fonts and icons:** the stylesheet loads Playfair Display, Roboto, Source Code Pro and Material Symbols from Google Fonts. Self-host them later by replacing `src/styles/fonts.css`.
 - **React 18+** is a peer dependency.
 - **Portals:** menus, dialogs and toasts render at the end of `<body>`. Give the app root `isolation: isolate` so they always sit above app content.
