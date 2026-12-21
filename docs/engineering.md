@@ -10,7 +10,7 @@ The Advisense components are built as one versioned React package, `@advisense/u
 4. **A locked look.** Components accept no `className` or `style`. Apps choose `variant`, `size` and content. Layout around components (grids, spacing between them) belongs to the app.
 5. **Isolation.** Every class carries the `adv:` prefix, and the stylesheet is compiled and unlayered. An app's own Tailwind setup or CSS can't collide with the library's classes or outrank them.
 6. **Accessible primitives.** Interactive behaviour comes from [Base UI](https://base-ui.com) (`@base-ui/react`), the primitive layer shadcn/ui has used by default since July 2026: focus management, keyboard navigation, ARIA, positioning, swipe gestures. The library follows shadcn's component list and compound API shapes (`Dialog`, `DialogTrigger`, `DialogContent`…), but every part is styled here and none takes a class.
-7. **One component, every screen.** There are no mobile variants. Components change shape themselves: Dialog becomes a bottom sheet on phones; NavBar and SideNav fold into sheets; Table and DataTable stack rows into cards and Pagination turns compact under a set width of their own (container queries), so they also adapt inside narrow panels. On touch screens, controls grow to 48px and inputs use 16px text.
+7. **One component, every screen.** There are no mobile variants. Five window size classes and three screen conditions (`short`, `tall`, `dual`) come from `tokens.json` and are the only breakpoints; Tailwind's defaults are removed. AppShell turns its navigation into a bottom bar, a rail or a side column; SplitView shows one pane or two (or one per screen on dual-screen devices); Dialog becomes a bottom sheet on phones; Table, DataTable, Pagination and NavBar respond to their own width (container queries), so they also adapt inside narrow panels. On touch screens, controls grow to 48px and inputs use 16px text. See [Screens and form factors](adaptive.md).
 
 ## How it is built
 
@@ -19,6 +19,7 @@ The Advisense components are built as one versioned React package, `@advisense/u
 | Generate tokens | `tokens/tokens.json`  | `src/styles/generated/tokens.css`, `src/styles/generated/theme.css` |
 | Compile CSS (Tailwind v4, `prefix(adv)`) | recipes + components | `dist/advisense-ui.css` |
 | Bundle JS (esbuild) and types (tsc) | `src/` | `dist/index.js` (ESM), `dist/types/`, `dist/advisense-ui.iife.js` (the preview gallery, `npm run gallery`) |
+| Demo apps (`npm run demo`) | `demo/*.tsx`, `demo/lab.html` | `dist/demo/`: the demo apps and the device lab |
 
 Runtime dependencies, pinned: `@base-ui/react` 1.9.0 (behaviour), `@tanstack/react-table` 8.21.3 (DataTable), `react-day-picker` 9.14.0 (Calendar, DatePicker), `recharts` 3.11.3 (Chart).
 
@@ -32,11 +33,13 @@ npm install @advisense/ui
 
 ```tsx
 import "@advisense/ui/styles.css";            // once, at the app root
-import { AppShell, NavBar, SideNav, Button, Field, Input, Toaster } from "@advisense/ui";
+import { AppShell, Page, ActionBar, Button, Field, Input, Toaster } from "@advisense/ui";
 
-<AppShell header={<NavBar items={…} />} sideNav={<SideNav sections={…} />}>
-  <Field label="Work email"><Input type="email" /></Field>
-  <Button>Talk to an expert</Button>
+<AppShell title="Risk workspace" navigation={sections} primaryAction={{ label: "New risk", icon: "add", href: "/new" }}>
+  <Page title="New risk" width="narrow">
+    <Field label="Title"><Input /></Field>
+    <ActionBar><Button>Save</Button></ActionBar>
+  </Page>
   <Toaster />
 </AppShell>
 ```

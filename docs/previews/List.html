@@ -1,0 +1,6 @@
+<!-- @dsCard group="Content" height=230 -->
+<div id="root" style="background:var(--surface)"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.List,{label:'Risks'},h(A.ListItem,{title:'Third-party cloud concentration',description:'Operational risk · Erik Hansen',meta:'R-097',trailing:h(A.Status,{level:'high'}),selected:true,onClick:()=>{}}),h(A.ListItem,{icon:'verified_user',title:'Quarterly privileged access review',description:'Owner: Sofia Berg',meta:'C-04',onClick:()=>{}}),h(A.ListItem,{title:'Model risk: credit scoring drift',description:'Model risk · Jonas Nyberg',meta:'R-081',trailing:h(A.Status,{level:'medium'}),onClick:()=>{}})));
+</script>

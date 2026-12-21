@@ -4,7 +4,8 @@ import { Icon } from "./Icon";
 
 export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost";
 
-const variants: Record<ButtonVariant, string> = {
+/** Colours of each button variant. Exported for the floating action (AppShell); not part of the package API. */
+export const buttonVariant: Record<ButtonVariant, string> = {
   primary: "adv:border-ink adv:bg-ink adv:text-surface adv:hover:border-mid-grey adv:hover:bg-mid-grey adv:hover:text-white",
   secondary: "adv:border-ink adv:bg-transparent adv:text-ink adv:hover:bg-ink adv:hover:text-surface",
   accent: "adv:border-light-green adv:bg-light-green adv:text-on-accent adv:hover:border-light-green-50 adv:hover:bg-light-green-50",
@@ -33,7 +34,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
 ) {
   const iconOnly = children == null && !!icon;
   const className = cx(pill, text.action, motion, focusRing, disabled,
-    "adv:cursor-pointer adv:border adv:no-underline", controlHeight[size], iconOnly ? controlSquare[size] : padding[size], variants[variant]);
+    "adv:cursor-pointer adv:border adv:no-underline", controlHeight[size], iconOnly ? controlSquare[size] : padding[size], buttonVariant[variant]);
   const glyph = size === "sm" ? 16 : 20;
   const content = (
     <>

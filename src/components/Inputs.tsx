@@ -166,7 +166,7 @@ export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProp
 const dayCell = "adv:size-9 adv:pointer-coarse:size-11";
 const calendarClasses = {
   root: "adv:relative adv:w-fit adv:p-3 adv:text-ink",
-  months: "adv:relative adv:flex adv:flex-col adv:gap-6 adv:sm:flex-row",
+  months: "adv:relative adv:flex adv:flex-col adv:gap-6 adv:medium:flex-row",
   month: "adv:flex adv:flex-col adv:gap-2",
   nav: "adv:absolute adv:inset-x-0 adv:top-0 adv:flex adv:items-center adv:justify-between",
   button_previous: cx(iconButton, controlSquare.sm, "adv:rounded-full"),

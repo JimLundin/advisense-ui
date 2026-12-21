@@ -23,6 +23,7 @@ export { Card, Stat, type CardProps, type StatProps } from "./components/Card";
 export { Alert, type AlertProps, type AlertTone } from "./components/Alert";
 export * from "./components/Structure";
 export * from "./components/Navigation";
+export * from "./components/Layout";
 
 /* Data */
 export * from "./components/Table";

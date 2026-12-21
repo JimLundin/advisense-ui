@@ -6,6 +6,9 @@ import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle, DialogHeader, DialogBody } from "./Overlays";
+import { SideNavLinks, type NavItem, type SideNavSection } from "./NavLinks";
+
+export type { NavItem, SideNavItem, SideNavSection } from "./NavLinks";
 
 /* ---------- Tabs ---------- */
 
@@ -97,7 +100,7 @@ export function NavigationMenuTrigger({ children, ...rest }: Locked<BaseNavigati
 export function NavigationMenuContent({ children, ...rest }: Locked<BaseNavigationMenu.Content.Props>) {
   return (
     <BaseNavigationMenu.Content className={cx("adv:w-max adv:max-w-130 adv:p-2", popMotion)} {...rest}>
-      <ul className="adv:m-0 adv:grid adv:list-none adv:grid-cols-2 adv:gap-1 adv:p-0 adv:max-sm:grid-cols-1">{children}</ul>
+      <ul className="adv:m-0 adv:grid adv:list-none adv:grid-cols-2 adv:gap-1 adv:p-0 adv:max-medium:grid-cols-1">{children}</ul>
     </BaseNavigationMenu.Content>
   );
 }
@@ -126,8 +129,6 @@ export function NavigationMenuPlainLink(props: Locked<BaseNavigationMenu.Link.Pr
 
 /* ---------- Top navigation ---------- */
 
-export interface NavItem { label: string; href: string; current?: boolean }
-
 export interface NavBarProps extends Locked<React.HTMLAttributes<HTMLElement>> {
   items: NavItem[];
   homeHref?: string;
@@ -143,9 +144,10 @@ const navLink = cx(text.action, focusRing, "adv:border-b adv:border-transparent 
  * behind a menu button. One component; nothing for the app to switch.
  */
 export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps) {
+  const [open, setOpen] = React.useState(false);
   return (
     <div className="adv:@container">
-      <header className="adv:flex adv:h-(--nav-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@3xl:px-12" {...rest}>
+      <header className="adv:flex adv:h-(--nav-height) adv:short:h-(--app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@3xl:px-12" {...rest}>
         <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:text-ink", focusRing)}><Logo height={22} /></a>
         <nav aria-label="Main" className="adv:mx-auto adv:hidden adv:@3xl:block">
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
@@ -156,7 +158,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
         </nav>
         {actions && <div className="adv:hidden adv:items-center adv:gap-2 adv:@3xl:flex">{actions}</div>}
         <div className="adv:ml-auto adv:@3xl:hidden">
-          <Sheet side="right">
+          <Sheet side="right" open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label="Menu" />} />
             <SheetContent>
               <DialogHeader><SheetTitle>Menu</SheetTitle></DialogHeader>
@@ -165,7 +167,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
                   <ul className="adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0">
                     {items.map((it) => (
                       <li key={it.href}>
-                        <a href={it.href} aria-current={it.current ? "page" : undefined}
+                        <a href={it.href} onClick={() => setOpen(false)} aria-current={it.current ? "page" : undefined}
                           className={cx(focusRing, "adv:flex adv:min-h-(--control-lg) adv:items-center adv:border-b adv:border-hairline adv:type-headline-xs adv:text-ink adv:no-underline adv:aria-[current=page]:font-medium")}>
                           {it.label}
                         </a>
@@ -185,52 +187,30 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
 
 /* ---------- Side navigation (applications) ---------- */
 
-export interface SideNavSection { title?: string; items: Array<NavItem & { icon?: string; count?: number }> }
-
 export interface SideNavProps extends Locked<React.HTMLAttributes<HTMLElement>> {
   sections: SideNavSection[];
   label?: string;
 }
 
-function SideNavLinks({ sections }: { sections: SideNavSection[] }) {
-  return (
-    <>
-      {sections.map((s, si) => (
-        <div key={si} className="adv:flex adv:flex-col adv:gap-0.5">
-          {s.title && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.title}</p>}
-          {s.items.map((it) => (
-            <a key={it.href} href={it.href} aria-current={it.current ? "page" : undefined}
-              className={cx("adv:flex adv:h-(--control-md) adv:pointer-coarse:h-(--control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", focusRing,
-                it.current ? cx(ground.green, "adv:font-medium") : cx("adv:text-ink", hoverQuiet))}>
-              {it.icon && <Icon name={it.icon} />}
-              {it.label}
-              {it.count !== undefined && <span className={cx("adv:ml-auto", text.meta)}>{it.count}</span>}
-            </a>
-          ))}
-        </div>
-      ))}
-    </>
-  );
-}
-
 /**
  * Vertical navigation for applications. The current page sits on light-green.
- * From md up it is a fixed column; on smaller screens it becomes a button (showing the current page) that opens
+ * From the expanded size class up it is a fixed column; on smaller screens it becomes a button (showing the current page) that opens
  * the same links in a drawer from the left.
  */
 export function SideNav({ sections, label = "Sections", ...rest }: SideNavProps) {
+  const [open, setOpen] = React.useState(false);
   const current = sections.flatMap((s) => s.items).find((i) => i.current);
   return (
     <>
-      <nav aria-label={label} className="adv:hidden adv:w-60 adv:flex-none adv:flex-col adv:gap-0.5 adv:border-r adv:border-hairline adv:bg-surface adv:p-4 adv:text-ink adv:md:flex" {...rest}>
+      <nav aria-label={label} className="adv:hidden adv:w-(--sidenav-width) adv:flex-none adv:flex-col adv:gap-0.5 adv:border-r adv:border-hairline adv:bg-surface adv:p-4 adv:text-ink adv:expanded:flex" {...rest}>
         <SideNavLinks sections={sections} />
       </nav>
-      <div className="adv:w-full adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:py-2 adv:md:hidden">
-        <Sheet side="left">
+      <div className="adv:w-full adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:py-2 adv:expanded:hidden">
+        <Sheet side="left" open={open} onOpenChange={setOpen}>
           <SheetTrigger render={<Button variant="ghost" icon="menu">{current?.label ?? label}</Button>} />
           <SheetContent>
             <DialogHeader><SheetTitle>{label}</SheetTitle></DialogHeader>
-            <DialogBody><nav aria-label={label} className="adv:flex adv:flex-col adv:gap-0.5">{<SideNavLinks sections={sections} />}</nav></DialogBody>
+            <DialogBody><nav aria-label={label} className="adv:flex adv:flex-col adv:gap-0.5"><SideNavLinks sections={sections} onNavigate={() => setOpen(false)} /></nav></DialogBody>
           </SheetContent>
         </Sheet>
       </div>
@@ -310,7 +290,7 @@ export interface FooterProps {
 /** Black site footer: tagline, logo lower-right (its primary placement), links and the office list. */
 export function Footer({ links, cities = [] }: FooterProps) {
   return (
-    <footer data-theme="dark" className="adv:grid adv:gap-6 adv:bg-black adv:p-6 adv:text-white adv:md:p-12">
+    <footer data-theme="dark" className="adv:grid adv:gap-6 adv:bg-black adv:p-6 adv:text-white adv:expanded:p-12">
       <div className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-6">
         <p className="adv:m-0 adv:type-headline-sm">Risk, Resilience &amp; Compliance</p>
         <Logo height={24} />
@@ -320,28 +300,5 @@ export function Footer({ links, cities = [] }: FooterProps) {
       </ul>
       {cities.length > 0 && <p className={text.eyebrow}>{cities.join(" / ")}</p>}
     </footer>
-  );
-}
-
-/* ---------- App shell ---------- */
-
-export interface AppShellProps {
-  /** Usually a NavBar. */
-  header?: React.ReactNode;
-  /** Usually a SideNav. Beside the content from md up; a bar above it on phones. */
-  sideNav?: React.ReactNode;
-  children: React.ReactNode;
-}
-
-/** Page frame for applications: header on top, side navigation and main content below. Handles the phone layout. */
-export function AppShell({ header, sideNav, children }: AppShellProps) {
-  return (
-    <div className="adv:flex adv:min-h-dvh adv:flex-col adv:bg-surface adv:text-ink">
-      {header}
-      <div className="adv:flex adv:flex-1 adv:flex-col adv:md:flex-row">
-        {sideNav}
-        <main className="adv:min-w-0 adv:flex-1">{children}</main>
-      </div>
-    </div>
   );
 }

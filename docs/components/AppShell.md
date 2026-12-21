@@ -1,0 +1,40 @@
+# AppShell
+
+The frame of an application: top bar, navigation, the view's primary action and the main content. One component that changes shape with the window (see [Screens and form factors](../adaptive.md)):
+
+| Size | Navigation | Primary action | Top bar |
+| --- | --- | --- | --- |
+| compact (phones) | bottom bar, up to 5 destinations | extended pill floating above the bar, bottom right | logo, app name, actions |
+| medium (opened foldables, small tablets) | rail, 80px | icon pill at the top of the rail | logo, app name, actions |
+| short (phones held sideways) | rail | top of the rail | folded away; its actions move to the bottom of the rail |
+| expanded and up | side column, 240px, every section | full button at the top of the column | logo, app name, actions |
+| dual screen | rail | top of the rail | logo, app name, actions |
+
+```tsx
+<AppShell
+  title="Risk workspace"
+  navigation={[
+    { items: [
+      { label: "Overview", href: "#/overview", icon: "dashboard", current: true },
+      { label: "Risks", href: "#/risks", icon: "warning", count: 6 },
+      { label: "Controls", href: "#/controls", icon: "verified_user" },
+      { label: "Reports", href: "#/reports", icon: "description" },
+    ] },
+    { title: "Workspace", items: [{ label: "Settings", href: "#/settings", icon: "settings" }] },
+  ]}
+  primaryAction={{ label: "New risk", icon: "add", href: "#/new" }}
+  actions={<><Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
+>
+  <Page title="Overview">…</Page>
+</AppShell>
+```
+
+- **Destinations.** The first section holds the main destinations (3 to 5, each with an icon). They make the bottom bar and the rail. The side column shows every section. When there are more destinations than fit, the bar and rail end with **More**, which opens every section in a drawer. `count` shows as a badge on the icon and as a number in the column.
+- **primaryAction** is the one main action of the current view. Leave it out on task pages that end in an ActionBar.
+- **header** replaces the built-in top bar, for example with a website `NavBar`. Without `navigation`, AppShell is just a sticky header over the content.
+- AppShell publishes the room its bars take as CSS variables (`--shell-top`, `--shell-left`, `--shell-bottom`). SplitView, ActionBar and Toaster read them so they never sit under a bar. Apps don't need them.
+- Add `viewport-fit=cover` to the page's viewport meta: the bottom bar pads for the home indicator.
+
+## Shared rules
+- Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
+- Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

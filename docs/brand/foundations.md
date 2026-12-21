@@ -121,7 +121,7 @@ The `@advisense/ui` package is the Advisense interface library (React). They app
 - **One of each.** One primary Button per view, one accent per composition, one key Stat on green.
 - **Accessibility.** Text meets 4.5:1 on its ground, control borders 3:1 (`control-border`), and every control shows the 2px `focus-ring`. Colour never carries meaning on its own: Status always has a label.
 - **Behaviour.** Keyboard, focus and screen-reader support come from Base UI primitives; the component set mirrors shadcn/ui (forms, overlays, menus, navigation, data table, charts).
-- **Responsive.** One component per pattern. Components change shape for phones themselves (Dialog to bottom sheet, NavBar and SideNav to sheets, tables to stacked cards); there are no separate mobile components.
+- **Responsive.** One component per pattern, across phones, foldables, sideways phones, dual screens, tablets, laptops and desktops. Five size classes come from the tokens; AppShell moves navigation between a bottom bar, a rail and a side column, and components change shape themselves (Dialog to bottom sheet, list and detail to one pane, tables to stacked cards). There are no separate mobile components. See [Screens and form factors](../adaptive.md).
 - **Locked look.** Apps choose variants, sizes and content. They cannot pass classes or styles, so the look is defined only here. How the package is built and consumed is in [Engineering](../engineering.md).
 
 ## Assumed here (not in the guide)
@@ -130,4 +130,4 @@ The `@advisense/ui` package is the Advisense interface library (React). They app
 - The screen type sizes listed above are derived, not specified.
 - Square corners (`radius-none`) for panels, images, cards, inputs and tables are read from the examples. Buttons and tags are pills (`radius-pill`), as on the website example (p. 25).
 - The status colours (`status-red`, `status-yellow`, `status-green`, `status-blue`) were sampled from the PDF, which prints no codes. They are provisional.
-- The UI type styles (`headline-xs`, `body-ui`, `body-sm`, `caption`, `label`, `eyebrow`), the control heights (`control-sm/md/lg`, `nav-height`) and the semantic UI colours (`surface-subtle`, `control-border`, `focus-ring`, `scrim`) are additions for applications.
+- The UI type styles (`headline-xs`, `body-ui`, `body-sm`, `caption`, `label`, `eyebrow`), the control heights (`control-sm/md/lg`, `nav-height`), the frame sizes (`app-bar-height`, `bottom-bar-height`, `rail-width`, `sidenav-width`, `pane-width`, `fab-size`, `content-max`, `tile-*`), the window size classes and the semantic UI colours (`surface-subtle`, `control-border`, `focus-ring`, `scrim`) are additions for applications.

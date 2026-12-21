@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, text, type Locked } from "../recipes";
+import { cx, ground, text, bandGutter, type Locked } from "../recipes";
 import { Eyebrow, Heading, Rule } from "./Typography";
 
 export type PanelGround = "green" | "blue" | "white";
@@ -45,7 +45,7 @@ export interface HeroProps extends Locked<React.HTMLAttributes<HTMLElement>> {
 /** Full-width photograph with an InfoPanel at the lower left, as on the website. */
 export function Hero({ image, monochrome = true, panel, ...rest }: HeroProps) {
   return (
-    <header className="adv:relative adv:flex adv:min-h-105 adv:items-end adv:bg-mid-grey adv:bg-cover adv:bg-center adv:p-6 adv:md:p-12" style={{ backgroundImage: `url("${image}")` }} {...rest}>
+    <header className={cx(bandGutter, "adv:relative adv:flex adv:min-h-105 adv:items-end adv:bg-mid-grey adv:bg-cover adv:bg-center adv:py-6 adv:medium:py-12 adv:short:min-h-0")} style={{ backgroundImage: `url("${image}")` }} {...rest}>
       <InfoPanel titleAs="h1" titleSize="lg" ground={panel.ground ?? (monochrome ? "blue" : "white")} {...panel} />
     </header>
   );

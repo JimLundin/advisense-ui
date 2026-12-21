@@ -42,7 +42,13 @@ const fontMap = Object.keys(t.type.families).map((k) => `  --font-${k}: ${t.type
 // Tailwind's numeric spacing scale is derived from the brand's base step (space-half = 4px): p-2 = space-1, p-4 = space-2, p-6 = space-3, p-12 = space-4.
 const base = t.spacing.tokens.find((x) => x.name === "space-half");
 let theme = header + `@theme inline {\n  --color-*: initial;\n  --radius-*: initial;\n${colorMap.join("\n")}\n${radiusMap.join("\n")}\n  --spacing: var(--${base.name});\n}\n`;
-theme += `@theme {\n  --font-*: initial;\n${fontMap.join("\n")}\n}\n\n`;
+// Viewport breakpoints: only the brand's window size classes exist (adv:medium:, adv:max-expanded: …). Media queries can't
+// read CSS variables, so the values are written in directly.
+const bpMap = t.breakpoint.tokens.map((x) => `  --breakpoint-${x.name}: ${x.value};`);
+theme += `@theme {\n  --font-*: initial;\n${fontMap.join("\n")}\n  --breakpoint-*: initial;\n${bpMap.join("\n")}\n}\n\n`;
+// Screen conditions that are not a width: adv:short:, adv:tall:, adv:dual:.
+for (const c of t.condition.tokens) theme += `/* ${c.usage} */\n@custom-variant ${c.name} (@media ${c.value});\n`;
+theme += "\n";
 for (const g of t.type.groups) {
   for (const s of g.styles) {
     const fam = s.family ?? g.family;

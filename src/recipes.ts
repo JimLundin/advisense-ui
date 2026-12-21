@@ -152,3 +152,13 @@ export const optionIndicator = "adv:absolute adv:right-3 adv:flex";
 export const pickerTrigger = cx(controlBox, "adv:w-full adv:flex adv:cursor-pointer adv:items-center adv:justify-between adv:gap-2 adv:text-left adv:data-placeholder:text-ink-muted");
 /** Square icon-only button inside a control or a calendar header. */
 export const iconButton = cx(focusRing, motion, hoverQuiet, "adv:grid adv:flex-none adv:cursor-pointer adv:place-items-center adv:text-ink adv:disabled:cursor-not-allowed adv:disabled:opacity-40");
+
+/* ---------- Page gutters ---------- */
+
+/** Side padding of a page's content column per size class: 16px phones, 24px from medium, 48px from large. */
+export const pageGutter = "adv:px-4 adv:medium:px-6 adv:large:px-12";
+/**
+ * The same gutter for a full-width band (a Hero): its content lines up with the Page column, including when the
+ * column stops at content-max and centres on wide screens.
+ */
+export const bandGutter = "adv:px-4 adv:medium:px-6 adv:large:px-[max(var(--space-4),calc((100%-var(--content-max))/2+var(--space-4)))]";
