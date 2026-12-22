@@ -14,13 +14,25 @@ const scan = (files, pattern, message, allow = () => false) => {
   }
 };
 
-// 1. Only the frame and surfaces read the window. Content components use container queries.
-const mayReadWindow = ["Layout", "Navigation", "Overlays", "Panel", "Toast"].map((n) => `src/components/${n}.tsx`);
-scan(sources.filter((f) => !mayReadWindow.includes(f) && f !== "src/recipes.ts"),
-  /adv:(?:max-)?(?:medium|expanded|large|xlarge|short|tall):/g, "window variant in a content component");
+// 1. Only the frame and surfaces read the window's width. Everything else responds to its own width or its slot's
+//    (container queries). One file per component family, so the list names components, not grab-bag files.
+//    The screen conditions `short` and `tall` are about the device, like `pointer-coarse`, and are allowed anywhere.
+const mayReadWindow = ["AppShell", "SplitView", "Dialog", "Sheet", "NavigationMenu", "Toast"].map((n) => `src/components/${n}.tsx`);
+scan(sources.filter((f) => !mayReadWindow.includes(f)),
+  /adv:(?:max-)?(?:medium|expanded|large|xlarge):/g, "window width variant outside the frame and surfaces");
 
-// 2. Forwarded props go through own(), which drops className and style at runtime.
+// 2. The lock. Forwarded props go through own(), which drops className, style and a styled `render` at runtime;
+//    a Base UI part is never re-exported behind a type cast, and only parts that draw nothing (roots, providers,
+//    collections) are re-exported as they are.
 scan(components, /\{\.\.\.(?:rest|props)\}/g, "props spread without own()");
+scan(components, /as React\.ComponentType</g, "Base UI part re-exported by a type cast: use locked()");
+scan(components, /^export const \w+ = Base[\w.]+;/g, "Base UI part re-exported unlocked: use locked()",
+  (m) => /\.(?:Root|Provider|Collection|SubmenuRoot)(?:;|$)/.test(m[0]));
+
+// 2b. One link, one stacking order, one set of durations.
+scan(components, /<a\s(?!href=\{`#)/g, "plain <a>: use Anchor or Pressable from src/provider.tsx, so the app's router is used");
+scan(sources, /adv:(?:[\w-]+:)*-?z-\d+/g, "raw z-index: use a layer token (adv:z-(--adv-layer-…))");
+scan(sources, /adv:(?:[\w-]+:)*duration-\d+/g, "raw duration: use a motion token (adv:duration-(--adv-duration-…))");
 
 // 3. Every custom property is the package's (--adv-*) or one Base UI sets.
 const baseUi = /^--(?:anchor-width|available-(?:width|height)|transform-origin|accordion-panel-height|collapsible-panel-height|popup-(?:width|height)|positioner-(?:width|height)|toast-[a-z-]*)$/;

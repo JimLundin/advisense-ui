@@ -2,9 +2,10 @@ import * as React from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
-import { cx, type Locked, popup, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own } from "../recipes";
+import { cx, type Locked, popup, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own , locked } from "../recipes";
+import { useLinkRender } from "../provider";
 import { Icon } from "./Icon";
-import type { PlacementProps } from "./Overlays";
+import type { PlacementProps } from "./Popover";
 
 /* Item styling is defined once (recipes.listItem) and shared by DropdownMenu, ContextMenu and Menubar. */
 
@@ -33,7 +34,7 @@ const indicatorSlot = "adv:flex adv:size-4 adv:items-center adv:justify-center";
 
 export const DropdownMenu = BaseMenu.Root;
 /** Opens the menu. Pass `render={<Button …/>}`. */
-export const DropdownMenuTrigger = BaseMenu.Trigger as React.ComponentType<Locked<BaseMenu.Trigger.Props>>;
+export const DropdownMenuTrigger = locked<BaseMenu.Trigger.Props>(BaseMenu.Trigger, "DropdownMenuTrigger");
 
 export interface DropdownMenuContentProps extends PlacementProps, Locked<BaseMenu.Popup.Props> {}
 /** The menu list. Keyboard: arrows move, type-ahead jumps, Escape closes. */
@@ -55,7 +56,8 @@ export function DropdownMenuItem({ icon, shortcut: sc, destructive, children, ..
 }
 /** A menu item that navigates. */
 export function DropdownMenuLinkItem({ icon, children, ...rest }: Locked<BaseMenu.LinkItem.Props> & { icon?: string }) {
-  return <BaseMenu.LinkItem className={cx(listItem, "adv:no-underline")} {...own(rest)}><ItemInner icon={icon}>{children}</ItemInner></BaseMenu.LinkItem>;
+  const render = useLinkRender(rest.href);
+  return <BaseMenu.LinkItem className={cx(listItem, "adv:no-underline")} render={render} {...own(rest)}><ItemInner icon={icon}>{children}</ItemInner></BaseMenu.LinkItem>;
 }
 export function DropdownMenuCheckboxItem({ children, ...rest }: Locked<BaseMenu.CheckboxItem.Props>) {
   return (
@@ -65,7 +67,7 @@ export function DropdownMenuCheckboxItem({ children, ...rest }: Locked<BaseMenu.
     </BaseMenu.CheckboxItem>
   );
 }
-export const DropdownMenuRadioGroup = BaseMenu.RadioGroup as React.ComponentType<Locked<BaseMenu.RadioGroup.Props>>;
+export const DropdownMenuRadioGroup = locked<BaseMenu.RadioGroup.Props>(BaseMenu.RadioGroup, "DropdownMenuRadioGroup");
 export function DropdownMenuRadioItem({ children, ...rest }: Locked<BaseMenu.RadioItem.Props>) {
   return (
     <BaseMenu.RadioItem className={listItem} {...own(rest)}>
@@ -109,7 +111,7 @@ export function DropdownMenuSubContent(props: Locked<BaseMenu.Popup.Props>) {
 
 export const ContextMenu = BaseContextMenu.Root;
 /** The area that opens the menu on right-click or long-press. */
-export const ContextMenuTrigger = BaseContextMenu.Trigger as React.ComponentType<Locked<BaseContextMenu.Trigger.Props>>;
+export const ContextMenuTrigger = locked<BaseContextMenu.Trigger.Props>(BaseContextMenu.Trigger, "ContextMenuTrigger");
 export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
   return (
     <BaseContextMenu.Portal>

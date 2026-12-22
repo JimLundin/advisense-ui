@@ -1,0 +1,82 @@
+import * as React from "react";
+import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
+import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
+import { Radio as BaseRadio } from "@base-ui/react/radio";
+import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
+import { Switch as BaseSwitch } from "@base-ui/react/switch";
+import {
+  cx, type Locked, focusRing, motion, text,
+  choiceBox, choiceLabel, own } from "../recipes";
+import { Icon } from "./Icon";
+
+
+/* ---------- Checkbox, radio, switch ---------- */
+
+interface ChoiceText {
+  /** Label beside the control. Omit only when the control is labelled elsewhere (then pass aria-label). */
+  label?: string;
+  /** Quiet second line under the label. */
+  description?: string;
+}
+function ChoiceText({ label, description }: ChoiceText) {
+  if (!label) return null;
+  return (
+    <span>
+      {label}
+      {description && <span className={cx("adv:block", text.help)}>{description}</span>}
+    </span>
+  );
+}
+
+export interface CheckboxProps extends ChoiceText, Locked<BaseCheckbox.Root.Props> {}
+/** Square checkbox, black when checked; supports the indeterminate state. */
+export function Checkbox({ label, description, ...rest }: CheckboxProps) {
+  return (
+    <label className={choiceLabel}>
+      <BaseCheckbox.Root className={choiceBox} {...own(rest)}>
+        <BaseCheckbox.Indicator className="adv:flex">
+          {rest.indeterminate ? <Icon name="remove" size={16} /> : <Icon name="check" size={16} />}
+        </BaseCheckbox.Indicator>
+      </BaseCheckbox.Root>
+      <ChoiceText label={label} description={description} />
+    </label>
+  );
+}
+/** Holds several checkboxes that share one array value (pass `value` on each Checkbox). */
+export function CheckboxGroup(props: Locked<React.ComponentProps<typeof BaseCheckboxGroup>>) {
+  return <BaseCheckboxGroup className="adv:flex adv:flex-col adv:gap-2" {...own(props)} />;
+}
+
+/** One of a set of choices. Use inside RadioGroup. */
+export interface RadioProps extends ChoiceText, Locked<BaseRadio.Root.Props> {}
+export function Radio({ label, description, ...rest }: RadioProps) {
+  return (
+    <label className={choiceLabel}>
+      <BaseRadio.Root className={cx(choiceBox, "adv:rounded-full")} {...own(rest)}>
+        <BaseRadio.Indicator className="adv:block adv:size-2 adv:rounded-full adv:bg-surface adv:data-unchecked:hidden" />
+      </BaseRadio.Root>
+      <ChoiceText label={label} description={description} />
+    </label>
+  );
+}
+/** Exactly one choice of a few. Arrow keys move between options. */
+export function RadioGroup(props: Locked<React.ComponentProps<typeof BaseRadioGroup>>) {
+  return <BaseRadioGroup className="adv:flex adv:flex-col adv:gap-2" {...own(props)} />;
+}
+
+
+export interface SwitchProps extends Locked<BaseSwitch.Root.Props> { label: string }
+/** On/off toggle for settings that apply at once. On = black track, light-green knob, in both themes: on the dark
+ *  theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it. */
+export function Switch({ label, ...rest }: SwitchProps) {
+  return (
+    <label className={cx(choiceLabel, "adv:items-center")}>
+      <BaseSwitch.Root className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-surface adv:p-0.75", motion,
+        "adv:data-checked:border-ink adv:data-checked:bg-black adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
+        <BaseSwitch.Thumb className="adv:size-4 adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:transition-transform adv:duration-(--adv-duration-fast) adv:data-checked:translate-x-4 adv:data-checked:bg-light-green adv:data-checked:fc-mark-selected adv:motion-reduce:transition-none" />
+      </BaseSwitch.Root>
+      {label}
+    </label>
+  );
+}
+

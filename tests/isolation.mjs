@@ -1,5 +1,6 @@
 // Isolation and narrow-slot check, against the built package.
-//  1. A class or style passed to a component at runtime must not reach the DOM.
+//  1. A class or style passed to a component at runtime must not reach the DOM: as a prop, on an element given as
+//     `render`, or on a part re-exported from Base UI.
 //  2. App stylesheets (element, class, id and variable overrides) must not change a component's look. Two things are
 //     outside the lock on purpose and not tested (docs/engineering.md, "Where the lock ends"): size and position set by
 //     a selector that targets a library element, and --adv-* variables redefined on an element inside the page.
@@ -62,6 +63,29 @@ for (const [name, make] of Object.entries(subjects)) {
   if (leaked.length) report.fail(`${name}: ${leaked.join(" and ")} passed at runtime reached the DOM`);
   const diff = changed(before, await styles("#s"));
   if (diff.length) report.fail(`${name}: runtime class/style changed the look: ${diff.join("; ")}`);
+}
+
+/* ---- 1b. The same lock on the other ways in: an element given as `render`, and parts re-exported from Base UI ---- */
+const doors = {
+  "DialogContent render": [`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, {render: h('div', {id:'s', X})}, h(A.DialogTitle, null, 'T')))`, "#s"],
+  "DialogTitle render": [`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogTitle, {render: h('h2', {id:'s', X})}, 'T')))`, "#s"],
+  "DialogTrigger": [`h(A.Dialog, null, h(A.DialogTrigger, {id:'s', X}, 'Open'))`, "#s"],
+  "PopoverTrigger": [`h(A.Popover, null, h(A.PopoverTrigger, {id:'s', X}, 'Open'))`, "#s"],
+  "DropdownMenuTrigger": [`h(A.DropdownMenu, null, h(A.DropdownMenuTrigger, {id:'s', X}, 'Open'))`, "#s"],
+  "Collapsible": [`h(A.Collapsible, {id:'s', X}, h(A.CollapsibleTrigger, null, 'More'))`, "#s"],
+  "Button render function": [`h(A.Dialog, null, h(A.DialogTrigger, {id:'s', render: (p) => h('button', {...p, id:'s', X})}, 'Open'))`, "#s"],
+};
+for (const [name, [code, sel]] of Object.entries(doors)) {
+  await render(code.replaceAll("X", "'data-x':1"));
+  const before = await styles(sel);
+  await render(code.replaceAll("X", "className:'mine', style:{background:'red', borderRadius:30, padding:40}"));
+  const leaked = await page.evaluate((s) => {
+    const e = document.querySelector(s);
+    return [e.classList.contains("mine") && "class", /background|radius|padding/.test(e.getAttribute("style") ?? "") && "style"].filter(Boolean);
+  }, sel);
+  if (leaked.length) report.fail(`${name}: ${leaked.join(" and ")} reached the DOM`);
+  const diff = changed(before, await styles(sel));
+  if (diff.length) report.fail(`${name}: class/style changed the look: ${diff.join("; ")}`);
 }
 
 /* ---- 2. App stylesheets ---- */

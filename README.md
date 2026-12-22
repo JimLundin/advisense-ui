@@ -22,15 +22,18 @@ export function Contact() {
 ```
 
 - No Tailwind is needed in the app. The stylesheet is precompiled, every class is prefixed `adv:` and every CSS variable `--adv-`, so the app's own CSS or Tailwind can't collide with it or restyle it.
-- Components take no `className` or `style`, in the types and at runtime. Lay out with `Page`, `Grid` and `Stack`. What the lock covers and where it ends: [docs/engineering.md](docs/engineering.md#where-the-lock-ends).
+- Components take no `className` or `style`, in the types and at runtime, including through Base UI's `render` prop. Lay out with `Page`, `Grid` and `Stack`. What the lock covers and where it ends: [docs/engineering.md](docs/engineering.md#where-the-lock-ends).
 - Dark theme: `data-adv-theme="dark"` (or class `adv-dark`) on any element. Accent grounds stay light by themselves.
-- Fonts and Material Symbols load from Google Fonts via the stylesheet.
+- Fonts and Material Symbols ship in the package (`dist/fonts`, loaded by the stylesheet). Nothing is fetched from a third party.
+- Wrap the app in `AdvisenseProvider` to give the library your router's link component (so navigation does not reload the page) and translations: [docs/components/AdvisenseProvider.md](docs/components/AdvisenseProvider.md).
+- Only what you import ends up in your bundle: the package is one module per component.
 - Behaviour (focus, keyboard, ARIA, positioning, swipe) comes from [Base UI](https://base-ui.com), the primitive layer shadcn/ui uses by default. APIs follow shadcn's compound shapes (`Dialog`, `DialogTrigger`, `DialogContent`…).
 - Every screen from one set of components: phones, foldables, sideways phones, tablets, laptops and desktops. `AppShell` puts navigation in a bottom bar, a rail or a side column; `SplitView` shows list and detail one at a time, side by side, or one per screen; Dialog becomes a bottom sheet on phones; tables stack into cards. Apps write no breakpoints. See [How components compose](docs/composition.md) and [Screens and form factors](docs/adaptive.md); `npm run demo` builds demo apps and a device lab.
 - Give the app root `isolation: isolate` so portalled popups sit above app content.
 
 ## Components
 
+App-wide: `AdvisenseProvider`
 Foundations: `Logo`, `Icon`, `Heading`, `Eyebrow`, `Meta`, `Rule`
 Actions: `Button`, `ButtonGroup`, `Link`, `Toggle`, `ToggleGroup`
 Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Kbd`
@@ -53,26 +56,31 @@ Guidelines for each are in [docs/components](docs/components/README.md); see [do
 ```
 tokens/tokens.json            the only source of design values (exported from the design system)
 scripts/generate-tokens.mjs   → src/styles/generated/tokens.css  (CSS variables, light + dark)
+scripts/fonts.mjs             → src/styles/generated/fonts.css + dist/fonts (self-hosted typefaces and icons)
                               → src/styles/generated/theme.css   (Tailwind theme + type-* styles)
 src/recipes.ts                shared patterns: focus ring, pill, selected, disabled, control box, text roles, grounds
-src/components/*.tsx          components; each has one variant map and composes recipes
-src/styles/base.css           tiny hand-written base (isolation reset, Material Symbols, one keyframe)
+src/provider.tsx              app-wide settings: the router link (Anchor, Pressable) and the strings table
+src/hooks.ts                  measuring and state hooks shared by components
+src/components/*.tsx          one file per component family; each has one variant map and composes recipes
+src/styles/base.css           tiny hand-written base (isolation reset, forced colours, Material Symbols, toast stacking)
 src/styles/index.css          build entry: Tailwind v4 with prefix(adv), unlayered
 ```
 
 Rules for contributors:
-- Never type a colour, font, size or radius into a component. If a value is missing, add a token to the design system.
+- Never type a colour, font, size, radius, z-index or duration into a component. If a value is missing, add a token to the design system.
 - If two components need the same styling, it becomes a recipe.
 - No `className`/`style` props, and no one-off variants.
-- `npm test` must pass: static rules, typecheck, and the isolation and adaptivity checks in a browser. CI runs it on every pull request.
+- Only AppShell, SplitView and the floating surfaces read the window. A page, and everything in it, responds to the width it is given.
+- Never write `<a>` or a fixed English label: use `Anchor`/`Pressable` and `useStrings()` from `src/provider.tsx`.
+- `npm test` must pass: static rules, lint, typecheck, and the isolation, behaviour, adaptivity and accessibility checks in a browser. CI runs it on every pull request.
 
 ## Build
 
 ```bash
 npm install
-npm run build   # tokens → CSS vars + Tailwind theme → dist/advisense-ui.css, dist/index.js, dist/types
+npm run build   # tokens, fonts → dist/advisense-ui.css, dist/fonts, dist/index.js + dist/components, dist/types
 npm run demo    # demo apps + device lab → dist/demo/index.html
-npm test        # rules, typecheck, build, isolation and adaptivity checks (once: npx playwright install chromium)
+npm test        # rules, lint, typecheck, build, isolation, behaviour, adaptivity and accessibility checks (once: npx playwright install chromium)
 ```
 
 The build also writes `dist/advisense-ui.iife.js` (`window.Advisense`), which the design system uses for its live previews.

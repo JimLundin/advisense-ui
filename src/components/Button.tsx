@@ -1,7 +1,8 @@
 import * as React from "react";
 import { cx, focusRing, motion, pill, disabled, controlHeight, controlSquare, text, type ControlSize, type Locked, own } from "../recipes";
+import { Pressable, useLink, useStrings, type PressableProps } from "../provider";
 import { Icon } from "./Icon";
-import { Spinner } from "./Structure";
+import { Spinner } from "./Feedback";
 
 export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost";
 
@@ -36,7 +37,7 @@ export interface ButtonOwnProps {
  * itself from this; the group never reaches into its children.
  */
 const JoinedContext = React.createContext(false);
-const joined = "adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:not-last:rounded-r-none adv:hover:z-1 adv:focus-visible:z-2";
+const joined = "adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:not-last:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
@@ -46,6 +47,7 @@ export interface ButtonLinkProps extends ButtonOwnProps, Locked<React.AnchorHTML
 export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps | ButtonLinkProps>(function Button(
   { variant = "primary", size = "md", icon, iconAfter, loading, children, ...rest }, ref,
 ) {
+  const t = useStrings();
   const inGroup = React.useContext(JoinedContext);
   const iconOnly = children == null && !!icon;
   const className = cx(pill, text.action, motion, focusRing, disabled,
@@ -54,22 +56,14 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const glyph = size === "sm" ? 16 : 20;
   const content = (
     <>
-      {loading ? <Spinner size={glyph} label="Working" /> : icon && <Icon name={icon} size={glyph} />}
+      {loading ? <Spinner size={glyph} label={t.working} /> : icon && <Icon name={icon} size={glyph} />}
       {inGroup && children != null ? <span className="adv:min-w-0 adv:truncate">{children}</span> : children}
       {iconAfter && !loading && <Icon name={iconAfter} size={glyph} />}
     </>
   );
-  if (loading) {
-    Object.assign(rest, { "aria-busy": true, "aria-disabled": true, onClick: (e: React.MouseEvent) => e.preventDefault() });
-  }
-  if (rest.href !== undefined) {
-    return <a ref={ref as React.Ref<HTMLAnchorElement>} className={className} {...own(rest as Locked<React.AnchorHTMLAttributes<HTMLAnchorElement>>)}>{content}</a>;
-  }
-  return (
-    <button ref={ref as React.Ref<HTMLButtonElement>} type="button" className={className} {...own(rest as Locked<React.ButtonHTMLAttributes<HTMLButtonElement>>)}>
-      {content}
-    </button>
-  );
+  /* While loading, the control stays focusable and announces itself as busy; presses do nothing. */
+  const busy = loading ? { "aria-busy": true, "aria-disabled": true, onClick: (e: React.MouseEvent) => e.preventDefault() } : undefined;
+  return <Pressable ref={ref} className={className} {...own(rest as PressableProps)} {...busy}>{content}</Pressable>;
 });
 
 export interface ButtonGroupProps {
@@ -93,13 +87,15 @@ export interface LinkProps extends Locked<React.AnchorHTMLAttributes<HTMLAnchorE
   variant?: "inline" | "arrow";
 }
 
-/** Text link in ink. */
-export function Link({ variant = "inline", children, ...rest }: LinkProps) {
+/** Text link in ink. With `href` it goes through the app router's link (AdvisenseProvider). */
+export function Link({ variant = "inline", children, href, ...rest }: LinkProps) {
+  const LinkPart = useLink();
+  const Part: React.ElementType = href !== undefined ? LinkPart : "a";
   return (
-    <a className={cx("adv:text-ink adv:underline-offset-4 adv:decoration-1", focusRing,
+    <Part href={href} className={cx("adv:text-ink adv:underline-offset-4 adv:decoration-1", focusRing,
       variant === "inline" ? "adv:underline adv:hover:decoration-2" : cx("adv:group adv:inline-flex adv:items-center adv:gap-1.5 adv:no-underline adv:hover:underline", text.action))} {...own(rest)}>
       {children}
       {variant === "arrow" && <span aria-hidden className="adv:transition-transform adv:group-hover:translate-x-0.5 adv:motion-reduce:transition-none">→</span>}
-    </a>
+    </Part>
   );
 }

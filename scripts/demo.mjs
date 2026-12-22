@@ -3,7 +3,7 @@
 //   dist/demo/<name>.html     each demo on its own: open it on a real phone or tablet
 // The demos import "@advisense/ui" exactly as an app would; here it resolves to src/.
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const out = "dist/demo";
 const demos = [
@@ -12,6 +12,7 @@ const demos = [
 ];
 mkdirSync(out, { recursive: true });
 copyFileSync("dist/advisense-ui.css", `${out}/advisense-ui.css`);
+cpSync("dist/fonts", `${out}/fonts`, { recursive: true });
 
 for (const d of demos) {
   await build({

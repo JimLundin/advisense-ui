@@ -1,0 +1,156 @@
+/**
+ * App-wide settings, given once at the root: the link component of the app's router, and the words the library
+ * itself puts on screen. Both have defaults (a plain <a>, English), so the provider is optional.
+ */
+import * as React from "react";
+
+/** A link as the app's router draws it. It receives `href` and every anchor prop, and must pass them all on. */
+export type LinkComponent = React.ElementType<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
+
+/** Every word the library shows or announces by itself. Labels the app gives as props are not here. */
+export interface Strings {
+  /** BCP 47 locale for dates and numbers the library formats: "en-GB", "sv-SE"… */
+  locale: string;
+  home: string;
+  menu: string;
+  more: string;
+  mainNavigation: string;
+  sections: string;
+  sidebar: string;
+  skipToContent: string;
+  breadcrumb: string;
+  pagination: string;
+  previousPage: string;
+  nextPage: string;
+  pageOf: (page: number, count: number) => string;
+  close: string;
+  cancel: string;
+  dismiss: string;
+  back: string;
+  optional: string;
+  decrease: string;
+  increase: string;
+  characterOf: (index: number, length: number) => string;
+  clear: string;
+  openList: string;
+  remove: (label: string) => string;
+  noResults: string;
+  search: string;
+  commandPalette: string;
+  toMove: string;
+  toRun: string;
+  toClose: string;
+  working: string;
+  loading: string;
+  selectAllRows: string;
+  selectRow: string;
+  selectedOf: (selected: number, total: number) => string;
+  today: string;
+  selected: string;
+  datePlaceholder: string;
+  dateRangePlaceholder: string;
+  tagline: string;
+  status: { high: string; medium: string; low: string; info: string; none: string };
+}
+
+export const defaultStrings: Strings = {
+  locale: "en-GB",
+  home: "Advisense home",
+  menu: "Menu",
+  more: "More",
+  mainNavigation: "Main",
+  sections: "Sections",
+  sidebar: "Sidebar",
+  skipToContent: "Skip to content",
+  breadcrumb: "Breadcrumb",
+  pagination: "Pagination",
+  previousPage: "Previous page",
+  nextPage: "Next page",
+  pageOf: (page, count) => `${page} of ${count}`,
+  close: "Close",
+  cancel: "Cancel",
+  dismiss: "Dismiss",
+  back: "Back",
+  optional: "(optional)",
+  decrease: "Decrease",
+  increase: "Increase",
+  characterOf: (index, length) => `Character ${index} of ${length}`,
+  clear: "Clear",
+  openList: "Open list",
+  remove: (label) => `Remove ${label}`,
+  noResults: "No results.",
+  search: "Search…",
+  commandPalette: "Command palette",
+  toMove: "to move",
+  toRun: "to run",
+  toClose: "to close",
+  working: "Working",
+  loading: "Loading",
+  selectAllRows: "Select all rows",
+  selectRow: "Select row",
+  selectedOf: (selected, total) => `${selected} of ${total} selected`,
+  today: "today",
+  selected: "selected",
+  datePlaceholder: "YYYY / MM / DD",
+  dateRangePlaceholder: "Start – end",
+  tagline: "Risk, Resilience & Compliance",
+  status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
+};
+
+interface Settings { link: LinkComponent; strings: Strings }
+const SettingsContext = React.createContext<Settings>({ link: "a", strings: defaultStrings });
+
+export interface AdvisenseProviderProps {
+  /**
+   * The app router's link, so navigation does not reload the page. Next.js: `link={NextLink}`. React Router:
+   * `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain <a>.
+   */
+  link?: LinkComponent;
+  /** Translations or other wording. Give only the strings that change; the rest stay English. */
+  strings?: Partial<Omit<Strings, "status">> & { status?: Partial<Strings["status"]> };
+  children: React.ReactNode;
+}
+
+/** Put once around the app. Nested providers inherit what they don't set. */
+export function AdvisenseProvider({ link, strings, children }: AdvisenseProviderProps) {
+  const parent = React.useContext(SettingsContext);
+  const value = React.useMemo<Settings>(() => ({
+    link: link ?? parent.link,
+    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status } } : parent.strings,
+  }), [parent, link, strings]);
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
+}
+
+/** Internal: the words to use. */
+export const useStrings = () => React.useContext(SettingsContext).strings;
+/** Internal: the link component to render. */
+export const useLink = () => React.useContext(SettingsContext).link;
+
+export type PressableProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement> & React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> & {
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+};
+
+/**
+ * Internal: the one place that decides between a link and a button. With `href` it is the app's link component;
+ * without, a button. Every component that can be either renders this, so none of them repeats the choice.
+ */
+export const Pressable = React.forwardRef<HTMLElement, PressableProps>(function Pressable({ href, type, disabled, ...rest }, ref) {
+  const LinkPart = useLink();
+  if (href !== undefined) return <LinkPart ref={ref as React.Ref<HTMLAnchorElement>} href={href} {...rest} />;
+  return <button ref={ref as React.Ref<HTMLButtonElement>} type={type ?? "button"} disabled={disabled} {...rest} />;
+});
+
+/**
+ * Internal: for a Base UI part that draws its own link (a menu link item): the element to pass as its `render`, so
+ * the part's link goes through the app's router too. Undefined when the app set no link component.
+ */
+export function useLinkRender(href: string | undefined): React.ReactElement | undefined {
+  const LinkPart = useLink();
+  return LinkPart === "a" || href === undefined ? undefined : <LinkPart href={href} />;
+}
+
+/** Internal: a plain link through the app's router. */
+export const Anchor = React.forwardRef<HTMLAnchorElement, React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>(function Anchor(props, ref) {
+  const LinkPart = useLink();
+  return <LinkPart ref={ref} {...props} />;
+});

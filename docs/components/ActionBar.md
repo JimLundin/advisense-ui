@@ -1,11 +1,11 @@
 # ActionBar
 
-**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+**Layer:** content. Adapts to the Page (the slot) it is in, not the window. See [How components compose](../composition.md).
 
 The buttons that finish a task page: Save, Submit, Cancel. Put the primary action last.
 
-- **Phones:** sticks to the bottom of the screen, above the navigation bar, with full-width buttons side by side, so the main action is always within thumb reach while the form scrolls.
-- **From medium up:** a right-aligned row under the content.
+- **In a narrow Page (phones, narrow panes):** sticks to the bottom of the screen, above the navigation bar, with full-width buttons side by side, so the main action is always within thumb reach while the form scrolls.
+- **From 600px of Page width up:** a right-aligned row under the content.
 
 ```tsx
 <Page title="New risk" width="narrow">
@@ -22,4 +22,5 @@ The buttons that finish a task page: Save, Submit, Cancel. Put the primary actio
 ```
 
 - A page with an ActionBar is a task: leave out AppShell's `primaryAction` there, so only one primary action shows.
+- Put it inside a Page. It reaches the Page's edges through the gutter the Page publishes; outside a Page it has no gutter to cross and simply fills its place.
 - Dialogs have their own footer (DialogFooter), which stacks on phones the same way.

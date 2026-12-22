@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, ground, text, type Locked, own } from "../recipes";
+import { cx, focusRing, ground, groundGreenSoft, mutedBefore, text, type Locked, own } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -22,7 +22,7 @@ const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-
 const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
 const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-2";
 const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
-  "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase adv:@max-regular:before:text-[var(--adv-muted,var(--adv-ink-muted))]");
+  "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase", mutedBefore);
 
 export interface TableRootProps extends Locked<React.TableHTMLAttributes<HTMLTableElement>> {
   /**
@@ -55,7 +55,7 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 }
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
-  const cls = header ? cx(stackHeadRow, report && "adv:@max-regular:hidden") : cx(stackRow, report || selected ? "adv-light adv:bg-light-green-50 adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]" : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, report && "adv:@max-regular:hidden") : cx(stackRow, report || selected ? groundGreenSoft : "adv:hover:bg-surface-subtle");
   return <tr aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 

@@ -9,7 +9,27 @@ An application data grid on TanStack Table: sortable headers, search, row select
   columns={[{ accessorKey: "title", header: "Risk" }, { accessorKey: "score", header: "Score", meta: { numeric: true } }]} />
 ```
 
-- Columns are TanStack `ColumnDef`s. `meta: { numeric: true }` right-aligns figures, and `enableSorting: false` locks a column.
+## State: the table's or the app's
+Sort, search, selection and page each work two ways. Left alone, the table keeps them (`defaultSort` sets a starting sort). Given a value and a handler, the app owns them, for example to keep them in the URL.
+
+| State | Value | Handler |
+| --- | --- | --- |
+| Sort | `sort` (`{ key, direction }` or `null`) | `onSortChange` |
+| Search text | `search` | `onSearchChange` |
+| Selected rows | `selectedIds` | `onSelectionChange` |
+| Page (from 1) | `page` | `onPageChange` |
+
+Handlers are called when the person changes something, never on first render.
+
+## Server data
+Set `rowCount` to the total number of rows on the server. `data` then holds one page, and the table stops sorting, filtering and paging by itself: it reports sort, search and page through the handlers and the app fetches.
+
+```tsx
+<DataTable data={pageOfRisks} rowCount={total} pageSize={20} columns={columns}
+  page={page} onPageChange={setPage} sort={sort} onSortChange={setSort} search={q} onSearchChange={setQ} />
+```
+
+- Columns are TanStack `ColumnDef`s (`DataTableColumn<Row>`). `meta: { numeric: true }` right-aligns figures, and `enableSorting: false` locks a column.
 - It stacks into cards on narrow widths, like Table, and its pagination turns compact.
 
 ## Shared rules

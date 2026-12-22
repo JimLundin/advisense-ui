@@ -1,0 +1,220 @@
+/**
+ * Adaptive layout: the app frame and the few layout parts that change shape between screen sizes.
+ * Window size classes (tokens/tokens.json → breakpoint, condition):
+ *   compact  < 600px     phones in portrait, folded foldables      bottom bar, floating action
+ *   medium   600–839px   tall foldables opened, small tablets       navigation rail
+ *   expanded 840px+      tablets in landscape, wide foldables open  navigation rail, list and detail side by side
+ *   large    1200px+     laptops                                   side column, wider gutters
+ *   xlarge   1600px+     desktops                                  content stops at content-max
+ *   short    height ≤ 480px (phones held sideways)                 rail instead of the bottom bar; the top bar scrolls away
+ */
+import * as React from "react";
+import { cx, focusRing, motion, text, ground, selected as selectedFill, touchTarget } from "../recipes";
+import { ShellRootContext, useHeight } from "../hooks";
+import { Anchor, Pressable, useStrings } from "../provider";
+import { Logo } from "./Logo";
+import { Icon } from "./Icon";
+import { Button } from "./Button";
+import { Sheet, SheetContent, SheetTitle } from "./Sheet";
+import { DialogHeader, DialogBody } from "./Dialog";
+import { SideNav, type SideNavSection } from "./SideNav";
+
+/* ---------- App shell ---------- */
+
+/** The one primary action of the current view: "New risk", "Upload evidence". */
+export interface PrimaryAction {
+  label: string;
+  /** Material Symbols name. Shown alone in the rail, so pick one that reads without the label. */
+  icon: string;
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  href?: string;
+}
+
+export interface AppShellProps {
+  /** App name beside the logo in the top bar: "Risk workspace". */
+  title?: string;
+  homeHref?: string;
+  /**
+   * Destinations. The first section holds the main ones (3 to 5, each with an icon): they make the bottom bar and
+   * the rail. The side column shows every section. Anything that does not fit is reached through "More".
+   */
+  navigation?: SideNavSection[];
+  /** Accessible name of the navigation. Default: the provider's "Main". */
+  navLabel?: string;
+  /** Text of the link that jumps past the shell to the page content. It is the first Tab stop and shows only on keyboard focus. Default "Skip to content". */
+  skipLabel?: string;
+  /** Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". */
+  sidebarLabel?: string;
+  /** The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. */
+  primaryAction?: PrimaryAction;
+  /** Top-bar actions: search, notifications, account. Use icon-only ghost Buttons and Avatars. */
+  actions?: React.ReactNode;
+  /** Replaces the built-in top bar, usually with a website NavBar. */
+  header?: React.ReactNode;
+  children: React.ReactNode;
+}
+
+/**
+ * Which navigation shows at which size, and the room each bar takes. This is the only place that decides it: the
+ * visibility of a bar and the inset it publishes sit side by side, so they can't drift apart.
+ * The insets are variables on the shell's own element. What is placed against the screen edges inside it (sticky
+ * panes, the action bar, toasts) inherits them; nothing is set on the page root.
+ */
+const shows = {
+  /* Compact and tall: bottom bar. */
+  bottomBar: "adv:flex adv:medium:hidden adv:short:hidden",
+  /* Medium, expanded, or any short screen: rail. */
+  rail: "adv:hidden adv:medium:max-large:flex adv:short:flex",
+  /* Large and tall: side column. */
+  sideColumn: "adv:hidden adv:large:tall:flex",
+  /* The floating primary action shows only with the bottom bar; the rail and side column carry it otherwise. */
+  floatingAction: "adv:medium:hidden adv:short:hidden",
+} as const;
+const insets = {
+  /* The built-in top bar is pinned, except on short screens where it scrolls away. */
+  appBar: "adv:[--adv-shell-top:var(--adv-app-bar-height)] adv:short:[--adv-shell-top:0px]",
+  /* A custom header is measured (--adv-header-height), so any header works; before the first measure, a NavBar's height. */
+  header: "adv:[--adv-shell-top:var(--adv-header-height,var(--adv-nav-height))]",
+  /* With the bottom bar showing, it and the safe area take the bottom. */
+  bottomBar: "adv:[--adv-shell-bottom:0px] adv:[--adv-shell-safe-bottom:env(safe-area-inset-bottom,0px)] adv:max-medium:tall:[--adv-shell-bottom:calc(var(--adv-bottom-bar-height)+env(safe-area-inset-bottom,0px))] adv:max-medium:tall:[--adv-shell-safe-bottom:0px]",
+  noBottomBar: "adv:[--adv-shell-bottom:0px] adv:[--adv-shell-safe-bottom:env(safe-area-inset-bottom,0px)]",
+  /* Room the floating action covers above the bottom bar: focused elements scroll clear of it (base.css). */
+  floatingAction: "adv:max-medium:tall:[--adv-shell-clear:calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))]",
+} as const;
+
+/** Most destinations the bottom bar and rail show before "More" takes over. */
+const MAX_DESTINATIONS = 5;
+
+/** Button takes `href` only as a string: this picks the link or the button form of its props. */
+const linkOrButton = (href: string | undefined) => (href !== undefined ? { href } : {});
+
+/**
+ * The primary action: a Button at the floating size. Extended (icon and label) on phones, icon-only in the rail.
+ * The floating shadow belongs to the placement, not to the button, so it is on the wrapper.
+ */
+function PrimaryActionButton({ action, extended }: { action: PrimaryAction; extended: boolean }) {
+  const label = extended ? action.label : undefined;
+  const common = { size: "xl" as const, icon: action.icon, onClick: action.onClick, "aria-label": extended ? undefined : action.label, title: extended ? undefined : action.label };
+  return <Button {...common} {...linkOrButton(action.href)}>{label}</Button>;
+}
+
+/** One destination in the bottom bar or the rail: icon over a short label; the current one on a light-green pill. */
+function Destination({ label, icon, href, current, count, onClick }: { label: string; icon: string; href?: string; current?: boolean; count?: number; onClick?: (event: React.MouseEvent<HTMLElement>) => void }) {
+  const cls = cx(focusRing, "adv:group adv:flex adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:bg-transparent adv:px-0 adv:py-0 adv:text-ink adv:no-underline");
+  const body = (
+    <>
+      <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:w-14 adv:place-items-center adv:rounded-pill", current ? cx(ground.green, "adv:fc-current") : "adv:group-hover:bg-surface-subtle")}>
+        <Icon name={icon} />
+        {count !== undefined && count > 0 && (
+          <span className="adv:absolute adv:top-0 adv:right-2.5 adv:min-w-4 adv:rounded-pill adv:bg-ink adv:px-1 adv:text-center adv:type-eyebrow adv:text-surface">{count}</span>
+        )}
+      </span>
+      <span className={cx("adv:max-w-full adv:truncate adv:type-label", current ? "adv:text-ink" : text.muted)}>{label}</span>
+    </>
+  );
+  return <Pressable href={href} onClick={onClick} aria-current={href !== undefined && current ? "page" : undefined} className={cls}>{body}</Pressable>;
+}
+
+/**
+ * The frame of an application. One component that changes shape with the window, so apps never build a phone
+ * layout of their own:
+ * - compact (phones): top bar, bottom navigation bar within thumb reach, primary action floating above it.
+ * - medium (opened foldables, small tablets), and short screens (phones held sideways): a navigation rail with the
+ *   primary action on top. On short screens the top bar is not pinned: it scrolls away with the page to save height,
+ *   and the rail runs the full height beside it, tightened so every destination fits without scrolling.
+ * - expanded (tablets, wide foldables opened): still the rail, so list and detail have room side by side.
+ * - large and up (laptops, desktops): a side column with every section.
+ * A foldable is one continuous screen: it gets the size class of whichever screen is in use, folded or open.
+ */
+export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabelProp, skipLabel, sidebarLabel, primaryAction, actions, header, children }: AppShellProps) {
+  const t = useStrings();
+  const navLabel = navLabelProp ?? t.mainNavigation;
+  const [root, setRoot] = React.useState<HTMLElement | null>(null);
+  const [headerRef, headerHeight] = useHeight<HTMLDivElement>();
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const mainId = React.useId();
+  const sections = navigation ?? [];
+  const all = sections.flatMap((s) => s.items);
+  const hasNav = all.length > 0;
+  const mainItems = (sections[0]?.items ?? []).filter((i) => i.icon);
+  const overflow = all.length > mainItems.length || mainItems.length > MAX_DESTINATIONS;
+  const shown = overflow ? mainItems.slice(0, MAX_DESTINATIONS - 1) : mainItems;
+  const moreCurrent = overflow && !shown.some((i) => i.current) && all.some((i) => i.current);
+  const destinations = (
+    <>
+      {shown.map((it) => <Destination key={it.href} label={it.label} icon={it.icon!} href={it.href} current={it.current} count={it.count} />)}
+      {overflow && <Destination label={t.more} icon="menu" current={moreCurrent} onClick={() => setMoreOpen(true)} />}
+    </>
+  );
+  const edge = "adv:sticky adv:top-(--adv-shell-top) adv:h-[calc(100dvh-var(--adv-shell-top))] adv:flex-none adv:flex-col adv:overflow-y-auto adv:overscroll-contain adv:border-r adv:border-hairline adv:bg-surface";
+
+  return (
+    <ShellRootContext.Provider value={root}>
+    <div ref={setRoot} data-adv-shell className={cx("adv:flex adv:min-h-dvh adv:flex-col adv:bg-surface adv:type-body-ui adv:text-ink",
+      header ? insets.header : insets.appBar, hasNav ? insets.bottomBar : insets.noBottomBar, primaryAction && insets.floatingAction)}
+      style={header && headerHeight !== undefined ? { "--adv-header-height": `${headerHeight}px` } as React.CSSProperties : undefined}>
+      <a href={`#${mainId}`} onClick={(e) => { e.preventDefault(); document.getElementById(mainId)?.focus(); }}
+        className={cx(text.action, focusRing, selectedFill, "adv:sr-only adv:focus-visible:not-sr-only adv:focus-visible:fixed adv:focus-visible:top-2 adv:focus-visible:left-2 adv:focus-visible:z-(--adv-layer-overlay) adv:focus-visible:px-4 adv:focus-visible:py-3 adv:no-underline")}>
+        {skipLabel ?? t.skipToContent}
+      </a>
+      {header ? (
+        <div ref={headerRef} className="adv:sticky adv:top-0 adv:z-(--adv-layer-shell)">{header}</div>
+      ) : (
+        <header className={cx("adv:sticky adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:short:static", hasNav && "adv:short:pl-[calc(var(--adv-rail-width)+var(--adv-space-3))]")}>
+          <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}>
+            {/* Beside an app name on a phone, the symbol alone: the name keeps the room. */}
+            {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}
+          </Anchor>
+          {title && <span className={cx(text.action, "adv:min-w-0 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>}
+          {actions && <div className="adv:ml-auto adv:flex adv:flex-none adv:items-center adv:gap-1">{actions}</div>}
+        </header>
+      )}
+
+      <div className="adv:flex adv:flex-1">
+        {hasNav && (
+          <nav aria-label={navLabel} className={cx(edge, shows.rail, "adv:w-(--adv-rail-width) adv:items-center adv:gap-2 adv:py-3 adv:short:gap-1 adv:short:py-2", !header && "adv:short:z-(--adv-layer-rail) adv:short:-mt-(--adv-app-bar-height)")}>
+            {primaryAction && <div className="adv:mb-2 adv:flex-none adv:short:mb-0"><PrimaryActionButton action={primaryAction} extended={false} /></div>}
+            {destinations}
+          </nav>
+        )}
+        {hasNav && (
+          <aside aria-label={sidebarLabel ?? t.sidebar} className={cx(edge, shows.sideColumn, "adv:w-(--adv-sidenav-width) adv:p-4")}>
+            {primaryAction && (
+              <div className="adv:mb-4 adv:flex">
+                <Button icon={primaryAction.icon} onClick={primaryAction.onClick} {...linkOrButton(primaryAction.href)}>{primaryAction.label}</Button>
+              </div>
+            )}
+            <SideNav sections={sections} label={navLabel} />
+          </aside>
+        )}
+        <main id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:medium:pb-0 adv:short:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
+          {primaryAction && (
+            <div className={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-(--adv-layer-shell) adv:rounded-pill adv:shadow-(--adv-shadow-overlay)", hasNav && shows.floatingAction)}>
+              <PrimaryActionButton action={primaryAction} extended />
+            </div>
+          )}
+          {children}
+        </main>
+      </div>
+
+      {hasNav && (
+        <nav aria-label={navLabel}
+          className={cx("adv:fixed adv:inset-x-0 adv:bottom-0 adv:z-(--adv-layer-shell) adv:flex adv:h-(--adv-shell-bottom) adv:items-start adv:border-t adv:border-hairline adv:bg-surface adv:pt-2 adv:pb-[env(safe-area-inset-bottom)] adv:*:flex-1", shows.bottomBar)}>
+          {destinations}
+        </nav>
+      )}
+      {overflow && (
+        <Sheet side="left" open={moreOpen} onOpenChange={setMoreOpen}>
+          <SheetContent>
+            <DialogHeader><SheetTitle>{navLabelProp ?? t.menu}</SheetTitle></DialogHeader>
+            <DialogBody>
+              <SideNav sections={sections} label={navLabel} onNavigate={() => setMoreOpen(false)} />
+            </DialogBody>
+          </SheetContent>
+        </Sheet>
+      )}
+    </div>
+    </ShellRootContext.Provider>
+  );
+}
+

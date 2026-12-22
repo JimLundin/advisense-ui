@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cx, focusRing, focusRingInset, ground, text, type Locked, own } from "../recipes";
+import { Anchor, Pressable } from "../provider";
 import { Eyebrow, Heading } from "./Typography";
 import { Tag } from "./Tag";
 import { Icon } from "./Icon";
@@ -25,19 +26,19 @@ export interface CardProps extends Locked<React.HTMLAttributes<HTMLElement>> {
 export function Card({ variant = "article", href, image, imageAlt = "", eyebrow, title, headingLevel = 3, excerpt, tags, meta, ...rest }: CardProps) {
   const accent = variant === "accent";
   const titleNode = href ? (
-    <a href={href} className={cx("adv:text-current adv:no-underline adv:after:absolute adv:after:inset-0 adv:group-hover:underline adv:group-hover:underline-offset-4 adv:group-hover:decoration-1", focusRing)}>{title}</a>
+    <Anchor href={href} className={cx("adv:text-current adv:no-underline adv:after:absolute adv:after:inset-0 adv:group-hover:underline adv:group-hover:underline-offset-4 adv:group-hover:decoration-1", focusRing)}>{title}</Anchor>
   ) : title;
   return (
     <article className={cx("adv:group adv:relative adv:flex adv:min-w-0 adv:flex-col adv:gap-3", accent ? cx(ground.green, "adv:p-6") : "adv:text-ink")} {...own(rest)}>
       {image && !accent && (
         <div className="adv:aspect-4/3 adv:overflow-hidden adv:bg-surface-subtle">
-          <img src={image} alt={imageAlt} className="adv:size-full adv:object-cover adv:transition-transform adv:duration-300 adv:group-hover:scale-103 adv:motion-reduce:transition-none" />
+          <img src={image} alt={imageAlt} className="adv:size-full adv:object-cover adv:transition-transform adv:duration-(--adv-duration-slow) adv:group-hover:scale-103 adv:motion-reduce:transition-none" />
         </div>
       )}
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Heading as={`h${headingLevel}`} size="xs">{titleNode}</Heading>
       {tags && tags.length > 0 && (
-        <div className="adv:relative adv:z-1 adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
+        <div className="adv:relative adv:z-(--adv-layer-raised) adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
       )}
       {excerpt && <p className={cx("adv:m-0 adv:line-clamp-2 adv:type-body-sm", text.muted)}>{excerpt}</p>}
       {meta && <span className={text.meta}>{meta}</span>}
@@ -83,7 +84,7 @@ export interface TileProps {
   /** One or two short lines: a count, a status, what is inside. */
   description?: string;
   href?: string;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   /** Light-green ground, for the one tile that needs attention. */
   accent?: boolean;
 }
@@ -108,7 +109,7 @@ export function Tile({ icon, title, description, href, onClick, accent }: TilePr
   );
   return (
     <div className="adv:@container adv:min-w-0">
-      {href !== undefined ? <a href={href} onClick={onClick} className={cls}>{body}</a> : <button type="button" onClick={onClick} className={cls}>{body}</button>}
+      <Pressable href={href} onClick={onClick} className={cls}>{body}</Pressable>
     </div>
   );
 }

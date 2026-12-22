@@ -1,3 +1,5 @@
+import * as React from "react";
+
 /**
  * Shared style recipes. Every pattern used by more than one component is defined here, once.
  * Components compose these; they never restate them. Values come from the generated theme
@@ -9,20 +11,42 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
 
-/** Strips the styling hooks from a props type: apps choose variants and content, never the look. */
-export type Locked<T> = Omit<T, "className" | "style">;
+/**
+ * Strips the styling hooks from a props type: apps choose variants and content, never the look. Base UI's `render`
+ * prop is narrowed to an element (the function form could ignore the library's classes).
+ */
+export type Locked<T> = Omit<T, "className" | "style" | "render"> & (T extends { render?: unknown } ? { render?: React.ReactElement } : unknown);
+
+/** Removes class and style from an element passed as `render`, so it can only choose the tag or the component. */
+function bare(render: unknown): unknown {
+  if (!React.isValidElement(render)) return undefined;
+  const props = render.props as Record<string, unknown>;
+  return "className" in props || "style" in props ? React.cloneElement(render, { className: undefined, style: undefined } as object) : render;
+}
 
 /**
  * The same lock at runtime. Every component passes the props it forwards through this, so a class or style that
- * reaches it anyway (plain JavaScript, a cast, a spread of untyped props) is dropped instead of replacing the look.
- * `also` names further styling hooks of a wrapped library (react-day-picker's classNames, for example).
+ * reaches it anyway (plain JavaScript, a cast, a spread of untyped props, an element given as `render`) is dropped
+ * instead of replacing the look. `also` names further styling hooks of a wrapped library (react-day-picker's
+ * classNames, for example).
  */
 export function own<T extends object>(props: T, also: readonly string[] = []): T {
   const out = { ...props } as Record<string, unknown>;
   delete out.className;
   delete out.style;
+  if ("render" in out) { const r = bare(out.render); if (r === undefined) delete out.render; else out.render = r; }
   for (const key of also) delete out[key];
   return out as T;
+}
+
+/**
+ * A Base UI part that the library re-exports without adding anything (a trigger, a close, a group): the same part
+ * behind the lock. The ref is forwarded, so one trigger can still be rendered as another.
+ */
+export function locked<P extends object>(Part: React.ElementType, name: string) {
+  const Wrapped = React.forwardRef<HTMLElement, Locked<P>>((props, ref) => React.createElement(Part, { ...own(props), ref }));
+  Wrapped.displayName = name;
+  return Wrapped;
 }
 
 /** Keyboard focus: 2px focus-ring outline, offset 2px. On every interactive element. */
@@ -38,8 +62,17 @@ export const focusRing =
 export const focusRingInset =
   "adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:-outline-offset-4 adv:focus-visible:outline-focus-ring";
 
+/** The ring of a text-entry box: on the border, no offset. */
+export const focusRingControl = "adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring";
+/** The same ring on a frame whose input has the focus (InputGroup, Combobox, NumberField). */
+export const focusRingGroup = "adv:outline-none adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:outline-offset-0 adv:has-[input:focus-visible]:outline-focus-ring";
+/** The standard ring on a part that wraps the focused element (the slider thumb around its hidden input). */
+export const focusRingWithin = "adv:has-[:focus-visible]:outline-solid adv:has-[:focus-visible]:outline-2 adv:has-[:focus-visible]:outline-offset-2 adv:has-[:focus-visible]:outline-focus-ring";
+/** The ring just inside the edge of a surface that fills its place (a toast). */
+export const focusRingEdge = "adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:-outline-offset-1 adv:focus-visible:outline-focus-ring";
+
 /** Colour transitions, switched off under reduced motion. */
-export const motion = "adv:transition-colors adv:duration-150 adv:motion-reduce:transition-none";
+export const motion = "adv:transition-colors adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none";
 
 /** The pill shape shared by buttons, tags, status pills, segmented tabs and pagination. */
 export const pill = "adv:inline-flex adv:items-center adv:justify-center adv:whitespace-nowrap adv:rounded-pill";
@@ -83,12 +116,12 @@ export const controlSquare: Record<ControlSize, string> = {
 };
 
 /** The surface every text-entry control shares: square, control-border, ink text, 16px text on touch screens (no iOS zoom). */
-const controlSurface = "adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[16px] adv:outline-none adv:hover:border-ink";
+const controlSurface = "adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[16px] adv:hover:border-ink";
 
 /** The box of a single text-entry control (Input, Textarea, pickers). Width is set by each control. */
 export const controlBox = cx(controlSurface,
   "adv:px-3.5 adv:placeholder:text-ink-muted",
-  "adv:focus-visible:border-ink adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring",
+  "adv:focus-visible:border-ink", focusRingControl,
   /* Invalid: red border plus a 1px inner line, so it does not rely on colour alone. */
   "adv:aria-[invalid=true]:border-status-red adv:aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:data-invalid:border-status-red adv:data-invalid:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
@@ -100,7 +133,7 @@ export const controlBox = cx(controlSurface,
  * input inside it. The input itself is groupInput.
  */
 export const controlGroup = cx(controlSurface,
-  "adv:flex adv:w-full adv:items-center adv:focus-within:border-ink adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:outline-offset-0 adv:has-[input:focus-visible]:outline-focus-ring",
+  "adv:flex adv:w-full adv:items-center adv:focus-within:border-ink", focusRingGroup,
   "adv:has-aria-[invalid=true]:border-status-red adv:has-aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:has-data-invalid:border-status-red adv:has-data-invalid:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:has-disabled:cursor-not-allowed adv:has-disabled:border-hairline adv:has-disabled:bg-surface-subtle adv:has-disabled:text-ink-muted",
@@ -113,6 +146,9 @@ export const groupInput = "adv:h-full adv:min-w-0 adv:flex-1 adv:border-0 adv:bg
  * accents is only 3.6:1. Every secondary text role uses this, so it is correct on any ground.
  */
 const muted = "adv:text-[var(--adv-muted,var(--adv-ink-muted))]";
+
+/** The muted colour on the label a stacked table cell draws before its value. */
+export const mutedBefore = "adv:@max-regular:before:text-[var(--adv-muted,var(--adv-ink-muted))]";
 
 /** Text roles. */
 export const text = {
@@ -130,34 +166,39 @@ export const text = {
  * light theme inside them: everything placed on an accent stays black-on-colour, even in the dark theme.
  */
 export type Ground = "green" | "blue" | "white" | "subtle";
+/** What every accent ground does besides its colour: light theme inside, black text, muted text turned to black. */
+const onAccent = "adv-light adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]";
 export const ground: Record<Ground, string> = {
-  green: "adv-light adv:bg-light-green adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
-  blue: "adv-light adv:bg-light-blue adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
-  white: "adv-light adv:bg-white adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
+  green: `${onAccent} adv:bg-light-green`,
+  blue: `${onAccent} adv:bg-light-blue`,
+  white: `${onAccent} adv:bg-white`,
   subtle: "adv:bg-surface-subtle adv:text-ink adv:[--adv-muted:var(--adv-ink)]",
 };
+
+/** The half-strength green of report table rows and selected data rows. */
+export const groundGreenSoft = `${onAccent} adv:bg-light-green-50`;
 
 /* ---------- Floating and overlay surfaces (Base UI parts) ---------- */
 
 /** Enter/exit transition driven by Base UI's data-starting-style / data-ending-style. */
 export const popMotion =
-  "adv:transition-[opacity,scale,translate] adv:duration-150 adv:ease-out adv:data-starting-style:opacity-0 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none";
+  "adv:transition-[opacity,scale,translate] adv:duration-(--adv-duration-fast) adv:ease-out adv:data-starting-style:opacity-0 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none";
 
 /** Every floating surface: menus, popovers, select and combobox lists, hover cards. Square, hairline, overlay shadow. */
 export const popup = cx(
-  "adv:z-50 adv:min-w-(--anchor-width) adv:border adv:border-hairline adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none",
+  "adv:z-(--adv-layer-overlay) adv:min-w-(--anchor-width) adv:border adv:border-hairline adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none",
   "adv:origin-(--transform-origin) adv:data-starting-style:scale-97 adv:data-ending-style:scale-97",
   popMotion,
 );
 
 /** Positioner wrapper: keeps the popup above page content. */
-export const positioner = "adv:z-50 adv:outline-none";
+export const positioner = "adv:z-(--adv-layer-overlay) adv:outline-none";
 
 /** Dialog-level surfaces: dialogs, alert dialogs, sheets, the command palette. */
 export const overlaySurface = "adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none";
 
 /** Scrim behind modal surfaces. */
-export const backdrop = cx("adv:fixed adv:inset-0 adv:z-50 adv:bg-scrim", popMotion);
+export const backdrop = cx("adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:bg-scrim", popMotion);
 
 /** A row in any list of choices: menu items, select options, combobox and command items, navigation links. */
 export const listItem = cx(
@@ -215,14 +256,32 @@ export const scrollFade = {
   both: "adv:mask-x-from-[calc(100%-var(--adv-space-4))]",
 } as const;
 
-/* ---------- Page gutters ---------- */
+/* ---------- Slots and gutters ---------- */
 
-/** Side padding of a page's content column per size class: 16px phones, 24px from medium, 48px from large. */
-export const pageGutter = "adv:px-4 adv:medium:px-6 adv:large:px-12";
-/** Side gutters inside a pane (SplitView). A pane is narrower than the window, so the gutter stops growing at medium. List rows use it too, so a pane's title and its rows line up. */
-export const paneGutter = "adv:px-4 adv:medium:px-6";
+/**
+ * A slot: something that hands its content a width to respond to (a Page, a SplitView pane, a Hero band). Content
+ * placed in it asks "how wide is my slot?" with adv:@medium/slot: and adv:@large/slot:, never "how wide is the window?".
+ */
+export const slot = "adv:@container/slot";
+/** Side gutter of rows placed straight in a slot (list rows): 16px, 24px from container-medium. */
+export const slotGutter = "adv:px-4 adv:@medium/slot:px-6";
+/**
+ * Side gutter of a Page's content column: 16px, 24px from container-medium, 48px from container-large. It is
+ * published as --adv-gutter, so a part that reaches the slot's edges (ActionBar) reads it instead of guessing.
+ */
+export const pageGutter = "adv:[--adv-gutter:var(--adv-space-2)] adv:@medium/slot:[--adv-gutter:var(--adv-space-3)] adv:@large/slot:[--adv-gutter:var(--adv-space-4)] adv:px-(--adv-gutter)";
 /**
  * The same gutter for a full-width band (a Hero): its content lines up with the Page column, including when the
  * column stops at content-max and centres on wide screens.
  */
-export const bandGutter = "adv:px-4 adv:medium:px-6 adv:large:px-[max(var(--adv-space-4),calc((100%-var(--adv-content-max))/2+var(--adv-space-4)))]";
+export const bandGutter = "adv:px-4 adv:@medium/slot:px-6 adv:@large/slot:px-[max(var(--adv-space-4),calc((100%-var(--adv-content-max))/2+var(--adv-space-4)))]";
+
+/* ---------- Shared overlay parts ---------- */
+
+/** Title and description of a dialog, sheet or popover. */
+export const overlayTitle = "adv:m-0 adv:type-headline-xs adv:text-ink";
+export const overlayDescription = cx(text.muted, "adv:m-0 adv:type-body-sm");
+/** Where the close button of a dialog or sheet sits. */
+export const closeCorner = "adv:absolute adv:top-4 adv:right-4";
+/** "Nothing matches" line of a filtered list (Combobox, Command). */
+export const emptyState = cx(text.muted, "adv:px-3 adv:py-6 adv:text-center adv:type-body-sm adv:empty:hidden");

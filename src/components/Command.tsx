@@ -1,0 +1,92 @@
+import * as React from "react";
+import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { emptyState,
+  cx, focusRing, listItem, listLabel, backdrop, overlaySurface, popMotion, shortcut, own } from "../recipes";
+import { useStrings } from "../provider";
+import { Icon } from "./Icon";
+import { Kbd } from "./Feedback";
+
+
+/* ---------- Command: searchable list of actions ---------- */
+
+export interface CommandItem {
+  value: string;
+  label: string;
+  /** Material Symbols name. */
+  icon?: string;
+  /** Keyboard shortcut hint, e.g. "⌘K". */
+  shortcut?: string;
+  onSelect: () => void;
+}
+export interface CommandGroup { label: string; items: CommandItem[] }
+
+export interface CommandProps {
+  groups: CommandGroup[];
+  placeholder?: string;
+  emptyText?: string;
+  /** Called after an item runs (CommandDialog uses it to close). */
+  onDone?: () => void;
+}
+
+/** Search box over grouped actions. Arrow keys move, Enter runs. Inline: use CommandDialog for the ⌘K palette. */
+export function Command({ groups, placeholder: placeholderProp, emptyText, onDone }: CommandProps) {
+  const t = useStrings();
+  const placeholder = placeholderProp ?? t.search;
+  const hintId = React.useId();
+  return (
+    <BaseAutocomplete.Root open inline items={groups} autoHighlight="always" keepHighlight
+      itemToStringValue={(i: CommandItem) => i.label}>
+      <div className="adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted">
+        <Icon name="search" />
+        <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
+          className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[16px]", focusRing)} />
+      </div>
+      <div className="adv:max-h-[min(60dvh,24rem)] adv:overflow-y-auto adv:overscroll-contain adv:py-1">
+        <BaseAutocomplete.Empty className={emptyState}>{emptyText ?? t.noResults}</BaseAutocomplete.Empty>
+        <BaseAutocomplete.List>
+          {(g: CommandGroup) => (
+            <BaseAutocomplete.Group key={g.label} items={g.items}>
+              <BaseAutocomplete.GroupLabel className={listLabel}>{g.label}</BaseAutocomplete.GroupLabel>
+              <BaseAutocomplete.Collection>
+                {(i: CommandItem) => (
+                  <BaseAutocomplete.Item key={i.value} value={i} className={listItem} onClick={() => { i.onSelect(); onDone?.(); }}>
+                    {i.icon && <Icon name={i.icon} size={16} />}
+                    <span className="adv:min-w-0 adv:truncate">{i.label}</span>
+                    {i.shortcut && <span className={shortcut}>{i.shortcut}</span>}
+                  </BaseAutocomplete.Item>
+                )}
+              </BaseAutocomplete.Collection>
+            </BaseAutocomplete.Group>
+          )}
+        </BaseAutocomplete.List>
+      </div>
+      <div id={hintId} className="adv:flex adv:items-center adv:gap-1.5 adv:border-t adv:border-hairline adv:px-3.5 adv:py-2 adv:type-label adv:text-ink-muted">
+        <Kbd>↑↓</Kbd> {t.toMove} <Kbd>Enter</Kbd> {t.toRun} <Kbd>Esc</Kbd> {t.toClose}
+      </div>
+    </BaseAutocomplete.Root>
+  );
+}
+
+export interface CommandDialogProps extends Omit<CommandProps, "onDone"> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+/** The command palette: Command in a dialog near the top of the screen. Bind ⌘K / Ctrl+K in the app. */
+export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProps) {
+  const t = useStrings();
+  return (
+    <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop className={backdrop} />
+        <BaseDialog.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:flex adv:items-start adv:justify-center adv:px-3 adv:pt-[12vh]">
+          <BaseDialog.Popup aria-label={t.commandPalette}
+            className={cx(overlaySurface, popMotion, "adv:w-full adv:max-w-140 adv:border adv:border-hairline adv:data-starting-style:scale-97 adv:data-ending-style:scale-97")}>
+            <Command {...own(rest)} onDone={() => onOpenChange(false)} />
+          </BaseDialog.Popup>
+        </BaseDialog.Viewport>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
+  );
+}
+

@@ -4,7 +4,7 @@
 
 **SideNav** is a standalone vertical list of links, for navigation inside a page or a settings area. The current page sits on light-green.
 
-It is a content component: it has no screen behaviour of its own and fills whatever holds it. Put it in a column inside a page, or in a Sheet to make a drawer (pass `onNavigate` to close the sheet when a link is chosen).
+It is a content component: it has no screen behaviour of its own and fills whatever holds it. Put it in a column inside a page, or in a Sheet to make a drawer (pass `onNavigate`, which receives the click event and the item, to close the sheet when a link is chosen).
 
 For an application's main navigation use [AppShell](AppShell.md) instead: it takes the same sections and turns them into a bottom bar, a rail or a side column depending on the screen.
 

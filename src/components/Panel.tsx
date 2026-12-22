@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, text, bandGutter, type Locked, own } from "../recipes";
+import { cx, ground, text, slot, bandGutter, type Locked, own } from "../recipes";
 import { Eyebrow, Heading, Rule } from "./Typography";
 
 export type PanelGround = "green" | "blue" | "white";
@@ -42,11 +42,19 @@ export interface HeroProps extends Locked<React.HTMLAttributes<HTMLElement>> {
   panel: Omit<InfoPanelProps, "ground"> & { ground?: PanelGround };
 }
 
-/** Full-width photograph with an InfoPanel at the lower left, as on the website. */
+/** A URL as a CSS url() value: quotes, backslashes and line breaks in it can't end the value early. */
+const cssUrl = (url: string) => `url("${url.replace(/["\\\n\r]/g, (c) => encodeURIComponent(c))}")`;
+
+/**
+ * Full-width photograph with an InfoPanel at the lower left, as on the website. A Hero is a slot: its gutters follow
+ * the width it was given, and line up with a Page of the same width.
+ */
 export function Hero({ image, monochrome = true, panel, ...rest }: HeroProps) {
   return (
-    <header className={cx(bandGutter, "adv:relative adv:flex adv:min-h-105 adv:items-end adv:bg-mid-grey adv:bg-cover adv:bg-center adv:py-6 adv:medium:py-12 adv:short:min-h-0")} style={{ backgroundImage: `url("${image}")` }} {...own(rest)}>
-      <InfoPanel titleAs="h1" titleSize="lg" ground={panel.ground ?? (monochrome ? "blue" : "white")} {...own(panel)} />
+    <header className={slot} {...own(rest)}>
+      <div className={cx(bandGutter, "adv:relative adv:flex adv:min-h-105 adv:items-end adv:bg-mid-grey adv:bg-cover adv:bg-center adv:py-6 adv:@medium/slot:py-12 adv:short:min-h-0")} style={{ backgroundImage: cssUrl(image) }}>
+        <InfoPanel titleAs="h1" titleSize="lg" ground={panel.ground ?? (monochrome ? "blue" : "white")} {...own(panel)} />
+      </div>
     </header>
   );
 }

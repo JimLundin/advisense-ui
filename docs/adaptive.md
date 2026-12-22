@@ -8,11 +8,13 @@ The values live in `tokens/tokens.json` (`breakpoint` and `condition`) and are t
 
 | Class | Width | Typical devices | What changes |
 | --- | --- | --- | --- |
-| **compact** | under 600px | phones in portrait, foldables folded | Bottom navigation bar; floating primary action; dialogs rise as bottom sheets; one pane at a time; 16px gutters |
-| **medium** | 600–839px | foldables opened, small tablets in portrait | Navigation rail with the primary action on top; centred dialogs; 24px gutters |
+| **compact** | under 600px | phones in portrait, foldables folded | Bottom navigation bar; floating primary action; dialogs rise as bottom sheets; one pane at a time |
+| **medium** | 600–839px | foldables opened, small tablets in portrait | Navigation rail with the primary action on top; centred dialogs |
 | **expanded** | 840–1199px | tablets in landscape, large tablets in portrait, wide foldables opened | Navigation rail; list and detail side by side |
-| **large** | 1200–1599px | laptops | 48px gutters |
+| **large** | 1200–1599px | laptops | Side column with every navigation section |
 | **xlarge** | 1600px and up | desktop monitors | Content stops at `content-max` (1280px) and centres; extra width becomes margin |
+
+Page gutters, rhythm and title size are not in this table on purpose. They follow the width of the **slot** a Page is in (16px gutters, 24px from 600px, 48px from 1200px), so a Page in a narrow pane on a desktop is laid out like a Page on a phone. See [How components compose](composition.md).
 
 | Condition | Media query | Devices | What changes |
 | --- | --- | --- | --- |
@@ -23,7 +25,7 @@ In the library's own code these are Tailwind variants: `adv:medium:`, `adv:max-e
 
 Content components use a second, smaller scale of **container sizes** (`container` tokens): `narrow` 384px, `regular` 576px and `wide` 768px. Tailwind's default container sizes are removed too.
 
-**Viewport or container?** See [How components compose](composition.md) for the full model. In short: the frame (AppShell, SplitView, Page gutters, Dialog) follows the window, because it *is* the window. Components that can sit anywhere (Table, DataTable, Pagination, Tile, Chart, Grid, NavBar) follow their own width with container queries or auto-fit, so they also adapt inside a narrow pane on a big screen.
+**Viewport or container?** See [How components compose](composition.md) for the full model. In short: the frame and surfaces (AppShell, SplitView, Dialog) follow the window, because it *is* the window. Components that can sit anywhere (Table, DataTable, Pagination, Tile, Chart, Grid, NavBar) follow their own width with container queries or auto-fit, so they also adapt inside a narrow pane on a big screen.
 
 ## What each form factor gets
 

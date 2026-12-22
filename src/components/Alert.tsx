@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cx, ground, type Locked, own } from "../recipes";
+import { useStrings } from "../provider";
 import { StatusDot, type StatusLevel } from "./Tag";
 import { Button } from "./Button";
 
@@ -23,6 +24,7 @@ export interface AlertProps extends Locked<React.HTMLAttributes<HTMLDivElement>>
 
 /** Inline message with a status dot. Errors and warnings use role="alert"; info and success are polite. */
 export function Alert({ tone = "info", title, children, onDismiss, action, ...rest }: AlertProps) {
+  const t = useStrings();
   const l = look[tone];
   return (
     <div role={tone === "error" || tone === "warning" ? "alert" : "status"}
@@ -30,7 +32,7 @@ export function Alert({ tone = "info", title, children, onDismiss, action, ...re
       <span className="adv:row-span-2 adv:mt-1.5"><StatusDot level={l.dot} /></span>
       <p className="adv:m-0 adv:type-body-ui adv:font-bold">{title}</p>
       {onDismiss ? (
-        <span className="adv:-my-1.5"><Button variant="ghost" size="sm" icon="close" aria-label="Dismiss" onClick={onDismiss} /></span>
+        <span className="adv:-my-1.5"><Button variant="ghost" size="sm" icon="close" aria-label={t.dismiss} onClick={onDismiss} /></span>
       ) : <span />}
       {(children || action) && (
         <div className="adv:col-start-2 adv:flex adv:flex-col adv:items-start adv:gap-3 adv:type-body-sm">

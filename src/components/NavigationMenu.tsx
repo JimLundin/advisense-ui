@@ -1,0 +1,79 @@
+import * as React from "react";
+import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
+import { cx, focusRing, motion, text, type Locked, positioner, overlaySurface, popMotion, own,  locked } from "../recipes";
+import { useLinkRender } from "../provider";
+import { Icon } from "./Icon";
+
+
+/* ---------- Navigation menu (site sections with drop-down panels) ---------- */
+
+export const NavigationMenu = (props: Locked<BaseNavigationMenu.Root.Props>) => (
+  <BaseNavigationMenu.Root className="adv:text-ink" {...own(props)} />
+);
+export const NavigationMenuItem = locked<BaseNavigationMenu.Item.Props>(BaseNavigationMenu.Item, "NavigationMenuItem");
+
+const navTrigger = cx(text.action, focusRing, motion,
+  "adv:flex adv:h-(--adv-control-md) adv:cursor-pointer adv:items-center adv:gap-1 adv:px-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle");
+
+/** Top-level row of the menu. Contains NavigationMenuItem elements. */
+export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationMenu.List.Props>) {
+  return (
+    <>
+      <BaseNavigationMenu.List className="adv:relative adv:m-0 adv:flex adv:list-none adv:gap-1 adv:p-0" {...own(rest)}>{children}</BaseNavigationMenu.List>
+      <BaseNavigationMenu.Portal>
+        <BaseNavigationMenu.Positioner sideOffset={8} collisionPadding={16}
+          className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-(--adv-duration-base) adv:ease-out adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
+          <BaseNavigationMenu.Popup className={cx(overlaySurface, "adv:relative adv:h-(--popup-height) adv:w-(--popup-width) adv:origin-(--transform-origin) adv:border adv:border-hairline adv:transition-[opacity,scale,width,height] adv:duration-(--adv-duration-base) adv:ease-out adv:data-starting-style:scale-97 adv:data-starting-style:opacity-0 adv:data-ending-style:scale-97 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none")}>
+            <BaseNavigationMenu.Viewport className="adv:relative adv:size-full adv:overflow-hidden" />
+          </BaseNavigationMenu.Popup>
+        </BaseNavigationMenu.Positioner>
+      </BaseNavigationMenu.Portal>
+    </>
+  );
+}
+
+/** A section with a drop-down panel. */
+export function NavigationMenuTrigger({ children, ...rest }: Locked<BaseNavigationMenu.Trigger.Props>) {
+  return (
+    <BaseNavigationMenu.Trigger className={navTrigger} {...own(rest)}>
+      {children}
+      <BaseNavigationMenu.Icon className="adv:flex adv:transition-transform adv:duration-(--adv-duration-fast) adv:data-popup-open:rotate-180 adv:motion-reduce:transition-none">
+        <Icon name="expand_more" size={16} />
+      </BaseNavigationMenu.Icon>
+    </BaseNavigationMenu.Trigger>
+  );
+}
+
+/** The panel of a section: a grid of NavigationMenuLink cards. */
+export function NavigationMenuContent({ children, ...rest }: Locked<BaseNavigationMenu.Content.Props>) {
+  return (
+    <BaseNavigationMenu.Content className={cx("adv:w-max adv:max-w-130 adv:p-2", popMotion)} {...own(rest)}>
+      <ul className="adv:m-0 adv:grid adv:list-none adv:grid-cols-2 adv:gap-1 adv:p-0 adv:max-medium:grid-cols-1">{children}</ul>
+    </BaseNavigationMenu.Content>
+  );
+}
+
+export interface NavigationMenuLinkProps extends Locked<BaseNavigationMenu.Link.Props> {
+  title: string;
+  description?: string;
+}
+
+/** A link card inside a panel: title plus one line of description. */
+export function NavigationMenuLink({ title, description, ...rest }: NavigationMenuLinkProps) {
+  const render = useLinkRender(rest.href);
+  return (
+    <li>
+      <BaseNavigationMenu.Link className={cx(focusRing, motion, "adv:block adv:p-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle")} render={render} {...own(rest)}>
+        <span className="adv:block adv:type-body-ui adv:font-medium">{title}</span>
+        {description && <span className={cx(text.muted, "adv:mt-1 adv:block adv:type-body-sm")}>{description}</span>}
+      </BaseNavigationMenu.Link>
+    </li>
+  );
+}
+
+/** A top-level link without a panel. */
+export function NavigationMenuPlainLink(props: Locked<BaseNavigationMenu.Link.Props>) {
+  const render = useLinkRender(props.href);
+  return <BaseNavigationMenu.Link className={navTrigger} render={render} {...own(props)} />;
+}
+

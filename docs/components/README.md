@@ -2,6 +2,8 @@
 
 Each guide says what the component is for, its variants and its rules. Live previews: `npm run gallery`.
 
+**App-wide:** [AdvisenseProvider](AdvisenseProvider.md) (router link, translations)
+
 **Foundations:** [Heading](Heading.md), [Icon](Icon.md), [Logo](Logo.md)
 
 **Actions:** [Button](Button.md), [Link](Link.md), [Toggle](Toggle.md)

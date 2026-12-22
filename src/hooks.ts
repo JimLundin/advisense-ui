@@ -4,15 +4,18 @@
  */
 import * as React from "react";
 
+/** A ref to an element, written so that it is the same type under React 18 and React 19. */
+export type ElementRef<T> = { current: T | null };
+
 const useLayout = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 /**
  * Whether a row's content fits on one line. Attach the ref to a non-wrapping flex row whose children don't shrink.
  * When the content overflows, `fits` turns false and the component shows its compact form; the width the content
- * needed is remembered, and `fits` turns true again once the row is at least that wide. `resetKey` restarts the
- * measurement when the content itself changes.
+ * needed is remembered, and `fits` turns true again once the row is at least that wide. The measurement restarts
+ * when `resetKey` changes, when the web fonts arrive, and when a child of the row changes size by itself.
  */
-export function useFits<T extends HTMLElement>(resetKey?: unknown): [React.RefObject<T>, boolean] {
+export function useFits<T extends HTMLElement>(resetKey?: unknown): [ElementRef<T>, boolean] {
   const ref = React.useRef<T>(null);
   const [fits, setFits] = React.useState(true);
   const needed = React.useRef(0);
@@ -35,13 +38,21 @@ export function useFits<T extends HTMLElement>(resetKey?: unknown): [React.RefOb
         state.current = true;
         setFits(true);
         // The full row is back: make sure it really fits on the next frame.
-        requestAnimationFrame(check);
+        frame = requestAnimationFrame(check);
       }
     };
+    let frame = 0;
+    /* Start over: the content changed width by itself (the web fonts arrived). */
+    const restart = () => { needed.current = 0; state.current = true; setFits(true); frame = requestAnimationFrame(check); };
     const observer = new ResizeObserver(check);
     observer.observe(el);
+    /* The row's own size says nothing about its content, so watch the children too, and the fonts. */
+    const content = new ResizeObserver(() => { if (state.current) check(); });
+    for (const child of Array.from(el.children)) content.observe(child);
+    let live = true;
+    document.fonts?.ready.then(() => { if (live) restart(); });
     check();
-    return () => observer.disconnect();
+    return () => { live = false; cancelAnimationFrame(frame); observer.disconnect(); content.disconnect(); };
   }, [resetKey]);
   return [ref, fits];
 }
@@ -50,7 +61,7 @@ export function useFits<T extends HTMLElement>(resetKey?: unknown): [React.RefOb
 export type ScrollEdges = "none" | "start" | "end" | "both";
 
 /** Tracks the hidden ends of a horizontal scroller, so it can fade the edge that has more behind it. */
-export function useScrollEdges<T extends HTMLElement>(): [React.RefObject<T>, ScrollEdges] {
+export function useScrollEdges<T extends HTMLElement>(): [ElementRef<T>, ScrollEdges] {
   const ref = React.useRef<T>(null);
   const [edges, setEdges] = React.useState<ScrollEdges>("none");
   useLayout(() => {
@@ -69,4 +80,52 @@ export function useScrollEdges<T extends HTMLElement>(): [React.RefObject<T>, Sc
     return () => { observer.disconnect(); el.removeEventListener("scroll", check); };
   }, []);
   return [ref, edges];
+}
+
+/**
+ * The element of the AppShell a component is inside, if any. Parts that leave the page through a portal but still
+ * belong to the frame (toasts) portal into it, so they inherit the shell's insets and theme instead of guessing them.
+ */
+export const ShellRootContext = React.createContext<HTMLElement | null>(null);
+
+/** The height of an element, kept up to date. For content the library did not size itself (a custom header). */
+export function useHeight<T extends HTMLElement>(): [ElementRef<T>, number | undefined] {
+  const ref = React.useRef<T>(null);
+  const [height, setHeight] = React.useState<number>();
+  useLayout(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
+    observer.observe(el);
+    setHeight(el.offsetHeight);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, height];
+}
+
+/**
+ * State that the app may own. With `value` given the component is controlled and only reports changes; without, it
+ * keeps the state itself, starting from `initial`. `onChange` is called from the change itself in both cases.
+ */
+export function useControlled<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
+  const [inner, setInner] = React.useState(initial);
+  const controlled = value !== undefined;
+  const current = controlled ? value : inner;
+  const set = (next: T) => {
+    if (!controlled) setInner(next);
+    onChange?.(next);
+  };
+  return [current, set];
+}
+
+/** One ref callback for several refs: a component that needs the element itself and also takes a ref from the app. */
+export function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
+  const latest = React.useRef(refs);
+  latest.current = refs;
+  return React.useCallback((node: T | null) => {
+    for (const ref of latest.current) {
+      if (typeof ref === "function") ref(node);
+      else if (ref) (ref as React.MutableRefObject<T | null>).current = node;
+    }
+  }, []);
 }

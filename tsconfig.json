@@ -5,6 +5,8 @@
     "moduleResolution": "Bundler",
     "jsx": "react",
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "declaration": true,
     "emitDeclarationOnly": true,
     "outDir": "dist/types",

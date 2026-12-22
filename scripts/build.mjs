@@ -1,18 +1,23 @@
-// Builds the package: tokens → generated CSS, Tailwind → dist/advisense-ui.css, TS → dist/index.js (ESM),
+// Builds the package: tokens → generated CSS, Tailwind → dist/advisense-ui.css, TS → dist/index.js + dist/components (ESM),
 // and dist/advisense-ui.iife.js (window.Advisense, React from window) for the design system's live previews.
 import { execSync } from "node:child_process";
 import { build } from "esbuild";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, rmSync } from "node:fs";
 
 const run = (cmd) => execSync(cmd, { stdio: "inherit" });
 run("node scripts/generate-tokens.mjs");
+run("node scripts/fonts.mjs");
 run("npx @tailwindcss/cli -i src/styles/index.css -o dist/advisense-ui.css --minify");
 run("npx tsc -p .");
 
 const common = { entryPoints: ["src/index.ts"], bundle: true, jsx: "transform", target: "es2020", legalComments: "none" };
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const external = [...Object.keys(pkg.peerDependencies), ...Object.keys(pkg.dependencies)].flatMap((d) => [d, `${d}/*`]);
-await build({ ...common, format: "esm", outfile: "dist/index.js", external });
+// ESM for apps: one module per source file (plus shared chunks), not one bundle, so an app's bundler drops the
+// components it does not import. package.json marks every JS module free of side effects.
+for (const dir of ["dist/components", "dist/chunks"]) rmSync(dir, { recursive: true, force: true });
+const modules = ["src/index.ts", "src/recipes.ts", "src/hooks.ts", "src/provider.tsx", ...readdirSync("src/components").map((f) => `src/components/${f}`)];
+await build({ ...common, entryPoints: modules, format: "esm", splitting: true, outdir: "dist", outbase: "src", chunkNames: "chunks/[name]-[hash]", external });
 
 // IIFE for the design system previews: every dependency is bundled, React comes from the page's globals.
 const shims = {
