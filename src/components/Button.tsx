@@ -72,8 +72,8 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
       {iconAfter && !loading && <Icon name={iconAfter} size={glyph} />}
     </>
   );
-  /* While loading, the control stays focusable and announces itself as busy; presses do nothing. */
-  const busy = loading ? { "aria-busy": true, "aria-disabled": true, onClick: (e: React.MouseEvent) => e.preventDefault() } : undefined;
+  /* While loading, the control stays focusable and announces itself as busy; presses do nothing. A menu opens on the way down, so that is dropped too. */
+  const busy = loading ? { "aria-busy": true, "aria-disabled": true, onClick: (e: React.MouseEvent) => e.preventDefault(), onPointerDown: undefined, onMouseDown: undefined, onKeyDown: undefined, onKeyUp: undefined } : undefined;
   return <Pressable ref={ref} className={className} {...own(rest as PressableProps)} {...busy}>{content}</Pressable>;
 });
 

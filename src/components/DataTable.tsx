@@ -134,6 +134,9 @@ export function DataTable<Row>({
   const pageCount = pageSize ? table.getPageCount() : 1;
   const shownPage = Math.min(page, Math.max(pageCount, 1));
   if (shownPage !== page) table.setOptions((o) => ({ ...o, state: { ...o.state, pagination: { ...pagination, pageIndex: shownPage - 1 } } }));
+  /* What is shown is where the person is: rows that come back don't take them to the later page again. No pages at all is
+     data on its way, and the page waits for it. A page the app owns stays the app's. */
+  React.useEffect(() => { if (pageProp === undefined && pageCount > 0 && shownPage !== page) setPage(shownPage); });
 
   /* Rows that were removed are not selected any more. With server data only one page is known, so there the app decides. */
   function existing(ids: string[]) { return server ? ids : ids.filter((id) => id in table.getCoreRowModel().rowsById); }

@@ -24,6 +24,13 @@ function ToastList({ back }: { back: () => void }) {
   const { toasts } = BaseToast.useToastManager();
   return toasts.map((item) => (
     <BaseToast.Root key={item.id} toast={item} data-adv-toast=""
+      /* Escape is spent on the toast: a dialog under it listens on the document, and would close too and lose what was typed. */
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        toast.close(item.id);
+        back();
+      }}
       className={cx(overlaySurface, "adv:border adv:border-hairline", focusRingEdge)}>
       <BaseToast.Content className="adv:flex adv:items-start adv:gap-3 adv:overflow-hidden adv:p-4 adv:transition-opacity adv:duration-(--adv-duration-base) adv:data-behind:opacity-0 adv:data-expanded:opacity-100">
         {item.type && item.type in level && <span className="adv:pt-1.5"><StatusDot level={level[item.type as ToastType]} /></span>}
@@ -33,7 +40,9 @@ function ToastList({ back }: { back: () => void }) {
         </div>
         {/* Taking the action answers the toast, so it leaves: "Undo" should not stay on screen after undoing. */}
         <BaseToast.Action render={<Button variant="secondary" size="sm" />} onClick={() => { toast.close(item.id); back(); }} />
-        <BaseToast.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.dismiss} />} />
+        <BaseToast.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.dismiss} />}
+          /* By keyboard Base UI moves the focus on; a press with the pointer would leave it nowhere. */
+          onClick={(event) => { if (event.detail > 0) back(); }} />
       </BaseToast.Content>
     </BaseToast.Root>
   ));
