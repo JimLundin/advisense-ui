@@ -7,6 +7,7 @@ import { Logo } from "./Logo";
 /* ---------- Footer ---------- */
 
 export interface FooterProps {
+  /** Links in the footer: privacy, cookies, contact. */
   links: Array<{ label: string; href: string }>;
   /** Office cities, joined as AARHUS / BERGEN / … */
   cities?: string[];

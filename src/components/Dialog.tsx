@@ -66,16 +66,20 @@ export function DialogContent({ size = "md", hideClose, children, ...rest }: Dia
     </SurfacePortal>
   );
 }
+/** The dialog's title, and its accessible name. Every dialog needs one. */
 export function DialogTitle(props: Locked<BaseDialog.Title.Props>) {
   return <BaseDialog.Title className={overlayTitle} {...own(props)} />;
 }
+/** One or two lines under the title; screen readers read it when the dialog opens. */
 export function DialogDescription(props: Locked<BaseDialog.Description.Props>) {
   return <BaseDialog.Description className={overlayDescription} {...own(props)} />;
 }
 
 /* ---------- Alert dialog ---------- */
 
+/** Root of a dialog that must be answered. A press outside does not close it. */
 export const AlertDialog = BaseAlertDialog.Root;
+/** Opens the dialog. Pass `render={<Button …/>}`. */
 export const AlertDialogTrigger = locked<BaseAlertDialog.Trigger.Props>(BaseAlertDialog.Trigger, "AlertDialogTrigger");
 
 /** A dialog that interrupts to confirm a consequential action. No corner close: the person must choose. */
@@ -91,9 +95,11 @@ export function AlertDialogContent({ children, ...rest }: Locked<BaseAlertDialog
     </SurfacePortal>
   );
 }
+/** The question, and the dialog's accessible name. */
 export function AlertDialogTitle(props: Locked<BaseAlertDialog.Title.Props>) {
   return <BaseAlertDialog.Title className={overlayTitle} {...own(props)} />;
 }
+/** What happens if the person goes on. */
 export function AlertDialogDescription(props: Locked<BaseAlertDialog.Description.Props>) {
   return <BaseAlertDialog.Description className={overlayDescription} {...own(props)} />;
 }
@@ -102,8 +108,14 @@ export function AlertDialogCancel({ children }: { children?: string }) {
   const t = useStrings();
   return <BaseAlertDialog.Close render={<Button variant="secondary" />}>{children ?? t.cancel}</BaseAlertDialog.Close>;
 }
+export interface AlertDialogActionProps {
+  children: string;
+  /** Runs the action. The dialog closes by itself. */
+  onClick?: () => void;
+}
+
 /** Primary button that runs the action, then closes. */
-export function AlertDialogAction({ children, onClick }: { children: string; onClick?: () => void }) {
+export function AlertDialogAction({ children, onClick }: AlertDialogActionProps) {
   return <BaseAlertDialog.Close render={<Button variant="primary" />} onClick={onClick}>{children}</BaseAlertDialog.Close>;
 }
 

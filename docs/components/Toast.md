@@ -24,3 +24,20 @@ toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: und
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: Toaster -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Toaster
+
+Render once, anywhere in the app: in AppShell or beside it. Toasts stack bottom-right, above everything, an open
+dialog included, and expand on hover or focus. On phones they sit above the shell's bottom bar and floating action.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `limit` | `number` | How many toasts show at once. Default 3. |
+| `timeout` | `number` | Milliseconds before a toast leaves. Default 5000. |
+
+<!-- /parts -->

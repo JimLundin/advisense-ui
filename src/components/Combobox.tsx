@@ -135,6 +135,7 @@ export function ComboboxContent({ emptyText, children }: ComboboxContentProps) {
     </SurfacePortal>
   );
 }
+/** One choice in the list, with a check mark when it is chosen. Give it the item as `value`. */
 export function ComboboxItem({ children, ...rest }: Locked<BaseCombobox.Item.Props>) {
   return (
     <BaseCombobox.Item className={optionItem} {...own(rest)}>
@@ -143,11 +144,15 @@ export function ComboboxItem({ children, ...rest }: Locked<BaseCombobox.Item.Pro
     </BaseCombobox.Item>
   );
 }
+/** Related choices under a ComboboxLabel. Give it the group's `items`. */
 export const ComboboxGroup = locked<BaseCombobox.Group.Props>(BaseCombobox.Group, "ComboboxGroup");
+/** Inside a ComboboxGroup: draws each of the group's items that match, through a function. */
 export const ComboboxCollection = BaseCombobox.Collection;
+/** Small upper-case heading of a ComboboxGroup. */
 export function ComboboxLabel(props: Locked<BaseCombobox.GroupLabel.Props>) {
   return <BaseCombobox.GroupLabel className={listLabel} {...own(props)} />;
 }
+/** Line between groups of choices. */
 export function ComboboxSeparator(props: Locked<BaseCombobox.Separator.Props>) {
   return <BaseCombobox.Separator className={listSeparator} {...own(props)} />;
 }

@@ -2,6 +2,7 @@
 // Run: npm run check   (CI runs it on every pull request)
 import { readFileSync, readdirSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { reference } from "./reference.mjs";
 
 const components = readdirSync("src/components").filter((f) => f.endsWith(".tsx")).map((f) => `src/components/${f}`);
 const sources = [...components, "src/recipes.ts", "src/hooks.ts", "src/surface.tsx"];
@@ -55,6 +56,15 @@ const before = ["tokens", "theme"].map((n) => readFileSync(`src/styles/generated
 execSync("node scripts/generate-tokens.mjs", { stdio: "ignore" });
 const after = ["tokens", "theme"].map((n) => readFileSync(`src/styles/generated/${n}.css`, "utf8"));
 if (before.join() !== after.join()) problems.push("src/styles/generated is out of date: run npm run tokens and commit the result");
+
+// 7. One name for one thing (docs/composition.md, "Names"). These are the second names the library once had.
+const secondNames = { onChange: "on…Change after the value it reports", onSelect: "onClick", headingLevel: "titleAs", excerpt: "description", note: "description", rowKey: "getRowId", selectedKeys: "selectedIds", action: "actions" };
+scan(components, /^ {2}(\w+)\??: /g, "a second name for something that has one, see \"Names\" in docs/composition.md", (m) => !(Object.hasOwn(secondNames, m[1])));
+
+// 8. The guides list every exported part and its props, as the source has them.
+const guides = reference();
+problems.push(...guides.problems);
+if (guides.changed.size) problems.push(`the parts and props in ${guides.changed.size} guide(s) are out of date: run npm run reference and commit the result`);
 
 if (problems.length) {
   console.error(`check: ${problems.length} problem(s)`);

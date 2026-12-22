@@ -20,3 +20,24 @@ A person beside what they wrote: a comment, a note, a step in a log. The text ke
 - It is an article named by its title, so screen readers can move from one to the next.
 
 **Entry or [ListItem](List.md)?** An Entry is read where it stands and shows its whole text. A ListItem is a short row, usually opened.
+
+## Parts and props
+
+<!-- parts: Entry -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Entry
+
+A person beside what they wrote: a comment, a note, a step in a log. The text keeps clear of the picture at every width.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `leading` (required) | `React.ReactNode` | Who it is from: an Avatar, or an Icon for an event. |
+| `title` (required) | `string` | The person's name, or what happened. |
+| `meta` | `string` | When: a time or a date. |
+| `actions` | `React.ReactNode` | The entry's own controls, at the end of its first line: a ghost Button or a menu. |
+| `children` | `React.ReactNode` | What they wrote. Text, or blocks, which are spaced as in a Section. |
+
+Also takes its element's HTML attributes.
+
+<!-- /parts -->

@@ -28,3 +28,19 @@ Everything the library shows or announces by itself: "Menu", "More", "Close", "P
 - Labels a component already takes as props (`backLabel`, `skipLabel`, `label`) win over the provider.
 
 Providers nest: an inner one inherits what it does not set.
+
+## Parts and props
+
+<!-- parts: AdvisenseProvider -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### AdvisenseProvider
+
+Put once around the app. Nested providers inherit what they don't set.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `link` | `LinkComponent` | The app router's link, so navigation does not reload the page. Next.js: `link={NextLink}`. React Router: `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain `<a>`. |
+| `strings` | `Partial<Omit<Strings, "status">> & { status?: Partial<Strings["status"]> }` | Translations or other wording. Give only the strings that change; the rest stay English. |
+
+<!-- /parts -->

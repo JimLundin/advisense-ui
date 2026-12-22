@@ -5,7 +5,10 @@ import { Anchor, useStrings } from "../provider";
 
 /* ---------- Breadcrumb ---------- */
 
-export interface BreadcrumbProps { items: Array<{ label: string; href?: string }> }
+export interface BreadcrumbProps {
+  /** The pages from the top to the current one. The last item needs no `href`. */
+  items: Array<{ label: string; href?: string }>;
+}
 /** The path to the current page. The last item is the page itself and is not a link. */
 export function Breadcrumb({ items }: BreadcrumbProps) {
   const t = useStrings();

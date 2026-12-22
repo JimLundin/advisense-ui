@@ -39,7 +39,12 @@ export const Meta = React.forwardRef<HTMLSpanElement, Locked<React.HTMLAttribute
   return <span ref={ref} className={text.meta} {...own(rest)}>{React.Children.map(children, keepDates)}</span>;
 });
 
+export interface RuleProps extends Locked<React.HTMLAttributes<HTMLHRElement>> {
+  /** The black rule under panel headlines instead of a hairline. */
+  strong?: boolean;
+}
+
 /** Horizontal rule. "strong" is the black rule under panel headlines; default is the hairline. */
-export function Rule({ strong = false, ...rest }: Locked<React.HTMLAttributes<HTMLHRElement>> & { strong?: boolean }) {
+export function Rule({ strong = false, ...rest }: RuleProps) {
   return <hr className={cx("adv:m-0 adv:border-0 adv:border-t", strong ? "adv:border-current" : "adv:border-hairline")} {...own(rest)} />;
 }

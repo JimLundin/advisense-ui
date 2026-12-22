@@ -73,7 +73,7 @@ None of these happens by accident. Closing them fully would need Shadow DOM, whi
 
 | Check | What it enforces |
 | --- | --- |
-| `npm run check` (`scripts/check.mjs`) | Window width variants only in the frame and surface components; every forwarded-props spread goes through `own()`; no Base UI part re-exported outside the lock; every portal goes through `SurfacePortal`; no plain `<a>`; no raw `z-index` or duration; every custom property is `--adv-*` or one of Base UI's; no raw colours; prefixed theme classes; generated styles match `tokens.json` |
+| `npm run check` (`scripts/check.mjs`) | Window width variants only in the frame and surface components; every forwarded-props spread goes through `own()`; no Base UI part re-exported outside the lock; every portal goes through `SurfacePortal`; no plain `<a>`; no raw `z-index` or duration; every custom property is `--adv-*` or one of Base UI's; no raw colours; prefixed theme classes; generated styles match `tokens.json`; one name for one thing ([Names](composition.md#names)); every exported part and prop has a comment and is in a guide, as the source has it |
 | `npm run lint` (ESLint) | The React hooks rules, no unused imports or variables, no unexplained `any` |
 | `npm run typecheck` | The library and the demos compile, with unused locals and parameters as errors. CI repeats it with the React 19 types |
 | `npm run test:isolation` (`tests/isolation.mjs`) | In a real browser: a class or style passed at runtime never reaches the DOM, whether as a prop, on an element given as `render`, or on a re-exported Base UI part; hostile app CSS (element, class, id, universal, layered, variable overrides) changes nothing; content components fit slots of 240 to 600px; NavBar with seven links folds into its menu instead of overflowing |
@@ -88,5 +88,5 @@ The browser checks need Chromium once: `npx playwright install chromium`. When y
 ## Changing the design
 
 1. Change a value in `tokens/tokens.json`. Never edit the generated CSS.
-2. Change a component or recipe in `src/`, and its guideline in `docs/components/<Name>.md`. If it changes what a component looks like, update its preview in `docs/previews/<Name>.html` and check it with `npm run gallery`.
+2. Change a component or recipe in `src/`, and its guideline in `docs/components/<Name>.md`. The section "Parts and props" there is generated from the types and comments in `src/`: run `npm run reference`. A new part goes in the `parts` line of a guide. If it changes what a component looks like, update its preview in `docs/previews/<Name>.html` and check it with `npm run gallery`.
 3. Run `npm test`, bump the version and publish. Apps get the change when they upgrade, without touching their own code.

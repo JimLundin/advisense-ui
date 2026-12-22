@@ -8,9 +8,11 @@ import { Icon } from "./Icon";
 
 /* ---------- Navigation menu (site sections with drop-down panels) ---------- */
 
+/** Root of a website navigation whose items open panels of links. Holds a NavigationMenuList. */
 export const NavigationMenu = (props: Locked<BaseNavigationMenu.Root.Props>) => (
   <BaseNavigationMenu.Root className="adv:text-ink" {...own(props)} />
 );
+/** One entry: a trigger with its content, or a NavigationMenuPlainLink. */
 export const NavigationMenuItem = locked<BaseNavigationMenu.Item.Props>(BaseNavigationMenu.Item, "NavigationMenuItem");
 
 const navTrigger = cx(text.action, focusRing, motion,
@@ -55,7 +57,9 @@ export function NavigationMenuContent({ children, ...rest }: Locked<BaseNavigati
 }
 
 export interface NavigationMenuLinkProps extends Locked<BaseNavigationMenu.Link.Props> {
+  /** Name of the page. */
   title: string;
+  /** One line about the page. */
   description?: string;
 }
 

@@ -19,3 +19,26 @@ An avatar can open a menu or a popover. It is not a button by itself, so say so:
 ```tsx
 <DropdownMenuTrigger nativeButton={false} render={<Avatar name="Anna Lindqvist" />} />
 ```
+
+## Parts and props
+
+<!-- parts: Avatar AvatarGroup -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Avatar
+
+Round portrait for experts and authors; initials on the quiet neutral ground when there is no photo, so an avatar never adds a second accent to a view.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `name` (required) | `string` | Full name: the accessible name, and the source of the initials. |
+| `src` | `string` | Portrait URL. Shown in black and white; initials show while it loads or if it fails. |
+| `size` | `"sm" \| "md" \| "lg"` | Diameter. Default "md". |
+
+Also takes its element's HTML attributes.
+
+### AvatarGroup
+
+Overlapping avatars (a team, the authors of a report).
+
+<!-- /parts -->

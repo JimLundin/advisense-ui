@@ -11,3 +11,18 @@ A numeric input with − and + steppers. The arrow keys, Page Up and Page Down a
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: NumberField -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### NumberField
+
+Numeric input with − and + steppers. The same frame as every text control (controlGroup), so focus, invalid,
+disabled and the 16px touch text match Input. Put it inside Field. Numbers are read and written in the provider's
+`locale`, as dates are; `locale` on the field itself overrides it.
+
+Also takes the props of Base UI's `NumberField.Root`.
+
+<!-- /parts -->

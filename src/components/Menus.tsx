@@ -36,6 +36,7 @@ const indicatorSlot = "adv:flex adv:size-5 adv:items-center adv:justify-center";
 
 /* ---------- Dropdown menu ---------- */
 
+/** Root: holds a DropdownMenuTrigger and a DropdownMenuContent. */
 export const DropdownMenu = BaseMenu.Root;
 /** Opens the menu. Pass `render={<Button …/>}`. */
 export const DropdownMenuTrigger = locked<BaseMenu.Trigger.Props>(BaseMenu.Trigger, "DropdownMenuTrigger");
@@ -51,6 +52,7 @@ export function DropdownMenuContent({ side = "bottom", align = "start", sideOffs
     </SurfacePortal>
   );
 }
+/** One action. `onClick` runs it and the menu closes. */
 export function DropdownMenuItem({ icon, shortcut: sc, destructive, children, ...rest }: MenuItemProps) {
   return (
     <BaseMenu.Item className={cx(listItem, destructive && "adv:text-status-red-text")} {...own(rest)}>
@@ -59,10 +61,11 @@ export function DropdownMenuItem({ icon, shortcut: sc, destructive, children, ..
   );
 }
 /** A menu item that navigates. */
-export function DropdownMenuLinkItem({ icon, children, ...rest }: Locked<BaseMenu.LinkItem.Props> & { icon?: string }) {
+export function DropdownMenuLinkItem({ icon, children, ...rest }: Locked<BaseMenu.LinkItem.Props> & Pick<MenuItemProps, "icon">) {
   const render = useLinkRender(rest.href);
   return <BaseMenu.LinkItem className={cx(listItem, "adv:no-underline")} render={render} {...own(rest)}><ItemInner icon={icon}>{children}</ItemInner></BaseMenu.LinkItem>;
 }
+/** An option that is on or off, with a check mark. The menu stays open. */
 export function DropdownMenuCheckboxItem({ children, ...rest }: Locked<BaseMenu.CheckboxItem.Props>) {
   return (
     <BaseMenu.CheckboxItem className={listItem} {...own(rest)}>
@@ -71,7 +74,9 @@ export function DropdownMenuCheckboxItem({ children, ...rest }: Locked<BaseMenu.
     </BaseMenu.CheckboxItem>
   );
 }
+/** Options of which one is chosen, by `value` and `onValueChange`. */
 export const DropdownMenuRadioGroup = locked<BaseMenu.RadioGroup.Props>(BaseMenu.RadioGroup, "DropdownMenuRadioGroup");
+/** One option of a DropdownMenuRadioGroup. */
 export function DropdownMenuRadioItem({ children, ...rest }: Locked<BaseMenu.RadioItem.Props>) {
   return (
     <BaseMenu.RadioItem className={listItem} {...own(rest)}>
@@ -93,11 +98,14 @@ export function DropdownMenuGroup({ label, children, ...rest }: DropdownMenuGrou
     </BaseMenu.Group>
   );
 }
+/** Line between groups of items. */
 export function DropdownMenuSeparator(props: Locked<BaseMenu.Separator.Props>) {
   return <BaseMenu.Separator className={listSeparator} {...own(props)} />;
 }
+/** Root of a submenu: holds a DropdownMenuSubTrigger and a DropdownMenuSubContent. */
 export const DropdownMenuSub = BaseMenu.SubmenuRoot;
-export function DropdownMenuSubTrigger({ icon, children, ...rest }: Locked<BaseMenu.SubmenuTrigger.Props> & { icon?: string }) {
+/** The item that opens the submenu, with an arrow at its end. */
+export function DropdownMenuSubTrigger({ icon, children, ...rest }: Locked<BaseMenu.SubmenuTrigger.Props> & Pick<MenuItemProps, "icon">) {
   return (
     <BaseMenu.SubmenuTrigger className={cx(listItem, "adv:data-popup-open:bg-surface-subtle")} {...own(rest)}>
       <ItemInner icon={icon}>{children}</ItemInner>
@@ -113,9 +121,11 @@ export function DropdownMenuSubContent(props: Locked<BaseMenu.Popup.Props>) {
 /* ---------- Context menu (right-click / long-press) ---------- */
 /* Base UI's context menu is a Menu opened at the pointer, so it reuses the dropdown's content and item parts. */
 
+/** Root: holds a ContextMenuTrigger and a ContextMenuContent. */
 export const ContextMenu = BaseContextMenu.Root;
 /** The area that opens the menu on right-click or long-press. */
 export const ContextMenuTrigger = locked<BaseContextMenu.Trigger.Props>(BaseContextMenu.Trigger, "ContextMenuTrigger");
+/** The menu, opened at the pointer. It takes the same items as a DropdownMenu. */
 export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
   return (
     <SurfacePortal popup part={BaseContextMenu.Portal}>

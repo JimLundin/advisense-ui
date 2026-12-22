@@ -32,3 +32,34 @@ Related actions joined into one pill ("Edit / Duplicate / Archive", "Save / more
 - Pass `href` to render a link that looks like a button (navigation). Use `onClick` for actions.
 - Buttons inside an InfoPanel stay black on the accent in both themes.
 - Apps cannot pass `className` or `style`. Choose a variant and size instead.
+
+## Parts and props
+
+<!-- parts: Button ButtonGroup -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Button
+
+Pill-shaped action with a Source Code Pro label, as on the website ("Talk to an expert"). One primary per view.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `href` | `string` | Makes it a link that looks like a button. |
+| `variant` | `"primary" \| "secondary" \| "accent" \| "ghost"` | primary: the one main action (black pill). secondary: outline pill. accent: light-green, for dark or photo grounds. ghost: low emphasis. |
+| `size` | `"lg" \| "md" \| "sm" \| "xl"` | Height: sm 32, md 40 (default), lg 48 (the control heights), xl 56 for the floating primary action. |
+| `icon` | `string` | Material Symbols name before the label. With no children, the button is icon-only and needs aria-label. |
+| `iconAfter` | `string` | Material Symbols name after the label, e.g. "arrow_forward". |
+| `loading` | `boolean` | Work in progress after a press: a spinner takes the icon's place and presses are ignored. Keep the label. |
+
+Also takes its element's HTML attributes.
+
+### ButtonGroup
+
+Related actions joined into one pill: "Previous / Next", "Save / ▾ more options".
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` (required) | `string` | Accessible name of the group, e.g. "Text alignment". |
+| `children` (required) | `React.ReactNode` | Buttons, or triggers rendered as Buttons. Use the secondary variant: the shared borders draw the joins. |
+
+<!-- /parts -->

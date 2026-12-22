@@ -7,9 +7,11 @@ export type PanelGround = "green" | "blue" | "white";
 export interface InfoPanelProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>, "title">> {
   /** green or blue over black-and-white photography; white over colour photography. */
   ground?: PanelGround;
+  /** Small label above the title. */
   eyebrow?: string;
   /** Headline; may contain one <em> word. */
   title: React.ReactNode;
+  /** The title's heading element, so the page outline stays in order. Default "h2". The look does not change. */
   titleAs?: "h1" | "h2" | "h3";
   /** Headline size: "lg" for heroes, "sm" (default) for panels in content. */
   titleSize?: "lg" | "sm";

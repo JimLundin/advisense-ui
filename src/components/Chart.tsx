@@ -6,6 +6,7 @@ import {
 import { cx, text } from "../recipes";
 import { useLayout, type ElementRef } from "../hooks";
 import { useStrings } from "../provider";
+import type { StatusLevel } from "./Tag";
 
 /**
  * Charts on Recharts, with every visual decision fixed here: the data palette (tokens: data-*), mono axis labels,
@@ -32,13 +33,14 @@ export interface ChartSeries {
   key: string;
   /** Legend and tooltip label. */
   label: string;
-  /** The series is a risk rating or a status: it takes that colour from the status palette. */
-  status?: "high" | "medium" | "low" | "info";
+  /** The series is a risk rating or a status: its level, as on Status. It takes that colour from the status palette. */
+  level?: Exclude<StatusLevel, "none">;
 }
 
 export interface ChartProps {
   /** Colour family: "blue" (default) or "green", to go with the accent of the page. */
   tone?: "blue" | "green";
+  /** Kind of chart. */
   type: "bar" | "line" | "area" | "pie";
   /** Rows: one per category (x value), with a field per series. */
   data: Array<Record<string, string | number>>;
@@ -178,7 +180,7 @@ export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizo
   const t = useStrings();
   const format = formatProp ?? ((v: number) => v.toLocaleString(t.locale));
   const [box, width, narrow] = useWidth<HTMLDivElement>();
-  const seriesColour = (s: ChartSeries, i: number) => (s.status ? statusColour[s.status] : colour(tone, i));
+  const seriesColour = (s: ChartSeries, i: number) => (s.level ? statusColour[s.level] : colour(tone, i));
   /* Counts get whole ticks: "1.5 risks" is not a value the data can have. */
   const whole = data.every((row) => series.every((s) => typeof row[s.key] !== "number" || Number.isInteger(row[s.key])));
 

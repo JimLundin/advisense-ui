@@ -40,3 +40,62 @@
 - Each day is named with its number first ("21 December 2026, Monday"), so voice control can target what is on screen.
 - The words "Month", "Year", "Previous month", "Next month" and "Clear" come from the provider's `strings`.
 - On touch screens the days are 44px squares where the screen has room (364px and wider) and narrow evenly below that, so the calendar fits the narrowest supported screen (320px) without sideways scrolling.
+
+## Parts and props
+
+<!-- parts: DatePicker DateRangePicker Calendar -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### DatePicker
+
+A picker trigger showing the date as "YYYY / MM / DD"; opens a Calendar. A form control like any other: inside a
+Field it takes the label, `required` and the error; with `name` its value is submitted as "2026-12-21".
+
+| Prop | Type | |
+| --- | --- | --- |
+| `value` | `Date \| undefined` | The date, owned by the app. Pass `undefined` for "no date"; leave the prop out to let the picker keep it. |
+| `defaultValue` | `Date` | Starting date when the picker keeps the value itself. A Form's reset returns to it. |
+| `onValueChange` | `(date: Date \| undefined) => void` | Called with the date a person picks, or undefined when it is cleared. |
+| `placeholder` | `string` | Shown when no date is chosen. Default: the provider's text. |
+| `disabled` | `boolean` | Shows the value but does not open. |
+| `name` | `string` | Field name: the value is submitted with the form under it. |
+| `required` | `boolean` | The form cannot be submitted without a value, and the value cannot be cleared in the calendar. |
+| `aria-label` | `string` | Accessible name when the picker is not inside a Field with a label. |
+| `disabledDays` | `DayPickerProps["disabled"]` | Days that cannot be picked, in react-day-picker matcher form. |
+
+### DateRangePicker
+
+A start and end date in one trigger ("2027 / 01 / 01 – 2027 / 03 / 31"). Opens two months side by side; where
+the popup has no room for two, they stack and it scrolls. Each opening picks a fresh range: the first press is the
+start, the second the end (in either order; the same day twice is a one-day range), and then it closes. A range never runs
+across `disabledDays`: a second press beyond one starts over from that day. Closing
+before the second press keeps the range it had. With `name` the value is submitted as "2027-01-01/2027-03-31".
+
+| Prop | Type | |
+| --- | --- | --- |
+| `value` | `DateRange \| undefined` | The range, owned by the app. Pass `undefined` for "no dates"; leave the prop out to let the picker keep it. |
+| `defaultValue` | `DateRange` | Starting range when the picker keeps the value itself. A Form's reset returns to it. |
+| `onValueChange` | `(range: DateRange \| undefined) => void` | Called with a complete range (both ends), or undefined when it is cleared. Never with half a range. |
+| `placeholder` | `string` | Shown when no date is chosen. Default: the provider's text. |
+| `disabled` | `boolean` | Shows the value but does not open. |
+| `name` | `string` | Field name: the value is submitted with the form under it. |
+| `required` | `boolean` | The form cannot be submitted without a value, and the value cannot be cleared in the calendar. |
+| `aria-label` | `string` | Accessible name when the picker is not inside a Field with a label. |
+| `disabledDays` | `DayPickerProps["disabled"]` | Days that cannot be picked, in react-day-picker matcher form. |
+
+### Calendar
+
+Month grid with mono weekday and caption labels. Selected day = black circle; today = ink ring. Weeks start on
+Monday. The month and the year in the caption are lists, so a date years away is two choices, not sixty presses of
+the arrow. They reach from 100 years back to 10 years ahead; set `startMonth` and `endMonth` for another span.
+
+Also takes the props of react-day-picker's `DayPicker`.
+
+### Type DateRange
+
+| Prop | Type | |
+| --- | --- | --- |
+| `from` (required) | `Date \| undefined` | First day. |
+| `to` | `Date \| undefined` | Last day, the same as `from` for a range of one day. |
+
+<!-- /parts -->

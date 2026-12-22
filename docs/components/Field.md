@@ -42,3 +42,80 @@ A text box with parts attached inside one frame: icons, units, prefixes and butt
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: Field Input InputGroup InputGroupInput InputGroupAddon Fieldset Label Form -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Field
+
+The one layout every form control uses: mono label, control, help text, error. Wraps Input, Textarea, Select, NumberField, InputOTP, Slider…
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` (required) | `string` | Visible label in sentence case. Required: a placeholder is not a label. |
+| `description` | `string` | Help text under the control. |
+| `error` | `string` | Error message to show now (e.g. from the server). Validation messages from `validate` or native constraints show automatically. |
+| `optional` | `boolean` | Adds "(optional)" to the label. Mark the optional fields, not the required ones. |
+
+Also takes the props of Base UI's `Field.Root`.
+
+### Input
+
+Single-line text input: square, control-md tall. Put it inside Field for its label and messages.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `icon` | `string` | Material Symbols name inside the field on the left, e.g. "search". Shorthand for an InputGroup with one icon addon. |
+
+Also takes the props of Base UI's `Input`.
+
+### InputGroup
+
+A text box with parts attached: icons, units, prefixes and buttons inside one frame. The frame takes focus and
+invalid state from its input, and a press on an icon or a unit goes to the input. Compose InputGroupAddon (start or
+end) and one InputGroupInput.
+
+### InputGroupInput
+
+The input inside an InputGroup. Takes every Input prop.
+
+Also takes the props of Base UI's `Input`.
+
+### InputGroupAddon
+
+Content at the start or end of an InputGroup. Text and icons are muted; Buttons keep their own look.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `align` | `"start" \| "end"` | Side of the input. Default "start". |
+| `children` (required) | `React.ReactNode` | An Icon, a short text ("https://", "SEK", "kg"), or ghost Buttons at size sm. |
+
+### Fieldset
+
+A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `legend` (required) | `string` | Heading of the group, and its accessible name. |
+| `description` | `string` | Help text under the heading. |
+
+Also takes the props of Base UI's `Fieldset.Root`.
+
+### Label
+
+A label for a control outside Field.
+
+Also takes its element's HTML attributes.
+
+### Form
+
+Form with Base UI validation: fields validate on submit, then live; `errors` shows server errors by field name.
+If the first field at fault is in a closed tab, accordion section or collapsible, a failed submit opens it.
+Around the body and footer of a dialog or sheet it takes the frame's height, so the body scrolls and the footer stays.
+A reset (a `type="reset"` button, or `form.reset()`) returns every control that keeps its own value to its
+`defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
+form's content is mounted afresh instead. Values the app owns (`value` props) are the app's to reset, in `onReset`.
+
+<!-- /parts -->

@@ -1,6 +1,6 @@
 # Components
 
-Each guide says what the component is for, its variants and its rules. Live previews: `npm run gallery`.
+Each guide says what the component is for, its variants and its rules, and ends with every part and prop. That list is generated from the source (`npm run reference`). The same thing has the same name everywhere: see [Names](../composition.md#names). Live previews: `npm run gallery`.
 
 **App-wide:** [AdvisenseProvider](AdvisenseProvider.md) (router link, translations)
 
@@ -20,7 +20,7 @@ Every guide names its layer; see [How components compose](../composition.md).
 
 **Navigation:** [Tabs](Tabs.md), [NavBar](NavBar.md), [SideNav](SideNav.md), [Breadcrumb](Breadcrumb.md), [Pagination](Pagination.md), [Footer](Footer.md), [NavigationMenu](NavigationMenu.md)
 
-**Layout:** [Accordion](Accordion.md), [Empty](Empty.md)
+**Layout:** [Accordion](Accordion.md), [ScrollArea and Separator](ScrollArea.md), [Empty](Empty.md)
 
 **Feedback:** [Alert](Alert.md), [Progress](Progress.md), [Toast](Toast.md)
 

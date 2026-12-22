@@ -6,7 +6,7 @@ import {
 import { text } from "../recipes";
 import { useControlled } from "../hooks";
 import { useStrings } from "../provider";
-import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton } from "./Table";
+import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort } from "./Table";
 import { Checkbox } from "./Choice";
 import { Input } from "./Input";
 import { Toolbar } from "./Toolbar";
@@ -33,8 +33,6 @@ declare module "@tanstack/react-table" {
 export type DataTableColumn<Row> = ColumnDef<Row, any>;
 export type { ColumnDef } from "@tanstack/react-table";
 
-export interface DataTableSort { key: string; direction: "ascending" | "descending" }
-
 export interface DataTableProps<Row> {
   /** Column definitions. Set `meta: { numeric: true }` for figures (right-aligned, tabular); `enableSorting: false` to lock a column. */
   columns: DataTableColumn<Row>[];
@@ -42,6 +40,7 @@ export interface DataTableProps<Row> {
   data: Row[];
   /** Stable row id (needed for selection). */
   getRowId?: (row: Row) => string;
+  /** Caption, read by screen readers and shown above the table. */
   caption?: string;
   /** Shows a search box that filters every column. */
   searchPlaceholder?: string;
@@ -64,17 +63,22 @@ export interface DataTableProps<Row> {
    * value and its handler to control it, for example to keep it in the URL or to fetch from a server.
    */
   /** Current sort, or null for none. */
-  sort?: DataTableSort | null;
-  defaultSort?: DataTableSort | null;
-  onSortChange?: (sort: DataTableSort | null) => void;
+  sort?: TableSort | null;
+  /** Starting sort, when the table keeps the sort itself. */
+  defaultSort?: TableSort | null;
+  /** Called with the new sort when a person presses a column header, or null when they turn sorting off. */
+  onSortChange?: (sort: TableSort | null) => void;
   /** Text in the search box. */
   search?: string;
+  /** Called with the text on every change in the search box. */
   onSearchChange?: (search: string) => void;
   /** Ids of the selected rows. Ids of rows no longer in `data` are not counted or reported; with `rowCount`, drop them yourself. */
   selectedIds?: string[];
+  /** Called with the ids of all selected rows, on other pages too. */
   onSelectionChange?: (ids: string[]) => void;
   /** Current page, from 1. */
   page?: number;
+  /** Called with the new page. A new sort or search asks for page 1. */
   onPageChange?: (page: number) => void;
   /**
    * Total number of rows on the server. Setting it switches the table to server data: `data` holds one page, and
@@ -92,7 +96,7 @@ export function DataTable<Row>({
   selectedIds: selectedProp, onSelectionChange, page: pageProp, onPageChange, rowCount,
 }: DataTableProps<Row>) {
   const t = useStrings();
-  const [sort, setSort] = useControlled<DataTableSort | null>(sortProp, defaultSort, onSortChange);
+  const [sort, setSort] = useControlled<TableSort | null>(sortProp, defaultSort, onSortChange);
   const [search, setSearch] = useControlled(searchProp, "", onSearchChange);
   const [selectedIds, setSelectedIds] = useControlled(selectedProp, none, onSelectionChange);
   const [page, setPage] = useControlled(pageProp, 1, onPageChange);
@@ -196,7 +200,7 @@ export function DataTable<Row>({
         </TableBody>
       </TableRoot>
       {pageCount > 1 && (
-        <Pagination page={shownPage} pageCount={pageCount} onChange={setPage} />
+        <Pagination page={shownPage} pageCount={pageCount} onPageChange={setPage} />
       )}
     </div>
   );

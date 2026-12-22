@@ -25,3 +25,77 @@ A long name is shortened within its chip, with the full name as its tooltip.
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: Combobox ComboboxInput ComboboxChips ComboboxContent ComboboxItem ComboboxGroup ComboboxLabel ComboboxCollection ComboboxSeparator -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Combobox
+
+Root. Pass `items` (strings or {value,label}) and render ComboboxInput (one value) or ComboboxChips
+(`multiple`), then ComboboxContent. The first match is highlighted while typing, so Enter picks it.
+
+Also takes the props of Base UI's `Combobox.Root`.
+
+### ComboboxInput
+
+Text box that filters the list; the chevron opens it. Put it inside Field for a label.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `showClear` | `boolean` | Shows a clear button when there is a value. |
+
+Also takes the props of Base UI's `Combobox.Input`.
+
+### ComboboxChips
+
+The box of a multi-select (`<Combobox multiple>`): each chosen value is a chip with a remove button, followed by
+the text box that filters the list. Backspace removes the last chip. The box grows in height as chips wrap.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `chipLabel` | `(item: any) => string` | Text for a chip's value. Default: the item itself, or its `label`. |
+
+Also takes the props of Base UI's `Combobox.Input`.
+
+### ComboboxContent
+
+The filtered list under the input.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `emptyText` | `string` | Shown when nothing matches. |
+| `children` (required) | `React.ReactNode \| ((item: any, index: number) => React.ReactNode)` | Render function for each item (or group), as Base UI's List expects; or static children. |
+
+### ComboboxItem
+
+One choice in the list, with a check mark when it is chosen. Give it the item as `value`.
+
+Also takes the props of Base UI's `Combobox.Item`.
+
+### ComboboxGroup
+
+Related choices under a ComboboxLabel. Give it the group's `items`.
+
+Also takes the props of Base UI's `Combobox.Group`.
+
+### ComboboxLabel
+
+Small upper-case heading of a ComboboxGroup.
+
+Also takes the props of Base UI's `Combobox.GroupLabel`.
+
+### ComboboxCollection
+
+Inside a ComboboxGroup: draws each of the group's items that match, through a function.
+
+Also takes the props of Base UI's `Combobox.Collection`.
+
+### ComboboxSeparator
+
+Line between groups of choices.
+
+Also takes the props of Base UI's `Combobox.Separator`.
+
+<!-- /parts -->

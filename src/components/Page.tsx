@@ -10,11 +10,13 @@ import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
 export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>, "title">> {
   /** The path to this page, above the title. The last item is the page itself. */
   breadcrumb?: BreadcrumbProps["items"];
+  /** Small label above the title: the client, the period. */
   eyebrow?: string;
   /** The page's h1. */
   title?: React.ReactNode;
   /** "h2" when the screen already has its h1: a Page in a SplitView pane under a page title or beside a titled list. */
   titleAs?: "h1" | "h2";
+  /** One or two lines under the title. */
   description?: React.ReactNode;
   /** Page-level actions beside the title. They wrap under it on narrow screens. */
   actions?: React.ReactNode;

@@ -42,9 +42,9 @@ function Site() {
           <Heading size="md">What we are working on</Heading>
         </Stack>
         <Grid>
-          <Card href="#insights" image={shade("#3a3a38", "#d6d6d4")} eyebrow="Article" title="DORA one year in: what supervisors are finding" tags={["DORA", "ICT risk"]} meta="2026 / 12 / 02" excerpt="Common gaps in third-party registers, incident classification and resilience testing." />
-          <Card href="#insights" image={shade("#000000", "#777670")} eyebrow="Report" title="AML in the age of instant payments" tags={["AML"]} meta="2026 / 11 / 18" excerpt="Real-time screening changes where controls must sit and how fast alerts are resolved." />
-          <Card href="#insights" image={shade("#777670", "#e9e8e6")} eyebrow="Webinar" title="Model risk after the AI Act" tags={["Model risk", "AI"]} meta="2026 / 10 / 30" excerpt="How validation teams can adapt their frameworks to general-purpose models." />
+          <Card href="#insights" image={shade("#3a3a38", "#d6d6d4")} eyebrow="Article" title="DORA one year in: what supervisors are finding" tags={["DORA", "ICT risk"]} meta="2026 / 12 / 02" description="Common gaps in third-party registers, incident classification and resilience testing." />
+          <Card href="#insights" image={shade("#000000", "#777670")} eyebrow="Report" title="AML in the age of instant payments" tags={["AML"]} meta="2026 / 11 / 18" description="Real-time screening changes where controls must sit and how fast alerts are resolved." />
+          <Card href="#insights" image={shade("#777670", "#e9e8e6")} eyebrow="Webinar" title="Model risk after the AI Act" tags={["Model risk", "AI"]} meta="2026 / 10 / 30" description="How validation teams can adapt their frameworks to general-purpose models." />
         </Grid>
         </Stack>
 

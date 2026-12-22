@@ -7,25 +7,30 @@ import { Tag } from "./Tag";
 import { Icon } from "./Icon";
 
 export interface CardProps extends Locked<React.HTMLAttributes<HTMLElement>> {
-  /** "article" (default): image above, no frame, for insights and news. "accent": light-green block for a highlighted item. */
-  variant?: "article" | "accent";
+  /** Light-green block without an image, for the one highlighted item in a row. */
+  accent?: boolean;
   /** Link target; the whole card becomes the link. */
   href?: string;
+  /** URL of the photo above the text. */
   image?: string;
+  /** What the photo shows. Leave it out for a photo that only decorates. */
   imageAlt?: string;
+  /** Kind of content above the title: "Article", "Report". */
   eyebrow?: string;
+  /** Title of the article or report. */
   title: string;
-  /** Heading level of the title, so the page outline stays in order: 2 directly under the page title, 3 (default) inside a titled section. The look does not change. */
-  headingLevel?: 2 | 3 | 4;
-  excerpt?: string;
+  /** The title's heading element, so the page outline stays in order: "h2" directly under the page title, "h3" (default) inside a titled section. The look does not change. */
+  titleAs?: "h2" | "h3" | "h4";
+  /** What it is about. Cut off after two lines. */
+  description?: string;
+  /** Topics, shown as Tags. They are labels, not links. */
   tags?: string[];
   /** Mono line at the bottom: date, author or reading time. */
   meta?: string;
 }
 
-/** Insight or article teaser: image, eyebrow, Playfair title, tags and a two-line excerpt. */
-export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ variant = "article", href, image, imageAlt = "", eyebrow, title, headingLevel = 3, excerpt, tags, meta, ...rest }, ref) {
-  const accent = variant === "accent";
+/** Insight or article teaser: image, eyebrow, Playfair title, tags and a two-line description. */
+export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ accent, href, image, imageAlt = "", eyebrow, title, titleAs = "h3", description, tags, meta, ...rest }, ref) {
   const titleNode = href ? (
     <Anchor href={href} className={cx("adv:text-current adv:no-underline adv:after:absolute adv:after:inset-0 adv:group-hover:underline adv:group-hover:underline-offset-4 adv:group-hover:decoration-1", focusRing)}>{title}</Anchor>
   ) : title;
@@ -37,30 +42,33 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ var
         </div>
       )}
       {eyebrow && <p className={accent ? text.eyebrow : text.eyebrowMuted}>{eyebrow}</p>}
-      <Heading as={`h${headingLevel}`} size="xs">{titleNode}</Heading>
+      <Heading as={titleAs} size="xs">{titleNode}</Heading>
       {tags && tags.length > 0 && (
         <div className="adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
       )}
-      {excerpt && <p className={cx("adv:m-0 adv:line-clamp-2 adv:type-body-sm", text.muted)}>{excerpt}</p>}
+      {description && <p className={cx("adv:m-0 adv:line-clamp-2 adv:type-body-sm", text.muted)}>{description}</p>}
       {meta && <span className={text.meta}>{keepDates(meta)}</span>}
     </article>
   );
 });
 
 export interface StatProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
+  /** What the figure counts. */
   label: string;
+  /** The figure, written out: "1,284", "SEK 4.2 m". */
   value: string;
   /** Change against the previous period, e.g. "+12% vs Q2". Shown in ink: whether a rise is good depends on the metric, so it is not colour-coded. */
   delta?: string;
   /** Adds an up or down arrow. */
   trend?: "up" | "down";
-  note?: string;
+  /** One line under the figure: what it covers. */
+  description?: string;
   /** Light-green block instead of the black top rule, for the one key figure. */
   accent?: boolean;
 }
 
-/** Key figure: mono label, large Playfair number, optional change and note. A long value breaks between words and gets smaller before it breaks inside one. */
-export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ label, value, delta, trend, note, accent, ...rest }, ref) {
+/** Key figure: mono label, large Playfair number, optional change and description. A long value breaks between words and gets smaller before it breaks inside one. */
+export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ label, value, delta, trend, description, accent, ...rest }, ref) {
   const fitted = useFitText<HTMLSpanElement>(value);
   return (
     <div ref={ref} className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:border-t adv:border-ink adv:p-4") : "adv:border-t adv:border-ink adv:py-4 adv:text-ink")} {...own(rest)}>
@@ -72,7 +80,7 @@ export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ 
           {delta}
         </span>
       )}
-      {note && <p className={text.help}>{note}</p>}
+      {description && <p className={text.help}>{description}</p>}
     </div>
   );
 });
@@ -82,10 +90,13 @@ export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ 
 export interface TileProps extends Omit<PressableProps, "className" | "style" | "title" | "children" | "href" | "onClick"> {
   /** Material Symbols name: the large icon that identifies the tile. */
   icon: string;
+  /** Name of the place or tool. */
   title: string;
   /** One or two short lines: a count, a status, what is inside. */
   description?: string;
+  /** Makes the tile a link. */
   href?: string;
+  /** Called on a press. */
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   /** Light-green ground, for the one tile that needs attention. */
   accent?: boolean;

@@ -12,19 +12,30 @@ import { Kbd } from "./Feedback";
 /* ---------- Command: searchable list of actions ---------- */
 
 export interface CommandItem {
+  /** Unique id of the action. */
   value: string;
+  /** What it does. The search matches this text. */
   label: string;
   /** Material Symbols name. */
   icon?: string;
   /** Keyboard shortcut hint, e.g. "⌘K". */
   shortcut?: string;
-  onSelect: () => void;
+  /** Runs the item, pressed or chosen with Enter. */
+  onClick: () => void;
 }
-export interface CommandGroup { label: string; items: CommandItem[] }
+export interface CommandGroup {
+  /** Heading of the group. Each group needs its own. */
+  label: string;
+  /** The actions in the group. */
+  items: CommandItem[];
+}
 
 export interface CommandProps {
+  /** The actions, in groups. */
   groups: CommandGroup[];
+  /** Text in the empty search box, and its accessible name. Default: the provider's "Search". */
   placeholder?: string;
+  /** Shown when nothing matches. Default: the provider's "No results." */
   emptyText?: string;
   /** Called after an item runs (CommandDialog uses it to close). */
   onDone?: () => void;
@@ -54,7 +65,7 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
               <BaseAutocomplete.GroupLabel className={listLabel}>{g.label}</BaseAutocomplete.GroupLabel>
               <BaseAutocomplete.Collection>
                 {(i: CommandItem) => (
-                  <BaseAutocomplete.Item key={i.value} value={i} className={listItem} onClick={() => { i.onSelect(); onDone?.(); }}>
+                  <BaseAutocomplete.Item key={i.value} value={i} className={listItem} onClick={() => { i.onClick(); onDone?.(); }}>
                     {i.icon && <Icon name={i.icon} size={16} />}
                     <span className="adv:min-w-0 adv:truncate">{i.label}</span>
                     {i.shortcut && <span className={shortcut}>{i.shortcut}</span>}
@@ -73,7 +84,9 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
 }
 
 export interface CommandDialogProps extends Omit<CommandProps, "onDone"> {
+  /** Whether the palette is open. The app owns this. */
   open: boolean;
+  /** Called when the palette asks to open or close: after an action, Escape or a press outside. */
   onOpenChange: (open: boolean) => void;
 }
 /** The command palette: Command in a dialog near the top of the screen. Bind ⌘K / Ctrl+K in the app. */

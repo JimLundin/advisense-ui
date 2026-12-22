@@ -129,7 +129,9 @@ export function Label(props: Locked<React.LabelHTMLAttributes<HTMLLabelElement>>
 
 
 export interface FieldsetProps extends Locked<BaseFieldset.Root.Props> {
+  /** Heading of the group, and its accessible name. */
   legend: string;
+  /** Help text under the heading. */
   description?: string;
 }
 /** A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields. */

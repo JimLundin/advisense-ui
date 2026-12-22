@@ -24,7 +24,7 @@ is built in, what an app still has to do, what is checked automatically and what
 ## What an app has to do
 
 - Set `lang` on `<html>` and give every page a `<title>` and one `h1` (Page renders the `h1`).
-- Keep heading levels in order. Card takes `headingLevel` (2, 3 or 4; default 3).
+- Keep heading levels in order. Card takes `titleAs` ("h2", "h3" or "h4"; default "h3"), Section too (default "h2").
 - Name repeated landmarks: `aria-label` on NavigationMenu, `label` on a second Pagination, `navLabel` on AppShell.
 - Write a real `summary` for each Chart and real `alt` text for images that carry meaning.
 - Translate the built-in English strings where the app is not in English: `skipLabel`, `sidebarLabel`, `navLabel`.
@@ -74,7 +74,7 @@ Values that exist only for the dark theme, all added in v0.6.0 and approved by J
 - **Chart colours on white.** The data palette is from the brand guide and is light: 1.3:1 to 2.7:1 against white, and
   neighbouring blues differ by about 1.1:1. Bars and slices are separated by a surface-colour line and the values are in
   the hidden table, but a sighted low-vision user gets less. Darker chart colours would be a brand decision.
-- **Card excerpts** are clamped to two lines, so wide text spacing shows less of them.
+- **Card descriptions** are clamped to two lines, so wide text spacing shows less of them.
 - **Calendar days** are 44px on touch, not 48px.
 - **Forced colours** cover states and marks. Decorative fills (accent panels, tags) become plain, which is expected.
 
