@@ -21,17 +21,17 @@ export function formatDate(d: Date): string {
 /* ---------- Calendar ---------- */
 
 /*
- * A day is 36px, 44px on touch screens. Seven of those and the padding are 334px, wider than the narrowest phones
- * (320px, and the 323px cover of a tall foldable), so on touch the cell gives way: a seventh of the screen less the
- * calendar's padding and a 16px margin each side. It is 44px again from 364px up.
+ * A month is seven days of 36px, 44px on touch screens. Where its place is narrower (a side column, a phone) the month
+ * takes the width there is and the days share it, so they stay round and never run out of the place.
  */
-const dayCell = "adv:size-9 adv:pointer-coarse:size-[min(2.75rem,calc((100vw-3.5rem)/7))]";
+const monthWidth = "adv:w-63 adv:pointer-coarse:w-77 adv:max-w-full";
+const dayCell = "adv:w-full adv:aspect-square";
 /** The chosen day: black circle. */
 const daySelected = "adv:[&>button]:bg-ink adv:[&>button]:text-surface adv:[&>button]:hover:bg-ink adv:[&>button]:fc-selected";
 const calendarClasses = {
-  root: "adv:relative adv:w-fit adv:p-3 adv:text-ink",
+  root: "adv:relative adv:w-fit adv:max-w-full adv:p-3 adv:text-ink",
   months: "adv:relative adv:flex adv:flex-wrap adv:gap-6",
-  month: "adv:flex adv:flex-col adv:gap-2",
+  month: cx(monthWidth, "adv:flex adv:flex-col adv:gap-2"),
   nav: "adv:absolute adv:inset-x-0 adv:top-0 adv:flex adv:items-center adv:justify-between",
   button_previous: cx(iconButton, controlSquare.sm, "adv:rounded-full"),
   button_next: cx(iconButton, controlSquare.sm, "adv:rounded-full"),
@@ -42,11 +42,11 @@ const calendarClasses = {
   dropdown_root: cx("adv:relative adv:inline-flex adv:items-center adv:rounded-pill adv:px-1.5 adv:py-1 adv:hover:bg-surface-subtle", focusRingWithin),
   dropdown: "adv:absolute adv:inset-0 adv:z-(--adv-layer-raised) adv:m-0 adv:size-full adv:cursor-pointer adv:appearance-none adv:border-0 adv:opacity-0",
   months_dropdown: "", years_dropdown: "",
-  month_grid: "adv:border-collapse",
+  month_grid: "adv:w-full adv:table-fixed adv:border-collapse",
   weekdays: "",
-  weekday: cx(dayCell, "adv:p-0 adv:type-label adv:font-normal adv:text-ink-muted"),
+  weekday: "adv:h-9 adv:pointer-coarse:h-11 adv:p-0 adv:text-center adv:type-label adv:font-normal adv:text-ink-muted",
   week: "",
-  day: cx(dayCell, "adv:p-0 adv:text-center"),
+  day: "adv:p-0 adv:text-center",
   day_button: cx(dayCell, focusRing, "adv:cursor-pointer adv:rounded-full adv:type-body-sm adv:tabular-nums adv:text-ink adv:hover:bg-surface-subtle"),
   today: "adv:[&>button]:shadow-[inset_0_0_0_1px_var(--adv-ink)]",
   selected: daySelected,

@@ -163,6 +163,8 @@ export const text = {
   eyebrowMuted: `adv:m-0 adv:type-eyebrow adv:uppercase ${muted}`,
   meta: `adv:type-label ${muted}`,
   muted,
+  /** Running text, stopped at a readable line length. */
+  body: "adv:m-0 adv:max-w-180 adv:type-body-ui adv:text-ink",
   action: "adv:type-info-lg",
 } as const;
 
@@ -275,11 +277,22 @@ export const scrollFade = {
  * Section are columns that stretch what is in them, which is right for a field or a table and wrong for these.
  */
 export const ownWidth = "adv:w-fit adv:max-w-full";
-/** The space between the blocks of a page: Page, Columns, a tab panel. */
-export const rhythmGap = "adv:gap-6 adv:@medium/slot:gap-8 adv:@large/slot:gap-10 adv:short:gap-4";
+/** A row of buttons and other small controls: page and section actions, a toolbar. */
+export const actionRow = "adv:flex adv:max-w-full adv:flex-wrap adv:items-center adv:gap-2";
+/** Holds an icon on the first line of the text beside it. */
+export const firstLine = "adv:flex adv:h-5.5 adv:flex-none adv:items-center";
+/** A name with its text under it, beside a picture or an icon. */
+export const titleLines = "adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-0.5";
+/** Table parts and what stands in for rows leave the table layout when the table stacks. */
+export const stackBlock = "adv:@max-regular:block";
+/**
+ * The space between the blocks of a page: Page, Columns, a tab panel. Inside a box (innerRhythm) the box's own space
+ * holds for these too, however deep they are; a new slot (a Page in a pane) starts with the page's again.
+ */
+export const rhythmGap = "adv:gap-(--adv-box-gap,--spacing(6)) adv:@medium/slot:gap-(--adv-box-gap,--spacing(8)) adv:@large/slot:gap-(--adv-box-gap,--spacing(10)) adv:short:gap-(--adv-box-gap,--spacing(4))";
 export const rhythm = cx("adv:flex adv:flex-col", rhythmGap);
 /** The space between the blocks inside a box: Section, a dialog's body, an accordion panel. */
-export const innerRhythm = "adv:flex adv:flex-col adv:gap-5";
+export const innerRhythm = "adv:flex adv:flex-col adv:[--adv-box-gap:--spacing(5)] adv:gap-(--adv-box-gap)";
 
 /** Headlines and labels: a word too long for its line is hyphenated or, failing that, broken. Ordinary words stay whole (base.css). */
 export const longWords = "adv:long-words";
@@ -310,7 +323,7 @@ export function blocks(children: React.ReactNode, spacing: string): string | und
  * A slot: something that hands its content a width to respond to (a Page, a SplitView pane, a Hero band). Content
  * placed in it asks "how wide is my slot?" with adv:@medium/slot: and adv:@large/slot:, never "how wide is the window?".
  */
-export const slot = "adv:@container/slot";
+export const slot = "adv:@container/slot adv:[--adv-box-gap:initial]";
 /**
  * Side gutter of rows that reach the edges of their slot (EdgeRowsContext): 16px, 24px from container-medium. A place whose rows
  * should start on another line (the list pane of a SplitView in a Page) publishes it as --adv-row-gutter.

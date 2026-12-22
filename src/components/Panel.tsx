@@ -34,7 +34,7 @@ export function InfoPanel({ ground: g = "blue", eyebrow, title, titleAs = "h2", 
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       {titleSize === "lg" ? <HeroTitle as={titleAs}>{title}</HeroTitle> : <Heading as={titleAs} size={titleSize}>{title}</Heading>}
       {children && <div className={titleSize === "lg" ? "adv:type-body-ui adv:@medium/slot:type-body-lg adv:short:type-body-ui" : "adv:type-body-ui"}>{children}</div>}
-      {meta && <div className="adv:mt-4 adv:border-t adv:border-current">{([] as string[]).concat(meta).map((m) => <p key={m} className={cx(text.fieldLabel, "adv:border-b adv:border-current adv:py-2")}>{keepDates(m)}</p>)}</div>}
+      {meta && <div className="adv:mt-4 adv:border-t adv:border-current">{([] as string[]).concat(meta).map((m, i) => <p key={i} className={cx(text.fieldLabel, "adv:border-b adv:border-current adv:py-2")}>{keepDates(m)}</p>)}</div>}
       {actions && <div className="adv:mt-2 adv:flex adv:flex-wrap adv:gap-3 adv:@medium/slot:mt-4 adv:short:mt-0">{actions}</div>}
     </section>
   );

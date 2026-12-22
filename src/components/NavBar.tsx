@@ -48,7 +48,7 @@ function useMovable(content: React.ReactNode) {
     return () => el.remove();
   }, []);
   const menu = React.useCallback((el: HTMLDivElement | null) => { if (host) (el ?? bar.current)?.append(host); }, [host]);
-  return { bar, menu, inBar: host ? createPortal(content, host) : content };
+  return { bar, menu, host, inBar: host ? createPortal(content, host) : content };
 }
 
 /**
@@ -61,13 +61,17 @@ function useMovable(content: React.ReactNode) {
 export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps) {
   const t = useStrings();
   const [open, setOpen] = React.useState(false);
-  const [row, fits] = useFits<HTMLElement>(items.map((it) => it.label).join("|"));
+  /* The words in the actions. Folded away, they have no width to watch, so new words are the sign to measure the row again. */
+  const [words, setWords] = React.useState("");
+  const [row, fits] = useFits<HTMLElement>([...items.map((it) => it.label), words].join("|"));
   /* The menu closes when its button leaves because the links fit again. */
   const [menuButton, setMenuButton] = React.useState<HTMLElement | null>(null);
   useWhenHidden([menuButton], open, () => setOpen(false));
   /* The actions are declared beside the sheet, not in it, so their menus and lists are made known to it here. */
   const layer = useModalLayer(setOpen);
   const moving = useMovable(<ModalPopups value={layer.popups}>{actions}</ModalPopups>);
+  /* Not while the menu is open: the bar would come back for a moment and close it under the person's hands. */
+  useLayout(() => { if (moving.host && !open) setWords(moving.host.textContent ?? ""); });
   /* Shown from container-wide up while the row fits; otherwise the menu button takes over. */
   const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
   return (
@@ -76,8 +80,8 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
         <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={22} /></Anchor>
         <nav aria-label={t.mainNavigation} className={cx("adv:mx-auto", inline("adv:@wide:block"))}>
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
-            {items.map((it) => (
-              <li key={it.href}><Anchor href={it.href} aria-current={it.current ? "page" : undefined} className={navLink}>{it.label}</Anchor></li>
+            {items.map((it, i) => (
+              <li key={i}><Anchor href={it.href} aria-current={it.current ? "page" : undefined} className={navLink}>{it.label}</Anchor></li>
             ))}
           </ul>
         </nav>
@@ -90,8 +94,8 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
               <DialogBody>
                 <nav aria-label={t.mainNavigation}>
                   <ul className="adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0">
-                    {items.map((it) => (
-                      <li key={it.href}>
+                    {items.map((it, i) => (
+                      <li key={i}>
                         <Anchor href={it.href} onClick={() => setOpen(false)} aria-current={it.current ? "page" : undefined}
                           className={cx(focusRing, "adv:flex adv:min-h-(--adv-control-lg) adv:items-center adv:border-b adv:border-hairline adv:type-headline-xs adv:text-ink adv:no-underline adv:aria-[current=page]:font-medium")}>
                           {it.label}

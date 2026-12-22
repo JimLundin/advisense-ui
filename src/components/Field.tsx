@@ -102,7 +102,7 @@ export interface FieldProps extends Locked<BaseField.Root.Props> {
 export function Field({ label, description, error, optional, invalid, children, ...rest }: FieldProps) {
   const t = useStrings();
   return (
-    <BaseField.Root className="adv:flex adv:min-w-0 adv:flex-col adv:gap-1.5" invalid={invalid ?? (error ? true : undefined)} {...own(rest)}>
+    <BaseField.Root data-adv-field="" className="adv:flex adv:min-w-0 adv:flex-col adv:gap-1.5" invalid={invalid ?? (error ? true : undefined)} {...own(rest)}>
       <BaseField.Label className={text.fieldLabel}>
         {label}
         {optional && <span className={cx("adv:font-normal", text.muted)}> {t.optional}</span>}
@@ -134,13 +134,14 @@ export interface FieldsetProps extends Locked<BaseFieldset.Root.Props> {
   /** Help text under the heading. */
   description?: string;
 }
-/** A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields. */
+/** A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields, which it spaces. */
 export function Fieldset({ legend, description, children, ...rest }: FieldsetProps) {
   return (
     <BaseFieldset.Root className="adv:m-0 adv:flex adv:flex-col adv:gap-2 adv:border-0 adv:p-0" {...own(rest)}>
       <BaseFieldset.Legend className={cx(text.fieldLabel, "adv:mb-1 adv:p-0")}>{legend}</BaseFieldset.Legend>
       {description && <p className={cx(text.help, "adv:-mt-1")}>{description}</p>}
-      {children}
+      {/* Fields stand as far apart as in a Section; options (checkboxes, radios) stay close. */}
+      <div className="adv:flex adv:flex-col adv:gap-2 adv:has-[[data-adv-field]]:gap-5">{children}</div>
     </BaseFieldset.Root>
   );
 }

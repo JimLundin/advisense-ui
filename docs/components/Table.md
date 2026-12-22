@@ -11,6 +11,7 @@ A value of up to 16 characters (an id, a date, a rating, a name) and every `nume
 
 **Responsive:** a table responds to its own width. Under 36rem every row becomes a card of label and value pairs, with a single icon button from an `actions` column in its top corner. Same markup, so it still works in a side panel on a large screen.
 
+- A column's `key` is a field of the row; TypeScript catches a misspelt one. A column with `render` can have any key. Rows can be typed with an `interface` or a `type`.
 - With `sort` and `onSortChange` the column headers ask for sorting and the app sorts `data`. A press gives ascending, then descending, then `null` for none, as in DataTable.
 - For sorting, search, selection and paging built in, use **DataTable**. The props the two share have the same names (`data`, `getRowId`, `sort`, `onSortChange`, `selectedIds`), so only the columns change when a Table grows into a DataTable. Both render through the same table parts (TableRoot, TableHead, TableCell and so on), so they cannot drift apart.
 
@@ -111,9 +112,12 @@ Header button that cycles sorting; the icon shows the current direction. Put ins
 
 ### Type TableColumn
 
+A column of a Table: a field of the row, or anything the column draws itself with `render`.
+
 | Prop | Type | |
 | --- | --- | --- |
-| `key` (required) | `string` | Field of the row this column shows, and its id in `sort`. |
+| `key` (required) | `keyof Row & string \| string` | Field of the row this column shows, and its id in `sort`. With `render`, any name that no other column has. |
+| `render` | `(row: Row) => React.ReactNode` | Cell content. Defaults to row[key]. |
 | `header` (required) | `string` | Name of the column. |
 | `numeric` | `boolean` | Right-aligned, tabular figures. |
 | `sortable` | `boolean` | The header is a button that asks for sorting. |

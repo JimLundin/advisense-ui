@@ -2,6 +2,7 @@ import * as React from "react";
 import { Progress as BaseProgress } from "@base-ui/react/progress";
 import { Meter as BaseMeter } from "@base-ui/react/meter";
 import { cx, type Locked, own } from "../recipes";
+import { useStrings } from "../provider";
 
 /* ---------- Progress and Meter ---------- */
 
@@ -17,10 +18,11 @@ export interface ProgressProps extends Locked<BaseProgress.Root.Props> {
   showValue?: boolean;
 }
 
-/** Task progress (0–100). Pass `value={null}` for indeterminate. */
+/** Task progress (0–100), written in the provider's `locale`. Pass `value={null}` for indeterminate. */
 export function Progress({ label, showValue = true, ...rest }: ProgressProps) {
+  const t = useStrings();
   return (
-    <BaseProgress.Root className="adv:flex adv:w-full adv:flex-col adv:gap-1.5" {...own(rest)}>
+    <BaseProgress.Root locale={t.locale} className="adv:flex adv:w-full adv:flex-col adv:gap-1.5" {...own(rest)}>
       <div className={barHead}>
         <BaseProgress.Label>{label}</BaseProgress.Label>
         {showValue && <BaseProgress.Value />}
@@ -39,10 +41,11 @@ export interface MeterProps extends Locked<BaseMeter.Root.Props> {
   showValue?: boolean;
 }
 
-/** A measured amount within a range (scores, utilisation). Looks like Progress; announced as a meter. */
+/** A measured amount within a range (scores, utilisation). Looks like Progress; announced as a meter. The value is written in the provider's `locale`. */
 export function Meter({ label, showValue = true, ...rest }: MeterProps) {
+  const t = useStrings();
   return (
-    <BaseMeter.Root className="adv:flex adv:w-full adv:flex-col adv:gap-1.5" {...own(rest)}>
+    <BaseMeter.Root locale={t.locale} className="adv:flex adv:w-full adv:flex-col adv:gap-1.5" {...own(rest)}>
       <div className={barHead}>
         <BaseMeter.Label>{label}</BaseMeter.Label>
         {showValue && <BaseMeter.Value />}

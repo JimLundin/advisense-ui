@@ -39,7 +39,7 @@
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
 - Each day is named with its number first ("21 December 2026, Monday"), so voice control can target what is on screen.
 - The words "Month", "Year", "Previous month", "Next month" and "Clear" come from the provider's `strings`.
-- On touch screens the days are 44px squares where the screen has room (364px and wider) and narrow evenly below that, so the calendar fits the narrowest supported screen (320px) without sideways scrolling.
+- Days are 36px, 44px on touch screens. In a place too narrow for seven of them (a side column, a small phone) they narrow evenly, so a Calendar fits wherever it is put.
 
 ## Parts and props
 

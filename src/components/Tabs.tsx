@@ -24,9 +24,14 @@ export function Tabs({ variant = "underline", ...rest }: TabsProps) {
 }
 
 const tabsList: Record<TabsVariant, string> = {
-  underline: "adv:flex adv:gap-6 adv:overflow-x-auto adv:overscroll-x-contain adv:border-b adv:border-hairline adv:[scrollbar-width:none]",
+  underline: "adv:flex adv:w-fit adv:min-w-full adv:gap-6 adv:border-b adv:border-hairline",
   segmented: segmentedTrack,
 };
+/**
+ * Around a row that scrolls sideways. A scroller cuts off the focus ring, so the padding leaves room for it. Tabs that
+ * all fit are in no scroller, and their ring stands free.
+ */
+const underlineScroll = "adv:-my-1 adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-1 adv:[scrollbar-width:none]";
 const tabsTrigger: Record<TabsVariant, string> = {
   underline: cx(text.action, focusRing, motion,
     "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:text-left adv:pointer-coarse:min-h-(--adv-control-lg) adv:pointer-coarse:min-w-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:fc-underline-off adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
@@ -38,13 +43,10 @@ const tabsTrigger: Record<TabsVariant, string> = {
  * The row of tabs. Give it an aria-label. When the tabs don't fit their slot the row scrolls sideways and fades at
  * the end that has more tabs behind it.
  */
-export function TabsList({ ref: appRef, ...props }: Locked<BaseTabs.List.Props>) {
+export function TabsList(props: Locked<BaseTabs.List.Props>) {
   const v = React.useContext(TabsVariantContext);
-  const [ref, edges] = useScrollEdges<HTMLDivElement>();
-  const merged = useMergedRef<HTMLDivElement>(ref, appRef as React.Ref<HTMLDivElement> | undefined);
-  /* Segmented: the scroller goes around the pill-shaped track, which keeps its outline. */
-  if (v === "segmented") return <div ref={ref} data-adv-segmented className={cx(segmentedScroll, scrollFade[edges])}><BaseTabs.List activateOnFocus className={tabsList[v]} {...own(props)} ref={appRef} /></div>;
-  return <BaseTabs.List activateOnFocus className={cx(tabsList[v], scrollFade[edges])} {...own(props)} ref={merged} />;
+  const [ref, edges, measured] = useScrollEdges<HTMLDivElement>();
+  return <div ref={ref} data-adv-segmented={v === "segmented" ? "" : undefined} className={cx(v === "segmented" ? segmentedScroll : measured && edges === "none" ? "adv:min-w-0" : underlineScroll, scrollFade[edges])}><BaseTabs.List activateOnFocus className={tabsList[v]} {...own(props)} /></div>;
 }
 
 /** One tab. `value` links it to the TabsContent with the same value. */
@@ -53,7 +55,7 @@ export function TabsTrigger(props: Locked<BaseTabs.Tab.Props>) {
   return <BaseTabs.Tab className={tabsTrigger[v]} {...own(props)} />;
 }
 
-/** The panel shown for the tab with the same value. Blocks in it are spaced as in a Page. It stays mounted while hidden, so what was typed in it is kept; `keepMounted={false}` opts out. */
+/** The panel shown for the tab with the same value. Blocks in it are spaced as in a Page, or as in the Section or dialog the tabs are in. It stays mounted while hidden, so what was typed in it is kept; `keepMounted={false}` opts out. */
 export function TabsContent({ ref: appRef, children, ...rest }: Locked<BaseTabs.Panel.Props>) {
   const reveal = useReveal<HTMLDivElement>(pressLabel);
   const ref = useMergedRef<HTMLDivElement>(reveal, appRef as React.Ref<HTMLDivElement> | undefined);

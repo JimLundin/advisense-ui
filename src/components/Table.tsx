@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useScrollEdges, useLayout } from "../hooks";
-import { cx, scrollFade, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, text, type Locked, own, touchTarget } from "../recipes";
+import { cx, scrollFade, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -23,7 +23,6 @@ const actionsPad = "adv:py-1 adv:pointer-coarse:py-0 adv:align-middle";
  * end of the sort row, each row's own to the top corner of its card, beside the first value instead of on a line of
  * its own. Same markup, so screen readers still get a table.
  */
-const stackBlock = "adv:@max-regular:block";
 const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:items-center adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-ink";
 const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
 /** A control cell when stacked: in a column of its own at the right, beside the sort row or the top of the card. */
@@ -169,13 +168,9 @@ export interface TableSort {
   direction: "ascending" | "descending";
 }
 
-export interface TableColumn<Row> {
-  /** Field of the row this column shows, and its id in `sort`. */
-  key: string;
+interface TableColumnBase {
   /** Name of the column. */
   header: string;
-  /** Cell content. Defaults to row[key]. */
-  render?: (row: Row) => React.ReactNode;
   /** Right-aligned, tabular figures. */
   numeric?: boolean;
   /** The header is a button that asks for sorting. */
@@ -183,6 +178,18 @@ export interface TableColumn<Row> {
   /** Column of row actions: right-aligned, its header hidden from view. */
   actions?: boolean;
 }
+interface TableFieldColumn<Row> extends TableColumnBase {
+  /** Field of the row this column shows, and its id in `sort`. With `render`, any name that no other column has. */
+  key: keyof Row & string;
+  /** Cell content. Defaults to row[key]. */
+  render?: (row: Row) => React.ReactNode;
+}
+interface TableDrawnColumn<Row> extends TableColumnBase {
+  key: string;
+  render: (row: Row) => React.ReactNode;
+}
+/** A column of a Table: a field of the row, or anything the column draws itself with `render`. */
+export type TableColumn<Row> = TableFieldColumn<Row> | TableDrawnColumn<Row>;
 
 export interface TableProps<Row> extends TableRootProps {
   /** The columns, from left to right. */
@@ -206,7 +213,7 @@ const nextSort = (key: string, direction: SortDirection): TableSort | null =>
   direction === "descending" ? null : { key, direction: direction ? "descending" : "ascending" };
 
 /** Tabular data with a mono upper-case header. For sorting, filtering and paging built in, use DataTable. */
-export function Table<Row extends Record<string, unknown>>({
+export function Table<Row extends object>({
   columns, data, getRowId, caption, sort, onSortChange, selectedIds = [], ...rest
 }: TableProps<Row>) {
   return (
@@ -230,7 +237,7 @@ export function Table<Row extends Record<string, unknown>>({
           return (
             <TableRow key={k} selected={selectedIds.includes(k)}>
               {columns.map((c, i) => (
-                <TableCell key={c.key} numeric={c.numeric} actions={c.actions} keyColumn={i === 0} label={c.header}>{c.render ? c.render(r) : String(r[c.key] ?? "")}</TableCell>
+                <TableCell key={c.key} numeric={c.numeric} actions={c.actions} keyColumn={i === 0} label={c.header}>{c.render ? c.render(r) : String(r[c.key as keyof Row] ?? "")}</TableCell>
               ))}
             </TableRow>
           );

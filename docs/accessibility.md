@@ -75,7 +75,7 @@ Values that exist only for the dark theme, all added in v0.6.0 and approved by J
   neighbouring blues differ by about 1.1:1. Bars and slices are separated by a surface-colour line and the values are in
   the hidden table, but a sighted low-vision user gets less. Darker chart colours would be a brand decision.
 - **Card descriptions** are clamped to two lines, so wide text spacing shows less of them.
-- **Calendar days** are 44px on touch, not 48px.
+- **Calendar days** are 44px on touch, not 48px, and smaller in a place narrower than 332px (30px in a 240px side column, above the 24px that WCAG 2.2 AA asks for).
 - **Forced colours** cover states and marks. Decorative fills (accent panels, tags) become plain, which is expected.
 
 ## Never verified

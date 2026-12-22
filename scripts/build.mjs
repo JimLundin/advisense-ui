@@ -2,13 +2,18 @@
 // and dist/advisense-ui.iife.js (window.Advisense, React from window) for the design system's live previews.
 import { execSync } from "node:child_process";
 import { build } from "esbuild";
-import { readFileSync, readdirSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 
 const run = (cmd) => execSync(cmd, { stdio: "inherit" });
 run("node scripts/generate-tokens.mjs");
 run("node scripts/fonts.mjs");
 run("npx @tailwindcss/cli -i src/styles/index.css -o dist/advisense-ui.css --minify");
 run("npx tsc -p .");
+// TypeScript leaves import paths as written ("./provider"). Apps set to Node's module rules ("nodenext") only follow paths with an ending.
+for (const file of readdirSync("dist/types", { recursive: true }).filter((f) => f.endsWith(".d.ts"))) {
+  const path = `dist/types/${file}`;
+  writeFileSync(path, readFileSync(path, "utf8").replace(/(from |import\()"(\.\.?\/[^"]+?)(?:\.js)?"/g, '$1"$2.js"'));
+}
 
 const common = { entryPoints: ["src/index.ts"], bundle: true, jsx: "transform", target: "es2020", legalComments: "none" };
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));

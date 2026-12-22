@@ -88,7 +88,7 @@ function Legend({ items, colours }: { items: string[]; colours: string[] }) {
   return (
     <ul className="adv:m-0 adv:flex adv:list-none adv:flex-wrap adv:gap-x-4 adv:gap-y-1 adv:p-0" aria-hidden>
       {items.map((l, i) => (
-        <li key={l} className={cx(text.meta, "adv:flex adv:items-center adv:gap-1.5")}>
+        <li key={i} className={cx(text.meta, "adv:flex adv:items-center adv:gap-1.5")}>
           <span className={swatch} style={{ "--adv-swatch": colours[i] } as React.CSSProperties} />{l}
         </li>
       ))}

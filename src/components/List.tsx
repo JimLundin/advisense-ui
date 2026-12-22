@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, own, groundGreenSoft, currentBar } from "../recipes";
+import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, firstLine, titleLines, own, groundGreenSoft, currentBar } from "../recipes";
 import { Pressable, type PressableProps } from "../provider";
 import { EdgeRowsContext } from "../hooks";
 import { Icon } from "./Icon";
@@ -54,8 +54,8 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   const row = cx("adv:flex adv:min-w-0 adv:flex-1 adv:gap-4 adv:py-3.5 adv:text-left", actions ? "adv:items-center" : "adv:items-start", gutter);
   const body = (
     <>
-      {leading ?? (icon && <span className="adv:flex adv:h-5.5 adv:flex-none adv:items-center"><Icon name={icon} /></span>)}
-      <span className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-0.5">
+      {leading ?? (icon && <span className={firstLine}><Icon name={icon} /></span>)}
+      <span className={titleLines}>
         {/* A target is shortened to keep the rhythm: opening it shows the rest. Plain text has nowhere else to be read. */}
         <span className={cx("adv:type-body-ui adv:font-medium", pressable && "adv:line-clamp-2")}>{title}</span>
         {description && <span className={cx(text.muted, "adv:type-body-sm", pressable && "adv:line-clamp-2")}>{description}</span>}
@@ -74,7 +74,7 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
         {pressable
           ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hoverQuiet), motion, "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
           : <div ref={ref as React.Ref<HTMLDivElement>} className={row} {...own(rest as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>}
-        {actions && <div className={cx("adv:flex adv:flex-none adv:items-center adv:gap-2", edge ? "adv:pr-4 adv:@medium/slot:pr-6" : pressable && "adv:pr-3")}>{actions}</div>}
+        {actions && <div className={cx("adv:flex adv:flex-none adv:items-center adv:gap-2", edge ? "adv:pr-4 adv:@medium/slot:pr-6" : pressable ? "adv:pr-3" : "adv:pl-4")}>{actions}</div>}
       </div>
     </li>
   );

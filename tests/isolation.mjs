@@ -122,6 +122,7 @@ const slot = (w) => `h('div',{id:'slot',style:{width:${w}}},
   h(A.Field,{label:'Owner'},h(A.Input,null)),
   h(A.Stack,{direction:'row'},h(A.Button,null,'Save changes'),h(A.Button,{variant:'secondary'},'Discard')),
   h(A.Progress,{value:40,label:'Done'}),
+  h(A.Calendar,{mode:'single'}),
   h(A.Card,{title:'DORA one year in: what supervisors expect',description:'A short excerpt of the article.',tags:['Resilience','Regulation']}))`;
 for (const w of [240, 320, 400, 600]) {
   await render(slot(w));
@@ -144,7 +145,7 @@ for (const w of [240, 320, 400, 600]) {
 }
 // A scrolling tab row must show that there is more.
 await render(slot(320));
-const fade = await page.evaluate(() => getComputedStyle(document.querySelector("[role=tablist]")).maskImage);
+const fade = await page.evaluate(() => getComputedStyle(document.querySelector("[role=tablist]").parentElement).maskImage);
 if (!fade || fade === "none") report.fail("Tabs: a row that overflows shows no fade at the hidden end");
 
 /* ---- 4. NavBar with more links than fit ---- */
