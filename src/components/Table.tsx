@@ -26,7 +26,7 @@ const stackBlock = "adv:@max-regular:block";
 const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:items-center adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-ink";
 const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
 /** A control cell when stacked: in a column of its own at the right, beside the sort row or the top of the card. */
-const stackControl = "adv:@max-regular:absolute adv:@max-regular:right-0 adv:@max-regular:w-auto adv:@max-regular:border-0 adv:@max-regular:p-0";
+const stackControl = "adv:@max-regular:[--adv-choice-side:end] adv:@max-regular:absolute adv:@max-regular:right-0 adv:@max-regular:w-auto adv:@max-regular:border-0 adv:@max-regular:p-0";
 const stackHeadControl = cx(stackControl, "adv:@max-regular:top-1/2 adv:@max-regular:-translate-y-1/2");
 const stackCellControl = cx(stackControl, "adv:@max-regular:top-3");
 /** A row that holds a control cell keeps the right-hand column free for it. */
@@ -69,7 +69,7 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 }
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
-  const cls = header ? cx(stackHeadRow, stackControlRoom, report && "adv:@max-regular:hidden") : cx(stackRow, stackControlRoom, report ? cx(groundGreenSoft, "adv:even:bg-light-green") : selected ? cx(groundGreenSoft, currentBar) : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, stackControlRoom, report ? cx(groundGreenSoft, "adv:even:bg-light-green") : selected ? cx(groundGreenSoft, currentBar) : "adv:hover:bg-surface-subtle");
   return <tr aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 

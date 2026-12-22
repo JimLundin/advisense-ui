@@ -7,6 +7,7 @@
 **Collapsible** shows and hides one region under a text trigger with a turning chevron.
 
 - Panels animate their height.
+- Blocks in an AccordionContent are spaced as in a Section. Loose text stays one paragraph.
 - A closed panel stays mounted, so what was typed in it is kept. `keepMounted={false}` on the content opts out; `hiddenUntilFound` lets the browser's find-in-page open it. In a Form, fields in closed sections are validated too; a failed submit opens the section with the first field at fault.
 
 ## Shared rules

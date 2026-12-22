@@ -19,7 +19,7 @@ export interface ProgressProps extends Locked<BaseProgress.Root.Props> {
 /** Task progress (0–100). Pass `value={null}` for indeterminate. */
 export function Progress({ label, showValue = true, ...rest }: ProgressProps) {
   return (
-    <BaseProgress.Root className="adv:flex adv:flex-col adv:gap-1.5" {...own(rest)}>
+    <BaseProgress.Root className="adv:flex adv:w-full adv:flex-col adv:gap-1.5" {...own(rest)}>
       <div className={barHead}>
         <BaseProgress.Label>{label}</BaseProgress.Label>
         {showValue && <BaseProgress.Value />}
@@ -39,7 +39,7 @@ export interface MeterProps extends Locked<BaseMeter.Root.Props> {
 /** A measured amount within a range (scores, utilisation). Looks like Progress; announced as a meter. */
 export function Meter({ label, showValue = true, ...rest }: MeterProps) {
   return (
-    <BaseMeter.Root className="adv:flex adv:flex-col adv:gap-1.5" {...own(rest)}>
+    <BaseMeter.Root className="adv:flex adv:w-full adv:flex-col adv:gap-1.5" {...own(rest)}>
       <div className={barHead}>
         <BaseMeter.Label>{label}</BaseMeter.Label>
         {showValue && <BaseMeter.Value />}

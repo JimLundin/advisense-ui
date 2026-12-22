@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, own, groundGreenSoft, currentBar } from "../recipes";
 import { Pressable, type PressableProps } from "../provider";
-import { InSectionContext } from "../hooks";
+import { EdgeRowsContext } from "../hooks";
 import { Icon } from "./Icon";
 
 
@@ -36,13 +36,11 @@ export interface ListItemProps extends Omit<PressableProps, "className" | "style
  * With `href` or `onClick` everything but the `actions` is one target; without either the row is plain text.
  */
 export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function ListItem({ title, description, meta, icon, leading, trailing, actions, href, onClick, selected, ...rest }, ref) {
-  const inSection = React.useContext(InSectionContext);
+  const edge = React.useContext(EdgeRowsContext);
   const pressable = href !== undefined || onClick !== undefined;
   const on = pressable && selected;
-  /* In a Section the text lines up with the title; the hover and selected fills reach a little past it on both sides. */
-  const gutter = !inSection ? slotGutter : pressable ? "adv:px-3" : undefined;
-  /* Straight in a Page the row starts on the title's line, and its hover fill reaches a little past it (--adv-row-bleed). */
-  const hover = inSection ? hoverQuiet : cx(hoverQuiet, "adv:hover:shadow-[-12px_0_0_var(--adv-row-bleed,transparent),12px_0_0_var(--adv-row-bleed,transparent)]");
+  /* The text lines up with the edge of the place it is in; the hover and selected fills reach a little past it on both sides. */
+  const gutter = edge ? slotGutter : pressable ? "adv:px-3" : undefined;
   const row = cx("adv:flex adv:min-w-0 adv:flex-1 adv:gap-4 adv:py-3.5 adv:text-left", actions ? "adv:items-center" : "adv:items-start", gutter);
   const body = (
     <>
@@ -61,12 +59,12 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
     </>
   );
   return (
-    <li className={cx("adv:border-0 adv:border-b adv:border-hairline", inSection && "adv:last:border-b-0")}>
-      <div className={cx("adv:flex adv:items-center", inSection && pressable && "adv:-mx-3", on ? cx(groundGreenSoft, currentBar, "adv:fc-current") : "adv:text-ink")}>
+    <li className={cx("adv:border-0 adv:border-b adv:border-hairline", !edge && "adv:last:border-b-0")}>
+      <div className={cx("adv:flex adv:items-center", !edge && pressable && "adv:-mx-3", on ? cx(groundGreenSoft, currentBar, "adv:fc-current") : "adv:text-ink")}>
         {pressable
-          ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hover), motion, "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
+          ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hoverQuiet), motion, "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
           : <div ref={ref as React.Ref<HTMLDivElement>} className={row} {...own(rest as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>}
-        {actions && <div className={cx("adv:flex adv:flex-none adv:items-center adv:gap-2", inSection ? pressable && "adv:pr-3" : "adv:pr-[var(--adv-row-gutter-end,var(--adv-space-2))] adv:@medium/slot:pr-[var(--adv-row-gutter-end,var(--adv-space-3))]")}>{actions}</div>}
+        {actions && <div className={cx("adv:flex adv:flex-none adv:items-center adv:gap-2", edge ? "adv:pr-4 adv:@medium/slot:pr-6" : pressable && "adv:pr-3")}>{actions}</div>}
       </div>
     </li>
   );

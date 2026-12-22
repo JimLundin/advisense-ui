@@ -15,7 +15,7 @@ export function Skeleton({ shape = "line", width }: { shape?: "line" | "block" |
 export function Spinner({ label, size = 20 }: { label?: string; size?: 16 | 20 | 24 }) {
   const t = useStrings();
   return (
-    <span role="status" aria-label={label ?? t.loading} className="adv:inline-flex adv:animate-spin adv:text-current adv:motion-reduce:animate-none">
+    <span role="status" aria-label={label ?? t.loading} className="adv:inline-flex adv:w-fit adv:animate-spin adv:text-current adv:motion-reduce:animate-none">
       <Icon name="progress_activity" size={size} />
     </span>
   );
@@ -23,7 +23,7 @@ export function Spinner({ label, size = 20 }: { label?: string; size?: 16 | 20 |
 
 /** A key or shortcut, set in mono on a hairline box. */
 export function Kbd({ children }: { children: string }) {
-  return <kbd className="adv:inline-flex adv:h-5 adv:min-w-5 adv:items-center adv:justify-center adv:border adv:border-hairline adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink">{children}</kbd>;
+  return <kbd className="adv:inline-flex adv:h-5 adv:w-fit adv:min-w-5 adv:items-center adv:justify-center adv:border adv:border-hairline adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink">{children}</kbd>;
 }
 
 export interface EmptyProps {

@@ -43,6 +43,7 @@ export interface Strings {
   toClose: string;
   working: string;
   loading: string;
+  tableTools: string;
   selectAllRows: string;
   selectRow: string;
   selectedOf: (selected: number, total: number) => string;
@@ -92,6 +93,7 @@ export const defaultStrings: Strings = {
   toClose: "to close",
   working: "Working",
   loading: "Loading",
+  tableTools: "Table tools",
   selectAllRows: "Select all rows",
   selectRow: "Select row",
   selectedOf: (selected, total) => `${selected} of ${total} selected`,

@@ -1,6 +1,6 @@
 # NavBar
 
-**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
 
 Website and app header: the logo upper-left (its primary placement), mono links, and actions on the right.
 
@@ -10,7 +10,7 @@ Website and app header: the logo upper-left (its primary placement), mono links,
 
 - The bar's content lines up with the page: it uses the same gutters and the same centred 1280px content width as Hero and Page.
 - `actions` are drawn once and move between the bar and the menu, so a search box keeps its text when the bar folds.
-- The menu sheet closes by itself when the window grows wide enough for the menu button to disappear.
+- The menu sheet closes by itself when the bar grows wide enough for the menu button to disappear.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.

@@ -7,7 +7,7 @@ import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Field as BaseField } from "@base-ui/react/field";
 import {
   cx, type Locked, focusRing, motion, text,
-  choiceBox, choiceLabel, own } from "../recipes";
+  choiceBox, choiceLabel, ownWidth, own } from "../recipes";
 import { InFieldContext } from "../hooks";
 import { Icon } from "./Icon";
 
@@ -27,8 +27,10 @@ interface ChoiceText {
  */
 function ChoiceLabel({ own: hasText, children }: { own: boolean; children: React.ReactNode }) {
   const inField = React.useContext(InFieldContext);
-  if (!hasText || !inField) return <label className={choiceLabel}>{children}</label>;
-  return <BaseField.Item className={choiceLabel} render={<label />}>{children}</BaseField.Item>;
+  /* Without text the box alone is the target: on touch screens the label around it is made large enough, on the side its place names, without moving the box off the line it is on. */
+  if (!hasText) return <label className={cx(choiceLabel, ownWidth, "adv:[justify-content:var(--adv-choice-side,start)] adv:pointer-coarse:-my-3 adv:pointer-coarse:min-w-11")}>{children}</label>;
+  if (!inField) return <label className={cx(choiceLabel, ownWidth)}>{children}</label>;
+  return <BaseField.Item className={cx(choiceLabel, ownWidth)} render={<label />}>{children}</BaseField.Item>;
 }
 function ChoiceText({ label, description }: ChoiceText) {
   if (!label) return null;
@@ -85,7 +87,7 @@ export interface SwitchProps extends Locked<BaseSwitch.Root.Props> {
  *  theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it. */
 export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch({ label, ...rest }, ref) {
   return (
-    <label className={cx(choiceLabel, "adv:items-center", !label && "adv:justify-end adv:pointer-coarse:min-w-(--adv-control-lg)")}>
+    <label className={cx(choiceLabel, ownWidth, "adv:items-center", !label && "adv:justify-end adv:pointer-coarse:min-w-(--adv-control-lg)")}>
       <BaseSwitch.Root ref={ref} className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-surface adv:p-0.75", motion,
         "adv:data-checked:border-ink adv:data-checked:bg-black adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
         <BaseSwitch.Thumb className="adv:size-4 adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:transition-transform adv:duration-(--adv-duration-fast) adv:data-checked:translate-x-4 adv:data-checked:bg-light-green adv:data-checked:fc-mark-selected adv:motion-reduce:transition-none" />

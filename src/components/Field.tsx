@@ -5,27 +5,21 @@ import { Form as BaseForm } from "@base-ui/react/form";
 import {
   cx, type Locked, text, own } from "../recipes";
 import { useStrings } from "../provider";
-import { InFieldContext, OverlayFrameContext } from "../hooks";
+import { InFieldContext, OverlayFrameContext, requestReveal } from "../hooks";
 import { Icon } from "./Icon";
 
 
 /* ---------- Form and Field: layout + validation ---------- */
 
-/** Opens the tab, accordion section or collapsible that hides `panel`. */
-function openPanel(panel: Element) {
-  const labelledBy = panel.getAttribute("aria-labelledby");
-  const trigger = labelledBy ? document.getElementById(labelledBy) : panel.closest("[data-adv-collapsible]")?.querySelector<HTMLElement>("[aria-expanded=false]");
-  trigger?.click();
-}
-
 /**
- * After a submit that validation stopped, shows the first field at fault when a closed tab or section hides it. Hidden
- * panels stay mounted, so their fields are validated, and focus can't reach them: the button would seem to do nothing.
+ * After a submit that validation stopped, shows the first field at fault when a closed panel hides it. Hidden panels stay
+ * mounted, so their fields are validated, and focus can't reach them: the button would seem to do nothing. The Form only
+ * asks; the panels around the field open themselves (useReveal).
  */
 function revealInvalid(form: HTMLFormElement | null) {
   const control = form?.querySelector<HTMLElement>("[aria-invalid=true]");
   if (!control || control.getClientRects().length) return;
-  for (let panel = control.closest("[hidden]"); panel; panel = panel.parentElement?.closest("[hidden]") ?? null) openPanel(panel);
+  requestReveal(control);
   setTimeout(() => control.focus());
 }
 

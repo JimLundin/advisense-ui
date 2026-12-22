@@ -1,6 +1,6 @@
 import * as React from "react";
-import { cx, text, type Locked, own } from "../recipes";
-import { InSectionContext } from "../hooks";
+import { cx, text, innerRhythm, type Locked, own } from "../recipes";
+import { EdgeRowsContext } from "../hooks";
 import { Heading } from "./Typography";
 
 
@@ -26,8 +26,8 @@ export interface SectionProps extends Locked<Omit<React.HTMLAttributes<HTMLEleme
  */
 export function Section({ title, description, actions, headingLevel = 2, surface = "outline", children, ...rest }: SectionProps) {
   return (
-    <section className="adv:@container/section adv:min-w-0 adv:type-body-ui adv:text-ink" {...own(rest)}>
-      <div className={cx("adv:flex adv:flex-col adv:gap-5", surface === "outline" && "adv:border adv:border-hairline adv:border-t-ink adv:bg-surface adv:[--adv-gutter:var(--adv-space-2)] adv:@medium/section:[--adv-gutter:var(--adv-space-3)] adv:p-(--adv-gutter)")}>
+    <section className="adv:@container/section adv:w-full adv:min-w-0 adv:type-body-ui adv:text-ink" {...own(rest)}>
+      <div className={cx(innerRhythm, surface === "outline" && "adv:border adv:border-hairline adv:border-t-ink adv:bg-surface adv:[--adv-gutter:var(--adv-space-2)] adv:@medium/section:[--adv-gutter:var(--adv-space-3)] adv:p-(--adv-gutter)")}>
         <header className={cx("adv:flex adv:flex-wrap adv:items-center adv:justify-between adv:gap-x-4 adv:gap-y-3", surface === "none" && "adv:border-b adv:border-ink adv:pb-3")}>
           <div className="adv:flex adv:min-w-0 adv:flex-[1_1_8rem] adv:flex-col adv:gap-1">
             <Heading as={`h${headingLevel}`} size="xs">{title}</Heading>
@@ -35,7 +35,7 @@ export function Section({ title, description, actions, headingLevel = 2, surface
           </div>
           {actions && <div className="adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
         </header>
-        <InSectionContext.Provider value={true}>{children}</InSectionContext.Provider>
+        <EdgeRowsContext.Provider value={false}>{children}</EdgeRowsContext.Provider>
       </div>
     </section>
   );

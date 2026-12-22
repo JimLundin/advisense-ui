@@ -74,10 +74,13 @@ export function useScrollEdges<T extends HTMLElement>(): [ElementRef<T>, ScrollE
     };
     const observer = new ResizeObserver(check);
     observer.observe(el);
-    for (const child of Array.from(el.children)) observer.observe(child);
+    const watch = () => { for (const child of Array.from(el.children)) observer.observe(child); check(); };
+    /* Tabs that come or go change what is hidden, but not the size of the row. */
+    const list = new MutationObserver(watch);
+    list.observe(el, { childList: true });
     el.addEventListener("scroll", check, { passive: true });
-    check();
-    return () => { observer.disconnect(); el.removeEventListener("scroll", check); };
+    watch();
+    return () => { observer.disconnect(); list.disconnect(); el.removeEventListener("scroll", check); };
   }, []);
   return [ref, edges];
 }
@@ -110,19 +113,18 @@ export function useShell(): HTMLElement | null {
   return around ?? first;
 }
 
-/** The height of an element, kept up to date. For content the library did not size itself (a custom header). */
-export function useHeight<T extends HTMLElement>(): [ElementRef<T>, number | undefined] {
-  const ref = React.useRef<T>(null);
+/** The height of an element, kept up to date, also when it appears later. For content the library did not size itself (a custom header). */
+export function useHeight(): [React.RefCallback<HTMLElement>, number | undefined] {
+  const [el, setEl] = React.useState<HTMLElement | null>(null);
   const [height, setHeight] = React.useState<number>();
   useLayout(() => {
-    const el = ref.current;
     if (!el) return;
     const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
     observer.observe(el);
     setHeight(el.offsetHeight);
     return () => observer.disconnect();
-  }, []);
-  return [ref, height];
+  }, [el]);
+  return [setEl, height];
 }
 
 /**
@@ -152,11 +154,38 @@ export function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>): React
   }, []);
 }
 
+/**
+ * "Show me": sent from an element that a closed panel may hide, by a part that has to bring it into view (a Form with a
+ * field at fault). It bubbles, so every panel around the element hears it, and each opens itself its own way.
+ */
+const REVEAL = "adv-reveal";
+export const requestReveal = (el: HTMLElement) => { el.dispatchEvent(new CustomEvent(REVEAL, { bubbles: true })); };
+/** For a panel that can be closed with its content mounted: `open` is called when something in it asks to be shown while it is hidden. */
+export function useReveal<T extends HTMLElement>(open: (panel: T) => void): React.RefCallback<T> {
+  const [panel, setPanel] = React.useState<T | null>(null);
+  const latest = React.useRef(open);
+  latest.current = open;
+  React.useEffect(() => {
+    if (!panel) return;
+    const show = () => { if (panel.hasAttribute("hidden")) latest.current(panel); };
+    panel.addEventListener(REVEAL, show);
+    return () => panel.removeEventListener(REVEAL, show);
+  }, [panel]);
+  return setPanel;
+}
+
+/** Opens a panel by pressing the control that labels it, so an app that owns the state hears of it as of any press. */
+export const pressLabel = (panel: HTMLElement) => { document.getElementById(panel.getAttribute("aria-labelledby") ?? "")?.click(); };
+
 /** True inside a Field. Parts that behave differently there (a checkbox with its own label) read it. */
 export const InFieldContext = React.createContext(false);
 
-/** True inside a Section. List rows there line up with the section's title instead of adding a gutter of their own. */
-export const InSectionContext = React.createContext(false);
+/**
+ * True where rows reach the edges of their place and bring the gutter themselves: straight in AppShell or in the list pane
+ * of a SplitView. False everywhere else, where the place has an edge of its own (a Page, a Section, a dialog) and the
+ * text of a row lines up with it. The place decides, so a List never asks what it is in.
+ */
+export const EdgeRowsContext = React.createContext(false);
 
 /** True inside a ButtonGroup: each Button joins its neighbours. */
 export const JoinedContext = React.createContext(false);

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, tagShape, tagRemove, text, type Locked, own } from "../recipes";
+import { cx, ground, ownWidth, tagShape, tagRemove, text, type Locked, own } from "../recipes";
 import { useStrings } from "../provider";
 
 export type TagTone = "neutral" | "green" | "blue";
@@ -17,7 +17,7 @@ export interface TagProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> 
 export const Tag = React.forwardRef<HTMLSpanElement, TagProps>(function Tag({ tone = "neutral", onRemove, children, ...rest }, ref) {
   const t = useStrings();
   return (
-    <span ref={ref} className={cx(tagShape, tones[tone])} {...own(rest)}>
+    <span ref={ref} className={cx(tagShape, ownWidth, tones[tone])} {...own(rest)}>
       {children}
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={t.remove(children)}
@@ -50,7 +50,7 @@ export interface StatusProps extends Locked<React.HTMLAttributes<HTMLSpanElement
 export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function Status({ level, pill: asPill, children, ...rest }, ref) {
   const t = useStrings();
   return (
-    <span ref={ref} className={cx("adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...own(rest)}>
+    <span ref={ref} className={cx(ownWidth, "adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...own(rest)}>
       <StatusDot level={level} />
       {children ?? t.status[level]}
     </span>

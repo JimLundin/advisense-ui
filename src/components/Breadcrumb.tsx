@@ -5,8 +5,9 @@ import { Anchor, useStrings } from "../provider";
 
 /* ---------- Breadcrumb ---------- */
 
+export interface BreadcrumbProps { items: Array<{ label: string; href?: string }> }
 /** The path to the current page. The last item is the page itself and is not a link. */
-export function Breadcrumb({ items }: { items: Array<{ label: string; href?: string }> }) {
+export function Breadcrumb({ items }: BreadcrumbProps) {
   const t = useStrings();
   return (
     <nav aria-label={t.breadcrumb}>

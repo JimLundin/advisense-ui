@@ -108,7 +108,7 @@ export const Tile = React.forwardRef<HTMLElement, TileProps>(function Tile({ ico
     </>
   );
   return (
-    <div className="adv:@container adv:min-w-0">
+    <div className="adv:@container adv:w-full adv:min-w-0">
       <Pressable {...own(rest)} ref={ref} href={href} onClick={onClick} className={cls}>{body}</Pressable>
     </div>
   );

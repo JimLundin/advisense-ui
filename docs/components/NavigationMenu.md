@@ -1,6 +1,6 @@
 # NavigationMenu
 
-**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+**Layer:** content, with panels that are a surface. Its panels adapt to the window. See [How components compose](../composition.md).
 
 Site sections with drop-down panels of link cards (title plus one line), for the website's main navigation.
 

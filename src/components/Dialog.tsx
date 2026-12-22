@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
-import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, own , locked } from "../recipes";
+import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, own, locked, blocks, innerRhythm } from "../recipes";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 import { useStrings } from "../provider";
 import { OverlayFrameContext } from "../hooks";
@@ -13,9 +13,9 @@ import { Button } from "./Button";
 export function DialogHeader({ children }: { children: React.ReactNode }) {
   return <div className="adv:flex adv:flex-col adv:gap-2 adv:px-6 adv:pt-6 adv:pr-14">{children}</div>;
 }
-/** Scrollable body of a dialog or sheet. */
+/** Scrollable body of a dialog or sheet. Blocks in it are spaced as in a Section. */
 export function DialogBody({ children }: { children: React.ReactNode }) {
-  return <div data-adv-dialog-body className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui"><OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider></div>;
+  return <div data-adv-dialog-body className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui"><div className={blocks(children, innerRhythm)}><OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider></div></div>;
 }
 /** Action row: buttons right-aligned, primary last. It keeps 24px above itself, whether a body or only the header comes before it. */
 export function DialogFooter({ children }: { children: React.ReactNode }) {

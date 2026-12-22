@@ -298,13 +298,12 @@ const levels = { all: "All risks", high: "High", medium: "Medium", low: "Low" };
 
 /** A record page: the work in the main column, facts and people beside it. */
 function Client() {
-  const [query, setQuery] = React.useState("");
   const [level, setLevel] = React.useState("all");
   const [owner, setOwner] = React.useState("all");
   const owners = { all: "All owners", ...Object.fromEntries(docs.map((d) => [d.owner, d.owner])) };
-  const shown = docs.filter((d) => (level === "all" || d.level === level) && (owner === "all" || d.owner === owner) && d.name.toLowerCase().includes(query.toLowerCase()));
+  const shown = docs.filter((d) => (level === "all" || d.level === level) && (owner === "all" || d.owner === owner));
   return (
-    <Page eyebrow="Client" title="Nordic Bank AB" actions={<Button icon="edit" onClick={say("Nordic Bank AB is open for editing")}>Edit</Button>}>
+    <Page breadcrumb={[{ label: "Clients", href: "#/client" }, { label: "Nordic Bank AB" }]} title="Nordic Bank AB" actions={<Button icon="edit" onClick={say("Nordic Bank AB is open for editing")}>Edit</Button>}>
       <Columns side={<>
         <Section title="Details">
           <Facts items={[{ label: "Risk", value: <Status level="medium" /> }, { label: "Country", value: "Sweden" }, { label: "Next review", value: <Meta>2027 / 03 / 31</Meta> }]} />
@@ -316,19 +315,19 @@ function Client() {
         </Section>
       </>}>
         <Section surface="none" title="Documents" actions={<Button variant="secondary" size="sm" icon="upload" onClick={say("Document uploaded")}>Upload</Button>}>
-          <Toolbar label="Filter documents"
-            search={<Input icon="search" placeholder="Search documents" aria-label="Search documents" value={query} onChange={(e) => setQuery(e.target.value)} />}
-            actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>}>
-            <Select items={owners} value={owner} onValueChange={(v) => setOwner(v as string)}>
-              <SelectTrigger aria-label="Owner" />
-              <SelectContent>{Object.entries(owners).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
-            </Select>
-            <Select items={levels} value={level} onValueChange={(v) => setLevel(v as string)}>
-              <SelectTrigger aria-label="Risk" />
-              <SelectContent>{Object.entries(levels).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
-            </Select>
-          </Toolbar>
-          <DataTable columns={docColumns} data={shown} getRowId={(d) => d.id} />
+          <DataTable columns={docColumns} data={shown} getRowId={(d) => d.id} searchPlaceholder="Search documents" selectable
+            actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>}
+            selectionActions={(ids) => <Button variant="secondary" icon="archive" onClick={say(ids.length === 1 ? "1 document archived" : `${ids.length} documents archived`)}>Archive</Button>}
+            filters={<>
+              <Select items={owners} value={owner} onValueChange={(v) => setOwner(v as string)}>
+                <SelectTrigger aria-label="Owner" />
+                <SelectContent>{Object.entries(owners).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+              </Select>
+              <Select items={levels} value={level} onValueChange={(v) => setLevel(v as string)}>
+                <SelectTrigger aria-label="Risk" />
+                <SelectContent>{Object.entries(levels).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+              </Select>
+            </>} />
         </Section>
         <Section title="Exposure" description="SEK million, last four quarters">
           <Chart type="bar" xKey="q" height={200} series={[{ key: "v", label: "Exposure" }]} data={[{ q: "Q1", v: 12 }, { q: "Q2", v: 18 }, { q: "Q3", v: 15 }, { q: "Q4", v: 22 }]} summary="Exposure by quarter: 12, 18, 15 and 22 million" />

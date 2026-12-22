@@ -419,8 +419,82 @@ check("list: a row's control is a target of its own", same(await log(), [["remov
 await page.getByRole("button", { name: "Open me" }).click();
 check("list: and the row still is one", same(await log(), [["row"]]));
 check("list: no control inside a control", (await page.locator("a button, button button, button a").count()) === 0);
-await render(`h(A.Section, {title:'S'}, h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogTitle, null, 'D'), h(A.List, null, h(A.ListItem, {title:'In dialog', href:'#'})))))`);
-check("section: its row alignment stays out of a dialog", (await page.$eval("[role=dialog] li > div", (e) => getComputedStyle(e).marginLeft)) === "0px");
+/* ---- 23. A part keeps its shape wherever it is put (architecture review of 0.14.0) ---- */
+/** The left edge of the text of the elements that have exactly this text, one per name. */
+const textLeft = (p, names) => p.evaluate((all) => all.map((t) => { const n = [...document.querySelectorAll("body *")].find((e) => !e.children.length && e.textContent === t); const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getBoundingClientRect().left); }), names);
+const rowsCode = `h(A.List, null, h(A.ListItem, {title:'Row A', href:'#a'}), h(A.ListItem, {title:'Row B'}))`;
+const places = {
+  "a page": `h(A.Page, {title:'Title'}, ${rowsCode})`,
+  "a stack": `h(A.Page, {title:'Title'}, h(A.Stack, null, ${rowsCode}))`,
+  "a tab panel": `h(A.Page, {title:'Title'}, h(A.Tabs, {defaultValue:'a'}, h(A.TabsList, null, h(A.TabsTrigger, {value:'a'}, 'One')), h(A.TabsContent, {value:'a'}, ${rowsCode})))`,
+  "a dialog": `h(A.Section, {title:'S'}, h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Title')), h(A.DialogBody, null, ${rowsCode}))))`,
+};
+for (const width of [390, 1280]) {
+  await page.setViewportSize({ width, height: 800 });
+  for (const [name, code] of Object.entries(places)) {
+    await render(code);
+    const x = await textLeft(page, ["Title", "Row A", "Row B"]);
+    check(`list: rows line up with the title in ${name} at ${width}px`, new Set(x).size === 1, x.join());
+    check(`list: nothing scrolls sideways in ${name} at ${width}px`, await page.evaluate(() => [document.documentElement, ...document.querySelectorAll("[data-adv-dialog-body]")].every((e) => e.scrollWidth <= e.clientWidth)));
+  }
+}
+await render(`h(A.Page, {title:'P'}, h(A.Section, {title:'Messages'}, h(A.SplitView, {listLabel:'Inbox', list:${rowsCode}, detail:h(A.Page, {title:'Detail', titleAs:'h2'}, 'Text'), onBack(){}})))`);
+check("split view: in a section its rows stay inside the pane", await page.$eval("section[aria-label=Inbox]", (e) => e.scrollWidth <= e.clientWidth && e.querySelector("a").getBoundingClientRect().left >= e.getBoundingClientRect().left));
+
+const small = { Button: "h(A.Button, {id:'x'}, 'Go')", Spinner: "h('span', {id:'x', style:{display:'contents'}}, h(A.Spinner))", Tag: "h(A.Tag, {id:'x'}, 'New')", Status: "h(A.Status, {id:'x', tone:'success'}, 'Done')", Toggle: "h(A.Toggle, {id:'x'}, 'Mine')", Link: "h(A.Link, {id:'x', variant:'arrow', href:'#'}, 'More')",
+  Checkbox: "h('div', {id:'x', style:{display:'contents'}}, h(A.Checkbox, {label:'Agree'}))", CollapsibleTrigger: "h(A.Collapsible, {render:h('div')}, h(A.Stack, null, h(A.CollapsibleTrigger, {id:'x'}, 'More')))", InputOTP: "h('div', {id:'x', style:{display:'contents'}}, h(A.InputOTP, {length:6, 'aria-label':'Code'}))" };
+for (const [name, code] of Object.entries(small)) {
+  await render(`h(A.Stack, null, ${code})`);
+  const w = await page.$eval("#x", (e) => { const t = getComputedStyle(e).display === "contents" ? e.firstElementChild : e; return t.offsetWidth; });
+  check(`${name}: as wide as its content in a column`, w > 0 && w < 500, String(w));
+}
+await render(`h('div', {style:{width:300}}, h(A.Page, {title:'T'}, h(A.ActionBar, null, h(A.Button, {id:'x'}, 'Save'))))`);
+check("action bar: its button still fills it in a narrow slot", (await box(page, "#x")).w > 250, String((await box(page, "#x")).w));
+
+const wide = { Section: "h(A.Section, {title:'S'}, 'Text')", Toolbar: "h(A.Toolbar, {label:'T', search:h(A.Input, {'aria-label':'S'})})", Tile: "h(A.Tile, {icon:'home', title:'T', href:'#'})", Columns: "h(A.Columns, {side:'Side'}, 'Main')", Grid: "h(A.Grid, null, h(A.Card, {title:'C'}))",
+  SplitView: "h(A.SplitView, {listLabel:'L', list:'List', placeholder:'None'})", Progress: "h(A.Progress, {label:'P', value:40})", Meter: "h(A.Meter, {label:'P', value:40})", DataTable: "h(A.DataTable, {columns:[{accessorKey:'a', header:'A'}], data:[{a:'1'}], getRowId:(r)=>r.a, searchPlaceholder:'Find'})" };
+for (const [name, code] of Object.entries(wide)) {
+  await render(`h('div', {style:{width:900}}, h(A.Stack, {direction:'row', id:'row'}, ${code}, h(A.Button, null, 'Next')))`);
+  const w = await page.$eval("#row > *", (e) => Math.round(e.getBoundingClientRect().width));
+  check(`${name}: has room in a row`, w >= 600 && w <= 900, String(w));
+}
+
+const two = `h(A.Section, {id:'one', title:'One'}, 'a'), h(A.Section, {id:'two', title:'Two'}, 'b')`;
+for (const [name, code, gap] of [
+  ["tab panel", `h(A.Page, {title:'P'}, h(A.Tabs, {defaultValue:'a'}, h(A.TabsList, null, h(A.TabsTrigger, {value:'a'}, 'One')), h(A.TabsContent, {value:'a'}, ${two})))`, 40],
+  ["accordion", `h(A.Accordion, {defaultValue:['a']}, h(A.AccordionItem, {value:'a'}, h(A.AccordionTrigger, null, 'T'), h(A.AccordionContent, null, ${two})))`, 20],
+  ["dialog", `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'D')), h(A.DialogBody, null, h(React.Fragment, null, ${two}))))`, 20],
+]) {
+  await render(code);
+  const [a, b] = [await box(page, "#one"), await box(page, "#two")];
+  check(`${name}: blocks are spaced`, Math.round(b.y - a.bottom) === gap, String(b.y - a.bottom));
+}
+await render(`h(A.Accordion, {defaultValue:['a']}, h(A.AccordionItem, {value:'a'}, h(A.AccordionTrigger, null, 'T'), h(A.AccordionContent, null, 'Read ', h(A.Link, {id:'x', variant:'inline', href:'#'}, 'this'), ' first.')))`);
+check("accordion: running text with a link stays one paragraph", (await page.$eval("#x", (e) => getComputedStyle(e.parentElement).display)) === "block");
+
+const people = `{columns:[{accessorKey:'n', header:'Name'}], data:[{n:'Ann'},{n:'Bo'}], getRowId:(r)=>r.n, caption:'People', searchPlaceholder:'Find', selectable:true, filters:h(A.Select, {items:{all:'All'}, defaultValue:'all'}, h(A.SelectTrigger, {'aria-label':'Role'})), actions:h(A.Button, {id:'export'}, 'Export'), selectionActions:(ids)=>h(A.Button, {id:'remove', onClick:()=>log(ids)}, 'Remove')}`;
+await render(`h('div', {style:{width:1000}}, h(A.DataTable, ${people}))`);
+check("data table: search, filters and actions share one toolbar", await page.evaluate(() => { const bar = document.querySelector("[role=group][aria-label=People]"); return !!bar && ["input[type=search]", "[aria-label=Role]", "#export"].every((s) => bar.querySelector(s)); }));
+await page.getByRole("checkbox", { name: /Bo/ }).click();
+await page.click("#remove");
+check("data table: actions on the selection take over and get the ids", same(await log(), [[["Bo"]]]) && (await page.locator("#export").count()) === 0);
+
+await render(`h(function Late(){ const [on, set] = React.useState(false); window.__on = () => set(true); return h(A.AppShell, {title:'App', navigation:${nav}, header:on ? h('div', {id:'head', style:{height:132}}, 'Header') : undefined}, 'Text'); })`);
+await page.evaluate(() => window.__on()); await page.waitForTimeout(150);
+check("shell: a header that appears later is measured", await page.evaluate(() => getComputedStyle(document.querySelector("[data-adv-shell]")).getPropertyValue("--adv-shell-top").includes("132")), await page.evaluate(() => getComputedStyle(document.querySelector("[data-adv-shell]")).getPropertyValue("--adv-shell-top")));
+await render(`h('div', {style:{width:400}}, h(function Late(){ const [n, set] = React.useState(1); window.__on = () => set(20); return h(A.Tabs, {defaultValue:'0'}, h(A.TabsList, null, Array.from({length:n}, (_, i) => h(A.TabsTrigger, {key:i, value:String(i)}, 'Tab number ' + i)))); }))`);
+await page.evaluate(() => window.__on()); await page.waitForTimeout(150);
+check("tabs: a row that starts to overflow later gets its fade", (await page.$eval("[role=tablist]", (e) => getComputedStyle(e).maskImage)) !== "none");
+
+const plain = (sort) => `h('div', {style:{width:360}}, h(A.TableRoot, {variant:'data'}, h(A.TableHeader, null, h(A.TableRow, {header:true, id:'head'}, h(A.TableHead, null, ${sort ? "h(A.TableSortButton, {onClick(){}}, 'Name')" : "'Name'"}))), h(A.TableBody, null, h(A.TableRow, null, h(A.TableCell, {label:'Name'}, 'Ann')))))`;
+await render(plain(false));
+check("table: stacked, a header row with nothing to press is not shown", (await box(page, "#head")).h <= 1);
+await render(plain(true));
+check("table: stacked, sort buttons are", (await box(page, "#head")).h > 20);
+await render(`h(A.Page, {title:'Report', breadcrumb:[{label:'Clients', href:'#c'}, {label:'Report'}]})`);
+check("page: the breadcrumb is above the title", (await box(page, "nav[aria-label=Breadcrumb]")).bottom <= (await box(page, "h1")).y);
+await render(`h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, null, 'o'), h(A.PopoverContent, null, h(A.PopoverTitle, null, 'Pop'))) `);
+check("popover: its title has the overlay title style", await page.getByRole("heading", { name: "Pop" }).evaluate((e) => getComputedStyle(e).fontWeight !== "700"));
 
 const bar = (width) => render(`h('div', {style:{width:${width}}}, h(A.Toolbar, {label:'Filter', search:h(A.Input, {'aria-label':'Search'}), actions:h(A.Button, null, 'Export')},
   h(A.Input, {'aria-label':'One'}), h(A.Input, {'aria-label':'Two'})))`);

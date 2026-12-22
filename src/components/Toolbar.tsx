@@ -1,5 +1,5 @@
 import * as React from "react";
-import { type Locked, own } from "../recipes";
+import { flatChildren, type Locked, own } from "../recipes";
 
 
 /* ---------- Toolbar ---------- */
@@ -21,14 +21,14 @@ export interface ToolbarProps extends Locked<React.HTMLAttributes<HTMLDivElement
  */
 export function Toolbar({ label, search, actions, children, ...rest }: ToolbarProps) {
   return (
-    <div role="group" aria-label={label} className="adv:@container adv:min-w-0" {...own(rest)}>
+    <div role="group" aria-label={label} className="adv:@container adv:w-full adv:min-w-0" {...own(rest)}>
       <div className="adv:flex adv:flex-wrap adv:items-center adv:gap-2">
-        {search && <div className="adv:max-w-(--adv-pane-width) adv:min-w-0 adv:flex-[1_1_9rem] adv:@max-regular:max-w-none adv:@max-regular:basis-full">{search}</div>}
+        {search && <div className="adv:max-w-(--adv-pane-width) adv:min-w-0 adv:flex-[1_1_12rem] adv:@max-regular:max-w-none adv:@max-regular:basis-full">{search}</div>}
         {/* Never narrower than what is in it, so a ToggleGroup keeps its width where a Select takes the standard one. */}
-        {React.Children.toArray(children).map((child, i) => (
-          <div key={React.isValidElement(child) && child.key !== null ? child.key : i} className="adv:max-w-full adv:min-w-min adv:flex-[0_0_10rem] adv:@max-regular:flex-[1_1_40%]">{child}</div>
+        {flatChildren(children).map(({ key, node }) => (
+          <div key={key} className="adv:max-w-full adv:min-w-min adv:flex-[0_0_10rem] adv:@max-regular:flex-[1_1_40%]">{node}</div>
         ))}
-        {actions && <div className="adv:ml-auto adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
+        {actions && <div className="adv:ml-auto adv:flex adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
       </div>
     </div>
   );
