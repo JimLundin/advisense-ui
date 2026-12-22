@@ -36,7 +36,7 @@ Set `data-adv-theme="dark"` on `<html>` (or any element). The element is painted
 `color-scheme` switches the browser's own scrollbars and pickers. Accent grounds (green, blue, white panels, report
 tables) stay light inside a dark page on purpose, and everything on them stays black-on-colour.
 
-Values that exist only for the dark theme, all proposed in v0.6.0 and pending brand confirmation:
+Values that exist only for the dark theme, all added in v0.6.0 and approved by Jim on 2026-12-22. The brand guide defines no dark theme, so they are ours, not official brand codes:
 
 | Token | Light | Dark | Why |
 | --- | --- | --- | --- |
