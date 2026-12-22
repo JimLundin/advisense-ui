@@ -186,7 +186,18 @@ Eleven kinds of screens were built from the guides alone. The three layers held.
 - **Left as it is, on purpose:** ActionBar, DialogFooter and AvatarGroup set the width or ring of their direct children (see [composition.md](composition.md)).
 - **Not checked:** Firefox, Safari and touch.
 
-## Second check of visuals and resizing, of v0.15.0, and the VERSION fixes (2026-12-22)
+## Second interaction test, of v0.14.0, and the 0.17.0 fixes (2026-12-22)
+Every interactive part was tried again, this time in combinations: a form in a dialog in a form, a list in a popover, errors from the server. Twelve findings; Jim chose to fix them all. Each library fix has an assertion in `tests/interactions.mjs`.
+
+- **A form answers only to itself.** React sends events up through portals, so a form in a dialog reached the form it was written in. Form ignores submits and resets that did not start on its own element.
+- **Every layer that can hold a popup uses `useModalLayer`.** Popover and the folded NavBar were the two that did not.
+- **One locale.** Numbers follow the provider, as dates already did. The cost is that an app that sets no locale gets `en-GB` where it used to get the browser's. It is the predictable choice: "2,5" must not mean two things in one app. In an English app it is still read as 25, because the comma groups thousands there.
+- **Focus that disappears goes to the nearest part that is left** (`useKeepPlace`): the parent of an alert, or the table around a row that its own menu deleted. It never takes focus that has already moved elsewhere, and it stays out of elements that are not the library's.
+- **Selection is what exists.** A table with all its data drops ids that are gone. With server data it cannot tell a deleted row from one on another page, so that is left to the app.
+- **Long names break or shorten in the part that shows them,** not in the app. Running text breaks; pills keep one line.
+- **Not checked:** Safari itself (WebKit was), real devices and screen readers.
+
+## Second check of visuals and resizing, of v0.15.0, and the 0.19.0 fixes (2026-12-22)
 With ordinary content the library held at every size. The faults came with the content of real work: large amounts, long names, twelve months of four series. Jim chose to fix all 23 findings and, where charts and the phone hero had drifted from the guide, to follow it.
 
 - **Charts work out their own room.** Axis labels are mono, so their width follows from their length and nothing has to be drawn and measured first. From that the chart decides whether bars stand or lie, whether names wrap, slant or thin out, and how tall horizontal bars have to be. A bar is never thinner than 5px: before, the line that separates bars covered them.

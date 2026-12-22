@@ -193,9 +193,12 @@ function NewRisk() {
   const [due, setDue] = React.useState<Date | undefined>();
   const [period, setPeriod] = React.useState<DateRange | undefined>();
   const [saving, setSaving] = React.useState(false);
+  /* Someone who left the page while it saved stays where they went. */
+  const here = React.useRef(true);
+  React.useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const save = () => {
     setSaving(true);
-    setTimeout(() => { toast.add({ title: "Risk saved", description: "R-105 was added to the register.", type: "success" }); go("risks"); }, 900);
+    setTimeout(() => { toast.add({ title: "Risk saved", description: "R-105 was added to the register.", type: "success" }); if (here.current) go("risks"); }, 900);
   };
   return (
     <Page eyebrow="Risk register" title="New risk" width="narrow" description="Describe the risk in a sentence. You can add controls and evidence after saving.">
@@ -289,9 +292,11 @@ const docs: Doc[] = [
   { id: "D-3", name: "Sanctions screening", owner: "Sofia Berg", level: "medium", due: "2027 / 01 / 20" },
   { id: "D-4", name: "Board resolution", owner: "Erik Hansen", level: "low", due: "2027 / 02 / 02" },
 ];
+/** Ratings sort by how serious they are, not by the alphabet. */
+const severity: Record<StatusLevel, number> = { none: 0, info: 1, low: 2, medium: 3, high: 4 };
 const docColumns: DataTableColumn<Doc>[] = [
   { accessorKey: "name", header: "Document" }, { accessorKey: "owner", header: "Owner" },
-  { accessorKey: "level", header: "Risk", cell: ({ row }) => <Status level={row.original.level} /> }, { accessorKey: "due", header: "Due" },
+  { accessorKey: "level", header: "Risk", sortingFn: (a, b) => severity[a.original.level] - severity[b.original.level], cell: ({ row }) => <Status level={row.original.level} /> }, { accessorKey: "due", header: "Due" },
   { id: "actions", header: "Actions", enableSorting: false, meta: { actions: true }, cell: ({ row }) => <RowMenu label={`Actions for ${row.original.name}`} /> },
 ];
 const levels = { all: "All risks", high: "High", medium: "Medium", low: "Low" };
@@ -359,7 +364,7 @@ function Inbox({ selected }: { selected?: string }) {
   return (
     <Page title="Inbox">
       {overdue && <Alert tone="warning" title="Two reviews are overdue" onDismiss={() => setOverdue(false)}>Assign them before Friday.</Alert>}
-      <Tabs defaultValue="open">
+      <Tabs defaultValue="open" onValueChange={() => { if (selected) go("inbox"); }}>
         <TabsList aria-label="Messages"><TabsTrigger value="open">Open</TabsTrigger><TabsTrigger value="closed">Closed</TabsTrigger></TabsList>
         <TabsContent value="open">{split(messages)}</TabsContent>
         <TabsContent value="closed">{split(messages.slice(4))}</TabsContent>
@@ -418,6 +423,7 @@ function Settings() {
 function App() {
   const [view, sub] = useRoute();
   const [search, setSearch] = React.useState(false);
+  const [news, setNews] = React.useState(false);
   const at = (v: string) => view === v;
   const navigation: SideNavSection[] = [
     { items: [
@@ -448,13 +454,13 @@ function App() {
     <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
       actions={<>
         <Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
-        <Popover>
+        <Popover open={news} onOpenChange={setNews}>
           <PopoverTrigger render={<Button variant="ghost" icon="notifications" aria-label="Notifications" />} />
           <PopoverContent align="end">
             <PopoverTitle>Notifications</PopoverTitle>
             <List label="Notifications">
-              <ListItem title="Control C-12 failed its test" description="2026 / 12 / 21" href="#/controls" />
-              <ListItem title="Board report is ready to review" description="2026 / 12 / 19" href="#/reports" />
+              <ListItem title="Control C-12 failed its test" description="2026 / 12 / 21" href="#/controls" onClick={() => setNews(false)} />
+              <ListItem title="Board report is ready to review" description="2026 / 12 / 19" href="#/reports" onClick={() => setNews(false)} />
             </List>
           </PopoverContent>
         </Popover>

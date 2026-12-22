@@ -40,8 +40,8 @@ export function Empty({ icon, title, description, action }: EmptyProps) {
   return (
     <div className="adv:flex adv:flex-col adv:items-center adv:gap-2 adv:px-6 adv:py-12 adv:text-center">
       {icon && <span className="adv:mb-2 adv:flex adv:text-ink"><Icon name={icon} size={24} /></span>}
-      <p className="adv:m-0 adv:type-headline-xs adv:text-ink">{title}</p>
-      {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-100 adv:type-body-sm")}>{description}</p>}
+      <p className="adv:m-0 adv:max-w-full adv:type-headline-xs adv:text-ink">{title}</p>
+      {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-[min(100%,25rem)] adv:type-body-sm")}>{description}</p>}
       {action && <div className="adv:mt-2">{action}</div>}
     </div>
   );

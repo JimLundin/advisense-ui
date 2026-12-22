@@ -2,7 +2,7 @@ import * as React from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { emptyState,
   cx, type Locked, controlHeight, controlSquare,
-  positioner, listPopup, listLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagRemove, ground, own , locked } from "../recipes";
+  positioner, listPopup, listLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagText, tagRemove, ground, own , locked } from "../recipes";
 import type { ElementRef } from "../hooks";
 import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
@@ -86,7 +86,7 @@ export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: Com
               const label = chipLabel(item);
               return (
                 <BaseCombobox.Chip key={`${index}:${label}`} className={cx(tagShape, ground.subtle)} aria-label={label}>
-                  {label}
+                  <span className={tagText} title={label}>{label}</span>
                   <BaseCombobox.ChipRemove className={tagRemove} aria-label={t.remove(label)}><span aria-hidden>×</span></BaseCombobox.ChipRemove>
                 </BaseCombobox.Chip>
               );

@@ -20,8 +20,20 @@ function revealInvalid(form: HTMLFormElement | null) {
   const control = form?.querySelector<HTMLElement>("[aria-invalid=true]");
   if (!control || control.getClientRects().length) return;
   requestReveal(control);
-  setTimeout(() => control.focus());
+  setTimeout(() => {
+    control.focus();
+    /* A group (radios) is invalid as a whole and takes no focus itself: its first option does. */
+    if (document.activeElement !== control) control.querySelector<HTMLElement>("[tabindex='0'], input, button")?.focus();
+  });
 }
+
+/**
+ * A form that answers only for itself. React passes the events of a dialog on to the place it was declared in, so
+ * without this a form in a dialog inside a page's form would submit the page's form as well.
+ */
+const OwnEventsForm = React.forwardRef<HTMLFormElement, React.FormHTMLAttributes<HTMLFormElement>>(function OwnEventsForm({ onSubmit, ...form }, ref) {
+  return <form ref={ref} {...form} onSubmit={(event) => { if (event.target === event.currentTarget) onSubmit?.(event); }} />;
+});
 
 /**
  * Form with Base UI validation: fields validate on submit, then live; `errors` shows server errors by field name.
@@ -36,6 +48,18 @@ export function Form({ children, onReset, onSubmitCapture, ...rest }: Locked<Rea
   const form = React.useRef<HTMLFormElement>(null);
   const [round, setRound] = React.useState(0);
   const refocus = React.useRef(false);
+  /* A server's answer comes later than the submit, as `errors` here or as `error` on a Field: look again when it does. */
+  const waiting = React.useRef(false);
+  React.useEffect(() => {
+    if (!waiting.current) return;
+    /* After the fields have taken the errors in. */
+    const look = setTimeout(() => {
+      if (!form.current?.querySelector("[aria-invalid=true]")) return;
+      waiting.current = false;
+      revealInvalid(form.current);
+    });
+    return () => clearTimeout(look);
+  });
   React.useEffect(() => {
     /* The reset button was mounted afresh with the rest: hand the focus back to it. */
     if (refocus.current) form.current?.querySelector<HTMLElement>("[type=reset]")?.focus();
@@ -43,8 +67,15 @@ export function Form({ children, onReset, onSubmitCapture, ...rest }: Locked<Rea
   }, [round]);
   return (
     <BaseForm className={cx("adv:flex adv:flex-col", inFrame ? "adv:min-h-0 adv:flex-1" : "adv:gap-6")} {...own(rest)} ref={form}
-      onSubmitCapture={(event) => { onSubmitCapture?.(event); setTimeout(() => revealInvalid(form.current)); }}
+      render={<OwnEventsForm />}
+      onSubmitCapture={(event) => {
+        if (event.target !== event.currentTarget) return;
+        onSubmitCapture?.(event);
+        waiting.current = true;
+        setTimeout(() => revealInvalid(form.current));
+      }}
       onReset={(event) => {
+        if (event.target !== event.currentTarget) return;
         onReset?.(event);
         if (event.defaultPrevented) return;
         refocus.current = !!form.current?.contains(document.activeElement);

@@ -24,6 +24,9 @@
   letter-spacing: 0;
   text-shadow: none;
   text-indent: 0;
+  /* A word wider than its place (a file name, an id) breaks instead of pushing the page wider. The narrowest width of
+     a column still counts whole words, so tables keep theirs. */
+  overflow-wrap: break-word;
 }
 
 /* Themes. The page follows the device setting (tokens.css switches the tokens under prefers-color-scheme), so apps
@@ -99,10 +102,9 @@
   }
 }
 
-/* Words longer than their line. `overflow-wrap` breaks them anywhere; where the browser can be told to leave ordinary
-   words alone (hyphenate-limit-chars), long ones are hyphenated by the rules of the page's language instead. */
+/* Titles and labels: where the browser can be told to leave ordinary words alone (hyphenate-limit-chars), a word too long
+   for its line is hyphenated by the rules of the page's language. Elsewhere it breaks anywhere, as all text does (above). */
 @utility long-words {
-  overflow-wrap: break-word;
   @supports (hyphenate-limit-chars: 16 5 5) {
     hyphens: auto;
     hyphenate-limit-chars: 16 5 5;

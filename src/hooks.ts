@@ -245,6 +245,36 @@ export function useWhenHidden(elements: Array<HTMLElement | null>, active: boole
   }, [active, ...elements]);
 }
 
+/** Puts the focus on an element that is not a control, without a ring, and leaves it as it was once the focus moves on. */
+function focusPlace(el: HTMLElement): void {
+  const added = !el.hasAttribute("tabindex");
+  const outline = el.style.outline;
+  if (added) el.tabIndex = -1;
+  el.style.outline = "none";
+  el.addEventListener("blur", () => { if (added) el.removeAttribute("tabindex"); el.style.outline = outline; }, { once: true });
+  el.focus({ preventScroll: true });
+}
+
+/**
+ * When a part leaves the page with the focus in it (a dismissed alert, the menu of a deleted row), the browser drops
+ * the focus and a keyboard or screen reader starts again from the top. This hands it to the nearest element around
+ * `place` that is still there. `inside` is what may hold the focus.
+ */
+export function useKeepPlace(inside: ElementRef<Element>, place: () => Element | null | undefined): void {
+  useLayout(() => () => {
+    if (!inside.current?.contains(document.activeElement)) return;
+    const around: HTMLElement[] = [];
+    for (let p = place() as HTMLElement | null | undefined; p && p !== document.body; p = p.parentElement) around.push(p);
+    /* Straight after the elements are gone, so that anything that opens in their place can still take the focus. */
+    queueMicrotask(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      /* Not an element of the app's own: with the whole view replaced, the new one decides. */
+      const next = around.find((el) => el.isConnected && el.matches('[class*="adv:"]'));
+      if (next) focusPlace(next);
+    });
+  }, []);
+}
+
 /** The element that scrolls `el`: the nearest scrolling ancestor, or the page. */
 export function scrollerOf(el: HTMLElement): HTMLElement {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;

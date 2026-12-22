@@ -35,6 +35,8 @@ A text box with parts attached inside one frame: icons, units, prefixes and butt
 
 ## Form
 - An invalid form is not submitted; focus goes to the first invalid control. If that control is in a closed tab, accordion section or collapsible, it is opened first.
+- Server `errors` that arrive after the submit are treated the same way: the first field with one gets focus, and its tab or section opens.
+- A form in a Dialog, Sheet or Popover is its own form, also when that overlay is written inside another Form. Submitting or resetting it does nothing to the outer one.
 - **Reset** (a `type="reset"` button or `form.reset()`) returns every control that keeps its own value to its `defaultValue`: Input, Textarea, Select, Combobox, Checkbox, RadioGroup, Switch, Slider, NumberField, InputOTP and the date pickers. It also clears the messages. To do this the form mounts its content afresh, so state kept inside components within the form is reset too. Values the app owns (`value` props) are the app's to reset, in `onReset`; call `event.preventDefault()` there to stop the form's own reset.
 
 ## Shared rules

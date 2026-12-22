@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cx, longWords, type Locked, own } from "../recipes";
+import { useKeepPlace } from "../hooks";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -26,8 +27,10 @@ export interface AlertProps extends Locked<React.HTMLAttributes<HTMLDivElement>>
 export function Alert({ tone = "info", title, children, onDismiss, action, ...rest }: AlertProps) {
   const t = useStrings();
   const l = look[tone];
+  const root = React.useRef<HTMLDivElement>(null);
+  useKeepPlace(root, () => root.current?.parentElement);
   return (
-    <div role={tone === "error" || tone === "warning" ? "alert" : "status"}
+    <div ref={root} role={tone === "error" || tone === "warning" ? "alert" : "status"}
       className={cx("adv:flex adv:items-start adv:gap-3 adv:border adv:border-l-8 adv:border-control-border adv:bg-surface adv:px-4 adv:py-3.5 adv:text-ink", l.bar)} {...own(rest)}>
       <span className="adv:flex adv:h-5.5 adv:flex-none adv:items-center"><Icon name={l.icon} /></span>
       <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-wrap adv:items-center adv:gap-x-6 adv:gap-y-3">

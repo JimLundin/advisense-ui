@@ -3,7 +3,7 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { cx, type Locked, overlayTitle, overlayDescription, popup, popupFits, positioner, popMotion, selected, own , locked } from "../recipes";
-import { SurfacePortal } from "../surface";
+import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 
 /* Shared positioning props for every anchored popup (popover, hover card, tooltip, menus, select). */
 export interface PlacementProps {
@@ -16,17 +16,25 @@ export interface PlacementProps {
 
 /* ---------- Popover ---------- */
 
-export const Popover = BasePopover.Root;
+/** The lists and calendars open inside a popover. Its content registers them, so that the popover itself stays out of it. */
+const PopoverLayerContext = React.createContext<Set<HTMLElement> | null>(null);
+
+/** Root. As with a Dialog, a press outside closes a list or calendar opened inside it first, and the popover next. */
+export function Popover<Payload>({ onOpenChange, ...rest }: BasePopover.Root.Props<Payload>) {
+  const layer = useModalLayer(onOpenChange);
+  return <PopoverLayerContext.Provider value={layer.popups}><BasePopover.Root {...own(rest)} onOpenChange={layer.onOpenChange} /></PopoverLayerContext.Provider>;
+}
 export const PopoverTrigger = locked<BasePopover.Trigger.Props>(BasePopover.Trigger, "PopoverTrigger");
 export const PopoverClose = locked<BasePopover.Close.Props>(BasePopover.Close, "PopoverClose");
 
 export interface PopoverContentProps extends PlacementProps, Locked<BasePopover.Popup.Props> {}
 /** Anchored panel for short, non-modal content: a filter form, a small explanation, quick settings. */
 export function PopoverContent({ side = "bottom", align = "center", sideOffset = 8, children, ...rest }: PopoverContentProps) {
+  const popups = React.useContext(PopoverLayerContext);
   return (
     <SurfacePortal popup part={BasePopover.Portal}>
       <BasePopover.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BasePopover.Popup className={cx(popup, popupFits, "adv:w-72 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePopover.Popup>
+        <BasePopover.Popup className={cx(popup, popupFits, "adv:w-72 adv:p-4 adv:type-body-sm")} {...own(rest)}><ModalPopups value={popups}>{children}</ModalPopups></BasePopover.Popup>
       </BasePopover.Positioner>
     </SurfacePortal>
   );

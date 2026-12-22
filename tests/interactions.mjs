@@ -207,5 +207,146 @@ await page.setViewportSize({ width: 1280, height: 800 });
 await wait(150);
 check("nav bar: and back in the bar", (await page.isVisible("header #find")) && (await page.inputValue("#find")) === "keep");
 
+/* ---- 9. A form in a dialog, and what a server answers ---- */
+await render(`h(A.Form, {onSubmit:(e)=>{e.preventDefault(); log('page')}}, h(A.Field, {label:'Title'}, h(A.Input, {id:'title'})),
+  h(A.Dialog, null, h(A.DialogTrigger, {id:'add'}, 'Add'), h(A.DialogContent, null, h(A.Form, {onSubmit:(e)=>{e.preventDefault(); log('dialog')}}, h(A.DialogBody, null, h(A.Field, {label:'Name'}, h(A.Input, {id:'name', required:true}))), h(A.DialogFooter, null, h(A.Button, {type:'reset'}, 'Clear'), h(A.Button, {type:'submit'}, 'Save')))))) `);
+await page.fill("#title", "keep");
+await page.click("#add");
+await wait(200);
+await page.click(`${modal} button[type=submit]`);
+const refusedInner = await log();
+await page.fill("#name", "Anna");
+await page.click(`${modal} button[type=submit]`);
+const saved = await log();
+await page.click(`${modal} button[type=reset]`);
+await wait(200);
+check("form in a dialog: its submit and reset leave the page's form alone", same(refusedInner, []) && same(saved, [["dialog"]]) && (await page.locator(modal).count()) === 1 && (await page.inputValue("#title")) === "keep", JSON.stringify([refusedInner, saved]));
+
+await page.evaluate(() => {
+  const { createElement: h, useState } = React, A = window.Advisense;
+  window.Answered = ({ on }) => { const [said, setSaid] = useState(false);
+    return h(A.Form, { errors: said && on === "form" ? { n: "Taken" } : undefined, onSubmit: (e) => { e.preventDefault(); setTimeout(() => setSaid(true), 100); } },
+      h(A.Tabs, { defaultValue: "a" }, h(A.TabsList, null, h(A.TabsTrigger, { value: "a" }, "One"), h(A.TabsTrigger, { value: "b" }, "Two")), h(A.TabsContent, { value: "a" }, "First"),
+        h(A.TabsContent, { value: "b" }, h(A.Field, { label: "Name", name: "n", error: said && on === "field" ? "Taken" : undefined }, h(A.Input, { id: "t", defaultValue: "x" })))),
+      h(A.Button, { type: "submit" }, "Save")); };
+});
+for (const on of ["form", "field"]) {
+  await render(`h(window.Answered, {on:'${on}'})`);
+  await page.click("button[type=submit]");
+  await wait(400);
+  check(`form: a server error on a ${on} opens the tab it is in`, (await page.isVisible("text=Taken")) && (await page.evaluate(() => document.activeElement?.id)) === "t");
+}
+await render(form(`h(A.Collapsible, null, h(A.CollapsibleTrigger, null, 'T'), h(A.CollapsibleContent, null, h(A.Field, {label:'Level', name:'l'}, h(A.RadioGroup, {required:true}, h(A.Radio, {value:'1', label:'Low'}), h(A.Radio, {value:'2', label:'High'})))))`));
+await page.click("button[type=submit]");
+await wait(300);
+check("form: a radio group in a closed section takes the focus", (await page.evaluate(() => document.activeElement?.getAttribute("role"))) === "radio");
+
+/* ---- 10. Dates and numbers are taken as they were meant ---- */
+await render(`h(A.DatePicker, {'aria-label':'Due', defaultValue:new Date(2027,2,10), onValueChange:(d)=>log(d ? d.getDate() : null)})`);
+await page.click("#root button");
+await wait(200);
+await page.keyboard.press("Enter");
+await wait(200);
+check("date picker: the chosen day again closes it and changes nothing", (await page.locator("[role=dialog]").count()) === 0 && same(await log(), []));
+await render(`h(A.AdvisenseProvider, {strings:{locale:'sv-SE'}}, h(A.NumberField, {onValueChange:(v)=>log(v)}))`);
+await page.click("input[inputmode]");
+await page.keyboard.type("2,5");
+await page.keyboard.press("Tab");
+check("number field: reads and writes numbers in the provider's locale", (await log()).pop()?.[0] === 2.5 && (await page.inputValue("input[inputmode]")) === "2,5");
+await render(form(`h(A.Field, {label:'Count', name:'c'}, h(A.NumberField, {min:0, max:5}))`));
+await page.click("input[inputmode]");
+await page.keyboard.type("99");
+await page.keyboard.press("Enter");
+await wait(100);
+check("number field: Enter shows the number that is submitted", (await page.inputValue("input[inputmode]")) === "5" && same(await log(), [["submit"]]) && (await page.evaluate(() => document.activeElement?.tagName)) === "INPUT");
+
+/* ---- 11. A table forgets rows that are gone ---- */
+await page.evaluate(() => {
+  const { createElement: h, useState } = React, A = window.Advisense;
+  window.Bulk = () => { const [rows, setRows] = useState(["a", "b", "c", "d"].map((id) => ({ id, name: id }))), [ids, setIds] = useState([]);
+    const drop = (gone) => setRows((r) => r.filter((x) => !gone.includes(x.id)));
+    return h("div", null, h("button", { id: "bulk", onClick: () => { window.__log.push(ids); drop(ids); } }, "Delete"),
+      h(A.DataTable, { data: rows, getRowId: (r) => r.id, selectable: true, selectedIds: ids, onSelectionChange: setIds, columns: [{ accessorKey: "name", header: "Name" },
+        { id: "x", header: "Actions", enableSorting: false, meta: { actions: true }, cell: ({ row }) => h(A.DropdownMenu, null, h(A.DropdownMenuTrigger, { "aria-label": `Actions ${row.id}` }, "…"), h(A.DropdownMenuContent, null, h(A.DropdownMenuItem, { onClick: () => drop([row.id]) }, "Remove"))) }] })); };
+});
+await render("h(window.Bulk)");
+await page.click("tbody [role=checkbox] >> nth=1");
+await page.click("#bulk");
+const forgot = (await page.evaluate(() => document.body.innerText)).includes("0 of 3 selected");
+await log();
+await page.click("tbody [role=checkbox] >> nth=0");
+await page.click("#bulk");
+check("data table: removed rows are not selected any more", forgot && same(await log(), [["a"]]));
+await page.focus("[aria-label='Actions c']");
+await page.keyboard.press("Enter");
+await wait(150);
+await page.keyboard.press("Enter");
+await wait(300);
+check("data table: the focus stays by the table when its row is removed", await page.evaluate(() => document.activeElement !== document.body && document.activeElement.closest("table") !== null), await page.evaluate(() => document.activeElement.tagName));
+
+/* ---- 12. One layer at a time, and focus that is not lost ---- */
+for (const [name, part] of Object.entries(inside).filter(([n]) => n !== "DropdownMenu")) {
+  await render(`h(A.Popover, {onOpenChange:(o)=>log(o)}, h(A.PopoverTrigger, {id:'open'}, 'Filter'), h(A.PopoverContent, null, h(A.Input, {id:'typed'}), ${part}))`);
+  await page.click("#open");
+  await wait(200);
+  await page.fill("#typed", "keep");
+  await page.click(name === "DatePicker" ? "[role=dialog] button[aria-haspopup=dialog]" : name === "Combobox" ? "#box" : "#float");
+  await wait(200);
+  await log();
+  await page.mouse.click(1000, 700);
+  await wait(250);
+  const kept = (await page.locator("#typed").count()) === 1 && same(await log(), []);
+  await page.mouse.click(1000, 700);
+  await wait(250);
+  check(`${name} in a Popover: a press outside closes one layer`, kept && same(await log(), [[false]]), String(kept));
+}
+await page.setViewportSize({ width: 600, height: 800 });
+await render(`h(A.NavBar, {items:[{label:'Home', href:'#'}], actions:h(A.DropdownMenu, null, h(A.DropdownMenuTrigger, {id:'lang'}, 'Language'), h(A.DropdownMenuContent, null, h(A.DropdownMenuItem, null, 'Svenska')))})`);
+await page.click("button[aria-label=Menu]");
+await wait(300);
+await page.click("#lang");
+await wait(200);
+await page.mouse.click(20, 400);
+await wait(300);
+check("nav bar: a press outside closes a menu in the folded bar, not the bar's sheet", (await page.locator("[role=menu]").count()) === 0 && (await page.locator(modal).count()) === 1);
+await page.setViewportSize({ width: 740, height: 360 });
+await render(`h('div', {style:{position:'fixed', top:0}}, h(A.NavigationMenu, null, h(A.NavigationMenuList, null, h(A.NavigationMenuItem, null, h(A.NavigationMenuTrigger, null, 'Services'), h(A.NavigationMenuContent, null, Array.from({length:12}, (_, i) => h(A.NavigationMenuLink, {key:i, href:'#s'+i, title:'Service '+i, description:'Advice'})))))))`);
+await page.click("button:has-text('Services')");
+await wait(300);
+await page.mouse.move(200, 200);
+await page.mouse.wheel(0, 2000);
+await wait(300);
+check("navigation menu: a panel taller than the screen scrolls to its last link", await page.$eval("a[href='#s11']", (e) => e.getBoundingClientRect().bottom <= innerHeight));
+await page.setViewportSize({ width: 1280, height: 800 });
+
+await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense; window.Notice = () => { const [on, setOn] = useState(true); return h(A.Section, { title: "S", id: "place" }, on && h(A.Alert, { title: "Late", onDismiss: () => setOn(false) })); }; });
+await render("h(window.Notice)");
+await page.focus("button[aria-label=Dismiss]");
+await page.keyboard.press("Enter");
+await wait(100);
+check("alert: the focus stays in its place when it is dismissed", await page.evaluate(() => document.activeElement.closest("#place") !== null));
+await render(`h('div', null, h(A.Toaster), h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogBody, null, h(A.Input, {id:'t'})))))`);
+await page.focus("#t");
+await page.evaluate(() => window.Advisense.toast.add({ title: "Deleted", timeout: 0, actionProps: { children: "Undo" } }));
+await wait(300);
+await page.click("[data-adv-toast] button:has-text('Undo')");
+await wait(300);
+check("toast: its action gives the focus back to the dialog under it", (await page.evaluate(() => document.activeElement?.id)) === "t");
+
+/* ---- 13. Long names ---- */
+await page.setViewportSize({ width: 390, height: 800 });
+const long = "'kontrollrapport_2026_Q4_slutgiltig_version_nordic_bank_ab.pdf'";
+for (const [name, code] of Object.entries({
+  page: `h(A.Page, {title:${long}, description:${long}})`, section: `h(A.Section, {title:${long}}, ${long})`, alert: `h(A.Alert, {title:${long}, onDismiss:()=>{}}, ${long})`,
+  "list row": `h(A.Section, {title:'S'}, h(A.List, null, h(A.ListItem, {title:${long}, description:${long}, actions:h(A.Button, null, 'Open')})))`,
+  chips: `h(A.Combobox, {items:[${long}], multiple:true, defaultValue:[${long}]}, h(A.ComboboxChips, null))`, tag: `h(A.Tag, {onRemove:()=>{}}, ${long})`, empty: `h(A.Empty, {title:${long}, description:${long}})`,
+  dialog: `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, ${long}))))`, facts: `h(A.Facts, {items:[{label:'File', value:${long}}]})`, card: `h(A.Card, {title:${long}, excerpt:${long}})`, tile: `h(A.Tile, {title:${long}, icon:'group', href:'#'})`,
+})) {
+  await render(`h('div', {style:{padding:16}}, ${code})`);
+  const over = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll("[role=dialog]")].map((e) => e.scrollWidth - e.clientWidth)));
+  check(`${name}: a long file name stays on a phone screen`, over <= 0, `${over}px over`);
+}
+await page.setViewportSize({ width: 1280, height: 800 });
+
 await browser.close();
 report.done(`${count} assertions`);

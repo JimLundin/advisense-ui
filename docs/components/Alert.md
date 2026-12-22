@@ -14,3 +14,4 @@ Inline message on the page's own ground, with a thin outline, an icon and a bold
 - The title states what happened; the body says what to do next.
 - Errors and warnings are announced immediately (`role="alert"`); info and success politely (`role="status"`).
 - One action at most, shown as a small secondary Button beside the text, or under it when there is no room.
+- When a dismissed alert held the focus, the focus stays in that part of the page, so the next Tab goes on from there.
