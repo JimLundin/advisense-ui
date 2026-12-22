@@ -23,6 +23,14 @@ Fixes the 23 findings of the second check of visuals and resizing. See the last 
 - A `ToggleGroup` or segmented `Tabs` wider than the phone made the whole page scroll sideways.
 - A `Status` in the page actions sat above the buttons beside it on touch screens; ticked menu items started left of the others; a small `AvatarGroup` hid the second initial; dates broke over two lines; an open `Combobox` lost its field when the phone was turned.
 
+## 0.18.0 (2026-12-22)
+
+Adds the two layout options the second architecture review found missing. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- `Columns` takes `sidePosition="start"` with `sideLabel` and `sideNote`: a 240px side column that comes first, for filters or the contents of an article. When narrow it folds to one line and unfolds in place.
+- **`Entry`**: a person beside what they wrote, for comments, notes and logs.
+
 ## 0.17.0 (2026-12-22)
 
 Fixes the 12 findings of the second interaction test. See the last section of [docs/decisions.md](docs/decisions.md).

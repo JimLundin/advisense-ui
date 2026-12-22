@@ -120,6 +120,7 @@
   --adv-pane-width-max: 480px !important;
   --adv-pane-height-min: 240px !important;
   --adv-side-width: 320px !important;
+  --adv-side-width-start: 240px !important;
   --adv-fab-size: 56px !important;
   --adv-content-max: 1280px !important;
   --adv-tile-sm: 148px !important;

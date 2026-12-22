@@ -33,6 +33,20 @@ Layout parts that adapt by themselves, so apps never write a breakpoint or a mar
 </Page>
 ```
 
+A side column can also come first, for what people use before the content: filters, or the contents of an article. It is 240px wide and has a label. When narrow it folds to one line above the main column and unfolds in place, and what was ticked or typed in it stays.
+
+```tsx
+<Columns sidePosition="start" sideLabel="Filters" sideNote="2 chosen" side={<Fieldset legend="Area">…</Fieldset>}>
+  <Toolbar label="Search" search={…} />
+  <List label="Results">…</List>
+</Columns>
+```
+
+- `sideLabel` is required here, because it is the button when the column is folded. `sideNote` is a short state that can be read while it is folded.
+- The order on screen is the order for keyboards and screen readers: a side at the start comes before the main column.
+- Leave out the Section around the side: the column has its own line and label.
+- In a Form, a failed submit unfolds the column when it holds the first field at fault.
+
 **Hero** uses the same gutters as Page, so its panel lines up with the page column at every size.
 
 ## Slots

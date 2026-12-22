@@ -1,6 +1,7 @@
 import * as React from "react";
-import { cx, text, longWords, slot, pageGutter, rhythm, rhythmGap, type Locked, own } from "../recipes";
-import { EdgeRowsContext } from "../hooks";
+import { cx, text, longWords, slot, pageGutter, rhythm, rhythmGap, innerRhythm, focusRing, touchTarget, type Locked, own } from "../recipes";
+import { EdgeRowsContext, useReveal } from "../hooks";
+import { Icon } from "./Icon";
 import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
 
 
@@ -79,26 +80,71 @@ export function Grid({ tile = "md", gap = "md", ...rest }: GridProps) {
 
 /* ---------- Columns ---------- */
 
-export interface ColumnsProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
-  /** The side column: details, people, related items. Usually Sections. */
+interface ColumnsBase extends Locked<React.HTMLAttributes<HTMLDivElement>> {
+  /** The side column: details, people, related items (usually Sections), or filters and contents when it comes first. */
   side: React.ReactNode;
   /** The main column. It takes the rest of the width. */
   children: React.ReactNode;
 }
+interface ColumnsSideEnd extends ColumnsBase {
+  /** "end" (default): after the main column, and below it when narrow. "start": before it, and folded above it when narrow. */
+  sidePosition?: "end";
+  sideLabel?: undefined;
+  sideNote?: undefined;
+}
+interface ColumnsSideStart extends ColumnsBase {
+  sidePosition: "start";
+  /** Names a side column that comes first ("Filters", "On this page"). When narrow, it is the button that unfolds the column. */
+  sideLabel: string;
+  /** A short state beside the label, readable while the column is folded: "2 chosen". */
+  sideNote?: string;
+}
+export type ColumnsProps = ColumnsSideEnd | ColumnsSideStart;
 /** A column's edges are not the page's, so nothing in it reaches out through the Page gutter. */
 const column = cx("adv:[--adv-gutter:0px] adv:min-w-0", rhythm);
+const columnsGrid = cx(rhythmGap, "adv:grid adv:grid-cols-[minmax(0,1fr)]");
 
 /**
- * A main column with a 320px side column beside it, or below it when there is no room for both (under 840px of its
- * own width). Both columns space their content as a Page does. Main comes first for keyboards and screen readers.
+ * A main column with a side column beside it when there is room for both (from 840px of its own width). Both columns
+ * space their content as a Page does. The order on screen is the order for keyboards and screen readers.
+ * - At the end (default): 320px, for facts and people. When narrow it is below the main column.
+ * - At the start: 240px, for what a person uses before the content, such as filters or the contents of an article.
+ *   When narrow it folds to one line above the main column and unfolds in place.
  */
-export function Columns({ side, children, ...rest }: ColumnsProps) {
+export function Columns({ side, sidePosition = "end", sideLabel, sideNote, children, ...rest }: ColumnsProps) {
   return (
     <div className="adv:@container/columns adv:w-full adv:min-w-0" {...own(rest)}>
-      <div className={cx(rhythmGap, "adv:grid adv:grid-cols-[minmax(0,1fr)] adv:@columns/columns:grid-cols-[minmax(0,1fr)_var(--adv-side-width)]")}>
-        <div className={column}>{children}</div>
-        <div className={column}>{side}</div>
-      </div>
+      {sidePosition === "start" ? (
+        <div className={cx(columnsGrid, "adv:@columns/columns:grid-cols-[var(--adv-side-width-start)_minmax(0,1fr)]")}>
+          <SideStart label={sideLabel ?? ""} note={sideNote}>{side}</SideStart>
+          <div className={column}>{children}</div>
+        </div>
+      ) : (
+        <div className={cx(columnsGrid, "adv:@columns/columns:grid-cols-[minmax(0,1fr)_var(--adv-side-width)]")}>
+          <div className={column}>{children}</div>
+          <div className={column}>{side}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The side column that comes first. The same content in both shapes, so what is typed or ticked in it stays when the shape changes. */
+function SideStart({ label, note, children }: { label: string; note?: string; children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(false);
+  const id = React.useId();
+  /* Folding is a matter of width, so it is done in CSS and only the browser knows whether the panel shows. */
+  const panel = useReveal<HTMLDivElement>(() => setOpen(true), (el) => el.getClientRects().length === 0);
+  const line = "adv:w-full adv:items-center adv:gap-3 adv:py-3 adv:text-ink";
+  const words = <><span className={text.action}>{label}</span>{note && <span className={text.meta}>{note}</span>}</>;
+  return (
+    <div role="group" aria-label={label} className="adv:min-w-0 adv:border-t adv:border-ink adv:border-b adv:border-b-hairline adv:[--adv-gutter:0px] adv:@columns/columns:border-b-0">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
+        className={cx(line, focusRing, touchTarget, "adv:flex adv:cursor-pointer adv:border-0 adv:bg-transparent adv:px-0 adv:text-left adv:@columns/columns:hidden")}>
+        <Icon name={open ? "remove" : "add"} />{words}
+      </button>
+      <div className={cx(line, "adv:hidden adv:@columns/columns:flex")}>{words}</div>
+      <div id={id} ref={panel} className={cx(innerRhythm, "adv:pt-1 adv:pb-6 adv:@columns/columns:pb-0", !open && "adv:@max-columns/columns:hidden")}>{children}</div>
     </div>
   );
 }
