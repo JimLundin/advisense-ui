@@ -94,7 +94,7 @@ Content at the start or end of an InputGroup. Text and icons are muted; Buttons 
 
 ### Fieldset
 
-A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields.
+A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields, which it spaces.
 
 | Prop | Type | |
 | --- | --- | --- |

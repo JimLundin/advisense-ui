@@ -484,7 +484,7 @@ await page.evaluate(() => window.__on()); await page.waitForTimeout(150);
 check("shell: a header that appears later is measured", await page.evaluate(() => getComputedStyle(document.querySelector("[data-adv-shell]")).getPropertyValue("--adv-shell-top").includes("132")), await page.evaluate(() => getComputedStyle(document.querySelector("[data-adv-shell]")).getPropertyValue("--adv-shell-top")));
 await render(`h('div', {style:{width:400}}, h(function Late(){ const [n, set] = React.useState(1); window.__on = () => set(20); return h(A.Tabs, {defaultValue:'0'}, h(A.TabsList, null, Array.from({length:n}, (_, i) => h(A.TabsTrigger, {key:i, value:String(i)}, 'Tab number ' + i)))); }))`);
 await page.evaluate(() => window.__on()); await page.waitForTimeout(150);
-check("tabs: a row that starts to overflow later gets its fade", (await page.$eval("[role=tablist]", (e) => getComputedStyle(e).maskImage)) !== "none");
+check("tabs: a row that starts to overflow later gets its fade", (await page.$eval("[role=tablist]", (e) => getComputedStyle(e.parentElement).maskImage)) !== "none");
 
 const plain = (sort) => `h('div', {style:{width:360}}, h(A.TableRoot, {variant:'data'}, h(A.TableHeader, null, h(A.TableRow, {header:true, id:'head'}, h(A.TableHead, null, ${sort ? "h(A.TableSortButton, {onClick(){}}, 'Name')" : "'Name'"}))), h(A.TableBody, null, h(A.TableRow, null, h(A.TableCell, {label:'Name'}, 'Ann')))))`;
 await render(plain(false));
@@ -567,6 +567,62 @@ await render(`h(A.TableRoot, {variant:'data'}, h(A.TableBody, null, h(A.TableRow
   await render(`h(A.Alert, {title:'Due', actions:h(A.Button, {size:'sm', variant:'secondary', href:'/review'}, 'Open')})`);
   check("alert: its action can be a link", (await page.getByRole("link", { name: "Open" }).getAttribute("href")) === "/review");
 }
+
+/* ---- The third architecture review (0.21.0) ---- */
+/* The calendar takes the width of its place, by mouse and by touch, alone and with two months. */
+const touchBench = await harness(browser, { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true });
+for (const [how, bench] of [["mouse", { page, render }], ["touch", touchBench]]) {
+  for (const width of [200, 240, 320, 500]) for (const mode of ["single", "range"]) {
+    await bench.render(`h('div', {id:'place', style:{width:${width}}}, h(A.Calendar, {mode:'${mode}'${mode === "range" ? ", numberOfMonths:2" : ""}}))`);
+    const r = await bench.page.evaluate(() => { const right = Math.max(...[...document.querySelectorAll("#place *")].map((e) => e.getBoundingClientRect().right)); const day = document.querySelector("#place td button").getBoundingClientRect(); return { past: right - document.querySelector("#place").getBoundingClientRect().right, w: day.width, h: day.height }; });
+    check(`calendar (${how}, ${mode}): stays in a place of ${width}px`, r.past <= 0.5, String(r.past));
+    check(`calendar (${how}, ${mode}): days are round at ${width}px`, Math.abs(r.w - r.h) < 1, `${r.w} x ${r.h}`);
+    if (width === 500) check(`calendar (${how}, ${mode}): full-size days where there is room`, Math.abs(r.w - (how === "touch" ? 44 : 36)) < 0.5, String(r.w));
+  }
+}
+await touchBench.page.context().close();
+
+const between = (a, b, side) => page.evaluate(([a, b, side]) => { const [p, q] = [a, b].map((s) => document.querySelector(s).getBoundingClientRect()); return side === "x" ? q.left - p.right : q.top - p.bottom; }, [a, b, side]);
+const fieldsOf = `h(A.Field, {label:'Name'}, h(A.Input, {id:'one'})), h(A.Field, {label:'Phone', id:'two'}, h(A.Input))`;
+await render(`h(A.Section, {title:'S'}, h(A.Fieldset, {legend:'Contact'}, ${fieldsOf}))`);
+check("fieldset: fields stand as far apart as in a Section", (await between("#one", "#two", "y")) === 20, String(await between("#one", "#two", "y")));
+await render(`h(A.Fieldset, {legend:'Notify'}, h('div', {id:'one'}, 'a'), h('div', {id:'two'}, 'b'))`);
+check("fieldset: options stay close", (await between("#one", "#two", "y")) === 8);
+
+for (const row of ["", "href:'#x',"]) {
+  await render(`h(A.List, null, h(A.ListItem, {title:'Review', ${row} trailing:h(A.Tag, {id:'one'}, 'Due'), actions:h(A.Button, {id:'two', size:'sm'}, 'Open')}))`);
+  const gap = await between("#one", "#two", "x");
+  check(`list row${row ? " with a link" : ""}: its status keeps clear of its button`, gap >= 12, String(gap));
+}
+
+/* The ring is 4px around the tab: it has to be inside everything that clips it, also where the tabs scroll. */
+for (const width of [600, 90]) {
+await render(`h('div', {style:{width:${width}, padding:20}}, h(A.Tabs, {defaultValue:'a'}, h(A.TabsList, null, h(A.TabsTrigger, {value:'a'}, 'One'), h(A.TabsTrigger, {value:'b'}, 'Two and more'))))`);
+await page.waitForTimeout(60);
+{ const room = await page.evaluate(() => { const tab = document.querySelector("[role=tab]"); const t = tab.getBoundingClientRect(); const out = []; for (let p = tab.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible" && p !== document.documentElement) { const r = p.getBoundingClientRect(); out.push(t.left - r.left, t.top - r.top, r.bottom - t.bottom); } return { least: Math.min(...out), scrolls: [...document.querySelectorAll("#root *")].some((e) => e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY === "auto") }; });
+  check(`tabs: the focus ring has room on every side at ${width}px`, room.least >= 4 && !room.scrolls, JSON.stringify(room)); }
+}
+
+const twoTexts = `h(A.Text, {id:'one'}, 'a'), h(A.Text, {id:'two'}, 'b')`;
+const tabbed = (inner) => `h(A.Tabs, {defaultValue:'a'}, h(A.TabsList, null, h(A.TabsTrigger, {value:'a'}, 'One')), h(A.TabsContent, {value:'a'}, ${inner}))`;
+await render(`h(A.Page, {title:'P'}, h(A.Section, {title:'S'}, ${tabbed(twoTexts)}))`);
+check("spacing: tabs in a Section keep the Section's", (await between("#one", "#two", "y")) === 20, String(await between("#one", "#two", "y")));
+await render(`h(A.Section, {title:'S'}, h(A.Page, {title:'P'}, ${twoTexts}))`);
+check("spacing: a Page starts with its own again", (await between("#one", "#two", "y")) >= 24, String(await between("#one", "#two", "y")));
+
+await render(`h('div', {style:{width:900}}, h(function Bar(){ const [long, set] = React.useState(false); window.__long = set; return h(A.NavBar, {items:[1,2,3].map((i) => ({label:'Service ' + i, href:'#same'})), actions:h(A.Button, null, long ? 'A label for this action that is far too long for the bar it is in' : 'Go')}); }))`);
+{ const folded = async (long) => { if (long !== undefined) await page.evaluate((l) => window.__long(l), long); await page.waitForTimeout(150); return page.evaluate(() => getComputedStyle(document.querySelector("nav")).display === "none"); };
+  const seen = [await folded(), await folded(true), await folded(false)];
+  check("navbar: unfolds when its actions get shorter again", same(seen, [false, true, false]), seen.join()); }
+
+await render(`h(A.Stack, {direction:'row'}, h(A.Avatar, {name:'A B'}), h('div', {id:'one', style:{display:'contents'}}, h(A.Skeleton)))`);
+check("skeleton: a line in a row shows", (await page.$eval("#one > span", (e) => e.offsetWidth)) > 100);
+
+await render(`h(A.AdvisenseProvider, {strings:{locale:'de-DE'}}, h(A.Meter, {label:'Used', value:1234.5, max:5000, format:{maximumFractionDigits:1}}), h(A.Progress, {label:'Done', value:1234.5, max:5000, format:{maximumFractionDigits:1}}))`);
+check("meter and progress: numbers follow the provider's locale", (await page.$eval("#root", (e) => e.textContent)).split("1.234,5").length === 3, await page.$eval("#root", (e) => e.textContent));
+
+await render(`h('div', {id:'one', style:{width:350}}, h(A.DataTable, {columns:[{accessorKey:'a', header:'Name'}], data:[]}))`);
+check("data table: stacked, the empty message is centred", await page.evaluate(() => { const p = [...document.querySelectorAll("tbody p")][0].getBoundingClientRect(); const place = document.querySelector("#one").getBoundingClientRect(); return Math.abs((p.left + p.right) / 2 - (place.left + place.right) / 2) < 2; }));
 
 await browser.close();
 report.done(`${count} assertions`);

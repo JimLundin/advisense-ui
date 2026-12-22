@@ -2,6 +2,24 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.21.0 (2026-12-22)
+
+Fixes the 13 findings of the third architecture review. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Fixed
+- **`Calendar` fits its place.** Its days were sized from the window, so on touch tablets it ran out of a side column and over the content beside it.
+- **`Table` takes rows typed with an `interface`,** and TypeScript reports a column `key` that is no field of the row and has no `render`. This can show mistakes that compiled before.
+- **Types work with `moduleResolution: "nodenext"`.** Every import failed there.
+- `Fieldset` spaces Fields 20px apart instead of 8px. Checkboxes and radios stay as close as they were.
+- `ListItem` without a link keeps its date and status clear of its `actions`.
+- The focus ring of underlined `Tabs` is whole.
+- `TabsContent` and `Columns` inside a Section, a dialog or an accordion use the spacing of that box, not of a page.
+- `NavBar` unfolds again when its actions get shorter.
+- A line or block `Skeleton` without a `width` takes the full line in a row; it was 0px wide.
+- `Progress` and `Meter` write numbers in the provider's `locale`, as Slider and NumberField do.
+- The "No results." of a `DataTable` is centred on phones.
+- Two links to the same address in `NavBar`, `SideNav` and `Footer`, or equal labels in `Facts`, no longer give a React warning.
+
 ## 0.20.0 (2026-12-22)
 
 One name for one thing, and guides that list everything. **Several props have new names**; there are no aliases, and TypeScript points at every place to change. The look is the same. See the last section of [docs/decisions.md](docs/decisions.md).

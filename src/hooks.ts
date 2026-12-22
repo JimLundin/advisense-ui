@@ -104,10 +104,11 @@ export function useFitText<T extends HTMLElement>(content: unknown): ElementRef<
 /** Which ends of a horizontally scrolling row have more content out of view. */
 export type ScrollEdges = "none" | "start" | "end" | "both";
 
-/** Tracks the hidden ends of a horizontal scroller, so it can fade the edge that has more behind it. */
-export function useScrollEdges<T extends HTMLElement>(): [ElementRef<T>, ScrollEdges] {
+/** Tracks the hidden ends of a horizontal scroller, so it can fade the edge that has more behind it. The last value is false until the row has been measured. */
+export function useScrollEdges<T extends HTMLElement>(): [ElementRef<T>, ScrollEdges, boolean] {
   const ref = React.useRef<T>(null);
   const [edges, setEdges] = React.useState<ScrollEdges>("none");
+  const [measured, setMeasured] = React.useState(false);
   useLayout(() => {
     const el = ref.current;
     if (!el) return;
@@ -124,9 +125,10 @@ export function useScrollEdges<T extends HTMLElement>(): [ElementRef<T>, ScrollE
     list.observe(el, { childList: true });
     el.addEventListener("scroll", check, { passive: true });
     watch();
+    setMeasured(true);
     return () => { observer.disconnect(); list.disconnect(); el.removeEventListener("scroll", check); };
   }, []);
-  return [ref, edges];
+  return [ref, edges, measured];
 }
 
 /**

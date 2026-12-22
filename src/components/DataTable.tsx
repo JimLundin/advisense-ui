@@ -3,7 +3,7 @@ import {
   useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender,
   type ColumnDef, type SortingState, type RowSelectionState, type RowData,
 } from "@tanstack/react-table";
-import { text } from "../recipes";
+import { cx, stackBlock, text } from "../recipes";
 import { useControlled } from "../hooks";
 import { useStrings } from "../provider";
 import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort } from "./Table";
@@ -195,7 +195,7 @@ export function DataTable<Row>({
               ))}
             </TableRow>
           )) : (
-            <tr><td colSpan={colCount} className="adv:pt-3"><Empty icon="search_off" title={emptyText ?? t.noResults} /></td></tr>
+            <tr className={stackBlock}><td colSpan={colCount} className={cx("adv:pt-3", stackBlock)}><Empty icon="search_off" title={emptyText ?? t.noResults} /></td></tr>
           )}
         </TableBody>
       </TableRoot>

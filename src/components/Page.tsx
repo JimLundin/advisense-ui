@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, longWords, slot, pageGutter, rhythm, rhythmGap, innerRhythm, focusRing, touchTarget, type Locked, own } from "../recipes";
+import { cx, text, longWords, slot, pageGutter, rhythm, rhythmGap, innerRhythm, actionRow, focusRing, touchTarget, type Locked, own } from "../recipes";
 import { EdgeRowsContext, useReveal } from "../hooks";
 import { Icon } from "./Icon";
 import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
@@ -44,9 +44,9 @@ export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", descri
               {breadcrumb && <Breadcrumb items={breadcrumb} />}
               {eyebrow && <p className={text.eyebrow}>{eyebrow}</p>}
               {title && <Title className={cx(longWords, "adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:@large/slot:type-headline-lg adv:short:type-headline-sm adv:[&_em]:italic")}>{title}</Title>}
-              {description && <p className="adv:m-0 adv:max-w-180 adv:type-body-ui adv:text-ink">{description}</p>}
+              {description && <p className={text.body}>{description}</p>}
             </div>
-            {actions && <div className="adv:flex adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
+            {actions && <div className={actionRow}>{actions}</div>}
           </header>
         )}
         <EdgeRowsContext.Provider value={false}>{children}</EdgeRowsContext.Provider>
