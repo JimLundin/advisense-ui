@@ -16,7 +16,7 @@ Each guide says what the component is for, its variants and its rules. Live prev
 
 Every guide names its layer; see [How components compose](../composition.md).
 
-**App frame:** [AppShell](AppShell.md), [Page, Grid and Stack](Page.md), [SplitView](SplitView.md), [List](List.md), [ActionBar](ActionBar.md). How they adapt: [Screens and form factors](../adaptive.md).
+**App frame:** [AppShell](AppShell.md), [Page, Grid, Stack and Columns](Page.md), [Section](Section.md), [Toolbar](Toolbar.md), [SplitView](SplitView.md), [List](List.md), [ActionBar](ActionBar.md). How they adapt: [Screens and form factors](../adaptive.md).
 
 **Navigation:** [Tabs](Tabs.md), [NavBar](NavBar.md), [SideNav](SideNav.md), [Breadcrumb](Breadcrumb.md), [Pagination](Pagination.md), [Footer](Footer.md), [NavigationMenu](NavigationMenu.md)
 

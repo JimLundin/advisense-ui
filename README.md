@@ -28,7 +28,7 @@ export function Contact() {
 - Wrap the app in `AdvisenseProvider` to give the library your router's link component (so navigation does not reload the page) and translations: [docs/components/AdvisenseProvider.md](docs/components/AdvisenseProvider.md).
 - Only what you import ends up in your bundle: the package is one module per component.
 - Behaviour (focus, keyboard, ARIA, positioning, swipe) comes from [Base UI](https://base-ui.com), the primitive layer shadcn/ui uses by default. APIs follow shadcn's compound shapes (`Dialog`, `DialogTrigger`, `DialogContent`…).
-- Every screen from one set of components: phones, foldables, sideways phones, tablets, laptops and desktops. `AppShell` puts navigation in a bottom bar, a rail or a side column; `SplitView` shows list and detail one at a time, side by side, or one per screen; Dialog becomes a bottom sheet on phones; tables stack into cards. Apps write no breakpoints. See [How components compose](docs/composition.md) and [Screens and form factors](docs/adaptive.md); `npm run demo` builds demo apps and a device lab.
+- Every screen from one set of components: phones, foldables, sideways phones, tablets, laptops and desktops. `AppShell` puts navigation in a bottom bar, a rail or a side column; `SplitView` shows list and detail one at a time or side by side; Dialog becomes a bottom sheet on phones; tables stack into cards. Apps write no breakpoints. See [How components compose](docs/composition.md) and [Screens and form factors](docs/adaptive.md); `npm run demo` builds demo apps and a device lab.
 - Give the app root `isolation: isolate` so portalled popups sit above app content.
 
 ## Components
@@ -39,7 +39,7 @@ Actions: `Button`, `ButtonGroup`, `Link`, `Toggle`, `ToggleGroup`
 Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Kbd`
 Forms: `Form`, `Field`, `Input`, `InputGroup`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `DateRangePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`
 Overlays: `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `DropdownMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog`, `Toaster` / `toast`
-App frame: `AppShell`, `Page`, `Grid`, `Stack`, `SplitView`, `List`, `ListItem`, `ActionBar`
+App frame: `AppShell`, `Page`, `Section`, `Columns`, `Toolbar`, `Grid`, `Stack`, `SplitView`, `List`, `ListItem`, `ActionBar`
 Navigation: `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`
 Layout: `InfoPanel`, `Hero`, `Accordion`, `Collapsible`, `ScrollArea`, `Separator`, `Empty`
 Feedback: `Alert`, `Progress`, `Meter`, `Spinner`, `Skeleton`
@@ -70,7 +70,7 @@ Rules for contributors:
 - Never type a colour, font, size, radius, z-index or duration into a component. If a value is missing, add a token to the design system.
 - If two components need the same styling, it becomes a recipe.
 - No `className`/`style` props, and no one-off variants.
-- Only AppShell, SplitView and the floating surfaces read the window. A page, and everything in it, responds to the width it is given.
+- Only AppShell and the floating surfaces read the window. A page, and everything in it, responds to the width it is given.
 - Never write `<a>` or a fixed English label: use `Anchor`/`Pressable` and `useStrings()` from `src/provider.tsx`.
 - `npm test` must pass: static rules, lint, typecheck, and the isolation, behaviour, adaptivity and accessibility checks in a browser. CI runs it on every pull request.
 

@@ -143,3 +143,12 @@ An independent review composed screens the demos do not have. The layers held up
 - **A Form around a dialog passes the height on.** The alternative, a `form="id"` attribute on a footer button, works too but has to be known.
 - **Triggers get refs.** React 18 drops a ref on a function component, and without it a popup has nothing to anchor to. React 19 hid this.
 - **The tests now compose.** Earlier checks opened single components and the demos, so these faults stayed hidden.
+
+## Layout parts (0.13.0, 2026-12-22)
+The review of 0.11.0 found screens that apps could not lay out with the library alone. Jim saw the parts as prototypes on example screens first and chose the outline over a grey fill for sections.
+
+- **Sections are outlined.** The thin square line matches tables and fields. On a grey fill the avatars, which use the same grey, lose their circles.
+- **Named places, not loose alignment props.** Toolbar has `search`, `actions` and filters; Columns has `side`. An app says what a thing is and the part decides its width, order and wrapping. Generic `align` and `grow` props on Stack were left out, because each use would be a small layout of the app's own.
+- **A row's controls sit beside its target.** A button in a button is invalid and can't be operated by keyboard, so `actions` is a separate place in the row. This also made room for rows with no target at all.
+- **SplitView measures the height that is left.** CSS alone can only express it if every element between the shell and the SplitView passes a height on, and tabs, pages and the app's own wrappers do not. One measurement covers them all: made as tall as its window for a moment, whatever overflows is what the rest takes. It is measured again when something around it changes size.
+- **760px for two panes** is the list's 360px and 400px for the detail. It keeps every screen that had two panes before.

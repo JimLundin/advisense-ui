@@ -263,8 +263,11 @@ export const scrollFade = {
  * placed in it asks "how wide is my slot?" with adv:@medium/slot: and adv:@large/slot:, never "how wide is the window?".
  */
 export const slot = "adv:@container/slot";
-/** Side gutter of rows placed straight in a slot (list rows): 16px, 24px from container-medium. */
-export const slotGutter = "adv:px-4 adv:@medium/slot:px-6";
+/**
+ * Side gutter of rows placed straight in a slot (list rows): 16px, 24px from container-medium. A place whose rows
+ * should start on another line (the list pane of a SplitView in a Page) publishes it as --adv-row-gutter.
+ */
+export const slotGutter = "adv:pr-4 adv:pl-[var(--adv-row-gutter,var(--adv-space-2))] adv:@medium/slot:pr-6 adv:@medium/slot:pl-[var(--adv-row-gutter,var(--adv-space-3))]";
 /**
  * Side gutter of a Page's content column: 16px, 24px from container-medium, 48px from container-large. It is
  * published as --adv-gutter, so a part that reaches the slot's edges (ActionBar) reads it instead of guessing.

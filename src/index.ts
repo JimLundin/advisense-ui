@@ -35,6 +35,8 @@ export * from "./components/Toast";
 export * from "./components/AppShell";
 export * from "./components/SplitView";
 export * from "./components/Page";
+export * from "./components/Section";
+export * from "./components/Toolbar";
 export * from "./components/List";
 
 /* Navigation */

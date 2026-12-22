@@ -7,7 +7,7 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "no
 
 const out = "dist/demo";
 const demos = [
-  { name: "workspace", title: "Risk workspace", routes: [["Overview", "#/overview"], ["Risks", "#/risks"], ["Risk detail", "#/risks/R-104"], ["New risk", "#/new"], ["Controls", "#/controls"], ["Reports", "#/reports"]] },
+  { name: "workspace", title: "Risk workspace", routes: [["Overview", "#/overview"], ["Risks", "#/risks"], ["Risk detail", "#/risks/R-104"], ["New risk", "#/new"], ["Controls", "#/controls"], ["Reports", "#/reports"], ["Client file", "#/client"], ["Inbox", "#/inbox/2"], ["Team", "#/team"], ["Settings", "#/settings"]] },
   { name: "website", title: "Website", routes: [["Home", "#"]] },
 ];
 mkdirSync(out, { recursive: true });

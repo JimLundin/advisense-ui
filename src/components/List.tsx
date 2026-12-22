@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cx, focusRing, focusRingInset, motion, text, ground, hoverQuiet, slotGutter, own } from "../recipes";
 import { Pressable, type PressableProps } from "../provider";
+import { InSectionContext } from "../hooks";
 import { Icon } from "./Icon";
 
 
@@ -18,24 +19,36 @@ export interface ListItemProps extends Omit<PressableProps, "className" | "style
   meta?: string;
   /** Material Symbols name, shown in a round subtle well. */
   icon?: string;
-  /** Trailing content under the meta: a Status or Tag. */
+  /** Leading content in place of an icon: an Avatar. */
+  leading?: React.ReactNode;
+  /** Trailing content under the meta: a Status or Tag. Part of the row's target, so not for anything pressable. */
   trailing?: React.ReactNode;
+  /** The row's own controls, at the end: a Button, a Switch, a menu. Each is a target of its own, beside the row's. */
+  actions?: React.ReactNode;
   href?: string;
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   /** The item shown in the detail pane. Light-green, like the current page in navigation. */
   selected?: boolean;
 }
 
-/** One row: optional icon, title, one line of description, meta and a status. The whole row is the target. */
-export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function ListItem({ title, description, meta, icon, trailing, href, onClick, selected, ...rest }, ref) {
-  const cls = cx(selected ? focusRingInset : focusRing, motion, "adv:flex adv:w-full adv:cursor-pointer adv:items-start adv:gap-3 adv:border-0 adv:border-b adv:border-hairline adv:py-3 adv:text-left adv:no-underline", slotGutter,
-    selected ? cx(ground.green, "adv:fc-current") : cx("adv:text-ink", hoverQuiet));
+/**
+ * One row: optional icon or avatar, title, a line of description, meta and a status, and controls of its own.
+ * With `href` or `onClick` everything but the `actions` is one target; without either the row is plain text.
+ */
+export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function ListItem({ title, description, meta, icon, leading, trailing, actions, href, onClick, selected, ...rest }, ref) {
+  const inSection = React.useContext(InSectionContext);
+  const pressable = href !== undefined || onClick !== undefined;
+  const on = pressable && selected;
+  /* In a Section the text lines up with the title; the hover and selected fills reach a little past it on both sides. */
+  const gutter = !inSection ? slotGutter : pressable ? "adv:px-3" : undefined;
+  const row = cx("adv:flex adv:min-w-0 adv:flex-1 adv:gap-3 adv:py-3 adv:text-left", actions ? "adv:items-center" : "adv:items-start", gutter);
   const body = (
     <>
-      {icon && <span className="adv:grid adv:size-10 adv:flex-none adv:place-items-center adv:rounded-full adv:bg-surface-subtle adv:text-ink"><Icon name={icon} /></span>}
+      {leading ?? (icon && <span className="adv:grid adv:size-10 adv:flex-none adv:place-items-center adv:rounded-full adv:bg-surface-subtle adv:text-ink"><Icon name={icon} /></span>)}
       <span className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-0.5">
-        <span className="adv:truncate adv:type-body-ui adv:font-medium">{title}</span>
-        {description && <span className={cx(text.muted, "adv:line-clamp-2 adv:type-body-sm")}>{description}</span>}
+        {/* A target is shortened to keep the rhythm: opening it shows the rest. Plain text has nowhere else to be read. */}
+        <span className={cx("adv:type-body-ui adv:font-medium", pressable && "adv:truncate")}>{title}</span>
+        {description && <span className={cx(text.muted, "adv:type-body-sm", pressable && "adv:line-clamp-2")}>{description}</span>}
       </span>
       {(meta || trailing) && (
         <span className="adv:flex adv:flex-none adv:flex-col adv:items-end adv:gap-1.5">
@@ -46,9 +59,13 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
     </>
   );
   return (
-    <li>
-      <Pressable ref={ref} href={href} onClick={onClick} className={cls} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
+    <li className={cx("adv:border-0 adv:border-b adv:border-hairline", inSection && "adv:last:border-b-0")}>
+      <div className={cx("adv:flex adv:items-center", inSection && pressable && "adv:-mx-3", on ? cx(ground.green, "adv:fc-current") : "adv:text-ink")}>
+        {pressable
+          ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hoverQuiet), motion, "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
+          : <div ref={ref as React.Ref<HTMLDivElement>} className={row} {...own(rest as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>}
+        {actions && <div className={cx("adv:flex adv:flex-none adv:items-center adv:gap-2", inSection ? pressable && "adv:pr-3" : "adv:pr-4 adv:@medium/slot:pr-6")}>{actions}</div>}
+      </div>
     </li>
   );
 });
-
