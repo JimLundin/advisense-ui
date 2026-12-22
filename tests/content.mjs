@@ -88,6 +88,8 @@ for (const [name, code] of [
 check("choices: a row too wide for its place scrolls by itself", await page.evaluate(() => { const s = document.querySelector("[data-adv-segmented]"); return s.scrollWidth > s.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }));
 await wide(280, `h(A.Meta, null, 'Published by the board 2026 / 10 / 28')`);
 check("meta: a date stays on one line", (await page.textContent("#place")).includes("2026\u00a0/\u00a010\u00a0/\u00a028"));
+await wide(320, `h(A.Entry, {title:'Anna'}, 'Ready by 2026 / 10 / 28.')`);
+check("entry: a date in a message stays on one line", (await page.textContent("#place article")).includes("2026\u00a0/\u00a010\u00a0/\u00a028"));
 
 /* A phone that is turned keeps its place on the page. Only touch emulation shows the jump. */
 {

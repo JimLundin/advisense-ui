@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
-import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, own , locked } from "../recipes";
+import { cx, type Locked, overlayTitle, overlayDescription, datesIn, closeCorner, backdrop, overlaySurface, own , locked } from "../recipes";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 import { useStrings } from "../provider";
 import { OverlayFrameContext } from "../hooks";
@@ -66,6 +66,6 @@ export function SheetTitle(props: Locked<BaseDrawer.Title.Props>) {
 }
 /** One or two lines under the title. */
 export function SheetDescription(props: Locked<BaseDrawer.Description.Props>) {
-  return <BaseDrawer.Description className={overlayDescription} {...own(props)} />;
+  return <BaseDrawer.Description className={overlayDescription} {...own(props)}>{datesIn(props.children)}</BaseDrawer.Description>;
 }
 

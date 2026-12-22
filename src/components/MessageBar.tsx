@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, controlBox, own, type PartProps } from "../recipes";
-import { promised, scrollerOf, type ElementRef, useControlled, useLayout } from "../hooks";
+import { promised, scrollerOf, type ElementRef, useControlled, useLayout, useRegisterBar } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
 
@@ -22,23 +22,61 @@ export interface MessageBarProps extends PartProps {
   onValueChange?: (value: string) => void;
 }
 
-/** A conversation opens at its newest message, and follows it as long as the person is at the end. Someone reading further up stays there. */
-function useNewest(bar: ElementRef<HTMLElement>) {
+/**
+ * A conversation opens at its newest message, and follows it as long as the person is at the end. Someone reading further
+ * up stays there. What scrolls is not always the same: a SplitView's pane scrolls by itself, and with one pane at a time
+ * the page does. So it is looked up each time, and the place is carried over when it changes or gets another height. Returns a function that goes
+ * to the end, wherever the person is: for a message of their own.
+ */
+function useNewest(bar: ElementRef<HTMLElement>): () => void {
+  const goToEnd = React.useRef(() => {});
   React.useEffect(() => {
-    const place = bar.current?.parentElement;
-    if (!bar.current || !place) return;
-    const scroller = scrollerOf(bar.current);
-    const target = scroller === document.documentElement ? window : scroller;
-    let atEnd = true, height = 0;
-    const show = () => { height = scroller.scrollHeight; if (atEnd) scroller.scrollTop = height; };
-    /* Content that grows moves the end away without anyone scrolling, so only a scroll at the same height says where the person is. */
-    const follow = () => { if (scroller.scrollHeight === height) atEnd = height - scroller.scrollTop - scroller.clientHeight < 48; };
-    const frame = requestAnimationFrame(show);
-    const observer = new ResizeObserver(show);
+    const foot = bar.current;
+    const place = foot?.parentElement;
+    if (!foot || !place) return;
+    let scroller: HTMLElement | undefined, atEnd = true, height = 0, view = 0;
+    /* The last message in view above the bar, and how far its end is from the bar. */
+    let reading: { message: Element; gap: number } | undefined;
+    const gapOf = (message: Element) => foot.getBoundingClientRect().top - message.getBoundingClientRect().bottom;
+    const settle = () => {
+      /* Out of sight (another tab, the other pane) nothing can be measured. It is put right when it shows again. */
+      if (!foot.getClientRects().length) { watch(undefined); return; }
+      const now = scrollerOf(foot);
+      const moved = now !== scroller;
+      if (!moved && now.scrollHeight === height && now.clientHeight === view) return;
+      const resized = moved || now.clientHeight !== view;
+      if (moved) watch(now);
+      height = now.scrollHeight;
+      view = now.clientHeight;
+      if (atEnd) now.scrollTop = height;
+      else if (resized && reading?.message.isConnected) now.scrollTop += reading.gap - gapOf(reading.message);
+    };
+    const observer = new ResizeObserver(settle);
+    const watch = (next: HTMLElement | undefined) => {
+      if (scroller && scroller !== document.documentElement) observer.unobserve(scroller);
+      if (next && next !== document.documentElement) observer.observe(next);
+      scroller = next;
+    };
+    /* Content that grows and a view that changes move the end away without anyone scrolling, so only a scroll at the same size says where the person is. */
+    const follow = (event: Event) => {
+      if (!scroller || (event.target === document ? document.documentElement : event.target) !== scroller) return;
+      if (scroller.scrollHeight !== height || scroller.clientHeight !== view || scrollerOf(foot) !== scroller) return;
+      atEnd = height - scroller.scrollTop - view < 48;
+      if (atEnd) return;
+      const edge = foot.getBoundingClientRect().top;
+      for (let message = foot.previousElementSibling; message; message = message.previousElementSibling) {
+        if (message.getBoundingClientRect().top >= edge) continue;
+        reading = { message, gap: gapOf(message) };
+        break;
+      }
+    };
+    goToEnd.current = () => { atEnd = true; if (scroller) scroller.scrollTop = scroller.scrollHeight; };
     observer.observe(place);
-    target.addEventListener("scroll", follow, { passive: true });
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); target.removeEventListener("scroll", follow); };
+    window.addEventListener("resize", settle);
+    document.addEventListener("scroll", follow, { capture: true, passive: true });
+    return () => { observer.disconnect(); window.removeEventListener("resize", settle); document.removeEventListener("scroll", follow, true); };
   }, [bar]);
+  return React.useCallback(() => goToEnd.current(), []);
 }
 
 /** Browsers without `field-sizing` need the height of the text measured, on every change of the text and of the width. */
@@ -69,7 +107,8 @@ export function MessageBar({ label, onSend, sendLabel, actions, value: valueProp
   const [sending, setSending] = React.useState(false);
   const bar = React.useRef<HTMLDivElement>(null);
   const box = React.useRef<HTMLTextAreaElement>(null);
-  useNewest(bar);
+  const showNewest = useNewest(bar);
+  useRegisterBar(bar);
   useTextHeight(box, value);
   const text = value.trim();
   const send = async () => {
@@ -80,6 +119,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, value: valueProp
       try { await work; } catch { return; } finally { setSending(false); }
     }
     setValue("");
+    showNewest();
     /* The button that was pressed is off now that the box is empty. */
     if (bar.current?.contains(document.activeElement) || document.activeElement === document.body) box.current?.focus({ preventScroll: true });
   };

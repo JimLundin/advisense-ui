@@ -97,6 +97,20 @@ const none: string[] = [];
 /** Uneven, as text is, and the same on every render: the first column longest. */
 const placeholderWidth = (row: number, column: number, numeric?: boolean) => (numeric ? 32 : column === 0 ? 104 + ((row * 53) % 64) : 56 + ((row * 31 + column * 17) % 32));
 
+/**
+ * What a column's `cell` or `header` draws. TanStack's flexRender makes a component of the function itself, so columns written
+ * inside the app's own component were new components on every render: their cells were mounted afresh, and an open menu, a dialog
+ * or the focus in them was lost. Here the component is always this one, and the function is only called.
+ */
+function Drawn<Context extends object>({ of: draw, context }: { of: (context: Context) => React.ReactNode; context: Context }) {
+  return <>{draw(context)}</>;
+}
+function drawn<Context extends object>(what: unknown, context: Context): React.ReactNode {
+  if (typeof what !== "function" || what.prototype?.isReactComponent) return flexRender(what as Parameters<typeof flexRender<Context>>[0], context);
+  /* By name, so that a column that changes from one component to another starts the new one afresh. */
+  return <Drawn key={what.name} of={what as (context: Context) => React.ReactNode} context={context} />;
+}
+
 /** A moving line under the header while the rows below it are replaced. It takes no height, so nothing moves when it comes and goes. */
 function LoadingLine({ colSpan }: { colSpan: number }) {
   return (
@@ -198,7 +212,7 @@ export function DataTable<Row>({
               {hg.headers.map((h) => {
                 const dir = h.column.getIsSorted();
                 const ariaDir = dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined;
-                const label = h.isPlaceholder ? null : flexRender(h.column.columnDef.header, h.getContext());
+                const label = h.isPlaceholder ? null : drawn(h.column.columnDef.header, h.getContext());
                 return (
                   <TableHead key={h.id} numeric={h.column.columnDef.meta?.numeric} actions={h.column.columnDef.meta?.actions} aria-sort={h.column.getCanSort() ? ariaDir ?? "none" : undefined}>
                     {h.column.getCanSort() ? <TableSortButton direction={ariaDir} onClick={() => h.column.toggleSorting()}>{label}</TableSortButton> : label}
@@ -230,7 +244,7 @@ export function DataTable<Row>({
                 </TableCell>
               )}
               {r.getVisibleCells().map((c) => (
-                <TableCell key={c.id} numeric={c.column.columnDef.meta?.numeric} actions={c.column.columnDef.meta?.actions} label={typeof c.column.columnDef.header === "string" ? c.column.columnDef.header : c.column.id}>{flexRender(c.column.columnDef.cell, c.getContext())}</TableCell>
+                <TableCell key={c.id} numeric={c.column.columnDef.meta?.numeric} actions={c.column.columnDef.meta?.actions} label={typeof c.column.columnDef.header === "string" ? c.column.columnDef.header : c.column.id}>{drawn(c.column.columnDef.cell, c.getContext())}</TableCell>
               ))}
             </TableRow>
           )) : (

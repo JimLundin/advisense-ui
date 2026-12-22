@@ -1,7 +1,7 @@
 import * as React from "react";
-import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, firstLine, titleLines, own, groundGreenSoft, currentBar, type PartProps } from "../recipes";
+import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, keepDates, slotGutter, firstLine, titleLines, own, groundGreenSoft, currentBar, type PartProps } from "../recipes";
 import { Pressable, type PressableProps } from "../provider";
-import { EdgeRowsContext } from "../hooks";
+import { EdgeRowsContext, useKeepPlace } from "../hooks";
 import { Icon } from "./Icon";
 
 
@@ -58,18 +58,21 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
       <span className={titleLines}>
         {/* A target is shortened to keep the rhythm: opening it shows the rest. Plain text has nowhere else to be read. */}
         <span className={cx("adv:type-body-ui adv:font-medium", pressable && "adv:line-clamp-2")}>{title}</span>
-        {description && <span className={cx(text.muted, "adv:type-body-sm", pressable && "adv:line-clamp-2")}>{description}</span>}
+        {description && <span className={cx(text.muted, "adv:type-body-sm", pressable && "adv:line-clamp-2")}>{keepDates(description)}</span>}
       </span>
       {(meta || trailing) && (
         <span className="adv:flex adv:flex-none adv:flex-col adv:items-end adv:gap-1.5">
-          {meta && <span className={text.meta}>{meta}</span>}
+          {meta && <span className={text.meta}>{keepDates(meta)}</span>}
           {trailing}
         </span>
       )}
     </>
   );
+  /* A row deleted from its own controls hands the focus to its list. */
+  const item = React.useRef<HTMLLIElement>(null);
+  useKeepPlace(item, () => item.current?.parentElement, true);
   return (
-    <li className={cx("adv:border-0 adv:border-b adv:border-hairline", !edge && "adv:last:border-b-0")}>
+    <li ref={item} className={cx("adv:border-0 adv:border-b adv:border-hairline", !edge && "adv:last:border-b-0")}>
       <div className={cx("adv:flex adv:items-center", !edge && pressable && "adv:-mx-3", on ? cx(groundGreenSoft, currentBar, "adv:fc-current") : "adv:text-ink")}>
         {pressable
           ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hoverQuiet), motion, "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>

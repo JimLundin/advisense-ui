@@ -2,6 +2,23 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.24.1 (2026-12-22)
+
+Fixes the 9 findings of the last check of 0.24.0. No prop changes. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Fixed
+- **`DataTable` with columns written in the component.** Every render of the app mounted the cells afresh: an open row menu or dialog closed, and a field in a cell lost the focus after one letter.
+- **A conversation keeps its place when the screen folds, opens or turns.** In a `SplitView` it went back to its first message and stopped following new ones.
+- **Toasts no longer cover a `MessageBar`** or an `ActionBar` at the foot of the screen. They sit above it.
+- **The focus stays in the table or list when a row goes** some time after the dialog that deleted it closed.
+- Dates (2026 / 10 / 28) no longer break over two lines in an `Entry`, or in the descriptions of cards, lists, sections, dialogs, sheets, popovers and `Empty`.
+- `Skeleton` can be seen in high contrast.
+- A printed conversation starts on the first page instead of leaving it nearly empty.
+- The guides of `AppShell` (a section has a `label`) and `DataTable` (`onPageChange` when rows go), and the preview of `Command`.
+
+### Changed
+- **Your own message comes into view when you send it,** also when you had scrolled up. Messages from others still don't move someone who reads further up.
+
 ## 0.24.0 (2026-12-22)
 
 The four pieces that were missing when whole screens were built. See the last section of [docs/decisions.md](docs/decisions.md).

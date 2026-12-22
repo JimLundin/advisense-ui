@@ -17,7 +17,7 @@ toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: und
 
 - A toast closes when its action is taken: "Undo" does not stay on screen after undoing.
 
-- In an AppShell, toasts sit above the bottom bar and above the floating primary action, so they never cover it.
+- Toasts sit above what the foot of the screen holds, so they never cover it: the AppShell's bottom bar and floating primary action, a [MessageBar](MessageBar.md), and an [ActionBar](ActionBar.md) while it stays at the foot.
 
 - After its action, the focus goes back to where it was before the person entered the toasts.
 
@@ -33,7 +33,8 @@ toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: und
 ### Toaster
 
 Render once, anywhere in the app: in AppShell or beside it. Toasts stack bottom-right, above everything, an open
-dialog included, and expand on hover or focus. On phones they sit above the shell's bottom bar and floating action.
+dialog included, and expand on hover or focus. They sit above what the foot of the screen holds: the shell's bottom bar
+and floating action, a MessageBar, an ActionBar.
 
 | Prop | Type | |
 | --- | --- | --- |
