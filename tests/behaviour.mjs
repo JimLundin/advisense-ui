@@ -258,5 +258,62 @@ const hit = await touch.page.evaluate(() => {
 });
 for (const [name, ok] of Object.entries(hit)) check(`touch target: ${name}`, ok === true, String(ok));
 
+/* ---- 15. The theme follows the device; an attribute pins it ---- */
+const ink = (p, sel = "#probe") => p.$eval(sel, (e) => getComputedStyle(e).getPropertyValue("--adv-surface").trim());
+const dark = await harness(browser, { colorScheme: "dark" });
+await dark.render(`h('div', null, h('div', {id:'probe'}, h(A.Button, null, 'Save')), h('div', {id:'pinned', 'data-adv-theme':'light'}, 'x'), h(A.Footer, {links:[]}))`);
+await render(`h('div', null, h('div', {id:'probe'}, h(A.Button, null, 'Save')), h('div', {id:'pinned', 'data-adv-theme':'dark'}, 'x'))`);
+const [lightSurface, darkSurface] = [await ink(page), await ink(dark.page)];
+check("theme: a dark device gets the dark tokens with no attribute set", lightSurface !== darkSurface && darkSurface === await ink(page, "#pinned"), `${lightSurface} / ${darkSurface}`);
+check("theme: data-adv-theme=light pins light on a dark device", (await ink(dark.page, "#pinned")) === lightSurface);
+check("theme: the browser's own parts follow the device", (await dark.page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === "light dark");
+
+/* ---- 16. Scrollbars are ours wherever something scrolls ---- */
+await render(`h(A.AppShell, {title:'App', navigation:${nav}}, h(A.SplitView, {list: h(A.List, null, h(A.ListItem, {title:'Row'})), detail: h(A.Textarea, {'aria-label':'Note'}), onBack:()=>{}}), h(A.Table, {columns:[{key:'a', header:'A'}], rows:[{a:1}], rowKey:(r)=>String(r.a)}))`);
+const bars = await page.evaluate(() => {
+  const scrollers = [document.documentElement, ...document.querySelectorAll("[class*='adv:']")].filter((e) => e === document.documentElement || /auto|scroll/.test(getComputedStyle(e).overflowX + getComputedStyle(e).overflowY));
+  const muted = getComputedStyle(document.documentElement).getPropertyValue("--adv-ink-muted").trim();
+  const probe = document.body.appendChild(document.createElement("i")); probe.style.color = muted;
+  const colour = getComputedStyle(probe).color; probe.remove();
+  return { n: scrollers.length, bad: scrollers.filter((e) => { const c = getComputedStyle(e); return c.scrollbarWidth === "auto" || !c.scrollbarColor.startsWith(colour); }).map((e) => e.tagName + "." + String(e.className).slice(0, 60)) };
+});
+check("scrollbars: scrolling parts found", bars.n >= 4, String(bars.n));
+check("scrollbars: none is left in the browser's default look", bars.bad.length === 0, bars.bad.join(" | "));
+
+/* ---- 17. A navigation drawer does not outlive the menu button ---- */
+const phone = await harness(browser, { viewport: { width: 390, height: 800 } });
+const many = `[{items:[1,2,3,4,5,6,7].map((n) => ({label:'Item '+n, href:'/'+n, icon:'dashboard', current:n===1}))}]`;
+await phone.render(`h(A.AppShell, {title:'App', navigation:${many}}, h(A.Page, {title:'Here'}))`);
+await phone.page.getByRole("button", { name: "More" }).click();
+await phone.page.waitForTimeout(200);
+check("drawer: opens from the bottom bar", (await phone.page.locator("[role=dialog]").count()) === 1);
+await phone.page.setViewportSize({ width: 1366, height: 800 });
+await phone.page.waitForTimeout(400);
+check("drawer: closes when the window grows past the bar that opened it", (await phone.page.locator("[role=dialog]").count()) === 0);
+
+/* ---- 18. Narrow screens: the calendar and the code input fit 320px ---- */
+const narrow = await harness(browser, { hasTouch: true, viewport: { width: 320, height: 640 } });
+await narrow.render(`h('div', {style:{padding:16}}, h(A.DatePicker, {defaultValue:new Date(2026,0,5)}), h(A.InputOTP, {length:6, 'aria-label':'Code'}))`);
+await narrow.page.locator("button").first().click();
+await narrow.page.waitForTimeout(250);
+const fit = await narrow.page.evaluate(() => ({
+  scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  popup: document.querySelector("[role=dialog]")?.getBoundingClientRect().right,
+  otp: Math.max(...[...document.querySelectorAll("input")].map((i) => i.getBoundingClientRect().right)),
+}));
+check("narrow: no sideways scroll at 320px with the calendar open", fit.scroll <= 0, String(fit.scroll));
+check("narrow: the calendar ends inside the screen", fit.popup <= 320, String(fit.popup));
+check("narrow: the code input ends inside the screen", fit.otp <= 304, String(fit.otp));
+
+/* ---- 19. A dialog without a body keeps its text off the buttons ---- */
+await render(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Delete'), h(A.DialogDescription, null, 'This cannot be undone.')), h(A.DialogFooter, null, h(A.Button, null, 'Delete'))))`);
+const gap = await page.evaluate(() => {
+  const d = document.querySelector("[role=dialog]");
+  const text = [...d.querySelectorAll("*")].find((e) => e.textContent === "This cannot be undone." && e.children.length === 0);
+  const action = [...d.querySelectorAll("button")].find((e) => e.textContent.trim() === "Delete");
+  return action.getBoundingClientRect().top - text.getBoundingClientRect().bottom;
+});
+check("dialog: at least 16px between the description and the buttons", gap >= 16, String(gap));
+
 await browser.close();
 report.done(`${count} assertions`);

@@ -13,11 +13,11 @@ export function DialogHeader({ children }: { children: React.ReactNode }) {
 }
 /** Scrollable body of a dialog or sheet. */
 export function DialogBody({ children }: { children: React.ReactNode }) {
-  return <div className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui">{children}</div>;
+  return <div data-adv-dialog-body className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui">{children}</div>;
 }
-/** Action row: buttons right-aligned, primary last. */
+/** Action row: buttons right-aligned, primary last. It keeps 24px above itself, whether a body or only the header comes before it. */
 export function DialogFooter({ children }: { children: React.ReactNode }) {
-  return <div className="adv:flex adv:flex-col-reverse adv:gap-2 adv:px-6 adv:pb-6 adv:*:w-full adv:medium:flex-row adv:medium:flex-wrap adv:medium:justify-end adv:medium:*:w-auto">{children}</div>;
+  return <div className="adv:flex adv:flex-col-reverse adv:gap-2 adv:px-6 adv:pt-6 adv:pb-6 adv:[[data-adv-dialog-body]+&]:pt-2 adv:*:w-full adv:medium:flex-row adv:medium:flex-wrap adv:medium:justify-end adv:medium:*:w-auto">{children}</div>;
 }
 
 

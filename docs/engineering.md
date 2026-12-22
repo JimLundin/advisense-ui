@@ -48,7 +48,7 @@ import { AppShell, Page, ActionBar, Button, Field, Input, Toaster } from "@advis
 </AppShell>
 ```
 
-- **Themes:** light by default. Set `data-adv-theme="dark"` (or the class `adv-dark`) on any element to switch it and everything inside it. Accent grounds stay light automatically. The element that carries `data-adv-theme` is painted with the theme's surface and ink. See [Accessibility and themes](accessibility.md).
+- **Themes:** the page follows the device (`prefers-color-scheme`), with no setup and no switch. `data-adv-theme="dark"` or `"light"` (or the classes `adv-dark` / `adv-light`) pins an element and everything inside it. Scrollbars are styled by the library everywhere. Accent grounds stay light automatically. The element that carries `data-adv-theme` is painted with the theme's surface and ink. See [Accessibility and themes](accessibility.md).
 - **Fonts and icons:** Playfair Display, Roboto, Source Code Pro and Material Symbols (weight 300) ship in the package as WOFF2 files, Latin and Latin Extended subsets, about 590 kB in all, of which a browser downloads only the faces a page uses. The stylesheet refers to them as `./fonts/…`, so a bundler picks them up with the CSS; when copying the stylesheet by hand, copy `dist/fonts` beside it. All four are under the SIL Open Font License 1.1.
 - **React 18 or 19** is a peer dependency. The types are checked against both on every pull request. The browser checks run on React 18 only: React 19 has not been run.
 - **Router and translations:** wrap the app in [AdvisenseProvider](components/AdvisenseProvider.md) to give the library the router's link component and any wording that is not English.

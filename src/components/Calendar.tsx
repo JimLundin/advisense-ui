@@ -19,7 +19,12 @@ export function formatDate(d: Date): string {
 
 /* ---------- Calendar ---------- */
 
-const dayCell = "adv:size-9 adv:pointer-coarse:size-11";
+/*
+ * A day is 36px, 44px on touch screens. Seven of those and the padding are 334px, wider than the narrowest phones
+ * (320px, and the 323px cover of a tall foldable), so on touch the cell gives way: a seventh of the screen less the
+ * calendar's padding and a 16px margin each side. It is 44px again from 364px up.
+ */
+const dayCell = "adv:size-9 adv:pointer-coarse:size-[min(2.75rem,calc((100vw-3.5rem)/7))]";
 /** The chosen day: black circle. */
 const daySelected = "adv:[&>button]:bg-ink adv:[&>button]:text-surface adv:[&>button]:hover:bg-ink adv:[&>button]:fc-selected";
 const calendarClasses = {

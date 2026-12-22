@@ -15,11 +15,19 @@ const cellBase = "adv:px-3.5 adv:py-2.5 adv:text-left adv:align-top";
 
 /*
  * Stacked layout. A table responds to its own width: under 36rem every row becomes a card of label/value pairs,
- * and the header row becomes a wrapping row of sort controls. Same markup, so screen readers still get a table.
+ * and the header row becomes a wrapping row of sort controls. The checkboxes move to the right: "select all" to the
+ * end of the sort row, each row's own to the top corner of its card, beside the first value instead of on a line of
+ * its own. Same markup, so screen readers still get a table.
  */
 const stackBlock = "adv:@max-regular:block";
-const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-ink";
+const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:items-center adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-ink";
 const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
+/** A control cell when stacked: in a column of its own at the right, beside the sort row or the top of the card. */
+const stackControl = "adv:@max-regular:absolute adv:@max-regular:right-0 adv:@max-regular:w-auto adv:@max-regular:border-0 adv:@max-regular:p-0";
+const stackHeadControl = cx(stackControl, "adv:@max-regular:top-1/2 adv:@max-regular:-translate-y-1/2");
+const stackCellControl = cx(stackControl, "adv:@max-regular:top-3");
+/** A row that holds a control cell keeps the right-hand column free for it. */
+const stackControlRoom = "adv:@max-regular:relative adv:@max-regular:has-[>[data-adv-control]]:pr-10";
 const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-2";
 const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
   "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase", mutedBefore);
@@ -55,7 +63,7 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 }
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
-  const cls = header ? cx(stackHeadRow, report && "adv:@max-regular:hidden") : cx(stackRow, report || selected ? groundGreenSoft : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, stackControlRoom, report && "adv:@max-regular:hidden") : cx(stackRow, stackControlRoom, report || selected ? groundGreenSoft : "adv:hover:bg-surface-subtle");
   return <tr aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
@@ -75,16 +83,16 @@ export interface TableHeadProps extends CellOwn, Locked<React.ThHTMLAttributes<H
 export function TableHead({ numeric, keyColumn, control, ...rest }: TableHeadProps) {
   const report = useVariant() === "report";
   return (
-    <th scope="col" className={cx(cellBase, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
+    <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
       report ? ground.green : cx("adv:border-b adv:border-ink", text.muted),
-      report && keyColumn && "adv:border-r adv:border-black", stackHead)} {...own(rest)} />
+      report && keyColumn && "adv:border-r adv:border-black", stackHead, control && stackHeadControl)} {...own(rest)} />
   );
 }
 export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLAttributes<HTMLTableCellElement>> {}
 export function TableCell({ numeric, keyColumn, control, label, ...rest }: TableCellProps) {
   const report = useVariant() === "report";
   return (
-    <td data-label={label} className={cx(cellBase, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", control ? cx(stackBlock, "adv:@max-regular:border-0 adv:@max-regular:px-0") : stackCell,
+    <td data-label={label} data-adv-control={control ? "" : undefined} className={cx(cellBase, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", control ? cx(stackBlock, stackCellControl) : stackCell,
       report ? cx("adv:border-b-2 adv:border-surface", keyColumn && "adv:border-r adv:border-r-black adv:font-medium") : "adv:border-b adv:border-hairline")} {...own(rest)} />
   );
 }

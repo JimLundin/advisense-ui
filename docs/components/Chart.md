@@ -11,6 +11,8 @@ Bar, line, area and donut charts on Recharts. Every visual decision is fixed her
 - **Responsive:** bar charts turn horizontal by themselves when the chart is under 360px wide.
 - Up to eight series. For more, the data needs a table.
 
+- When every value is a whole number, the value axis shows whole numbers only.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

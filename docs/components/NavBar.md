@@ -8,6 +8,9 @@ Website and app header: the logo upper-left (its primary placement), mono links,
 
 - Mark the current page with `current: true`. It is underlined and announced as the current page.
 
+- The bar's content lines up with the page: it uses the same gutters and the same centred 1280px content width as Hero and Page.
+- The menu sheet closes by itself when the window grows wide enough for the menu button to disappear.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

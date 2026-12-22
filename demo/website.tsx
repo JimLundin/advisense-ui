@@ -22,6 +22,7 @@ function Site() {
       ]} actions={<><Button variant="ghost" icon="search" aria-label="Search" /><Button size="sm">Talk to an expert</Button></>} />
     }>
       <Hero image={shade("#2a2a28", "#b6b4ad")} panel={{
+        ground: "green",
         eyebrow: "Risk, Resilience & Compliance", title: <>Turning complexity into <em>confident</em> decisions</>,
         children: "We help financial institutions and corporates manage risk and meet regulation, from strategy to execution.",
         actions: <><Button>Talk to an expert</Button><Button variant="secondary">Our services</Button></>,
@@ -32,7 +33,7 @@ function Site() {
           <Stat label="Founded" value="2008" />
           <Stat label="Experts" value="900+" />
           <Stat label="Offices" value="20" />
-          <Stat label="Clients" value="1,500" accent />
+          <Stat label="Clients" value="1,500" />
         </Grid>
 
         <Stack gap="sm">

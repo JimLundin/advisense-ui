@@ -21,6 +21,8 @@ A modal surface over a scrim. Focus is trapped inside it and returned to the tri
 - **AlertDialog** is for confirmations that must be answered (deletes, irreversible submits). It has no close corner and does not close on an outside click.
 - DialogHeader, DialogBody and DialogFooter are shared by Dialog, AlertDialog and Sheet.
 
+- A dialog with a title and description but no `DialogBody` keeps 24px between the text and the buttons.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

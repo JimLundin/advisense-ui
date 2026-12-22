@@ -18,7 +18,7 @@ Page gutters, rhythm and title size are not in this table on purpose. They follo
 
 | Condition | Media query | Devices | What changes |
 | --- | --- | --- | --- |
-| **short** | height ≤ 480px | phones held sideways | The bottom bar would eat the height, so navigation moves to the rail and the top bar scrolls away with the page; tighter page rhythm |
+| **short** | height ≤ 480px, acted on from medium width (600px) up | phones held sideways | The bottom bar would eat the height, so navigation moves to the rail and the top bar scrolls away with the page; tighter page rhythm |
 | **tall** | height > 480px | everything else | (the opposite of short) |
 
 In the library's own code these are Tailwind variants: `adv:medium:`, `adv:max-expanded:`, `adv:short:` and so on. The default Tailwind breakpoints (`sm`, `md`, `lg`…) are removed so nobody can reach for a different set.
@@ -31,7 +31,7 @@ Content components use a second, smaller scale of **container sizes** (`containe
 
 **Phone (compact).** Navigation sits at the bottom, within thumb reach: up to five destinations with icons and short labels, the current one on a light-green pill. If there are more, the fifth slot becomes *More* and opens every section in a drawer. The view's one primary action floats above the bar at the bottom right as an extended pill ("+ New risk"). Task pages end with an `ActionBar` that sticks above the navigation with full-width buttons. Dialogs are bottom sheets. Touch targets are 48px.
 
-**Phone held sideways (short).** Height is the scarce resource. The top bar stays at the top of the page but is not pinned, so it scrolls away and search, notifications and account are where people expect them. Navigation moves to a rail on the left with the primary action at its top; the rail tightens so every destination is visible without scrolling. Pages use a tighter rhythm with smaller titles. A sideways phone is usually wider than 840px, so list and detail sit side by side.
+**Phone held sideways (short).** Height is the scarce resource. The top bar stays at the top of the page but is not pinned, so it scrolls away and search, notifications and account are where people expect them. Navigation moves to a rail on the left with the primary action at its top; the rail tightens so every destination is visible without scrolling. Pages use a tighter rhythm with smaller titles. A sideways phone is usually wider than 840px, so list and detail sit side by side. A window that is short *and* narrower than 600px (a small floating window) keeps the phone layout: an 80px rail would cost it a quarter of its width.
 
 **Foldable, folded.** A foldable is one continuous screen, so it simply gets the size class of the screen in use. Folded, both shapes are compact, the same as a phone: the tall kind (Galaxy Z Fold cover, about 323 × 792) is the narrowest screen we support, and the passport kind (iPhone Duo cover, about 466 × 678) is wide and short. Grids drop to one column on the narrow one. In the top bar the logo becomes the symbol alone so the app name keeps its room; if it still does not fit, it ends in an ellipsis.
 
@@ -59,3 +59,15 @@ Content components use a second, smaller scale of **container sizes** (`containe
 - Open `dist/demo/workspace.html` or `website.html` on a real phone or tablet (serve the folder, for example `npx serve dist/demo`) and rotate it.
 
 The demos import `@advisense/ui` exactly as an app does. They contain no CSS, no inline styles and no breakpoints: every change between sizes comes from the library.
+
+## Wide screens
+
+Content does not stretch without limit. Page, Hero, NavBar and Footer share one centred content width (1280px) and the same gutters, so the logo, the headline and the footer line up at every width. In a SplitView the list pane grows from 360px to 480px (28% of the view) and the detail pane keeps a steady left edge. Running text in `Text` stops at 720px.
+
+## Narrow screens
+
+320px is the narrowest supported width. The calendar's days and the code input's boxes narrow evenly to fit it. `tests/behaviour.mjs` opens a date picker at 320px and fails on sideways scroll.
+
+## Overlays and resizing
+
+A drawer or menu sheet that was opened from a control which only exists at some sizes (the bottom bar's More, the NavBar's menu button) closes when that control disappears (`useWhenHidden` in `src/hooks.ts`). Otherwise it would stay open as a modal over a layout that has no way to have opened it.
