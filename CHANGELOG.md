@@ -2,6 +2,20 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.24.0 (2026-12-22)
+
+The four pieces that were missing when whole screens were built. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- **`DataTable` has `loading`.** Without rows it shows grey placeholders the size of the rows to come. With rows from before, those stay, faded, under a moving line. `TableBody` has the same `faded`.
+- **`MessageBar`,** the box to write in under a conversation, last in a `Page`. It stays at the foot at every size, grows with the text, opens the conversation at its newest message, and keeps the text when sending fails.
+- **`AlertDialogAction` can wait.** Return a promise from `onClick`: the dialog stays open, busy, until it is done. If it fails, it stays and says so (`errorText`).
+- **`id` and `data-` attributes on every part that draws something.** 35 parts took none, among them `List`, `DataTable`, `Chart`, `Facts`, `AppShell`, `DatePicker` and `DialogFooter`.
+- Two strings for the provider: `send` and `failed`.
+
+### Changed
+- An `onClick` of `AlertDialogAction` that already returned a promise (an `async` function) closed the dialog at once. It now closes when the promise is done.
+
 ## 0.23.1 (2026-12-22)
 
 ### Fixed

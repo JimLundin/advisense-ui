@@ -236,7 +236,7 @@ Fifteen new kinds of screens were built from the published package in an app of 
 - **Tabs scroll only when they have to.** A scroller cuts off the focus ring. A margin around it would make a page without gutters scroll sideways, so tabs that fit are in no scroller at all.
 - **Repeated classes fail the check.** Five runs were written in two files each; they are recipes now, and four or more equal classes in a row in two files are reported.
 - **The package is tested as a package.** `npm run test:types` compiles an app against what is built. The library's own typecheck reads `src` and could not see that the published types failed under one of TypeScript's two module settings.
-- **Left for later, as Jim's choice:** a loading state for DataTable, a place for a message box under a conversation, an AlertDialog action that can wait, and `id` and `data-` attributes on the parts that don't take them.
+- **Left for later, as Jim's choice:** a loading state for DataTable, a place for a message box under a conversation, an AlertDialog action that can wait, and `id` and `data-` attributes on the parts that don't take them. All four came in 0.24.0.
 - **Not checked:** Firefox, Safari and real devices.
 
 ## Third interaction test, of v0.20.0, and the 0.22.0 fixes (2026-12-22)
@@ -268,3 +268,18 @@ Jim saw that the scrollbar in dark looked the same as in light and stuck out. Th
 - **A scrollbar is not text, so it has its own colour.** Muted ink is light on black to be read (10:1). A bar only has to be found: 3.1:1, the value `track` already had. Light is unchanged.
 - **A page is pinned on `<html>`.** The page's bar belongs to that element. A theme set on an element further in leaves the page's bar on the device's setting, by design: a dark panel says nothing about the page around it.
 - **The device lab follows its own Dark theme switch**, on the library's tokens. It was light, with the browser's scrollbars, around dark frames.
+
+## The four missing pieces, 0.24.0 (2026-12-22)
+The third architecture review found four things that no part could do. Jim saw the first three in example screens on a canvas and chose to build all four.
+
+- **Loading is one prop, and the rows decide what it looks like.** Placeholders are for a table that has nothing yet. When there are rows, taking them away for a second is worse than showing them faded: the page would jump and the person would lose their place.
+- **Faded rows are at 60%, not half.** They are still read while the new ones come, and at half strength the text falls under 4.5:1 on white.
+- **MessageBar is not an ActionBar.** An ActionBar turns into a row under the content on a wide Page. A message box belongs at the foot of a conversation at every size.
+- **It stays on low screens too,** where the ActionBar stops sticking, because a conversation is read and answered at the same time. It grows to 80px there instead of 160px.
+- **The Page makes the room.** It sees that its last part is a MessageBar and becomes as tall as its place, which a SplitView tells it (`--adv-fill`). The app sets nothing.
+- **It follows the conversation only for someone who is at the end.** Someone who reads further up is not moved.
+- **Enter is a new line on touch screens,** as in every message app: there is no Shift+Enter on that keyboard.
+- **A dialog that waits can't be cancelled.** The work has started, and a Cancel that does not stop it would lie. An app that closes the dialog itself still can; the late answer then closes nothing.
+- **The library says that it failed, the app says why.** The rejected promise is not shown or logged, because its text is for developers.
+- **`id` and `data-`, and nothing else.** Parts that forward all attributes of their element keep doing so. The others take these two (`PartProps`), which can't change the look, and `npm run check` finds a part without them. Options of a Select or Combobox take `data-` only: Base UI ties their ids to the screen reader's highlight.
+- **Checked** in Chromium, Firefox and WebKitGTK, and on React 19 in strict mode. **Not checked:** real Safari, a phone's on-screen keyboard over the MessageBar, screen readers.
