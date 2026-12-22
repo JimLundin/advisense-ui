@@ -7,6 +7,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
 | Size | Navigation | Primary action | Top bar |
 | --- | --- | --- | --- |
 | compact (phones, folded foldables) | bottom bar, up to 5 destinations | extended pill floating above the bar, bottom right | symbol, app name, actions; a long name ends in an ellipsis |
+| compact but wide for its height (closed iPhone Duo) | rail, 80px | icon pill at the top of the rail | logo symbol, app name, actions |
 | medium (opened foldables, small tablets) | rail, 80px | icon pill at the top of the rail | logo, app name, actions |
 | short (phones held sideways) | rail, full height and tightened so every destination fits | top of the rail | same bar beside the rail, not pinned: it scrolls away with the page |
 | expanded (tablets, wide foldables opened) | rail, 80px | icon pill at the top of the rail | logo, app name, actions |
@@ -41,7 +42,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
 
 - **Accessibility:** the first Tab stop is a "Skip to content" link (`skipLabel`) that moves focus to `<main>`. The side column is a landmark named by `sidebarLabel`. A focused field always scrolls clear of the top bar, the bottom bar, the floating action and a sticky ActionBar.
 
-- The sideways-phone layout (`short`) needs medium width (600px) as well as a short height. A window that is both narrow and short keeps the bottom bar, because a rail would take a quarter of its width.
+- Bottom bar or rail is one condition, `side-nav` / `bottom-nav` in `tokens.json`: the rail shows from 600px, and from 400px when the screen is wide for its height (3:5 or wider, such as a closed iPhone Duo). Under 400px the bottom bar always shows.
 - The More drawer closes by itself when the window grows and the bar that opened it is gone.
 - Every scrolling part (the page, the rail, the drawer) has the library's thin scrollbar.
 

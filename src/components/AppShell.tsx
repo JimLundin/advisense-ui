@@ -1,7 +1,7 @@
 /**
  * Adaptive layout: the app frame and the few layout parts that change shape between screen sizes.
  * Window size classes (tokens/tokens.json → breakpoint, condition):
- *   compact  < 600px     phones in portrait, folded foldables      bottom bar, floating action
+ *   compact  < 600px     phones in portrait, folded foldables      bottom bar, floating action; a rail if the screen is wide for its height
  *   medium   600–839px   tall foldables opened, small tablets       navigation rail
  *   expanded 840px+      tablets in landscape, wide foldables open  navigation rail, list and detail side by side
  *   large    1200px+     laptops                                   side column, wider gutters
@@ -61,25 +61,25 @@ export interface AppShellProps {
  * panes, the action bar, toasts) inherits them; nothing is set on the page root.
  */
 const shows = {
-  /* Compact, at any height: bottom bar. A compact window has no width to give a rail, however short it is. */
-  bottomBar: "adv:flex adv:medium:hidden",
-  /* Medium and expanded, and short screens from medium up: rail. */
-  rail: "adv:hidden adv:medium:max-large:flex adv:medium:short:flex",
+  /* Phones in portrait: bottom bar. Which screens count is one condition, side-nav / bottom-nav (tokens.json). */
+  bottomBar: "adv:flex adv:side-nav:hidden",
+  /* Medium, expanded, phone screens that are wide for their height, and short screens: rail. */
+  rail: "adv:hidden adv:side-nav:max-large:flex adv:side-nav:short:flex",
   /* Large and tall: side column. */
   sideColumn: "adv:hidden adv:large:tall:flex",
   /* The floating primary action shows only with the bottom bar; the rail and side column carry it otherwise. */
-  floatingAction: "adv:medium:hidden",
+  floatingAction: "adv:side-nav:hidden",
 } as const;
 const insets = {
-  /* The built-in top bar is pinned, except on short screens from medium up, where it scrolls away. */
-  appBar: "adv:[--adv-shell-top:var(--adv-app-bar-height)] adv:medium:short:[--adv-shell-top:0px]",
+  /* The built-in top bar is pinned, except on short screens with a rail, where it scrolls away. */
+  appBar: "adv:[--adv-shell-top:var(--adv-app-bar-height)] adv:side-nav:short:[--adv-shell-top:0px]",
   /* A custom header is measured (--adv-header-height), so any header works; before the first measure, a NavBar's height. */
   header: "adv:[--adv-shell-top:var(--adv-header-height,var(--adv-nav-height))]",
   /* With the bottom bar showing, it and the safe area take the bottom. */
-  bottomBar: "adv:[--adv-shell-bottom:0px] adv:[--adv-shell-safe-bottom:env(safe-area-inset-bottom,0px)] adv:max-medium:[--adv-shell-bottom:calc(var(--adv-bottom-bar-height)+env(safe-area-inset-bottom,0px))] adv:max-medium:[--adv-shell-safe-bottom:0px]",
+  bottomBar: "adv:[--adv-shell-bottom:0px] adv:[--adv-shell-safe-bottom:env(safe-area-inset-bottom,0px)] adv:bottom-nav:[--adv-shell-bottom:calc(var(--adv-bottom-bar-height)+env(safe-area-inset-bottom,0px))] adv:bottom-nav:[--adv-shell-safe-bottom:0px]",
   noBottomBar: "adv:[--adv-shell-bottom:0px] adv:[--adv-shell-safe-bottom:env(safe-area-inset-bottom,0px)]",
   /* Room the floating action covers above the bottom bar: focused elements scroll clear of it (base.css). */
-  floatingAction: "adv:max-medium:[--adv-shell-clear:calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))]",
+  floatingAction: "adv:bottom-nav:[--adv-shell-clear:calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))]",
 } as const;
 
 /** Most destinations the bottom bar and rail show before "More" takes over. */
@@ -119,8 +119,8 @@ function Destination({ label, icon, href, current, count, onClick }: { label: st
  * The frame of an application. One component that changes shape with the window, so apps never build a phone
  * layout of their own:
  * - compact (phones): top bar, bottom navigation bar within thumb reach, primary action floating above it.
- * - medium (opened foldables, small tablets), and short screens from medium up (phones held sideways): a navigation rail with the
- *   primary action on top. On short screens the top bar is not pinned: it scrolls away with the page to save height,
+ * - phone screens that are wide for their height (a closed iPhone Duo), medium (opened foldables, small tablets) and
+ *   short screens (phones held sideways): a navigation rail with the primary action on top. On short screens the top bar is not pinned: it scrolls away with the page to save height,
  *   and the rail runs the full height beside it, tightened so every destination fits without scrolling.
  * - expanded (tablets, wide foldables opened): still the rail, so list and detail have room side by side.
  * - large and up (laptops, desktops): a side column with every section.
@@ -164,7 +164,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
       {header ? (
         <div ref={headerRef} className="adv:sticky adv:top-0 adv:z-(--adv-layer-shell)">{header}</div>
       ) : (
-        <header className={cx("adv:sticky adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:medium:short:static", hasNav && "adv:medium:short:pl-[calc(var(--adv-rail-width)+var(--adv-space-3))]")}>
+        <header className={cx("adv:sticky adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:side-nav:short:static", hasNav && "adv:side-nav:short:pl-[calc(var(--adv-rail-width)+var(--adv-space-3))]")}>
           <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}>
             {/* Beside an app name on a phone, the symbol alone: the name keeps the room. */}
             {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}
@@ -176,7 +176,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
 
       <div className="adv:flex adv:flex-1">
         {hasNav && (
-          <nav ref={setRail} aria-label={navLabel} className={cx(edge, shows.rail, "adv:w-(--adv-rail-width) adv:items-center adv:gap-2 adv:py-3 adv:short:gap-1 adv:short:py-2", !header && "adv:medium:short:z-(--adv-layer-rail) adv:medium:short:-mt-(--adv-app-bar-height)")}>
+          <nav ref={setRail} aria-label={navLabel} className={cx(edge, shows.rail, "adv:w-(--adv-rail-width) adv:items-center adv:gap-2 adv:py-3 adv:short:gap-1 adv:short:py-2", !header && "adv:side-nav:short:z-(--adv-layer-rail) adv:side-nav:short:-mt-(--adv-app-bar-height)")}>
             {primaryAction && <div className="adv:mb-2 adv:flex-none adv:short:mb-0"><PrimaryActionButton action={primaryAction} extended={false} /></div>}
             {destinations}
           </nav>
@@ -191,7 +191,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
             <SideNav sections={sections} label={navLabel} />
           </aside>
         )}
-        <main id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:medium:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
+        <main id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:side-nav:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
           {primaryAction && (
             <div className={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-(--adv-layer-shell) adv:rounded-pill adv:shadow-(--adv-shadow-overlay)", hasNav && shows.floatingAction)}>
               <PrimaryActionButton action={primaryAction} extended />

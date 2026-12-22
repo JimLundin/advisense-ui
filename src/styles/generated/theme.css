@@ -59,6 +59,10 @@
 @custom-variant short (@media (max-height: 480px));
 /* The opposite of short. */
 @custom-variant tall (@media (min-height: 481px));
+/* Navigation goes on the side. Every window from medium up, and phone screens that are wide for their height (a closed iPhone Duo): height is what they lack, and from 400px an 80px rail still leaves the content 320px. An ordinary phone is narrower than 3:5 and keeps the bottom bar. */
+@custom-variant side-nav (@media (min-width: 600px) or ((min-width: 400px) and (min-aspect-ratio: 3/5)));
+/* The opposite of side-nav: navigation is a bar at the bottom. */
+@custom-variant bottom-nav (@media not ((min-width: 600px) or ((min-width: 400px) and (min-aspect-ratio: 3/5))));
 
 /* Headlines: Covers, exhibition walls, hero areas. Sentence case. Screen size, derived from the guide's ratios. */
 @utility type-display {

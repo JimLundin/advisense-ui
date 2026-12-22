@@ -315,5 +315,20 @@ const gap = await page.evaluate(() => {
 });
 check("dialog: at least 16px between the description and the buttons", gap >= 16, String(gap));
 
+/* ---- 20. Where the navigation sits ---- */
+const sides = { "323x792": "bottom", "360x640": "bottom", "375x667": "bottom", "440x956": "bottom", "440x760": "bottom", "320x400": "bottom", "599x1100": "bottom",
+  "466x678": "side", "450x650": "side", "480x700": "side", "678x466": "side", "626x890": "side", "669x951": "side", "890x626": "side", "951x669": "side" };
+await phone.render(`h(A.AppShell, {title:'App', navigation:${many}, primaryAction:{label:'New', icon:'add', href:'/new'}}, h(A.Page, {title:'Here'}))`);
+for (const [size, want] of Object.entries(sides)) {
+  const [width, height] = size.split("x").map(Number);
+  await phone.page.setViewportSize({ width, height });
+  await phone.page.waitForTimeout(80);
+  const got = await phone.page.evaluate(() => ({
+    navs: [...document.querySelectorAll("nav")].filter((n) => n.getClientRects().length).map((n) => { const r = n.getBoundingClientRect(); return r.width < r.height ? "side" : "bottom"; }),
+    actions: [...document.querySelectorAll("a[href='/new']")].filter((n) => n.getClientRects().length).length,
+  }));
+  check(`navigation at ${size}: one, at the ${want}, with one primary action`, same(got, { navs: [want], actions: 1 }), JSON.stringify(got));
+}
+
 await browser.close();
 report.done(`${count} assertions`);
