@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Advisense UI · device lab</title>
-<meta name="claude:search" content="A device lab for the Advisense UI component library. It shows two demo apps, a risk register workspace and a website, side by side at phone, foldable, sideways phone, dual-screen, tablet, laptop and desktop sizes. Pick a demo and a view at the top and compare how navigation and layout adapt.">
+<meta name="claude:search" content="A device lab for the Advisense UI component library. It shows two demo apps, a risk register workspace and a website, side by side at phone, foldable, sideways phone, tablet, laptop and desktop sizes. Pick a demo and a view at the top and compare how navigation and layout adapt.">
 <!-- Development tool, not part of the package: shows each demo at the sizes Advisense supports. -->
 <style>
   body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #e9e8e6; color: #000; }
@@ -20,7 +20,6 @@
   .device { position: relative; overflow: hidden; background: #fff; border: 8px solid #111; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
   .device.screen { border-radius: 6px; border-width: 6px; }
   .device iframe { border: 0; transform-origin: 0 0; display: block; background: #fff; }
-  .hinge { position: absolute; top: 0; bottom: 0; background: #111; pointer-events: none; }
   .class { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #def39c; color: #000; }
 </style></head>
 <body>
@@ -34,19 +33,21 @@
 <main id="frames"></main>
 <script>
 const DEMOS = /*DEMOS*/[];
-// CSS pixel sizes of common devices in each form factor. "hinge" draws the physical gap of dual-screen devices.
+// CSS pixel sizes of real devices in each form factor. A foldable is one continuous screen, folded or open.
+// iPhone Duo sizes are its panel pixels divided by 3 (Apple has not published point sizes we could verify).
 const DEVICES = [
   { name: "Phone", note: "iPhone 15", w: 393, h: 852 },
-  { name: "Foldable, folded", note: "Galaxy Z Fold cover", w: 344, h: 882 },
   { name: "Phone, sideways", note: "iPhone 15 landscape", w: 852, h: 393 },
-  { name: "Foldable, open", note: "Galaxy Z Fold inner", w: 690, h: 829 },
-  { name: "Dual screen", note: "Surface Duo spanned", w: 1114, h: 705, hinge: 28 },
+  { name: "Tall foldable, folded", note: "Galaxy Z Fold6 cover", w: 323, h: 792 },
+  { name: "Tall foldable, open", note: "Galaxy Z Fold6 inner", w: 619, h: 720 },
+  { name: "Passport foldable, folded", note: "iPhone Duo cover", w: 466, h: 678 },
+  { name: "Passport foldable, open", note: "iPhone Duo inner", w: 890, h: 626 },
   { name: "Tablet, portrait", note: "iPad Air", w: 820, h: 1180 },
   { name: "Tablet, landscape", note: "iPad Air", w: 1180, h: 820 },
   { name: "Laptop", note: "13–14 inch", w: 1440, h: 900, screen: true },
   { name: "Desktop", note: "27 inch, 1080p scaled", w: 1920, h: 1080, screen: true },
 ];
-const sizeClass = (w, h, dual) => (dual ? "dual · " : "") + (h <= 480 ? "short · " : "") + (w < 600 ? "compact" : w < 840 ? "medium" : w < 1200 ? "expanded" : w < 1600 ? "large" : "xlarge");
+const sizeClass = (w, h) => (h <= 480 ? "short · " : "") + (w < 600 ? "compact" : w < 840 ? "medium" : w < 1200 ? "expanded" : w < 1600 ? "large" : "xlarge");
 const state = { demo: DEMOS[0].name, route: DEMOS[0].routes[0][1], scale: 0.5, dark: false };
 const $ = (id) => document.getElementById(id);
 function seg(el, items, current, onPick) {
@@ -67,7 +68,7 @@ function render() {
     const s = state.scale;
     const fig = document.createElement("figure");
     const cap = document.createElement("figcaption");
-    cap.innerHTML = `${d.name} <span>${d.note} · ${d.w}×${d.h}</span> <span class="class">${sizeClass(d.w, d.h, d.hinge)}</span> <a href="${src}" target="_blank" rel="noopener">open</a>`;
+    cap.innerHTML = `${d.name} <span>${d.note} · ${d.w}×${d.h}</span> <span class="class">${sizeClass(d.w, d.h)}</span> <a href="${src}" target="_blank" rel="noopener">open</a>`;
     const dev = document.createElement("div");
     dev.className = "device" + (d.screen ? " screen" : "");
     dev.style.width = `${Math.round(d.w * s)}px`; dev.style.height = `${Math.round(d.h * s)}px`;
@@ -76,12 +77,6 @@ function render() {
     f.src = src;
     if (state.dark) f.addEventListener("load", () => f.contentDocument.documentElement.setAttribute("data-adv-theme", "dark"));
     dev.append(f);
-    if (d.hinge) {
-      const hg = document.createElement("div"); hg.className = "hinge";
-      hg.style.left = `${Math.round(((d.w - d.hinge) / 2) * s)}px`; hg.style.width = `${Math.max(2, Math.round(d.hinge * s))}px`;
-      hg.title = "Hinge. Real dual-screen devices report it to CSS (viewport segments); the lab can only draw it.";
-      dev.append(hg);
-    }
     fig.append(cap, dev);
     return fig;
   }));

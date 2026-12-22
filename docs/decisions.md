@@ -28,11 +28,10 @@ Why the library is built the way it is. Record new decisions here, newest last, 
 - Accessibility comes from the Base UI primitives (focus, keyboard, ARIA), plus contrast rules in the tokens. Status never relies on colour alone.
 
 ## Screens and form factors (2026-12-21)
-- Jim asked for support beyond phone and desktop: foldables (folded and open), dual-screen devices, phones held sideways, tablets, laptops and desktops. Not a bespoke layout per device, but sensible transitions with the conventions of each format, such as bottom navigation on phones.
-- We adopted Material 3's window size classes (compact under 600, medium 600, expanded 840, large 1200, xlarge 1600) as tokens, plus three conditions: `short` (height ≤ 480px, sideways phones), `tall`, and `dual` (two viewport segments). They replace Tailwind's default breakpoints, which are removed. Existing components moved from `sm`/`md` to `medium`/`expanded`.
-- Navigation follows the M3 pattern: bottom bar on compact, rail on medium and short screens, side column from expanded. The primary action floats above the bottom bar on phones (thumb reach) and moves to the top of the rail or column elsewhere.
+- Jim asked for support beyond phone and desktop: foldables (folded and open), phones held sideways, tablets, laptops and desktops. Not a bespoke layout per device, but sensible transitions with the conventions of each format, such as bottom navigation on phones.
+- We adopted Material 3's window size classes (compact under 600, medium 600, expanded 840, large 1200, xlarge 1600) as tokens, plus two conditions: `short` (height ≤ 480px, sideways phones) and `tall`. They replace Tailwind's default breakpoints, which are removed. Existing components moved from `sm`/`md` to `medium`/`expanded`.
+- Navigation follows the M3 pattern: bottom bar on compact, rail on medium, expanded and short screens, side column from large (from expanded until v0.7.0). The primary action floats above the bottom bar on phones (thumb reach) and moves to the top of the rail or column elsewhere.
 - Sideways phones are treated as short, not by width: they are wide enough for two panes but too short for top and bottom bars.
-- On dual screens, SplitView follows the hinge using the CSS viewport-segment environment variables, and the shell uses the rail to leave the left screen room for the list.
 - Layout parts (Page, Grid, Stack, SplitView, ActionBar) are in the library so apps don't write breakpoints or margins. Grid uses auto-fit tiles instead of breakpoints.
 - `AppShell` now takes `navigation` sections instead of a `sideNav` element (breaking change in 0.3.0). SideNav stays as a standalone component.
 
@@ -59,7 +58,14 @@ Why the library is built the way it is. Record new decisions here, newest last, 
 
 ## Device size review (2026-12-22, v0.6.1)
 - Every demo view was captured at the nine device sizes and looked at one by one. One fault found and fixed: on laptops and desktops a Page inside a SplitView pane took the wide-window gutter (48px), so its title sat 24px to the right of the List rows. SplitView now tells its panes they are panes (context), and Page and ListItem share one `paneGutter` recipe.
-- Known limits, not changed: on a dual-screen device only SplitView places content either side of the hinge, so a plain Page still runs under it; in the sideways-phone rail the top-bar actions sit below the destinations and are reached by scrolling the rail; the app title in the top bar truncates on the narrowest phones.
+- Known limits at the time (all three addressed in v0.7.0, below): on a dual-screen device only SplitView places content either side of the hinge, so a plain Page still runs under it; in the sideways-phone rail the top-bar actions sit below the destinations and are reached by scrolling the rail; the app title in the top bar truncates on the narrowest phones.
+
+## Foldables are one screen (2026-12-22, v0.7.0)
+- Jim corrected the reading of "foldable": it means a phone with one continuous folding screen (he named the iPhone Duo), not a dual-screen device with a gap. The `dual` condition and SplitView's hinge layout are removed. A foldable gets the size class of the screen in use and content flows across the fold.
+- Two foldable shapes are covered in the device lab and the tests: tall (Galaxy Z Fold6: cover 323 × 792, inner 619 × 720, measured CSS sizes) and passport (iPhone Duo: cover about 466 × 678, inner about 890 × 626, which is Apple's panel pixels divided by 3 because no verified point sizes were published when this was written).
+- Sideways phones must stay usable (Jim: many apps are unusable rotated). The top bar is no longer hidden on short screens: it sits at the top of the page unpinned, so its actions are reachable without taking height while reading, and the rail tightens so all destinations show at 393px of height.
+- The side column now starts at large (1200px), not expanded. M3 keeps the rail through expanded, and a passport foldable opened (890px) with a 240px column left the detail pane only 290px. Tablets in landscape get the rail as well.
+- Narrow screens truncate gracefully: beside an app name the top bar shows the logo symbol alone below medium, and the name ends in an ellipsis only when it still does not fit.
 
 ## Brand interpretations (not stated in the brand guide)
 - **Shapes:** buttons, tags, toggles, segmented controls and pagination are pills with Source Code Pro labels, following the website example (guide p. 25). Panels, cards, inputs, tables and dialogs are square.

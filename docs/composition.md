@@ -6,7 +6,7 @@ Every component in the library belongs to one of three layers. The layer decides
 
 | Layer | What it is | Adapts to | Members |
 | --- | --- | --- | --- |
-| **Frame** | The fixed parts of an app or site, one of each per screen. Typical, recognisable behaviour; always looks the same. | The **window**: the five size classes and `short`, `tall`, `dual` | AppShell (top bar, bottom bar, rail, side column, primary action), NavBar, Footer, Page, Hero, SplitView, ActionBar |
+| **Frame** | The fixed parts of an app or site, one of each per screen. Typical, recognisable behaviour; always looks the same. | The **window**: the five size classes and `short`, `tall` | AppShell (top bar, bottom bar, rail, side column, primary action), NavBar, Footer, Page, Hero, SplitView, ActionBar |
 | **Surfaces** | Things that float above the page: slide-ins, dialogs, popovers, menus, toasts. One shape each. | The **window** | Dialog, AlertDialog, Sheet, Popover, HoverCard, Tooltip, DropdownMenu, ContextMenu, Menubar, Command, Select and Combobox lists, DatePicker popups, Toaster |
 | **Content** | Everything that goes *inside* a frame or a surface. | **Its own width only** (container queries or auto-fit), never the window | Button, ButtonGroup, Input, InputGroup, Field, Select, Combobox, DatePicker, DateRangePicker, Card, Tile, Stat, Tag, Status, List, Table, DataTable, Chart, Tabs, Accordion, Alert, Grid, Stack… |
 

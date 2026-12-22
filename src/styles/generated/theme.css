@@ -53,12 +53,10 @@
   --container-wide: 768px;
 }
 
-/* Phones held sideways and other very short windows. The bottom bar would eat the height, so navigation moves to a rail and the top bar folds into it. */
+/* Phones held sideways and other very short windows. The bottom bar would eat the height, so navigation moves to a rail and the top bar scrolls away with the page. */
 @custom-variant short (@media (max-height: 480px));
 /* The opposite of short. */
 @custom-variant tall (@media (min-height: 481px));
-/* Dual-screen and folding devices spanned across a hinge (Surface Duo, some foldables). SplitView puts list and detail on either side of the hinge. */
-@custom-variant dual (@media (horizontal-viewport-segments: 2));
 
 /* Headlines: Covers, exhibition walls, hero areas. Sentence case. Screen size, derived from the guide's ratios. */
 @utility type-display {

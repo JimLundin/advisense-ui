@@ -6,11 +6,11 @@ The frame of an application: top bar, navigation, the view's primary action and 
 
 | Size | Navigation | Primary action | Top bar |
 | --- | --- | --- | --- |
-| compact (phones) | bottom bar, up to 5 destinations | extended pill floating above the bar, bottom right | logo, app name, actions |
+| compact (phones, folded foldables) | bottom bar, up to 5 destinations | extended pill floating above the bar, bottom right | symbol, app name, actions; a long name ends in an ellipsis |
 | medium (opened foldables, small tablets) | rail, 80px | icon pill at the top of the rail | logo, app name, actions |
-| short (phones held sideways) | rail | top of the rail | folded away; its actions move to the bottom of the rail |
-| expanded and up | side column, 240px, every section | full button at the top of the column | logo, app name, actions |
-| dual screen | rail | top of the rail | logo, app name, actions |
+| short (phones held sideways) | rail, full height and tightened so every destination fits | top of the rail | same bar beside the rail, not pinned: it scrolls away with the page |
+| expanded (tablets, wide foldables opened) | rail, 80px | icon pill at the top of the rail | logo, app name, actions |
+| large and up (laptops, desktops) | side column, 240px, every section | full button at the top of the column | logo, app name, actions |
 
 ```tsx
 <AppShell

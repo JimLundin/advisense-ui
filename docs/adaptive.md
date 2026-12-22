@@ -1,6 +1,6 @@
 # Screens and form factors
 
-Advisense interfaces run on phones, foldables, phones held sideways, dual-screen devices, tablets, laptops and desktop monitors. We don't design a separate layout for each. The library has **five window size classes and three screen conditions**, and each component knows what to do in each one. An app that is built from `AppShell`, `Page`, `Grid`, `SplitView` and the components gets every form factor without writing a breakpoint.
+Advisense interfaces run on phones, foldables, phones held sideways, tablets, laptops and desktop monitors. We don't design a separate layout for each. The library has **five window size classes and three screen conditions**, and each component knows what to do in each one. An app that is built from `AppShell`, `Page`, `Grid`, `SplitView` and the components gets every form factor without writing a breakpoint.
 
 ## Size classes
 
@@ -10,17 +10,16 @@ The values live in `tokens/tokens.json` (`breakpoint` and `condition`) and are t
 | --- | --- | --- | --- |
 | **compact** | under 600px | phones in portrait, foldables folded | Bottom navigation bar; floating primary action; dialogs rise as bottom sheets; one pane at a time; 16px gutters |
 | **medium** | 600–839px | foldables opened, small tablets in portrait | Navigation rail with the primary action on top; centred dialogs; 24px gutters |
-| **expanded** | 840–1199px | tablets in landscape, large tablets in portrait | Side navigation column; list and detail side by side |
+| **expanded** | 840–1199px | tablets in landscape, large tablets in portrait, wide foldables opened | Navigation rail; list and detail side by side |
 | **large** | 1200–1599px | laptops | 48px gutters |
 | **xlarge** | 1600px and up | desktop monitors | Content stops at `content-max` (1280px) and centres; extra width becomes margin |
 
 | Condition | Media query | Devices | What changes |
 | --- | --- | --- | --- |
-| **short** | height ≤ 480px | phones held sideways | The bottom bar would eat the height, so navigation moves to the rail and the top bar folds into it; tighter page rhythm |
+| **short** | height ≤ 480px | phones held sideways | The bottom bar would eat the height, so navigation moves to the rail and the top bar scrolls away with the page; tighter page rhythm |
 | **tall** | height > 480px | everything else | (the opposite of short) |
-| **dual** | `horizontal-viewport-segments: 2` | Surface Duo, foldables spanned across a hinge | Navigation becomes the rail; SplitView puts the list on the left screen and the detail on the right, with the hinge between |
 
-In the library's own code these are Tailwind variants: `adv:medium:`, `adv:max-expanded:`, `adv:short:`, `adv:dual:` and so on. The default Tailwind breakpoints (`sm`, `md`, `lg`…) are removed so nobody can reach for a different set.
+In the library's own code these are Tailwind variants: `adv:medium:`, `adv:max-expanded:`, `adv:short:` and so on. The default Tailwind breakpoints (`sm`, `md`, `lg`…) are removed so nobody can reach for a different set.
 
 Content components use a second, smaller scale of **container sizes** (`container` tokens): `narrow` 384px, `regular` 576px and `wide` 768px. Tailwind's default container sizes are removed too.
 
@@ -30,15 +29,15 @@ Content components use a second, smaller scale of **container sizes** (`containe
 
 **Phone (compact).** Navigation sits at the bottom, within thumb reach: up to five destinations with icons and short labels, the current one on a light-green pill. If there are more, the fifth slot becomes *More* and opens every section in a drawer. The view's one primary action floats above the bar at the bottom right as an extended pill ("+ New risk"). Task pages end with an `ActionBar` that sticks above the navigation with full-width buttons. Dialogs are bottom sheets. Touch targets are 48px.
 
-**Phone held sideways (short).** Height is the scarce resource. The top bar folds away, navigation moves to a rail on the left (the primary action at its top, the top-bar actions at its bottom), and pages use a tighter rhythm with smaller titles. A sideways phone is usually wider than 840px, so list and detail sit side by side.
+**Phone held sideways (short).** Height is the scarce resource. The top bar stays at the top of the page but is not pinned, so it scrolls away and search, notifications and account are where people expect them. Navigation moves to a rail on the left with the primary action at its top; the rail tightens so every destination is visible without scrolling. Pages use a tighter rhythm with smaller titles. A sideways phone is usually wider than 840px, so list and detail sit side by side.
 
-**Foldable, folded.** Narrow (often 344px wide) and tall: the same as a phone. Grids drop to one column; key figures stay two across.
+**Foldable, folded.** A foldable is one continuous screen, so it simply gets the size class of the screen in use. Folded, both shapes are compact, the same as a phone: the tall kind (Galaxy Z Fold cover, about 323 × 792) is the narrowest screen we support, and the passport kind (iPhone Duo cover, about 466 × 678) is wide and short. Grids drop to one column on the narrow one. In the top bar the logo becomes the symbol alone so the app name keeps its room; if it still does not fit, it ends in an ellipsis.
 
-**Foldable, opened, and small tablets (medium).** Too wide for a bottom bar, too narrow for a side column: the navigation rail (80px) keeps the full width for content. Dialogs float in the centre.
+**Foldable, opened, and small tablets (medium).** Too wide for a bottom bar, too narrow for a side column: the navigation rail (80px) keeps the full width for content. Dialogs float in the centre. A tall foldable opens to about 619 × 720 and lands here. A passport foldable opens wider than it is tall (iPhone Duo, about 890 × 626) and lands in expanded, like a tablet in landscape. Content flows across the fold; nothing is arranged around it.
 
-**Dual screen (dual).** When a device reports two segments, SplitView aligns the list to the left screen and the detail to the right one, with the hinge in the gap, so nothing is cut by the fold. Navigation uses the rail to leave the left screen room for the list.
+**Tablet, landscape, and wide foldables opened (expanded).** Still the rail: list and detail sit side by side, each scrolling on its own, and the rail leaves them the width. 
 
-**Tablet, landscape (expanded).** The side column shows every section and the primary action as a full button. List and detail sit side by side, each scrolling on its own.
+**Laptop and desktop (large and up).** The side column shows every section and the primary action as a full button.
 
 **Laptop and desktop (large, xlarge).** Same structure with wider gutters. On large monitors the page column stops at 1280px and centres, and full-width bands like Hero line their content up with it.
 
@@ -54,8 +53,7 @@ Content components use a second, smaller scale of **container sizes** (`containe
 
 ## Trying it
 
-- `npm run build && npm run demo`, then open `dist/demo/index.html`: the **device lab** shows each demo app at phone, foldable, sideways phone, dual-screen, tablet, laptop and desktop sizes side by side, with the size class each one falls into. Pick a view at the top; *open* shows one size on its own.
+- `npm run build && npm run demo`, then open `dist/demo/index.html`: the **device lab** shows each demo app at phone, foldable, both foldable shapes folded and open, sideways phone, tablet, laptop and desktop sizes side by side, with the size class each one falls into. Pick a view at the top; *open* shows one size on its own.
 - Open `dist/demo/workspace.html` or `website.html` on a real phone or tablet (serve the folder, for example `npx serve dist/demo`) and rotate it.
-- Dual screens: browsers report the hinge only on real devices. In Chrome DevTools, device mode, choose *Surface Duo* or *Asus Zenbook Fold* and press the span button to emulate it.
 
 The demos import `@advisense/ui` exactly as an app does. They contain no CSS, no inline styles and no breakpoints: every change between sizes comes from the library.

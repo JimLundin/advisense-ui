@@ -121,7 +121,7 @@ The `@advisense/ui` package is the Advisense interface library (React). They app
 - **One of each.** One primary Button per view, one accent per composition, one key Stat on green.
 - **Accessibility.** Text meets 4.5:1 on its ground, control borders 3:1 (`control-border`), and every control shows the 2px `focus-ring`. Colour never carries meaning on its own: Status always has a label.
 - **Behaviour.** Keyboard, focus and screen-reader support come from Base UI primitives; the component set mirrors shadcn/ui (forms, overlays, menus, navigation, data table, charts).
-- **Responsive.** One component per pattern, across phones, foldables, sideways phones, dual screens, tablets, laptops and desktops. Five size classes come from the tokens; AppShell moves navigation between a bottom bar, a rail and a side column, and components change shape themselves (Dialog to bottom sheet, list and detail to one pane, tables to stacked cards). There are no separate mobile components. See [Screens and form factors](../adaptive.md).
+- **Responsive.** One component per pattern, across phones, foldables, sideways phones, tablets, laptops and desktops. Five size classes come from the tokens; AppShell moves navigation between a bottom bar, a rail and a side column, and components change shape themselves (Dialog to bottom sheet, list and detail to one pane, tables to stacked cards). There are no separate mobile components. See [Screens and form factors](../adaptive.md).
 - **Locked look.** Apps choose variants, sizes and content. They cannot pass classes or styles, so the look is defined only here. How the package is built and consumed is in [Engineering](../engineering.md).
 
 ## Assumed here (not in the guide)

@@ -17,7 +17,7 @@ const scan = (files, pattern, message, allow = () => false) => {
 // 1. Only the frame and surfaces read the window. Content components use container queries.
 const mayReadWindow = ["Layout", "Navigation", "Overlays", "Panel", "Toast"].map((n) => `src/components/${n}.tsx`);
 scan(sources.filter((f) => !mayReadWindow.includes(f) && f !== "src/recipes.ts"),
-  /adv:(?:max-)?(?:medium|expanded|large|xlarge|short|tall|dual):/g, "window variant in a content component");
+  /adv:(?:max-)?(?:medium|expanded|large|xlarge|short|tall):/g, "window variant in a content component");
 
 // 2. Forwarded props go through own(), which drops className and style at runtime.
 scan(components, /\{\.\.\.(?:rest|props)\}/g, "props spread without own()");

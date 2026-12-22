@@ -5,8 +5,8 @@ import { launch, fileUrl, reporter } from "./lib.mjs";
 
 // [name, width, height, touch]
 const sizes = [
-  ["small phone", 320, 568, 1], ["foldable folded", 344, 882, 1], ["phone", 390, 844, 1], ["phone sideways", 844, 390, 1],
-  ["foldable open", 673, 841, 1], ["compact edge", 599, 900, 1], ["medium edge", 600, 900, 1], ["tablet portrait", 768, 1024, 1],
+  ["small phone", 320, 568, 1], ["tall foldable folded", 323, 792, 1], ["passport foldable folded", 466, 678, 1], ["phone", 390, 844, 1], ["phone sideways", 844, 390, 1],
+  ["tall foldable open", 619, 720, 1], ["passport foldable open", 890, 626, 1], ["compact edge", 599, 900, 1], ["medium edge", 600, 900, 1], ["tablet portrait", 768, 1024, 1],
   ["container-wide edge", 790, 1000, 0], ["medium top", 839, 700, 1], ["expanded edge", 840, 700, 1], ["tablet landscape", 1180, 820, 1],
   ["laptop", 1366, 768, 0], ["desktop", 1920, 1080, 0], ["short laptop", 1280, 460, 0],
 ];
