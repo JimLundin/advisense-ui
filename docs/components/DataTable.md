@@ -9,6 +9,19 @@ An application data grid on TanStack Table: sortable headers, search, row select
   columns={[{ accessorKey: "title", header: "Risk" }, { accessorKey: "score", header: "Score", meta: { numeric: true } }]} />
 ```
 
+## Search, filters and actions
+One [Toolbar](Toolbar.md) sits above the table, with whatever you pass:
+
+```tsx
+<DataTable data={shown} columns={columns} getRowId={(d) => d.id} caption="Documents" searchPlaceholder="Search documents" selectable
+  filters={<><Select>…owner…</Select><Select>…risk…</Select></>}
+  actions={<Button variant="ghost" icon="download">Export</Button>}
+  selectionActions={(ids) => <Button variant="secondary" onClick={() => archive(ids)}>Archive</Button>} />
+```
+
+- `filters` are Select, Combobox, DatePicker or ToggleGroup, each with an `aria-label`. The app filters `data`.
+- `actions` act on the whole table. While rows are selected, `selectionActions` take their place and get the ids of the selected rows.
+
 ## State: the table's or the app's
 Sort, search, selection and page each work two ways. Left alone, the table keeps them (`defaultSort` sets a starting sort). Given a value and a handler, the app owns them, for example to keep them in the URL.
 
@@ -38,7 +51,7 @@ Set `rowCount` to the total number of rows on the server. `data` then holds one 
 - Each row's checkbox is named after its row: "Select row: Acme AB". The name is the first column's value; pass `getRowLabel={(row) => row.name}` for another.
 - A new sort or search starts from the first page. With an app-owned page, `onPageChange(1)` follows `onSortChange`.
 - When rows are removed while someone is on a later page, the table shows the last page there is. It does not call `onPageChange`, because nobody changed the page.
-- The header checkbox selects the rows of the current page; the count beside the search box ("2 of 40 selected") is of all rows, also while a search hides some of them.
+- The header checkbox selects the rows of the current page; the count in the toolbar ("2 of 40 selected") is of all rows, also while a search hides some of them.
 
 - Stacked (narrower than 576px), the checkboxes sit in one column at the right: "select all" beside the sort row, each row's own at the top of its card.
 

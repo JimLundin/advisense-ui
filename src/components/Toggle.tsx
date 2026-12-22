@@ -2,7 +2,7 @@ import * as React from "react";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import {
-  cx, type Locked, focusRing, motion, text, pill, disabled, touchTarget, segmentedTrack, segmentedItem, segmentedOn, own } from "../recipes";
+  cx, type Locked, focusRing, motion, text, pill, ownWidth, disabled, touchTarget, segmentedTrack, segmentedItem, segmentedOn, own } from "../recipes";
 import { useControlled } from "../hooks";
 import { Icon } from "./Icon";
 
@@ -18,7 +18,7 @@ export interface ToggleProps extends Locked<BaseToggle.Props> {
 /** A pill that stays pressed: filter chips, "Show archived". Pressed = black. */
 export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({ icon, children, ...rest }, ref) {
   return (
-    <BaseToggle ref={ref} className={cx(pill, text.fieldLabel, focusRing, motion, touchTarget, "adv:h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
+    <BaseToggle ref={ref} className={cx(pill, ownWidth, text.fieldLabel, focusRing, motion, touchTarget, "adv:h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
       "adv:data-pressed:border-ink adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-pressed:fc-selected", disabled)} {...own(rest)}>
       {icon && <Icon name={icon} size={16} />}
       {children}

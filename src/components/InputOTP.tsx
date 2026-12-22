@@ -14,7 +14,7 @@ export function InputOTP({ length, ...rest }: InputOTPProps) {
   const t = useStrings();
   const half = length % 2 === 0 ? length / 2 : -1;
   return (
-    <BaseOTPField.Root length={length} className="adv:flex adv:max-w-full adv:items-center adv:gap-2" {...own(rest)}>
+    <BaseOTPField.Root length={length} className="adv:flex adv:w-fit adv:max-w-full adv:items-center adv:gap-2" {...own(rest)}>
       {Array.from({ length }, (_, i) => (
         <React.Fragment key={i}>
           {i === half && <BaseOTPField.Separator className="adv:h-px adv:w-3 adv:flex-none adv:bg-ink" />}

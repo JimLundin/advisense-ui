@@ -1,6 +1,6 @@
 # Hero
 
-**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+**Layer:** content. A slot, like Page: it adapts to the width it is given, not the window. See [How components compose](../composition.md).
 
 Full-width photograph with an InfoPanel at the lower left, as in the website example in the guide.
 

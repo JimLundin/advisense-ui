@@ -32,7 +32,7 @@ export function PopoverContent({ side = "bottom", align = "center", sideOffset =
   );
 }
 export function PopoverTitle(props: Locked<BasePopover.Title.Props>) {
-  return <BasePopover.Title className={cx(overlayTitle, "adv:mb-1 adv:type-body-ui adv:font-bold")} {...own(props)} />;
+  return <BasePopover.Title className={cx(overlayTitle, "adv:mb-1")} {...own(props)} />;
 }
 export function PopoverDescription(props: Locked<BasePopover.Description.Props>) {
   return <BasePopover.Description className={overlayDescription} {...own(props)} />;

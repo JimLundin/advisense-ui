@@ -174,3 +174,14 @@ Jim asked for a more polished look that stays with the guide, saw it as before a
 - **Our choices in the gaps:** the black top edge of an outlined Section, the bar on a selected row, the bar on an Alert, screen sizes and spacing.
 - **Tried and dropped, because the guide shows otherwise:** lining figures in Stat (page 11 shows Playfair's old-style figures), black outlines on chart bars (page 10 has none), and dark green rows for the report table in the dark theme (page 21 gives the two greens, and the palette has no dark ones).
 - **Yellow in charts is faint on white.** The guide sets the colour and draws no outline. The value is in the tooltip and in the table that screen readers get, and the legend names the series.
+
+## Second architecture review, of v0.14.0, and the 0.16.0 fixes (2026-12-22)
+Eleven kinds of screens were built from the guides alone. The three layers held. Most defects came from one part not saying something about itself, so that the place decided for it. Jim chose to fix the defects first; new layout options and clearer prop names follow.
+
+- **A part says how wide it is.** Page, Stack and Section stretch their children, which is right for a field and wrong for a button. The small parts now carry one recipe, `ownWidth`. The other way round, a part that measures its own width tells its parent nothing about its content, so in a row it became 0px wide; those parts now ask for the full line. We still left `align` and `grow` out of Stack.
+- **The place says where rows start, and only the exception says so.** Before, a Section told rows to line up, and every other place got a gutter that was wrong. Now lining up is the normal case, and AppShell and the list pane of a SplitView say that rows reach their edges. This replaces three CSS variables.
+- **Blocks or a sentence.** Bodies of tabs, accordions and dialogs hold either. They space blocks, but leave loose text alone, because a flex column would put a link in the middle of a sentence on a line of its own.
+- **Closed panels open themselves.** Form used to search the markup for panels and press their buttons, so every new kind of panel had to be added there. Now the Form asks, and a panel that hides the field answers.
+- **One toolbar.** DataTable drew a search row of its own. It now draws Toolbar, and actions on the selection take the place of the table's own actions, so that the row never grows a second line of buttons.
+- **Left as it is, on purpose:** ActionBar, DialogFooter and AvatarGroup set the width or ring of their direct children (see [composition.md](composition.md)).
+- **Not checked:** Firefox, Safari and touch.

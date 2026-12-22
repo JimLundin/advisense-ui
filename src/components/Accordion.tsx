@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { cx, focusRing, motion, text, touchTarget, type Locked, own } from "../recipes";
+import { cx, focusRing, motion, text, touchTarget, type Locked, own, ownWidth, blocks, innerRhythm } from "../recipes";
+import { pressLabel, useMergedRef, useReveal } from "../hooks";
 import { Icon } from "./Icon";
 
 /** Height transition shared by Accordion and Collapsible panels (Base UI measures the height). */
@@ -34,26 +35,32 @@ export const AccordionTrigger = React.forwardRef<HTMLElement, Locked<BaseAccordi
   );
 });
 
-/** The section's content. It stays mounted while closed, so what was typed in it is kept; `keepMounted={false}` opts out. */
-export function AccordionContent({ children, ...rest }: Locked<BaseAccordion.Panel.Props>) {
+/** The section's content. It stays mounted while closed, so what was typed in it is kept; `keepMounted={false}` opts out. Blocks in it are spaced as in a Section. */
+export function AccordionContent({ ref: appRef, children, ...rest }: Locked<BaseAccordion.Panel.Props>) {
+  const ref = useMergedRef<HTMLDivElement>(useReveal<HTMLDivElement>(pressLabel), appRef as React.Ref<HTMLDivElement> | undefined);
   return (
-    <BaseAccordion.Panel keepMounted className={cx(panelMotion, "adv:h-(--accordion-panel-height)")} {...own(rest)}>
-      <div className="adv:pb-5 adv:type-body-ui adv:text-ink">{children}</div>
+    <BaseAccordion.Panel keepMounted className={cx(panelMotion, "adv:h-(--accordion-panel-height)")} {...own(rest)} ref={ref}>
+      <div className={cx("adv:pb-5 adv:type-body-ui adv:text-ink", blocks(children, innerRhythm))}>{children}</div>
     </BaseAccordion.Panel>
   );
 }
 
 /* ---------- Collapsible ---------- */
 
+/** Where the trigger of a Collapsible announces itself, so that its panel can be opened from within (useReveal). */
+const TriggerContext = React.createContext<React.MutableRefObject<HTMLElement | null>>({ current: null });
+
 export const Collapsible = React.forwardRef<HTMLDivElement, Locked<BaseCollapsible.Root.Props>>(function Collapsible(props, ref) {
-  return <BaseCollapsible.Root {...own(props)} ref={ref} data-adv-collapsible />;
+  const trigger = React.useRef<HTMLElement | null>(null);
+  return <TriggerContext.Provider value={trigger}><BaseCollapsible.Root {...own(props)} ref={ref} /></TriggerContext.Provider>;
 });
 
 /** Text trigger with a chevron that turns when open. Pass `render={<Button …/>}` for a button trigger. */
-export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseCollapsible.Trigger.Props>>(function CollapsibleTrigger({ children, ...rest }, ref) {
+export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseCollapsible.Trigger.Props>>(function CollapsibleTrigger({ children, ...rest }, appRef) {
+  const ref = useMergedRef<HTMLButtonElement>(React.useContext(TriggerContext) as React.Ref<HTMLButtonElement>, appRef);
   if (rest.render) return <BaseCollapsible.Trigger ref={ref} {...own(rest)}>{children}</BaseCollapsible.Trigger>;
   return (
-    <BaseCollapsible.Trigger ref={ref} className={cx(focusRing, text.action, touchTarget, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
+    <BaseCollapsible.Trigger ref={ref} className={cx(focusRing, text.action, touchTarget, ownWidth, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
       <span className="adv:flex adv:transition-transform adv:duration-(--adv-duration-fast) adv:group-data-panel-open:rotate-90 adv:motion-reduce:transition-none"><Icon name="chevron_right" /></span>
       {children}
     </BaseCollapsible.Trigger>
@@ -61,7 +68,9 @@ export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Locked<Bas
 });
 
 /** The part that opens and closes. Kept mounted, as AccordionContent. */
-export function CollapsibleContent(props: Locked<BaseCollapsible.Panel.Props>) {
-  return <BaseCollapsible.Panel keepMounted className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")} {...own(props)} />;
+export function CollapsibleContent({ ref: appRef, ...rest }: Locked<BaseCollapsible.Panel.Props>) {
+  const trigger = React.useContext(TriggerContext);
+  const ref = useMergedRef<HTMLDivElement>(useReveal<HTMLDivElement>(() => trigger.current?.click()), appRef as React.Ref<HTMLDivElement> | undefined);
+  return <BaseCollapsible.Panel keepMounted className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")} {...own(rest)} ref={ref} />;
 }
 

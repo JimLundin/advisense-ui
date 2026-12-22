@@ -9,6 +9,7 @@ import { useStrings } from "../provider";
 import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton } from "./Table";
 import { Checkbox } from "./Choice";
 import { Input } from "./Input";
+import { Toolbar } from "./Toolbar";
 import { Pagination } from "./Pagination";
 import { Empty } from "./Feedback";
 
@@ -44,8 +45,14 @@ export interface DataTableProps<Row> {
   caption?: string;
   /** Shows a search box that filters every column. */
   searchPlaceholder?: string;
+  /** Filters beside the search box: Select, Combobox, DatePicker, ToggleGroup, each with an `aria-label`. The app filters `data`. */
+  filters?: React.ReactNode;
+  /** Actions on the whole table (Export, New), at the end of the toolbar. */
+  actions?: React.ReactNode;
   /** Adds a checkbox column. */
   selectable?: boolean;
+  /** Actions on the selected rows. While any row is selected they take the place of `actions`. */
+  selectionActions?: (ids: string[]) => React.ReactNode;
   /** Rows per page; 0 shows all. Default 10. */
   pageSize?: number;
   /** Names a row for its checkbox ("Select row: Acme AB"). Default: the value of the first column. */
@@ -80,7 +87,7 @@ const none: string[] = [];
 
 /** Application data grid: sortable headers, search, row selection and paging. Always the "data" look. */
 export function DataTable<Row>({
-  columns, data, getRowId, getRowLabel, caption, searchPlaceholder, selectable, pageSize = 10, emptyText,
+  columns, data, getRowId, getRowLabel, caption, searchPlaceholder, filters, actions, selectable, selectionActions, pageSize = 10, emptyText,
   sort: sortProp, defaultSort = null, onSortChange, search: searchProp, onSearchChange,
   selectedIds: selectedProp, onSelectionChange, page: pageProp, onPageChange, rowCount,
 }: DataTableProps<Row>) {
@@ -129,19 +136,20 @@ export function DataTable<Row>({
   const total = rowCount ?? data.length;
   const colCount = table.getVisibleLeafColumns().length + (selectable ? 1 : 0);
 
+  const count = selectable && <span className={text.meta} aria-live="polite">{t.selectedOf(selectedIds.length, total)}</span>;
+  const shownActions = (selectedIds.length > 0 && selectionActions?.(selectedIds)) || actions;
+
   return (
-    <div className="adv:flex adv:flex-col adv:gap-3">
-      {(searchPlaceholder || selectable) && (
-        <div className="adv:flex adv:flex-wrap adv:items-center adv:justify-between adv:gap-3">
-          {searchPlaceholder && (
-            <div className="adv:w-full adv:max-w-80">
-              <Input icon="search" type="search" placeholder={searchPlaceholder} aria-label={searchPlaceholder}
-                value={search} onChange={(e) => { setSearch(e.target.value); if (page !== 1) setPage(1); }} />
-            </div>
-          )}
-          {selectable && <span className={text.meta} aria-live="polite">{t.selectedOf(selectedIds.length, total)}</span>}
-        </div>
-      )}
+    <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3">
+      {searchPlaceholder || filters || shownActions ? (
+        <Toolbar label={caption ?? t.tableTools} actions={(count || shownActions) && <>{count}{shownActions}</>}
+          search={searchPlaceholder && (
+            <Input icon="search" type="search" placeholder={searchPlaceholder} aria-label={searchPlaceholder}
+              value={search} onChange={(e) => { setSearch(e.target.value); if (page !== 1) setPage(1); }} />
+          )}>
+          {filters}
+        </Toolbar>
+      ) : count}
       <TableRoot variant="data">
         {caption && <TableCaption>{caption}</TableCaption>}
         <TableHeader>

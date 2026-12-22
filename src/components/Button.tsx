@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, motion, pill, disabled, controlHeight, controlSquare, text, type ControlSize, type Locked, own } from "../recipes";
+import { cx, focusRing, motion, pill, disabled, controlHeight, controlSquare, text, ownWidth, type ControlSize, type Locked, own } from "../recipes";
 import { Pressable, useLink, useStrings, type PressableProps } from "../provider";
 import { JoinedContext } from "../hooks";
 import { Icon } from "./Icon";
@@ -51,7 +51,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const inGroup = React.useContext(JoinedContext);
   const iconOnly = children == null && !!icon;
   const className = cx(pill, text.action, motion, focusRing, disabled,
-    "adv:relative adv:cursor-pointer adv:border adv:no-underline", height[size], iconOnly ? square[size] : padding[size], variants[variant],
+    "adv:relative adv:cursor-pointer adv:border adv:no-underline", height[size], iconOnly ? square[size] : cx(ownWidth, padding[size]), variants[variant],
     inGroup && joined, loading && "adv:cursor-progress");
   const glyph = size === "sm" ? 16 : 20;
   const content = (
@@ -93,7 +93,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link
   const Part: React.ElementType = href !== undefined ? LinkPart : "a";
   return (
     <Part ref={ref} href={href} className={cx("adv:text-ink adv:underline-offset-4 adv:decoration-1", focusRing,
-      variant === "inline" ? "adv:underline adv:hover:decoration-2" : cx("adv:group adv:inline-flex adv:items-center adv:gap-1.5 adv:no-underline adv:hover:underline", text.action))} {...own(rest)}>
+      variant === "inline" ? "adv:underline adv:hover:decoration-2" : cx(ownWidth, "adv:group adv:inline-flex adv:items-center adv:gap-1.5 adv:no-underline adv:hover:underline", text.action))} {...own(rest)}>
       {children}
       {variant === "arrow" && <span aria-hidden className="adv:transition-transform adv:group-hover:translate-x-0.5 adv:motion-reduce:transition-none">→</span>}
     </Part>

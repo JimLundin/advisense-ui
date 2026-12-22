@@ -262,6 +262,34 @@ export const scrollFade = {
   both: "adv:mask-x-from-[calc(100%-var(--adv-space-4))]",
 } as const;
 
+/* ---------- Own width and spacing ---------- */
+
+/**
+ * A small part (a button, a tag, a checkbox and its label) is as wide as its content wherever it is put. Page, Stack and
+ * Section are columns that stretch what is in them, which is right for a field or a table and wrong for these.
+ */
+export const ownWidth = "adv:w-fit adv:max-w-full";
+/** The space between the blocks of a page: Page, Columns, a tab panel. */
+export const rhythmGap = "adv:gap-6 adv:@medium/slot:gap-8 adv:@large/slot:gap-10 adv:short:gap-4";
+export const rhythm = cx("adv:flex adv:flex-col", rhythmGap);
+/** The space between the blocks inside a box: Section, a dialog's body, an accordion panel. */
+export const innerRhythm = "adv:flex adv:flex-col adv:gap-5";
+
+/** Children one by one, also those inside fragments, each with a stable key. */
+export function flatChildren(children: React.ReactNode, path = ""): Array<{ key: string; node: Exclude<React.ReactNode, boolean | null | undefined> }> {
+  return React.Children.toArray(children).flatMap((node, i) => {
+    const key = `${path}${React.isValidElement(node) && node.key !== null ? node.key : i}`;
+    return React.isValidElement<{ children?: React.ReactNode }>(node) && node.type === React.Fragment ? flatChildren(node.props.children, `${key}/`) : [{ key, node }];
+  });
+}
+/**
+ * The spacing for a place that holds either blocks or a line of running text (a tab panel, a dialog's body). Blocks are
+ * spaced; text with a link or a bold word in it has to stay one paragraph, so with loose text there is no spacing.
+ */
+export function blocks(children: React.ReactNode, spacing: string): string | undefined {
+  return flatChildren(children).some(({ node }) => !React.isValidElement(node)) ? undefined : spacing;
+}
+
 /* ---------- Slots and gutters ---------- */
 
 /**
@@ -270,10 +298,10 @@ export const scrollFade = {
  */
 export const slot = "adv:@container/slot";
 /**
- * Side gutter of rows placed straight in a slot (list rows): 16px, 24px from container-medium. A place whose rows
+ * Side gutter of rows that reach the edges of their slot (EdgeRowsContext): 16px, 24px from container-medium. A place whose rows
  * should start on another line (the list pane of a SplitView in a Page) publishes it as --adv-row-gutter.
  */
-export const slotGutter = "adv:pr-[var(--adv-row-gutter-end,var(--adv-space-2))] adv:pl-[var(--adv-row-gutter,var(--adv-space-2))] adv:@medium/slot:pr-[var(--adv-row-gutter-end,var(--adv-space-3))] adv:@medium/slot:pl-[var(--adv-row-gutter,var(--adv-space-3))]";
+export const slotGutter = "adv:pr-4 adv:pl-[var(--adv-row-gutter,var(--adv-space-2))] adv:@medium/slot:pr-6 adv:@medium/slot:pl-[var(--adv-row-gutter,var(--adv-space-3))]";
 /**
  * Side gutter of a Page's content column: 16px, 24px from container-medium, 48px from container-large. It is
  * published as --adv-gutter, so a part that reaches the slot's edges (ActionBar) reads it instead of guessing.

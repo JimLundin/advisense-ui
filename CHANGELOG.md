@@ -2,6 +2,30 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.16.0 (2026-12-22)
+
+Fixes the composition defects of the second architecture review. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed
+- **Small parts keep their own width** in a `Page`, `Stack` or `Section`: `Button`, `Link` (arrow), `Tag`, `Status`, `Toggle`, `Spinner`, `Kbd`, `InputOTP`, `CollapsibleTrigger` and the choice controls. For a full-width button on phones, use `ActionBar` or `DialogFooter`.
+- **List rows line up with the title everywhere** but straight in `AppShell` and in the list pane of a `SplitView`, where they reach the edges. The last row has no line under it.
+- **`TabsContent`, `AccordionContent` and `DialogBody` space their blocks.** A `Stack` around them still works. `Columns` and `TabsContent` have the same rhythm as `Page`, also from 1200px.
+- `DataTable` puts its search box in a `Toolbar`, where it can be 360px wide instead of 320px.
+- `PopoverTitle` has the same title style as `Dialog` and `Sheet`.
+
+### Added
+- `DataTable` takes `filters`, `actions` and `selectionActions`.
+- `Page` takes `breadcrumb`.
+- `Toolbar` accepts its filters in a fragment.
+
+### Fixed
+- `Section`, `Toolbar`, `Tile`, `Columns`, `SplitView`, `Grid` and `Progress` shrank to nothing in a `Stack` row.
+- Rows of a `SplitView` in a `Section` ran over the edges of their pane.
+- A custom `AppShell` header that appeared after the first render was not measured, and a row of tabs that grew later had no fade.
+- A checkbox without a label, as in the rows of a `DataTable`, was a target of 18px wide on touch screens. It is 44px.
+- A stacked data table showed its header row when there was nothing in it to press.
+- The guides of Hero, NavBar, Footer, NavigationMenu, Tag, Toggle and Sheet had statements that were wrong.
+
 ## 0.15.0 (2026-12-22)
 
 Polishes the look within the visual identity guide. Fonts, brand colours, shapes, buttons, form controls and navigation are unchanged. See the last section of [docs/decisions.md](docs/decisions.md).

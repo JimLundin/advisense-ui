@@ -1,10 +1,14 @@
 import * as React from "react";
-import { cx, text, slot, pageGutter, type Locked, own } from "../recipes";
+import { cx, text, slot, pageGutter, rhythm, rhythmGap, type Locked, own } from "../recipes";
+import { EdgeRowsContext } from "../hooks";
+import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
 
 
 /* ---------- Page ---------- */
 
 export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>, "title">> {
+  /** The path to this page, above the title. The last item is the page itself. */
+  breadcrumb?: BreadcrumbProps["items"];
   eyebrow?: string;
   /** The page's h1. */
   title?: React.ReactNode;
@@ -25,15 +29,16 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
  * in it respond to the width the Page was given (the window, a SplitView pane, a narrow column), not to the window.
  * It centres in its place unless that place publishes --adv-page-margin (a SplitView pane sets 0, to start at its edge).
  */
-export function Page({ eyebrow, title, titleAs: Title = "h1", description, actions, width = "default", spacing = "working", children, ...rest }: PageProps) {
+export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", description, actions, width = "default", spacing = "working", children, ...rest }: PageProps) {
   return (
     <div data-adv-page className={slot}>
-      <div className={cx(pageGutter, "adv:mx-(--adv-page-margin,auto) adv:flex adv:w-full adv:flex-col adv:type-body-ui adv:text-ink adv:[--adv-row-gutter:0px] adv:[--adv-row-gutter-end:0px] adv:[--adv-row-bleed:var(--adv-surface-subtle)]",
-        spacing === "reading" ? "adv:gap-12 adv:py-12 adv:@medium/slot:gap-16 adv:@medium/slot:py-16 adv:@large/slot:gap-20 adv:@large/slot:py-20" : "adv:gap-6 adv:py-6 adv:@medium/slot:gap-8 adv:@medium/slot:py-8 adv:@large/slot:gap-10 adv:@large/slot:py-12 adv:short:gap-4 adv:short:py-4",
+      <div className={cx(pageGutter, "adv:mx-(--adv-page-margin,auto) adv:w-full adv:type-body-ui adv:text-ink",
+        spacing === "reading" ? "adv:flex adv:flex-col adv:gap-12 adv:py-12 adv:@medium/slot:gap-16 adv:@medium/slot:py-16 adv:@large/slot:gap-20 adv:@large/slot:py-20" : cx(rhythm, "adv:py-6 adv:@medium/slot:py-8 adv:@large/slot:py-12 adv:short:py-4"),
         width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
-        {(title || eyebrow || actions) && (
+        {(title || eyebrow || actions || breadcrumb) && (
           <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
             <div className="adv:flex adv:min-w-0 adv:flex-col adv:gap-2">
+              {breadcrumb && <Breadcrumb items={breadcrumb} />}
               {eyebrow && <p className={text.eyebrow}>{eyebrow}</p>}
               {title && <Title className="adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:@large/slot:type-headline-lg adv:short:type-headline-sm adv:[&_em]:italic">{title}</Title>}
               {description && <p className="adv:m-0 adv:max-w-180 adv:type-body-ui adv:text-ink">{description}</p>}
@@ -41,7 +46,7 @@ export function Page({ eyebrow, title, titleAs: Title = "h1", description, actio
             {actions && <div className="adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
           </header>
         )}
-        {children}
+        <EdgeRowsContext.Provider value={false}>{children}</EdgeRowsContext.Provider>
       </div>
     </div>
   );
@@ -67,7 +72,7 @@ const gridGap = { sm: "adv:gap-4", md: "adv:gap-6" } as const;
  * No breakpoints to set, so it adapts the same way in a full page, a pane or a dialog.
  */
 export function Grid({ tile = "md", gap = "md", ...rest }: GridProps) {
-  return <div className={cx("adv:grid adv:min-w-0", tileCols[tile], gridGap[gap])} {...own(rest)} />;
+  return <div className={cx("adv:grid adv:w-full adv:min-w-0", tileCols[tile], gridGap[gap])} {...own(rest)} />;
 }
 
 /* ---------- Columns ---------- */
@@ -79,7 +84,7 @@ export interface ColumnsProps extends Locked<React.HTMLAttributes<HTMLDivElement
   children: React.ReactNode;
 }
 /** A column's edges are not the page's, so nothing in it reaches out through the Page gutter. */
-const column = "adv:[--adv-gutter:0px] adv:flex adv:min-w-0 adv:flex-col adv:gap-6 adv:@medium/slot:gap-8 adv:short:gap-4";
+const column = cx("adv:[--adv-gutter:0px] adv:min-w-0", rhythm);
 
 /**
  * A main column with a 320px side column beside it, or below it when there is no room for both (under 840px of its
@@ -87,8 +92,8 @@ const column = "adv:[--adv-gutter:0px] adv:flex adv:min-w-0 adv:flex-col adv:gap
  */
 export function Columns({ side, children, ...rest }: ColumnsProps) {
   return (
-    <div className="adv:@container/columns adv:min-w-0" {...own(rest)}>
-      <div className="adv:grid adv:grid-cols-[minmax(0,1fr)] adv:gap-6 adv:@medium/slot:gap-8 adv:short:gap-4 adv:@columns/columns:grid-cols-[minmax(0,1fr)_var(--adv-side-width)]">
+    <div className="adv:@container/columns adv:w-full adv:min-w-0" {...own(rest)}>
+      <div className={cx(rhythmGap, "adv:grid adv:grid-cols-[minmax(0,1fr)] adv:@columns/columns:grid-cols-[minmax(0,1fr)_var(--adv-side-width)]")}>
         <div className={column}>{children}</div>
         <div className={column}>{side}</div>
       </div>

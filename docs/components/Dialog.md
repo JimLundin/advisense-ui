@@ -21,6 +21,7 @@ A modal surface over a scrim. Focus is trapped inside it and returned to the tri
 - Sizes: `sm` 400px, `md` 520px (default) and `lg` 720px.
 - **AlertDialog** is for confirmations that must be answered (deletes, irreversible submits). It has no close corner and does not close on an outside click.
 - DialogHeader, DialogBody and DialogFooter are shared by Dialog, AlertDialog and Sheet.
+- Blocks in a DialogBody are spaced as in a Section, so fields need no Stack. Loose text stays one paragraph.
 
 - A dialog with a title and description but no `DialogBody` keeps 24px between the text and the buttons.
 
@@ -36,7 +37,7 @@ Put the Form around the body and the footer. The body scrolls and the footer wit
 <DialogContent>
   <Form onSubmit={save}>
     <DialogHeader><DialogTitle>Edit client</DialogTitle></DialogHeader>
-    <DialogBody><Stack><Field label="Name"><Input name="name" /></Field></Stack></DialogBody>
+    <DialogBody><Field label="Name"><Input name="name" /></Field></DialogBody>
     <DialogFooter><Button type="submit">Save</Button></DialogFooter>
   </Form>
 </DialogContent>
