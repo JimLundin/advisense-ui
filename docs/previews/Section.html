@@ -1,0 +1,8 @@
+<!-- @dsCard group="Layout" height=420 -->
+<div id="root" style="padding:24px;background:var(--adv-surface)"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack,null,
+ h(A.Section,{title:'Members',description:'Two people have access',actions:h(A.Button,{variant:'secondary',size:'sm',icon:'add'},'Invite')},h(A.List,{label:'Members'},[['Anna Lindqvist','Case lead'],['Erik Hansen','Analyst']].map(([n,r])=>h(A.ListItem,{key:n,leading:h(A.Avatar,{name:n}),title:n,description:r,actions:h(A.Button,{variant:'secondary',size:'sm','aria-label':'Remove '+n},'Remove')})))),
+ h(A.Section,{surface:'none',title:'Without an outline',description:'For content that needs the full width, like a table.'})));
+</script>

@@ -6,13 +6,13 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
-  AppShell, Page, Grid, Stack, SplitView, List, ListItem, ActionBar,
-  Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Tag, Avatar, Heading, Eyebrow, Meta, Rule, Empty, Text,
+  AppShell, Page, Section, Columns, Toolbar, Grid, Stack, SplitView, List, ListItem, ActionBar,
+  Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Tag, Avatar, Eyebrow, Meta, Rule, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
-  CommandDialog, Toaster, toast,
-  type StatusLevel, type SideNavSection, type DateRange,
+  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, CommandDialog, Toaster, toast,
+  type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 
 /* ---------- Data ---------- */
@@ -96,19 +96,17 @@ function Overview() {
         <Tile icon="group" title="Team" description="5 people" href="#/team" />
       </Grid>
       <Grid tile="lg">
-        <Stack gap="sm">
-          <Heading as="h2" size="xs">Open risks by area</Heading>
+        <Section title="Open risks by area">
           <Chart type="bar" stacked summary="Open risks by area and rating" xKey="area" height={260}
             series={[{ key: "high", label: "High" }, { key: "medium", label: "Medium" }, { key: "low", label: "Low" }]} data={byArea} />
-        </Stack>
-        <Stack gap="sm">
-          <Heading as="h2" size="xs">Due this month</Heading>
+        </Section>
+        <Section title="Due this month">
           <List label="Due this month">
             {risks.filter((r) => r.due.startsWith("2027 / 01")).map((r) => (
               <ListItem key={r.id} title={r.title} meta={r.due} trailing={<Status level={r.level} />} href={`#/risks/${r.id}`} />
             ))}
           </List>
-        </Stack>
+        </Section>
       </Grid>
     </Page>
   );
@@ -255,15 +253,127 @@ function NewRisk() {
   );
 }
 
+const results = { all: "All results", Effective: "Effective", Deficient: "Deficient", "Not tested": "Not tested" };
 function Controls() {
+  const [query, setQuery] = React.useState("");
+  const [result, setResult] = React.useState("all");
+  const shown = controls.filter((c) => (result === "all" || c.result === result) && `${c.id} ${c.name} ${c.owner}`.toLowerCase().includes(query.toLowerCase()));
   return (
     <Page eyebrow="Control library" title="Controls" description="Tables turn into stacked cards when they run out of room.">
-      <Table caption="Key controls" rowKey={(r) => r.id} rows={controls}
+      <Toolbar label="Filter controls"
+        search={<Input icon="search" placeholder="Search controls" aria-label="Search controls" value={query} onChange={(e) => setQuery(e.target.value)} />}
+        actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>}>
+        <Select items={results} value={result} onValueChange={(v) => setResult(v as string)}>
+          <SelectTrigger aria-label="Result" />
+          <SelectContent>{Object.entries(results).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+        </Select>
+      </Toolbar>
+      <Table caption="Key controls" rowKey={(r) => r.id} rows={shown}
         columns={[
           { key: "id", header: "ID" }, { key: "name", header: "Control" }, { key: "owner", header: "Owner" },
           { key: "tested", header: "Last tested" },
           { key: "result", header: "Result", render: (r) => <Status level={r.result === "Effective" ? "low" : r.result === "Deficient" ? "high" : r.result === "Not tested" ? "none" : "medium"}>{r.result}</Status> },
         ]} />
+    </Page>
+  );
+}
+
+function RowMenu({ label }: { label: string }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="sm" icon="more_vert" aria-label={label} />} />
+      <DropdownMenuContent><DropdownMenuItem onClick={say("Opened")}>Open</DropdownMenuItem><DropdownMenuItem onClick={say("Removed")}>Remove</DropdownMenuItem></DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+interface Doc { id: string; name: string; owner: string; level: StatusLevel; due: string }
+const docs: Doc[] = [
+  { id: "D-1", name: "Ownership structure", owner: "Anna Lindqvist", level: "low", due: "2027 / 01 / 08" },
+  { id: "D-2", name: "Source of funds", owner: "Erik Hansen", level: "high", due: "2027 / 01 / 12" },
+  { id: "D-3", name: "Sanctions screening", owner: "Sofia Berg", level: "medium", due: "2027 / 01 / 20" },
+  { id: "D-4", name: "Board resolution", owner: "Erik Hansen", level: "low", due: "2027 / 02 / 02" },
+];
+const docColumns: DataTableColumn<Doc>[] = [
+  { accessorKey: "name", header: "Document" }, { accessorKey: "owner", header: "Owner" },
+  { accessorKey: "level", header: "Risk", cell: ({ row }) => <Status level={row.original.level} /> }, { accessorKey: "due", header: "Due" },
+  { id: "actions", header: "Actions", enableSorting: false, meta: { actions: true }, cell: ({ row }) => <RowMenu label={`Actions for ${row.original.name}`} /> },
+];
+const levels = { all: "All risks", high: "High", medium: "Medium", low: "Low" };
+
+/** A record page: the work in the main column, facts and people beside it. */
+function Client() {
+  const [query, setQuery] = React.useState("");
+  const [level, setLevel] = React.useState("all");
+  const [owner, setOwner] = React.useState("all");
+  const owners = { all: "All owners", ...Object.fromEntries(docs.map((d) => [d.owner, d.owner])) };
+  const shown = docs.filter((d) => (level === "all" || d.level === level) && (owner === "all" || d.owner === owner) && d.name.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <Page eyebrow="Client" title="Nordic Bank AB" actions={<Button icon="edit" onClick={say("Nordic Bank AB is open for editing")}>Edit</Button>}>
+      <Columns side={<>
+        <Section title="Details">
+          <Stack gap="sm">
+            <Stack gap="xs"><Eyebrow>Risk</Eyebrow><Status level="medium" /></Stack>
+            <Stack gap="xs"><Eyebrow>Country</Eyebrow><span>Sweden</span></Stack>
+            <Stack gap="xs"><Eyebrow>Next review</Eyebrow><Meta>2027 / 03 / 31</Meta></Stack>
+          </Stack>
+        </Section>
+        <Section title="Team" actions={<Button variant="ghost" size="sm" icon="add" onClick={say("Team member added")}>Add</Button>}>
+          <List label="Team">
+            {people.slice(0, 3).map(([n, r]) => <ListItem key={n} leading={<Avatar name={n} size="sm" />} title={n} description={r} actions={<RowMenu label={`Actions for ${n}`} />} />)}
+          </List>
+        </Section>
+      </>}>
+        <Section surface="none" title="Documents" actions={<Button variant="secondary" size="sm" icon="upload" onClick={say("Document uploaded")}>Upload</Button>}>
+          <Toolbar label="Filter documents"
+            search={<Input icon="search" placeholder="Search documents" aria-label="Search documents" value={query} onChange={(e) => setQuery(e.target.value)} />}
+            actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>}>
+            <Select items={owners} value={owner} onValueChange={(v) => setOwner(v as string)}>
+              <SelectTrigger aria-label="Owner" />
+              <SelectContent>{Object.entries(owners).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+            </Select>
+            <Select items={levels} value={level} onValueChange={(v) => setLevel(v as string)}>
+              <SelectTrigger aria-label="Risk" />
+              <SelectContent>{Object.entries(levels).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+            </Select>
+          </Toolbar>
+          <DataTable columns={docColumns} data={shown} getRowId={(d) => d.id} />
+        </Section>
+        <Section title="Exposure" description="SEK million, last four quarters">
+          <Chart type="bar" xKey="q" height={200} series={[{ key: "v", label: "Exposure" }]} data={[{ q: "Q1", v: 12 }, { q: "Q2", v: 18 }, { q: "Q3", v: 15 }, { q: "Q4", v: 22 }]} summary="Exposure by quarter: 12, 18, 15 and 22 million" />
+        </Section>
+      </Columns>
+    </Page>
+  );
+}
+
+const messages = [
+  { id: "1", title: "Sanctions alert to review", from: "Nordic Bank AB", date: "12 / 21" }, { id: "2", title: "Missing board resolution", from: "Nordic Bank AB", date: "12 / 20" },
+  { id: "3", title: "Interview notes are ready", from: "Fjord Invest", date: "12 / 18" }, { id: "4", title: "New owner registered", from: "Baltic Lending", date: "12 / 17" },
+  { id: "5", title: "Quarterly review is due", from: "Fjord Invest", date: "12 / 15" }, { id: "6", title: "Client replied", from: "Baltic Lending", date: "12 / 11" },
+];
+/** List and detail inside a page: under its title, a banner and tabs, it fills what is left of the window. */
+function Inbox({ selected }: { selected?: string }) {
+  const [overdue, setOverdue] = React.useState(true);
+  const message = messages.find((m) => m.id === selected);
+  const split = (rows: typeof messages) => (
+    <SplitView listLabel="Messages" onBack={() => go("inbox")} backLabel="All messages"
+      list={<List label="Messages">{rows.map((m) => <ListItem key={m.id} title={m.title} description={m.from} meta={m.date} href={`#/inbox/${m.id}`} selected={m.id === selected} />)}</List>}
+      detail={message && (
+        <Page key={message.id} titleAs="h2" eyebrow={message.from} title={message.title} actions={<Button size="sm" onClick={say("Reply sent")}>Reply</Button>}>
+          <Text>The latest resolution on file is from 2024. Ask the client for the current one before the review on 2027 / 03 / 31.</Text>
+        </Page>
+      )}
+      placeholder={<Empty icon="mail" title="Select a message" />} />
+  );
+  return (
+    <Page title="Inbox">
+      {overdue && <Alert tone="warning" title="Two reviews are overdue" onDismiss={() => setOverdue(false)}>Assign them before Friday.</Alert>}
+      <Tabs defaultValue="open">
+        <TabsList aria-label="Messages"><TabsTrigger value="open">Open</TabsTrigger><TabsTrigger value="closed">Closed</TabsTrigger></TabsList>
+        <TabsContent value="open">{split(messages)}</TabsContent>
+        <TabsContent value="closed">{split(messages.slice(4))}</TabsContent>
+      </Tabs>
     </Page>
   );
 }
@@ -287,12 +397,12 @@ function Reports() {
 const people = [["Anna Lindqvist", "Head of compliance"], ["Erik Hansen", "Operational risk"], ["Sofia Berg", "Information security"], ["Jonas Nyberg", "Model validation"], ["Maja Ek", "AML analyst"]];
 function Team() {
   return (
-    <Page eyebrow="Workspace" title="Team">
-      <Grid tile="md" gap="sm">
-        {people.map(([n, r]) => (
-          <Stack key={n} direction="row" gap="sm"><Avatar name={n} /><Stack gap="xs"><span>{n}</span><Meta>{r}</Meta></Stack></Stack>
-        ))}
-      </Grid>
+    <Page eyebrow="Workspace" title="Team" width="narrow">
+      <Section title="Members" description="Five people have access" actions={<Button variant="secondary" size="sm" icon="add" onClick={say("Invitation sent")}>Invite</Button>}>
+        <List label="Members">
+          {people.map(([n, r]) => <ListItem key={n} leading={<Avatar name={n} />} title={n} description={r} actions={<Button variant="secondary" size="sm" aria-label={`Remove ${n}`} onClick={say(`${n} was removed`)}>Remove</Button>} />)}
+        </List>
+      </Section>
     </Page>
   );
 }
@@ -300,14 +410,14 @@ function Team() {
 function Settings() {
   return (
     <Page eyebrow="Workspace" title="Settings" width="narrow">
-      <Fieldset legend="Notifications" description="Choose what reaches you by email.">
-        <Stack gap="sm">
-          <Switch label="A risk I own changes rating" defaultChecked />
-          <Switch label="A control I own fails a test" defaultChecked />
-          <Switch label="Weekly summary" />
-        </Stack>
-      </Fieldset>
-      <Field label="Workspace name"><Input defaultValue="Nordic Bank" /></Field>
+      <Section title="Workspace"><Field label="Workspace name"><Input defaultValue="Nordic Bank" /></Field></Section>
+      <Section title="Notifications" description="Choose what reaches you by email.">
+        <List label="Notifications">
+          <ListItem title="A risk I own changes rating" actions={<Switch aria-label="A risk I own changes rating" defaultChecked />} />
+          <ListItem title="A control I own fails a test" actions={<Switch aria-label="A control I own fails a test" defaultChecked />} />
+          <ListItem title="Weekly summary" description="Every Monday morning" actions={<Switch aria-label="Weekly summary" />} />
+        </List>
+      </Section>
       <ActionBar><Button onClick={say("Settings saved")}>Save settings</Button></ActionBar>
     </Page>
   );
@@ -327,6 +437,8 @@ function App() {
       { label: "Reports", href: "#/reports", icon: "description", current: at("reports") },
     ] },
     { title: "Workspace", items: [
+      { label: "Client file", href: "#/client", icon: "folder", current: at("client") },
+      { label: "Inbox", href: "#/inbox", icon: "inbox", current: at("inbox") },
       { label: "Team", href: "#/team", icon: "group", current: at("team") },
       { label: "Settings", href: "#/settings", icon: "settings", current: at("settings") },
     ] },
@@ -336,6 +448,8 @@ function App() {
     at("new") ? <NewRisk /> :
     at("controls") ? <Controls /> :
     at("reports") ? <Reports /> :
+    at("client") ? <Client /> :
+    at("inbox") ? <Inbox selected={sub} /> :
     at("team") ? <Team /> :
     at("settings") ? <Settings /> : <Overview />;
   // A task page (the form) has its own ActionBar, so the floating action steps aside there.

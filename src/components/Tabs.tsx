@@ -29,7 +29,7 @@ const tabsList: Record<TabsVariant, string> = {
 };
 const tabsTrigger: Record<TabsVariant, string> = {
   underline: cx(text.action, focusRing, motion,
-    "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:pointer-coarse:min-h-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:fc-underline-off adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
+    "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:text-left adv:pointer-coarse:min-h-(--adv-control-lg) adv:pointer-coarse:min-w-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:fc-underline-off adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
     "adv:data-active:border-ink adv:data-active:text-ink adv:data-active:fc-underline adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted"),
   segmented: cx(segmentedItem, segmentedOn),
 };

@@ -404,5 +404,61 @@ for (const [name, [args, native]] of Object.entries(triggers)) {
 await render(`h(A.Collapsible, null, h(A.CollapsibleTrigger, {render:h('button', {id:'mine', className:'mine', style:{color:'red'}})}, 'x'))`);
 check("lock: a CollapsibleTrigger's render element carries no class or style", await page.$eval("#mine", (e) => !e.className && !e.getAttribute("style")));
 
+
+/* ---- 22. Layout parts: Section, Toolbar, Columns, list rows with controls, SplitView in any place ---- */
+const box = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
+await render(`h(A.Page, {title:'P'}, h(A.Section, {id:'s', title:'Members', actions:h(A.Button, {id:'invite', size:'sm'}, 'Invite')},
+  h(A.List, null, h(A.ListItem, {title:'Plain'}), h(A.ListItem, {title:'Open me', onClick:()=>log('row'), actions:h(A.Button, {id:'remove', size:'sm', onClick:()=>log('remove')}, 'Remove')}), h(A.ListItem, {title:'Link', href:'#x'}))))`);
+check("section: its title is a level 2 heading", (await page.getByRole("heading", { name: "Members", level: 2 }).count()) === 1);
+check("section: its actions are at the end of the heading row", (await box(page, "#invite")).right > (await box(page, "#s")).right - 30);
+const textX = await page.evaluate(() => ["Members", "Plain", "Open me", "Link"].map((t) => { const e = [...document.querySelectorAll("#s *")].find((n) => !n.children.length && n.textContent === t); return Math.round(e.getBoundingClientRect().x); }));
+check("section: rows line up with the title", new Set(textX).size === 1, textX.join());
+check("list: a row without a target is not a button", (await page.getByRole("button", { name: "Plain" }).count()) === 0);
+await page.click("#remove");
+check("list: a row's control is a target of its own", same(await log(), [["remove"]]));
+await page.getByRole("button", { name: "Open me" }).click();
+check("list: and the row still is one", same(await log(), [["row"]]));
+check("list: no control inside a control", (await page.locator("a button, button button, button a").count()) === 0);
+await render(`h(A.Section, {title:'S'}, h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogTitle, null, 'D'), h(A.List, null, h(A.ListItem, {title:'In dialog', href:'#'})))))`);
+check("section: its row alignment stays out of a dialog", (await page.$eval("[role=dialog] li > div", (e) => getComputedStyle(e).marginLeft)) === "0px");
+
+const bar = (width) => render(`h('div', {style:{width:${width}}}, h(A.Toolbar, {label:'Filter', search:h(A.Input, {'aria-label':'Search'}), actions:h(A.Button, null, 'Export')},
+  h(A.Input, {'aria-label':'One'}), h(A.Input, {'aria-label':'Two'})))`);
+const tops = () => page.evaluate(() => [...document.querySelectorAll("#root input, #root button")].map((e) => Math.round(e.getBoundingClientRect().y)));
+await bar(640);
+check("toolbar: one line when there is room", new Set(await tops()).size === 1, (await tops()).join());
+await bar(340);
+{ const [s, a, b, e] = await tops(); check("toolbar: narrow, the search takes a line and the filters share one", s < a && a === b && b < e, [s, a, b, e].join()); }
+
+const columnsAt = (width) => render(`h('div', {style:{width:${width}}}, h(A.Columns, {side:h('div', {id:'side'}, 'side')}, h('div', {id:'main'}, 'main')))`);
+await columnsAt(900);
+{ const [m, s] = [await box(page, "#main"), await box(page, "#side")]; check("columns: side by side, the side 320px", m.y === s.y && s.w === 320 && s.x > m.right, JSON.stringify([m, s])); }
+await columnsAt(800);
+{ const [m, s] = [await box(page, "#main"), await box(page, "#side")]; check("columns: the side goes below when there is no room", s.y >= m.bottom && s.w === 800, JSON.stringify([m, s])); }
+
+const split = `h(A.SplitView, {listLabel:'Messages', onBack(){}, list:h(A.List, null, Array.from({length:40}, (_, i) => h(A.ListItem, {key:i, title:'Row '+i, href:'#'+i}))), detail:h(A.Page, {title:'Detail', titleAs:'h2'}, 'text')})`;
+const scrolls = () => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+const list = "section[aria-label=Messages]";
+const listBottom = async () => Math.round((await box(page, list)).bottom);
+await render(`h(A.AppShell, {title:'App', navigation:${nav}}, ${split})`);
+check("split view: in the shell it fills the window", (await scrolls()) === 0 && (await listBottom()) === 800, `${await scrolls()} ${await listBottom()}`);
+await render(`h(function Demo(){ const [on, set] = React.useState(true); return h(A.AppShell, {title:'App', navigation:${nav}}, on && h(A.Alert, {title:'Late', onDismiss:()=>set(false)}, 'Text'), ${split}); })`);
+check("split view: under a banner only the panes scroll", (await scrolls()) === 0 && (await listBottom()) === 800, `${await scrolls()} ${await listBottom()}`);
+await page.$eval(list, (e) => { e.scrollTop = 500; });
+await page.getByRole("button", { name: "Dismiss" }).click();
+await page.waitForTimeout(200);
+check("split view: takes the room when the banner goes, and keeps its place", (await scrolls()) === 0 && (await listBottom()) === 800 && (await page.$eval(list, (e) => e.scrollTop)) === 500, `${await scrolls()} ${await listBottom()}`);
+await render(`h(A.AppShell, {title:'App', navigation:${nav}}, h(A.Page, {title:'Inbox'}, h(A.Tabs, {defaultValue:'a'}, h(A.TabsList, {'aria-label':'Box'}, h(A.TabsTrigger, {value:'a'}, 'Open')), h(A.TabsContent, {value:'a'}, ${split}))))`);
+check("split view: in a page, under tabs, only the panes scroll", (await scrolls()) === 0, String(await scrolls()));
+check("split view: its rows line up with the page title", await page.evaluate(() => document.querySelector("h1").getBoundingClientRect().x === [...document.querySelectorAll("li span")].find((e) => e.textContent === "Row 0" && !e.children.length).getBoundingClientRect().x));
+check("page: titleAs leaves one h1", (await page.locator("h1").count()) === 1);
+await render(`h('div', {id:'panel', style:{height:400, overflow:'auto', width:900}}, h('p', {style:{margin:0, height:60}}, 'above'), ${split})`);
+check("split view: in a scrolling panel it fills the panel", (await page.$eval("#panel", (e) => e.scrollHeight - e.clientHeight)) === 0 && Math.round((await box(page, list)).h) === 340, JSON.stringify(await box(page, list)));
+await render(`h('div', {style:{width:700}}, ${split})`);
+check("split view: one pane when its own place is narrow, in a wide window", !(await page.isVisible(list)) && (await page.isVisible("h2")));
+
+await render(`h(A.TableRoot, {variant:'data'}, h(A.TableBody, null, h(A.TableRow, null, h(A.TableCell, null, h('span', {id:'cell'}, 'Text')), h(A.TableCell, {actions:true}, h(A.Button, {id:'menu', size:'sm', variant:'ghost', icon:'more_vert', 'aria-label':'Actions'})))))`);
+{ const [c, m] = [await box(page, "#cell"), await box(page, "#menu")]; check("table: a row menu sits on the line of the row's text", Math.abs(c.y + c.h / 2 - (m.y + m.h / 2)) <= 1.5, JSON.stringify([c, m])); }
+
 await browser.close();
 report.done(`${count} assertions`);

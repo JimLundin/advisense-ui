@@ -53,6 +53,8 @@
   --container-wide: 768px;
   --container-medium: 600px;
   --container-large: 1200px;
+  --container-panes: 760px;
+  --container-columns: 840px;
 }
 
 /* Phones held sideways and other very short windows. The bottom bar would eat the height, so navigation moves to a rail and the top bar scrolls away with the page. */

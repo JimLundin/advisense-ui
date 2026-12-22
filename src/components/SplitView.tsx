@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, slot } from "../recipes";
-import { useLayout } from "../hooks";
+import { scrollerOf, useFillHeight, useLayout, useMergedRef } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
 
@@ -19,14 +19,6 @@ export interface SplitViewProps {
   backLabel?: string;
   /** Accessible name of the list pane. */
   listLabel?: string;
-}
-
-/** The element that scrolls `el`: the window's own, or a scrolling box the split view was placed in. */
-function scrollerOf(el: Element): Element {
-  for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
-    if (/auto|scroll/.test(getComputedStyle(up).overflowY)) return up;
-  }
-  return document.scrollingElement ?? document.documentElement;
 }
 
 /**
@@ -64,7 +56,7 @@ function usePanePlaces(open: boolean, detailKey: React.Key | null) {
     const scroller = scrollerOf(root.current);
     if (!open && place.current !== undefined) { go(scroller, place.current); return; }
     /* The top of the view, under the shell's bar; not further up, where an app may have put something above it. */
-    const edge = parseFloat(getComputedStyle(root.current).scrollMarginTop) + (scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top);
+    const edge = parseFloat(getComputedStyle(root.current).scrollMarginTop) + (scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top);
     const over = root.current.getBoundingClientRect().top - edge;
     if (over < 0) go(scroller, scroller.scrollTop + over);
   }, [open, detailKey]);
@@ -72,33 +64,39 @@ function usePanePlaces(open: boolean, detailKey: React.Key | null) {
 }
 
 /**
- * List and detail. One pane at a time on phones and opened foldables (the detail gets a back button); side by side
- * from expanded up. The list pane is 360px and grows with the window to 480px, so titles get room on wide screens.
- * A Page in a pane starts at the pane's edge instead of centring, so the detail sits next to its list.
+ * List and detail. Side by side when the view is at least 760px wide, one pane at a time below that (the detail gets a
+ * back button). The list pane is 360px and grows with the view to 480px, so titles get room on wide screens.
+ * Side by side, it is as tall as the room left in the window, and each pane scrolls alone: directly in AppShell, under
+ * a banner, in a Tabs panel or in a Page, whose gutter it reaches across so that its rows line up with the title. A Page in a pane starts at the pane's edge instead of centring, so the
+ * detail sits next to its list.
  * With one pane at a time the detail opens at its top and Back returns to the same place in the list. Give the detail
  * element a `key` (the item's id) so that another item starts afresh at its top when both panes show.
- * Place it directly in AppShell, not inside a Page: from expanded up it fills the window and each pane scrolls alone.
  */
 export function SplitView({ list, detail, placeholder, onBack, backLabel, listLabel }: SplitViewProps) {
   const t = useStrings();
   const open = detail !== undefined && detail !== null && detail !== false;
+  const [fill, height] = useFillHeight<HTMLDivElement>();
   const panes = usePanePlaces(open, React.isValidElement(detail) ? detail.key : null);
+  const root = useMergedRef<HTMLDivElement>(fill, panes.root);
+  const pane = "adv:min-w-0 adv:@panes/split:overflow-y-auto adv:@panes/split:overscroll-contain";
   return (
-    <div ref={panes.root} className={cx("adv:scroll-mt-[var(--adv-shell-top,0px)] adv:grid adv:min-w-0 adv:expanded:h-[calc(100dvh-var(--adv-shell-top,0px))] adv:expanded:grid-cols-[clamp(var(--adv-pane-width),28%,var(--adv-pane-width-max))_minmax(0,1fr)]")}>
-      <section ref={panes.list} aria-label={listLabel} className={cx(slot, "adv:min-w-0 adv:expanded:overflow-y-auto adv:expanded:overscroll-contain adv:expanded:border-r adv:expanded:border-hairline", open && "adv:max-expanded:hidden")}>
-        {list}
-      </section>
-      <section ref={panes.detail} className={cx(slot, "adv:min-w-0 adv:[--adv-page-margin:0px] adv:expanded:overflow-y-auto adv:expanded:overscroll-contain", !open && "adv:max-expanded:hidden")}>
-        {open ? (
-          <>
-            <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-hairline adv:bg-surface adv:px-2 adv:py-1 adv:expanded:hidden">
-              <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel ?? t.back}</Button>
-            </div>
-            {detail}
-          </>
-        ) : placeholder && <div className="adv:p-6">{placeholder}</div>}
-      </section>
+    <div className="adv:@container/split adv:mx-[calc(var(--adv-gutter,0px)*-1)] adv:min-w-0">
+      <div ref={root} style={height ? ({ "--adv-split-height": height } as React.CSSProperties) : undefined}
+        className="adv:scroll-mt-[var(--adv-shell-top,0px)] adv:grid adv:min-w-0 adv:@panes/split:h-[max(var(--adv-pane-height-min),var(--adv-split-height,calc(100dvh-var(--adv-shell-top,0px))))] adv:@panes/split:grid-cols-[clamp(var(--adv-pane-width),28%,var(--adv-pane-width-max))_minmax(0,1fr)] adv:@panes/split:grid-rows-[minmax(0,1fr)]">
+        <section ref={panes.list} aria-label={listLabel} className={cx(slot, pane, "adv:[--adv-row-gutter:var(--adv-gutter)] adv:@panes/split:border-r adv:@panes/split:border-hairline", open && "adv:@max-panes/split:hidden")}>
+          {list}
+        </section>
+        <section ref={panes.detail} className={cx(slot, pane, "adv:[--adv-page-margin:0px]", !open && "adv:@max-panes/split:hidden")}>
+          {open ? (
+            <>
+              <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-hairline adv:bg-surface adv:px-2 adv:py-1 adv:@panes/split:hidden">
+                <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel ?? t.back}</Button>
+              </div>
+              {detail}
+            </>
+          ) : placeholder && <div className="adv:p-6">{placeholder}</div>}
+        </section>
+      </div>
     </div>
   );
 }
-

@@ -155,7 +155,8 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
           ? <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
           : <p className={cx(text.muted, "adv:m-0 adv:grid adv:size-full adv:place-items-center adv:border adv:border-dashed adv:border-hairline adv:type-body-sm")}>{t.noData}</p>}
       </div>
-      <table className="adv:sr-only">
+      {/* The wrapper hides it, not the table: a table is never narrower than its text, so hidden by itself it could widen the page. */}
+      <div className="adv:sr-only"><table>
         <caption>{summary}</caption>
         <thead><tr><th scope="col">{xKey}</th>{shownSeries.map((s) => <th key={s.key} scope="col">{s.label}</th>)}</tr></thead>
         <tbody>
@@ -166,7 +167,7 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }

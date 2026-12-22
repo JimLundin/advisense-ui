@@ -77,12 +77,15 @@ export function RadioGroup(props: Locked<React.ComponentProps<typeof BaseRadioGr
 }
 
 
-export interface SwitchProps extends Locked<BaseSwitch.Root.Props> { label: string }
+export interface SwitchProps extends Locked<BaseSwitch.Root.Props> {
+  /** Text beside the switch. Leave it out only where something else shows it (the title of a ListItem), and give an `aria-label`. */
+  label?: string;
+}
 /** On/off toggle for settings that apply at once. On = black track, light-green knob, in both themes: on the dark
  *  theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it. */
 export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch({ label, ...rest }, ref) {
   return (
-    <label className={cx(choiceLabel, "adv:items-center")}>
+    <label className={cx(choiceLabel, "adv:items-center", !label && "adv:justify-end adv:pointer-coarse:min-w-(--adv-control-lg)")}>
       <BaseSwitch.Root ref={ref} className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-surface adv:p-0.75", motion,
         "adv:data-checked:border-ink adv:data-checked:bg-black adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
         <BaseSwitch.Thumb className="adv:size-4 adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:transition-transform adv:duration-(--adv-duration-fast) adv:data-checked:translate-x-4 adv:data-checked:bg-light-green adv:data-checked:fc-mark-selected adv:motion-reduce:transition-none" />

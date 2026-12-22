@@ -2,7 +2,7 @@
 
 **Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
 
-Rows for list panes and simple collections: an optional icon, a title, one or two lines of description, mono metadata and a status on the right. The whole row is one target, at least 48px tall on touch screens.
+Rows for list panes and simple collections: an optional icon, a title, one or two lines of description, mono metadata and a status on the right. A row with `href` or `onClick` is one target, at least 48px tall on touch screens; its own controls sit beside that target.
 
 ```tsx
 <List label="Risks">
@@ -11,9 +11,13 @@ Rows for list panes and simple collections: an optional icon, a title, one or tw
 </List>
 ```
 
-- `href` makes the row a link; `onClick` without `href` makes it a button.
+- `href` makes the row a link; `onClick` without `href` makes it a button. With neither, the row is plain text.
+- `actions` holds the row's own controls: a Button, a Switch, a menu. They are never part of the row's target, so a row can open something and still have a Remove button. Name each after its row (`aria-label="Remove Anna Lindqvist"`).
+- `leading` takes an Avatar in place of the icon. `trailing` is for a Status or Tag and belongs to the row's target.
+- A settings row is a title with a Switch in `actions`; leave out the switch's `label` and give it an `aria-label`.
 - `selected` marks the item open in the detail pane. It sits on light-green, like the current page in navigation.
-- Titles truncate to one line and descriptions to two, so rows keep a steady rhythm at any width.
+- In a row that opens something, the title truncates to one line and the description to two, so rows keep a steady rhythm. Plain rows show their full text.
+- In a [Section](Section.md), rows line up with the section's title.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.

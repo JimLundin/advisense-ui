@@ -1,10 +1,10 @@
-# Page, Grid and Stack
+# Page, Grid, Stack and Columns
 
 **Layer:** content. Page and Hero are slots: they adapt to the width they are given, not the window. See [How components compose](../composition.md).
 
 Layout parts that adapt by themselves, so apps never write a breakpoint or a margin.
 
-**Page** is the content column of a view: gutters that grow with the width the Page is given (16px, 24px from 600px, 48px from 1200px), vertical rhythm between its children, and the page header (eyebrow, h1 title, description, actions). The column stops at `content-max` (1280px) and centres on wide screens; `width="narrow"` (720px) is for forms and reading. On short screens (phones held sideways) the rhythm tightens and the title shrinks.
+**Page** is the content column of a view: gutters that grow with the width the Page is given (16px, 24px from 600px, 48px from 1200px), vertical rhythm between its children, and the page header (eyebrow, h1 title, description, actions). The column stops at `content-max` (1280px) and centres on wide screens; `width="narrow"` (720px) is for forms and reading. `titleAs="h2"` is for a Page in a SplitView pane when the screen already has an h1. On short screens (phones held sideways) the rhythm tightens and the title shrinks.
 
 ```tsx
 <Page eyebrow="Nordic Bank · Q4 2026" title="Overview" actions={<Button variant="secondary">Export</Button>}>
@@ -19,6 +19,17 @@ Layout parts that adapt by themselves, so apps never write a breakpoint or a mar
 - `gap`: `md` 24px (default) or `sm` 16px.
 
 **Stack** spaces blocks evenly: `direction="column"` (default) or `"row"` (lines items up and wraps), `gap` `xs` 8px, `sm` 16px, `md` 24px.
+
+**Columns** puts a 320px side column beside the main content, for a record page: the work on the left, facts and people on the right. When it is narrower than 840px itself, the side column moves below. Both columns space their content as a Page does.
+
+```tsx
+<Page title="Nordic Bank AB">
+  <Columns side={<Section title="Details">…</Section>}>
+    <Section surface="none" title="Documents">…</Section>
+    <Section title="Exposure">…</Section>
+  </Columns>
+</Page>
+```
 
 **Hero** uses the same gutters as Page, so its panel lines up with the page column at every size.
 

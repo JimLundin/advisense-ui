@@ -1,0 +1,42 @@
+import * as React from "react";
+import { cx, text, type Locked, own } from "../recipes";
+import { InSectionContext } from "../hooks";
+import { Heading } from "./Typography";
+
+
+/* ---------- Section ---------- */
+
+export interface SectionProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>, "title">> {
+  title: React.ReactNode;
+  /** One line under the title. */
+  description?: React.ReactNode;
+  /** Actions for the whole section, beside the title: small Buttons. */
+  actions?: React.ReactNode;
+  /** Heading level. Default 2: a section directly under the page title. */
+  headingLevel?: 2 | 3 | 4;
+  /** "outline" (default) draws a thin box around the section; "none" leaves it open, for content that needs the full width, like a table. */
+  surface?: "outline" | "none";
+  children?: React.ReactNode;
+}
+
+/**
+ * A titled part of a page, holding any content: form fields, a list, a chart, a table. Sections stack in a Page or in
+ * Columns, which space them. The padding follows the section's own width. It is found by its heading and is not a
+ * landmark: a page of named regions is noise, and their names clash with the navigation's.
+ */
+export function Section({ title, description, actions, headingLevel = 2, surface = "outline", children, ...rest }: SectionProps) {
+  return (
+    <section className="adv:@container/section adv:min-w-0 adv:type-body-ui adv:text-ink" {...own(rest)}>
+      <div className={cx("adv:flex adv:flex-col adv:gap-5", surface === "outline" && "adv:border adv:border-hairline adv:bg-surface adv:[--adv-gutter:var(--adv-space-2)] adv:@medium/section:[--adv-gutter:var(--adv-space-3)] adv:p-(--adv-gutter)")}>
+        <header className="adv:flex adv:flex-wrap adv:items-center adv:justify-between adv:gap-x-4 adv:gap-y-3">
+          <div className="adv:flex adv:min-w-0 adv:flex-[1_1_8rem] adv:flex-col adv:gap-1">
+            <Heading as={`h${headingLevel}`} size="xs">{title}</Heading>
+            {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-180 adv:type-body-sm")}>{description}</p>}
+          </div>
+          {actions && <div className="adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
+        </header>
+        <InSectionContext.Provider value={true}>{children}</InSectionContext.Provider>
+      </div>
+    </section>
+  );
+}

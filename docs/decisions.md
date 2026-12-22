@@ -110,7 +110,7 @@ Every component was used the way a person would (mouse, keyboard, touch), and th
 - **Reset remounts.** A browser reset reaches native inputs only, and Base UI controls keep state of their own. Mounting the form's content afresh is the one way to return all of them to their defaults without each control listening for the event. The cost, stated in the Field guide, is that component state inside the form resets too.
 - **Options keep their own names.** Inside a Field, a Checkbox or Radio with a label is a Base UI Field item, so the Field's label names the group rather than every option.
 - **Small controls keep their size and get a hit area.** Toggle, segmented items, sort headers, breadcrumb links and the like stay visually small on touch screens and take the shared `touchTarget` recipe (an invisible 48px area), as Tag's remove button already did.
-- **Left as they are, on purpose.** Keyboard focus can land on a disabled tab: this is Base UI's behaviour and follows the ARIA pattern. (Escape on a closed Combobox also cleared it; 0.13.0 changed that, see the last section.) The DataTable header checkbox selects the current page only. Focus after an app removes a Tag or dismisses an Alert is the app's to place, because the app removes the element. Tooltips do not open on touch; a tooltip must never hold information that is not available elsewhere. A ContextMenu's area is not focusable by itself: put a focusable element in it or offer the same actions in a visible menu. An icon-only Button needs an `aria-label` from the app.
+- **Left as they are, on purpose.** Keyboard focus can land on a disabled tab: this is Base UI's behaviour and follows the ARIA pattern. (Escape on a closed Combobox also cleared it; 0.14.0 changed that, see the last section.) The DataTable header checkbox selects the current page only. Focus after an app removes a Tag or dismisses an Alert is the app's to place, because the app removes the element. Tooltips do not open on touch; a tooltip must never hold information that is not available elsewhere. A ContextMenu's area is not focusable by itself: put a focusable element in it or offer the same actions in a visible menu. An icon-only Button needs an `aria-label` from the app.
 
 ## Resizing and visuals evaluation of v0.7.0 and the 0.10.0 fixes (2026-12-22)
 The demo apps were swept at 64 widths from 280 to 2560px and two heights, the gallery at 12 widths, overlays were held open through resizes and rotation, and computed styles were compared with the brand tokens. The findings were fixed in 0.10.0. What was decided in fixing them:
@@ -144,7 +144,16 @@ An independent review composed screens the demos do not have. The layers held up
 - **Triggers get refs.** React 18 drops a ref on a function component, and without it a popup has nothing to anchor to. React 19 hid this.
 - **The tests now compose.** Earlier checks opened single components and the demos, so these faults stayed hidden.
 
-## Interaction test of v0.11.0 and the 0.13.0 fixes (2026-12-22)
+## Layout parts (0.13.0, 2026-12-22)
+The review of 0.11.0 found screens that apps could not lay out with the library alone. Jim saw the parts as prototypes on example screens first and chose the outline over a grey fill for sections.
+
+- **Sections are outlined.** The thin square line matches tables and fields. On a grey fill the avatars, which use the same grey, lose their circles.
+- **Named places, not loose alignment props.** Toolbar has `search`, `actions` and filters; Columns has `side`. An app says what a thing is and the part decides its width, order and wrapping. Generic `align` and `grow` props on Stack were left out, because each use would be a small layout of the app's own.
+- **A row's controls sit beside its target.** A button in a button is invalid and can't be operated by keyboard, so `actions` is a separate place in the row. This also made room for rows with no target at all.
+- **SplitView measures the height that is left.** CSS alone can only express it if every element between the shell and the SplitView passes a height on, and tabs, pages and the app's own wrappers do not. One measurement covers them all: made as tall as its window for a moment, whatever overflows is what the rest takes. It is measured again when something around it changes size.
+- **760px for two panes** is the list's 360px and 400px for the detail. It keeps every screen that had two panes before.
+
+## Interaction test of v0.11.0 and the 0.14.0 fixes (2026-12-22)
 Every interaction was run in Chromium, Firefox and WebKit, on React 18 and 19, alone and inside a dialog and a sheet. Single parts held up; most of the 15 findings were two parts meeting. Jim chose to fix all of them. What was decided in fixing them:
 
 - **Escape closes, it never clears.** Base UI clears a combobox when Escape is pressed on the closed box, which the ARIA pattern allows. In a multi-select that threw away every choice with one key too many, and nothing showed why. With the list closed the key now goes to whatever is around it, so in a dialog it closes the dialog, as from any other field.

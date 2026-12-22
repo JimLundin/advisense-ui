@@ -7,7 +7,7 @@
  *   pinned on that region. The pinned theme is read where the popup was declared and set on the portal.
  */
 import * as React from "react";
-import { InFieldContext, JoinedContext, OverlayFrameContext, useLayout } from "./hooks";
+import { InFieldContext, InSectionContext, JoinedContext, OverlayFrameContext, useLayout } from "./hooks";
 
 /** Elements an app pinned to a theme. The library's own accent grounds (which carry `adv:` classes too) don't count: a menu opened from a green panel follows the page. */
 const PINNED = '[data-adv-theme], :is(.adv-dark, .adv-light):not([class*="adv:"])';
@@ -57,7 +57,9 @@ function Boundary({ place, onTheme, children }: { place: { current: Element | nu
   return (
     <JoinedContext.Provider value={false}>
       <InFieldContext.Provider value={false}>
-        <OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider>
+        <InSectionContext.Provider value={false}>
+          <OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider>
+        </InSectionContext.Provider>
       </InFieldContext.Provider>
     </JoinedContext.Provider>
   );
