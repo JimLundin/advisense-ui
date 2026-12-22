@@ -4,6 +4,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, type TooltipContentProps,
 } from "recharts";
 import { cx, text } from "../recipes";
+import type { ElementRef } from "../hooks";
 import { useStrings } from "../provider";
 
 /**
@@ -83,7 +84,7 @@ function Legend({ items }: { items: string[] }) {
  * Whether the element is narrower than the container-narrow token. Charts draw in SVG, so they can't use a CSS
  * container query; they read the same token instead, so they change shape at the same width as everything else.
  */
-function useNarrow<T extends HTMLElement>(): [React.RefObject<T>, boolean] {
+function useNarrow<T extends HTMLElement>(): [ElementRef<T>, boolean] {
   const ref = React.useRef<T>(null);
   const [narrow, setNarrow] = React.useState(false);
   React.useEffect(() => {

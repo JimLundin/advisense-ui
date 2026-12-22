@@ -6,32 +6,38 @@ Every component in the library belongs to one of three layers. The layer decides
 
 | Layer | What it is | Adapts to | Members |
 | --- | --- | --- | --- |
-| **Frame** | The fixed parts of an app or site, one of each per screen. Typical, recognisable behaviour; always looks the same. | The **window**: the five size classes and `short`, `tall` | AppShell (top bar, bottom bar, rail, side column, primary action), NavBar, Footer, Page, Hero, SplitView, ActionBar |
+| **Frame** | The fixed parts of an app, one of each per screen. Typical, recognisable behaviour; always looks the same. | The **window**: the five size classes and `short`, `tall` | AppShell (top bar, bottom bar, rail, side column, primary action), SplitView |
 | **Surfaces** | Things that float above the page: slide-ins, dialogs, popovers, menus, toasts. One shape each. | The **window** | Dialog, AlertDialog, Sheet, Popover, HoverCard, Tooltip, DropdownMenu, ContextMenu, Menubar, Command, Select and Combobox lists, DatePicker popups, Toaster |
-| **Content** | Everything that goes *inside* a frame or a surface. | **Its own width only** (container queries or auto-fit), never the window | Button, ButtonGroup, Input, InputGroup, Field, Select, Combobox, DatePicker, DateRangePicker, Card, Tile, Stat, Tag, Status, List, Table, DataTable, Chart, Tabs, Accordion, Alert, Grid, Stack… |
+| **Content** | Everything that goes *inside* a frame or a surface, including the page itself. | **Its own width, or the width of the slot it is in** (container queries or auto-fit), never the window | Page, Hero, ActionBar, NavBar, Footer, Button, ButtonGroup, Input, InputGroup, Field, Select, Combobox, DatePicker, DateRangePicker, Card, Tile, Stat, Tag, Status, List, Table, DataTable, Chart, Tabs, Accordion, Alert, Grid, Stack… |
 
 Why the split matters: a content component can't know where it will be placed. A Table in the main column of a laptop has room; the same Table in a 360px SplitView pane does not. If it read the window it would get the second case wrong. So content components only ever ask *"how wide am I?"* and the frame is the only thing that asks *"how big is the screen?"*.
 
 ## The rules
 
-1. **Only the frame and surfaces read the window.** In code that means only they use the `adv:medium:`, `adv:expanded:`, `adv:short:`… variants. A content component that needs to change shape declares itself a container (`adv:@container`) and uses the container sizes: `adv:@narrow:` (384px), `adv:@max-regular:` (576px), `adv:@wide:` (768px). Charts, which draw in SVG, read the same `--adv-container-narrow` token. When the question is not "how wide am I?" but "does my content fit?", which depends on what the app put in, a component measures itself with a hook from `src/hooks.ts`: NavBar folds into its menu when its links stop fitting (`useFits`), and a row of Tabs fades at the end that has more behind it (`useScrollEdges`).
+1. **Only the frame and surfaces read the window's width.** In code that means only they use the `adv:medium:`, `adv:expanded:`, `adv:large:`… variants, and `npm run check` names the files that may (AppShell, SplitView, Dialog, Sheet, NavigationMenu, Toast). Everything else answers one of three questions:
+   - *How wide am I?* The component declares itself a container (`adv:@container`) and uses the container sizes: `adv:@narrow:` (384px), `adv:@max-regular:` (576px), `adv:@wide:` (768px). Charts, which draw in SVG, read the same `--adv-container-narrow` token.
+   - *How wide is my slot?* A **slot** is something that hands its content a width: a Page, a SplitView pane, a Hero band (`adv:@container/slot`). A Page picks its gutters, rhythm and title size with `adv:@medium/slot:` (600px) and `adv:@large/slot:` (1200px), and so do the parts that live in it (ActionBar, list rows). The same Page is right in the full window and in a 360px pane, and nothing has to tell it which.
+   - *Does my content fit?* That depends on what the app put in, so the component measures itself with a hook from `src/hooks.ts`: NavBar folds into its menu when its links stop fitting (`useFits`), and a row of Tabs fades at the end that has more behind it (`useScrollEdges`).
+
+   The screen conditions `short` and `tall` (and `pointer-coarse`) describe the device, not a width, and no container can know them, so any component may use them.
 2. **One scale for each kind of question.** Window sizes are the `breakpoint` and `condition` tokens; container sizes are the `container` tokens. Tailwind's defaults for both are removed, so there is no second set to reach for.
-3. **Components compose through their public API only.** A component may render another public component (Alert renders a Button, AppShell renders SideNav and Button, DataTable renders Pagination). It never imports another component's internals, never styles another component's parts, and never relies on its markup. What two components share is a recipe in `src/recipes.ts`, not a private export.
+3. **Components compose through their public API only.** A component may render another public component (Alert renders a Button, AppShell renders SideNav and Button, DataTable renders Pagination). It never imports another component's internals, never styles another component's parts, and never relies on its markup. What two components share is a recipe in `src/recipes.ts`, not a private export. Two things every component shares live beside the recipes, in `src/provider.tsx`: the one link element (`Anchor`, `Pressable`), which goes through the app's router, and the library's own wording (`useStrings`). No component writes `<a>` or a fixed English label.
 4. **A parent changes a child through context the child reads, never by reaching in.** ButtonGroup doesn't style its buttons: it provides a "joined" context and each Button styles its own corners. Combobox passes its anchor to its parts the same way.
-5. **The frame publishes its insets; nothing else guesses them.** AppShell sets `--adv-shell-top`, `--adv-shell-left`, `--adv-shell-bottom` and `--adv-shell-safe-bottom` on the page (in `base.css`, from the bars that are showing). SplitView, ActionBar and Toaster read them. That is the only contract between the frame and the parts placed against it.
+5. **The frame publishes its insets on itself; nothing else guesses them.** AppShell sets `--adv-shell-top`, `--adv-shell-bottom` and `--adv-shell-safe-bottom` on its own element, in one block of `AppShell.tsx` that also decides which bar shows at which size. SplitView and ActionBar inherit them; Toaster places its toasts inside the shell so it inherits them too. A custom header is measured. Nothing is set on the page root, so two shells, or a shell inside a frame, each get their own. A Page does the same one level down: it publishes its gutter as `--adv-gutter`, and ActionBar reads it.
 6. **Layout between components is a component too.** Apps don't write margins or breakpoints: Page spaces its children, Grid places tiles at a minimum width and reflows by itself, Stack spaces a column or a row. If a screen needs a layout these can't express, the layout is added here.
 7. **One shape per surface.** Every floating surface uses the same recipes (`popup`, `overlaySurface`, `backdrop`, `popMotion`): square, hairline, one shadow, the same enter and exit. Dialog and Sheet share their header, body and footer parts.
 
 ## How a screen is built
 
 ```
+AdvisenseProvider             app-wide: the router's link, translations (optional)
 AppShell                      frame: window → bottom bar / rail / side column, primary action
-└─ Page  or  SplitView        frame: gutters, rhythm, one pane or two
+└─ Page  or  SplitView        Page: a slot, gutters and rhythm from its own width; SplitView: frame, one pane or two (each a slot)
    ├─ Grid / Stack            content layout: reflows by its own width
    │  ├─ Stat, Tile, Card     content: change shape by their own width
    │  └─ Chart, Table         content: horizontal bars / stacked rows when narrow
    ├─ Field → Input / InputGroup / Combobox / DateRangePicker
-   └─ ActionBar               frame: sticky above the bottom bar on phones, inline elsewhere
+   └─ ActionBar               content: sticky above the bottom bar in a narrow Page, inline in a wide one
 Dialog / Sheet / Popover      surfaces: window → bottom sheet or centred, same look everywhere
 ```
 
@@ -40,5 +46,5 @@ The same Tile is a tall square two-across on a phone and a wide row in a list on
 ## Checking a change
 
 - A new or changed component says in its guide which layer it is in.
-- Run `npm test`. `npm run check` fails if a content component uses a window variant, and the browser checks open every demo view at 15 sizes and every content component in narrow slots. See [Checks](engineering.md#checks).
+- Run `npm test`. `npm run check` fails if anything outside the frame and surfaces uses a window width variant, writes a plain `<a>`, a raw `z-index` or a raw duration, or re-exports a Base UI part outside the lock, and the browser checks open every demo view at 15 sizes and every content component in narrow slots. See [Checks](engineering.md#checks).
 - `npm run demo` and open the device lab to see the change at every size.

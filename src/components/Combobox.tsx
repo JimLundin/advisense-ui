@@ -3,6 +3,7 @@ import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { emptyState,
   cx, type Locked, controlHeight, controlSquare,
   positioner, listPopup, listLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagRemove, ground, own , locked } from "../recipes";
+import type { ElementRef } from "../hooks";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 
@@ -10,7 +11,7 @@ import { Icon } from "./Icon";
 /* ---------- Combobox: pick from a long list by typing ---------- */
 
 /** The frame the list opens under: the input row, or the chips box of a multi-select. */
-const AnchorContext = React.createContext<React.RefObject<HTMLDivElement> | null>(null);
+const AnchorContext = React.createContext<ElementRef<HTMLDivElement> | null>(null);
 
 /**
  * Root. Pass `items` (strings or {value,label}) and render ComboboxInput (one value) or ComboboxChips

@@ -1,10 +1,10 @@
 # Page, Grid and Stack
 
-**Layer:** frame. Adapts to the window. See [How components compose](../composition.md).
+**Layer:** content. Page and Hero are slots: they adapt to the width they are given, not the window. See [How components compose](../composition.md).
 
 Layout parts that adapt by themselves, so apps never write a breakpoint or a margin.
 
-**Page** is the content column of a view: gutters that grow with the screen (16px on phones, 24px from medium, 48px from large), vertical rhythm between its children, and the page header (eyebrow, h1 title, description, actions). The column stops at `content-max` (1280px) and centres on wide screens; `width="narrow"` (720px) is for forms and reading. On short screens (phones held sideways) the rhythm tightens and the title shrinks.
+**Page** is the content column of a view: gutters that grow with the width the Page is given (16px, 24px from 600px, 48px from 1200px), vertical rhythm between its children, and the page header (eyebrow, h1 title, description, actions). The column stops at `content-max` (1280px) and centres on wide screens; `width="narrow"` (720px) is for forms and reading. On short screens (phones held sideways) the rhythm tightens and the title shrinks.
 
 ```tsx
 <Page eyebrow="Nordic Bank · Q4 2026" title="Overview" actions={<Button variant="secondary">Export</Button>}>
@@ -21,3 +21,10 @@ Layout parts that adapt by themselves, so apps never write a breakpoint or a mar
 **Stack** spaces blocks evenly: `direction="column"` (default) or `"row"` (lines items up and wraps), `gap` `xs` 8px, `sm` 16px, `md` 24px.
 
 **Hero** uses the same gutters as Page, so its panel lines up with the page column at every size.
+
+## Slots
+A Page is a *slot*: a named container (`adv:@container/slot`) that it and everything inside it measure. Full width in the window, in a 360px SplitView pane or in a narrow column of the app's own, the same Page picks its gutters, rhythm and title size from that width. Nothing tells it where it is.
+
+- A Page publishes its gutter as `--adv-gutter`. ActionBar reads it to reach the edges; nothing else needs to know the number.
+- Rows placed straight in a slot (ListItem) use the slot's row gutter, so a list under a Page title lines up with it.
+- Screen height is the one thing a slot can't tell: on short screens (phones held sideways) the rhythm tightens through the `short` condition.

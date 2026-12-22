@@ -1,6 +1,6 @@
 // Shared by the browser checks. They run against the built package (npm run build && npm run demo).
 import { chromium } from "playwright";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -28,4 +28,31 @@ export function reporter(name) {
       } else console.log(`${name}: ok (${summary})`);
     },
   };
+}
+
+/**
+ * A blank page with React and the built library loaded, and a `render(code)` that mounts an expression
+ * (A = the library, h = createElement, log = pushes to window.__log, which `log()` here reads back and clears).
+ */
+export async function harness(browser, options = {}) {
+  mkdirSync(resolve(root, "dist/test"), { recursive: true });
+  writeFileSync(resolve(root, "dist/test/behaviour.html"), `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../advisense-ui.css"></head>
+<body style="margin:0"><div id="root"></div>
+<script src="../../node_modules/react/umd/react.production.min.js"></script>
+<script src="../../node_modules/react-dom/umd/react-dom.production.min.js"></script>
+<script src="../advisense-ui.iife.js"></script></body></html>`);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce", ...options });
+  const page = await context.newPage();
+  await page.goto(fileUrl("dist/test/behaviour.html"));
+  const render = (code) => page.evaluate(async (src) => {
+    window.__log = [];
+    const el = new Function("A", "h", "React", "log", "return " + src)(window.Advisense, React.createElement, React, (...a) => window.__log.push(a));
+    const host = document.getElementById("root");
+    ReactDOM.unmountComponentAtNode(host);
+    ReactDOM.render(el, host);
+    await new Promise((r) => setTimeout(r, 250));
+  }, code);
+  const log = () => page.evaluate(() => window.__log.splice(0));
+  return { page, render, log };
 }

@@ -13,6 +13,8 @@ toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: und
 - `type`: `info`, `success`, `warning` or `error`, shown as a status dot. The title still carries the meaning.
 - Use Alert, not a toast, for anything the user must act on.
 
+- Inside an AppShell the toasts are placed in the shell, so they sit above its bottom bar. Elsewhere they go to the end of `<body>`.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

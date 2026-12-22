@@ -21,7 +21,7 @@ List and detail, the most common app layout (a register and one risk, an inbox a
 ```
 
 - The selection lives in the app (usually the URL), so back, refresh and links work.
-- Put SplitView directly in AppShell, not inside a Page: from expanded up it fills the window. Use a Page inside each pane for gutters and a title. A Page inside a pane knows it is in one: it keeps the pane gutter (16px, 24px from medium) instead of the wide-window gutter, so its title lines up with the List rows.
+- Put SplitView directly in AppShell, not inside a Page: from expanded up it fills the window. Use a Page inside each pane for gutters and a title. Each pane is a slot, so a Page or a List inside it follows the pane's width by itself.
 - `placeholder` shows in the detail pane when nothing is selected and both panes are visible.
 
 ## Shared rules

@@ -6,3 +6,5 @@ Black site footer with the tagline in Playfair, the white logo lower-right (its 
 
 - It always uses the dark theme, whatever the page theme is.
 - Pass the office cities as written; the component joins them with ` / `.
+
+- Its padding follows its own width. `tagline` replaces the brand line; links go through the app's router.
