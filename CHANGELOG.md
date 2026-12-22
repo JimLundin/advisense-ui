@@ -2,6 +2,31 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.14.0 (2026-12-22)
+
+Fixes the 15 findings of the interaction test of 0.11.0. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed
+- **Escape no longer clears a `Combobox`.** It closes the list; with the list closed it goes to the dialog or sheet around it.
+- **`TabsContent`, `AccordionContent` and `CollapsibleContent` stay mounted while hidden**, so what was typed in them is kept. `keepMounted={false}` brings the old behaviour back for one panel. Fields in a hidden panel are now validated and submitted with their form, and a failed submit opens the panel with the first field at fault.
+- **`DataTable` returns to page 1 when the sort changes.** With an app-owned page, `onPageChange(1)` follows `onSortChange`. The selection count is of all rows, not of the rows a search leaves.
+- `NavigationMenuLink` closes the panel when it is chosen. `closeOnClick={false}` keeps it open.
+
+### Added
+- `SplitView` starts the detail at its top when the detail element's `key` changes.
+- `npm run test:interactions`, part of `npm test`.
+
+### Fixed
+- One press on the backdrop closed both an open list, menu or calendar and the `Dialog` or `Sheet` around it.
+- `DatePicker`, menus, `PopoverContent` and `HoverCardContent` ran off short screens. They now scroll.
+- A `Slider` in a side `Sheet` lost a touch drag to the swipe that dismisses the sheet.
+- `SplitView` with one pane: the detail opened scrolled past its title, and Back lost the place in the list.
+- `DataTable` showed "No results." and no pager when rows were removed while on a later page.
+- `Menubar` in Safari's engine: with a menu opened by mouse, the arrow keys moved on but the old menu stayed open.
+- `DateRangePicker` accepted a range across disabled days.
+- Pressing an icon or a unit in an `InputGroup` took the focus off the input.
+- Text in a `NavBar` action was lost when the bar folded into its menu.
+
 ## 0.13.0 (2026-12-22)
 
 Adds the layout parts the architecture review found missing. See "Layout parts" in [docs/decisions.md](docs/decisions.md).

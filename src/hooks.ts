@@ -186,7 +186,7 @@ export function useWhenHidden(elements: Array<HTMLElement | null>, active: boole
 }
 
 /** The element that scrolls `el`: the nearest scrolling ancestor, or the page. */
-function scrollerOf(el: HTMLElement): HTMLElement {
+export function scrollerOf(el: HTMLElement): HTMLElement {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
   return document.documentElement;
 }

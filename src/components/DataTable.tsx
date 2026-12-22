@@ -100,7 +100,7 @@ export function DataTable<Row>({
   const table = useReactTable({
     data, columns, getRowId,
     state: { sorting, globalFilter: search, rowSelection, pagination },
-    onSortingChange: (u) => { const [first] = next(u, sorting); setSort(first ? { key: first.id, direction: first.desc ? "descending" : "ascending" } : null); },
+    onSortingChange: (u) => { const [first] = next(u, sorting); setSort(first ? { key: first.id, direction: first.desc ? "descending" : "ascending" } : null); if (page !== 1) setPage(1); },
     onGlobalFilterChange: (u) => setSearch(next(u, search)),
     onRowSelectionChange: (u) => { const sel = next(u, rowSelection); setSelectedIds(Object.keys(sel).filter((id) => sel[id])); },
     onPaginationChange: (u) => { const p = next(u, pagination).pageIndex + 1; if (p !== page) setPage(p); },
@@ -119,8 +119,14 @@ export function DataTable<Row>({
       : { getSortedRowModel: getSortedRowModel(), getFilteredRowModel: getFilteredRowModel(), ...(pageSize ? { getPaginationRowModel: getPaginationRowModel() } : {}) }),
   });
 
+  /* The page to show: the last one there is, when rows were removed or filtered away while on a later page. */
+  const pageCount = pageSize ? table.getPageCount() : 1;
+  const shownPage = Math.min(page, Math.max(pageCount, 1));
+  if (shownPage !== page) table.setOptions((o) => ({ ...o, state: { ...o.state, pagination: { ...pagination, pageIndex: shownPage - 1 } } }));
+
   const rows = table.getRowModel().rows;
-  const total = rowCount ?? table.getFilteredRowModel().rows.length;
+  /* "2 of 40 selected" counts every row, not the ones a search leaves in view: a hidden row can still be selected. */
+  const total = rowCount ?? data.length;
   const colCount = table.getVisibleLeafColumns().length + (selectable ? 1 : 0);
 
   return (
@@ -177,8 +183,8 @@ export function DataTable<Row>({
           )}
         </TableBody>
       </TableRoot>
-      {pageSize > 0 && table.getPageCount() > 1 && (
-        <Pagination page={page} pageCount={table.getPageCount()} onChange={setPage} />
+      {pageCount > 1 && (
+        <Pagination page={shownPage} pageCount={pageCount} onChange={setPage} />
       )}
     </div>
   );

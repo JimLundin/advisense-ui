@@ -17,6 +17,7 @@ A modal surface over a scrim. Focus is trapped inside it and returned to the tri
 </Dialog>
 ```
 
+- A press on the scrim closes the dialog. With a list, menu or calendar open in the dialog, the first press closes only that, so nothing typed is lost by accident.
 - Sizes: `sm` 400px, `md` 520px (default) and `lg` 720px.
 - **AlertDialog** is for confirmations that must be answered (deletes, irreversible submits). It has no close corner and does not close on an outside click.
 - DialogHeader, DialogBody and DialogFooter are shared by Dialog, AlertDialog and Sheet.

@@ -67,7 +67,7 @@ check("data table: server data is shown as given", same(await firstCol(), ["Beta
 check("data table: server page count", (await texts("nav button")).includes("10"));
 await page.click("thead button:has-text('Name')");
 await page.click("nav button[aria-label='Next page']");
-check("data table: server mode reports and leaves the rows alone", same(await log(), [["sort", "name"], ["page", 3]]) && same(await firstCol(), ["Beta", "Alpha", "Gamma"]));
+check("data table: server mode reports and leaves the rows alone", same(await log(), [["sort", "name"], ["page", 1], ["page", 3]]) && same(await firstCol(), ["Beta", "Alpha", "Gamma"]));
 
 /* ---- 5. Slots: a Page follows the width it is given, not the window ---- */
 await page.setViewportSize({ width: 1400, height: 800 });

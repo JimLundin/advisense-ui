@@ -4,7 +4,7 @@
 
 Site sections with drop-down panels of link cards (title plus one line), for the website's main navigation.
 
-- The panel animates between sections and stays within the screen.
+- The panel animates between sections and stays within the screen. Choosing a link closes it; `closeOnClick={false}` keeps it open.
 - On phones, put the same links in NavBar's menu sheet instead.
 
 ## Shared rules

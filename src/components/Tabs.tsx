@@ -51,8 +51,8 @@ export function TabsTrigger(props: Locked<BaseTabs.Tab.Props>) {
   return <BaseTabs.Tab className={tabsTrigger[v]} {...own(props)} />;
 }
 
-/** The panel shown for the tab with the same value. */
+/** The panel shown for the tab with the same value. It stays mounted while hidden, so what was typed in it is kept; `keepMounted={false}` opts out. */
 export function TabsContent(props: Locked<BaseTabs.Panel.Props>) {
-  return <BaseTabs.Panel className={cx(focusRing, "adv:type-body-ui adv:text-ink")} {...own(props)} />;
+  return <BaseTabs.Panel keepMounted className={cx(focusRing, "adv:type-body-ui adv:text-ink")} {...own(props)} />;
 }
 

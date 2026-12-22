@@ -11,14 +11,33 @@ import { Icon } from "./Icon";
 
 /* ---------- Form and Field: layout + validation ---------- */
 
+/** Opens the tab, accordion section or collapsible that hides `panel`. */
+function openPanel(panel: Element) {
+  const labelledBy = panel.getAttribute("aria-labelledby");
+  const trigger = labelledBy ? document.getElementById(labelledBy) : panel.closest("[data-adv-collapsible]")?.querySelector<HTMLElement>("[aria-expanded=false]");
+  trigger?.click();
+}
+
+/**
+ * After a submit that validation stopped, shows the first field at fault when a closed tab or section hides it. Hidden
+ * panels stay mounted, so their fields are validated, and focus can't reach them: the button would seem to do nothing.
+ */
+function revealInvalid(form: HTMLFormElement | null) {
+  const control = form?.querySelector<HTMLElement>("[aria-invalid=true]");
+  if (!control || control.getClientRects().length) return;
+  for (let panel = control.closest("[hidden]"); panel; panel = panel.parentElement?.closest("[hidden]") ?? null) openPanel(panel);
+  setTimeout(() => control.focus());
+}
+
 /**
  * Form with Base UI validation: fields validate on submit, then live; `errors` shows server errors by field name.
+ * If the first field at fault is in a closed tab, accordion section or collapsible, a failed submit opens it.
  * Around the body and footer of a dialog or sheet it takes the frame's height, so the body scrolls and the footer stays.
  * A reset (a `type="reset"` button, or `form.reset()`) returns every control that keeps its own value to its
  * `defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
  * form's content is mounted afresh instead. Values the app owns (`value` props) are the app's to reset, in `onReset`.
  */
-export function Form({ children, onReset, ...rest }: Locked<React.ComponentProps<typeof BaseForm>>) {
+export function Form({ children, onReset, onSubmitCapture, ...rest }: Locked<React.ComponentProps<typeof BaseForm>>) {
   const inFrame = React.useContext(OverlayFrameContext);
   const form = React.useRef<HTMLFormElement>(null);
   const [round, setRound] = React.useState(0);
@@ -30,6 +49,7 @@ export function Form({ children, onReset, ...rest }: Locked<React.ComponentProps
   }, [round]);
   return (
     <BaseForm className={cx("adv:flex adv:flex-col", inFrame ? "adv:min-h-0 adv:flex-1" : "adv:gap-6")} {...own(rest)} ref={form}
+      onSubmitCapture={(event) => { onSubmitCapture?.(event); setTimeout(() => revealInvalid(form.current)); }}
       onReset={(event) => {
         onReset?.(event);
         if (event.defaultPrevented) return;

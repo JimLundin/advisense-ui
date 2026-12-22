@@ -6,7 +6,7 @@
 
 **HoverCard** is a preview that opens on hover or focus: a person's card or a linked report. Never put actions only in a hover card.
 
-- `side`, `align` and `sideOffset` set the placement. The panel flips and shifts to stay on screen.
+- `side`, `align` and `sideOffset` set the placement. The panel flips and shifts to stay on screen, and scrolls when the screen is too short for it.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.

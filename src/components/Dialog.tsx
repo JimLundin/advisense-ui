@@ -2,7 +2,7 @@ import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, own , locked } from "../recipes";
-import { SurfacePortal } from "../surface";
+import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 import { useStrings } from "../provider";
 import { OverlayFrameContext } from "../hooks";
 import { Button } from "./Button";
@@ -25,7 +25,11 @@ export function DialogFooter({ children }: { children: React.ReactNode }) {
 
 /* ---------- Dialog ---------- */
 
-export const Dialog = BaseDialog.Root;
+/** Root. A press on the backdrop closes the dialog, unless a list, menu or calendar was open in it: that press closes only the popup. */
+export function Dialog<Payload>({ onOpenChange, ...rest }: BaseDialog.Root.Props<Payload>) {
+  const layer = useModalLayer(onOpenChange);
+  return <ModalPopups value={layer.popups}><BaseDialog.Root {...own(rest)} onOpenChange={layer.onOpenChange} /></ModalPopups>;
+}
 /** Opens the dialog. Pass `render={<Button …/>}` to use one of our buttons as the trigger. */
 export const DialogTrigger = locked<BaseDialog.Trigger.Props>(BaseDialog.Trigger, "DialogTrigger");
 /** Closes the dialog. Pass `render={<Button …/>}`. */

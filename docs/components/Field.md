@@ -29,11 +29,12 @@ A text box with parts attached inside one frame: icons, units, prefixes and butt
 ```
 
 - `InputGroupAddon` takes an Icon, a short text (`https://`, `SEK`, `kg`) or ghost Buttons at size `sm`. `align` is `start` (default) or `end`.
+- Pressing an icon or a unit puts the cursor in the input; Buttons in an addon keep their own press.
 - One InputGroupInput per group. Combobox uses the same frame.
 - Use **Form** around fields to get Base UI's submit-time validation.
 
 ## Form
-- An invalid form is not submitted; focus goes to the first invalid control.
+- An invalid form is not submitted; focus goes to the first invalid control. If that control is in a closed tab, accordion section or collapsible, it is opened first.
 - **Reset** (a `type="reset"` button or `form.reset()`) returns every control that keeps its own value to its `defaultValue`: Input, Textarea, Select, Combobox, Checkbox, RadioGroup, Switch, Slider, NumberField, InputOTP and the date pickers. It also clears the messages. To do this the form mounts its content afresh, so state kept inside components within the form is reset too. Values the app owns (`value` props) are the app's to reset, in `onReset`; call `event.preventDefault()` there to stop the form's own reset.
 
 ## Shared rules

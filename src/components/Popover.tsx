@@ -2,7 +2,7 @@ import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { cx, type Locked, overlayTitle, overlayDescription, popup, positioner, popMotion, selected, own , locked } from "../recipes";
+import { cx, type Locked, overlayTitle, overlayDescription, popup, popupFits, positioner, popMotion, selected, own , locked } from "../recipes";
 import { SurfacePortal } from "../surface";
 
 /* Shared positioning props for every anchored popup (popover, hover card, tooltip, menus, select). */
@@ -24,9 +24,9 @@ export interface PopoverContentProps extends PlacementProps, Locked<BasePopover.
 /** Anchored panel for short, non-modal content: a filter form, a small explanation, quick settings. */
 export function PopoverContent({ side = "bottom", align = "center", sideOffset = 8, children, ...rest }: PopoverContentProps) {
   return (
-    <SurfacePortal part={BasePopover.Portal}>
+    <SurfacePortal popup part={BasePopover.Portal}>
       <BasePopover.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BasePopover.Popup className={cx(popup, "adv:w-72 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePopover.Popup>
+        <BasePopover.Popup className={cx(popup, popupFits, "adv:w-72 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePopover.Popup>
       </BasePopover.Positioner>
     </SurfacePortal>
   );
@@ -48,7 +48,7 @@ export function HoverCardContent({ side = "bottom", align = "center", sideOffset
   return (
     <SurfacePortal part={BasePreviewCard.Portal}>
       <BasePreviewCard.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BasePreviewCard.Popup className={cx(popup, "adv:w-80 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePreviewCard.Popup>
+        <BasePreviewCard.Popup className={cx(popup, popupFits, "adv:w-80 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePreviewCard.Popup>
       </BasePreviewCard.Positioner>
     </SurfacePortal>
   );

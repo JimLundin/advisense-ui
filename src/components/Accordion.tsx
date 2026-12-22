@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { cx, focusRing, motion, text, touchTarget, type Locked, own , locked } from "../recipes";
+import { cx, focusRing, motion, text, touchTarget, type Locked, own } from "../recipes";
 import { Icon } from "./Icon";
 
 /** Height transition shared by Accordion and Collapsible panels (Base UI measures the height). */
@@ -34,9 +34,10 @@ export const AccordionTrigger = React.forwardRef<HTMLElement, Locked<BaseAccordi
   );
 });
 
+/** The section's content. It stays mounted while closed, so what was typed in it is kept; `keepMounted={false}` opts out. */
 export function AccordionContent({ children, ...rest }: Locked<BaseAccordion.Panel.Props>) {
   return (
-    <BaseAccordion.Panel className={cx(panelMotion, "adv:h-(--accordion-panel-height)")} {...own(rest)}>
+    <BaseAccordion.Panel keepMounted className={cx(panelMotion, "adv:h-(--accordion-panel-height)")} {...own(rest)}>
       <div className="adv:pb-5 adv:type-body-ui adv:text-ink">{children}</div>
     </BaseAccordion.Panel>
   );
@@ -44,7 +45,9 @@ export function AccordionContent({ children, ...rest }: Locked<BaseAccordion.Pan
 
 /* ---------- Collapsible ---------- */
 
-export const Collapsible = locked<BaseCollapsible.Root.Props>(BaseCollapsible.Root, "Collapsible");
+export const Collapsible = React.forwardRef<HTMLDivElement, Locked<BaseCollapsible.Root.Props>>(function Collapsible(props, ref) {
+  return <BaseCollapsible.Root {...own(props)} ref={ref} data-adv-collapsible />;
+});
 
 /** Text trigger with a chevron that turns when open. Pass `render={<Button …/>}` for a button trigger. */
 export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseCollapsible.Trigger.Props>>(function CollapsibleTrigger({ children, ...rest }, ref) {
@@ -57,7 +60,8 @@ export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Locked<Bas
   );
 });
 
+/** The part that opens and closes. Kept mounted, as AccordionContent. */
 export function CollapsibleContent(props: Locked<BaseCollapsible.Panel.Props>) {
-  return <BaseCollapsible.Panel className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")} {...own(props)} />;
+  return <BaseCollapsible.Panel keepMounted className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")} {...own(props)} />;
 }
 

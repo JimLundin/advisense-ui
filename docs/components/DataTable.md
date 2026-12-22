@@ -36,7 +36,9 @@ Set `rowCount` to the total number of rows on the server. `data` then holds one 
 - The search box matches each column's value. When a cell shows something else (a level `high` shown as "High risk"), give the column `meta: { searchText: (row) => "High risk" }` so people can search for what they see.
 - Every column sorts ascending on the first press, numbers included.
 - Each row's checkbox is named after its row: "Select row: Acme AB". The name is the first column's value; pass `getRowLabel={(row) => row.name}` for another.
-- The header checkbox selects the rows of the current page; the count beside the search box is of all rows.
+- A new sort or search starts from the first page. With an app-owned page, `onPageChange(1)` follows `onSortChange`.
+- When rows are removed while someone is on a later page, the table shows the last page there is. It does not call `onPageChange`, because nobody changed the page.
+- The header checkbox selects the rows of the current page; the count beside the search box ("2 of 40 selected") is of all rows, also while a search hides some of them.
 
 - Stacked (narrower than 576px), the checkboxes sit in one column at the right: "select all" beside the sort row, each row's own at the top of its card.
 

@@ -23,7 +23,8 @@ export function Slider({ label, showValue = true, ...rest }: SliderProps) {
         {inField ? <span /> : <BaseSlider.Label className={text.fieldLabel}>{label}</BaseSlider.Label>}
         {showValue && <BaseSlider.Value className={text.fieldLabel} />}
       </div>
-      <BaseSlider.Control className="adv:flex adv:h-5 adv:pointer-coarse:h-(--adv-control-lg) adv:w-full adv:touch-none adv:items-center">
+      {/* In a sheet that is swiped away sideways, a drag along the track belongs to the slider. */}
+      <BaseSlider.Control data-base-ui-swipe-ignore className="adv:flex adv:h-5 adv:pointer-coarse:h-(--adv-control-lg) adv:w-full adv:touch-none adv:items-center">
         <BaseSlider.Track className="adv:relative adv:h-1 adv:w-full adv:bg-track">
           <BaseSlider.Indicator className="adv:bg-ink adv:fc-mark" />
           {values.map((_, i) => (

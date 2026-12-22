@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, slot } from "../recipes";
-import { useFillHeight } from "../hooks";
+import { scrollerOf, useFillHeight, useLayout, useMergedRef } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
 
@@ -22,25 +22,71 @@ export interface SplitViewProps {
 }
 
 /**
+ * With one pane at a time, list and detail take turns in one scroller. Left alone, a detail opened from far down the
+ * list starts far down too, and the way back leads to some other place in the list. So the detail starts at its top,
+ * and the list returns to where it was. Side by side, each pane scrolls alone and keeps its own place; there only a
+ * new detail (another `key` on the element) starts at its top.
+ */
+function usePanePlaces(open: boolean, detailKey: React.Key | null) {
+  const root = React.useRef<HTMLDivElement>(null);
+  const list = React.useRef<HTMLElement>(null);
+  const detail = React.useRef<HTMLElement>(null);
+  const place = React.useRef<number | undefined>(undefined);
+  const was = React.useRef({ open, detailKey });
+  /* Followed as it scrolls: once the detail is drawn, the list is gone and its place with it. */
+  React.useEffect(() => {
+    const follow = () => {
+      if (!root.current || !list.current?.getClientRects().length) return;
+      const alone = getComputedStyle(list.current).overflowY === "auto";
+      place.current = (alone ? list.current : scrollerOf(root.current)).scrollTop;
+    };
+    follow();
+    document.addEventListener("scroll", follow, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", follow, true);
+  }, []);
+  useLayout(() => {
+    const before = was.current;
+    was.current = { open, detailKey };
+    if (before.open === open && before.detailKey === detailKey) return;
+    if (!root.current || !list.current || !detail.current) return;
+    const go = (el: Element, top: number) => el.scrollTo({ top, behavior: "instant" });
+    if (open) go(detail.current, 0);
+    const onePane = (open ? list : detail).current!.getClientRects().length === 0;
+    if (!onePane) return;
+    const scroller = scrollerOf(root.current);
+    if (!open && place.current !== undefined) { go(scroller, place.current); return; }
+    /* The top of the view, under the shell's bar; not further up, where an app may have put something above it. */
+    const edge = parseFloat(getComputedStyle(root.current).scrollMarginTop) + (scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top);
+    const over = root.current.getBoundingClientRect().top - edge;
+    if (over < 0) go(scroller, scroller.scrollTop + over);
+  }, [open, detailKey]);
+  return { root, list, detail };
+}
+
+/**
  * List and detail. Side by side when the view is at least 760px wide, one pane at a time below that (the detail gets a
  * back button). The list pane is 360px and grows with the view to 480px, so titles get room on wide screens.
  * Side by side, it is as tall as the room left in the window, and each pane scrolls alone: directly in AppShell, under
  * a banner, in a Tabs panel or in a Page, whose gutter it reaches across so that its rows line up with the title. A Page in a pane starts at the pane's edge instead of centring, so the
  * detail sits next to its list.
+ * With one pane at a time the detail opens at its top and Back returns to the same place in the list. Give the detail
+ * element a `key` (the item's id) so that another item starts afresh at its top when both panes show.
  */
 export function SplitView({ list, detail, placeholder, onBack, backLabel, listLabel }: SplitViewProps) {
   const t = useStrings();
   const open = detail !== undefined && detail !== null && detail !== false;
-  const [ref, height] = useFillHeight<HTMLDivElement>();
+  const [fill, height] = useFillHeight<HTMLDivElement>();
+  const panes = usePanePlaces(open, React.isValidElement(detail) ? detail.key : null);
+  const root = useMergedRef<HTMLDivElement>(fill, panes.root);
   const pane = "adv:min-w-0 adv:@panes/split:overflow-y-auto adv:@panes/split:overscroll-contain";
   return (
     <div className="adv:@container/split adv:mx-[calc(var(--adv-gutter,0px)*-1)] adv:min-w-0">
-      <div ref={ref} style={height ? ({ "--adv-split-height": height } as React.CSSProperties) : undefined}
-        className="adv:grid adv:min-w-0 adv:@panes/split:h-[max(var(--adv-pane-height-min),var(--adv-split-height,calc(100dvh-var(--adv-shell-top,0px))))] adv:@panes/split:grid-cols-[clamp(var(--adv-pane-width),28%,var(--adv-pane-width-max))_minmax(0,1fr)] adv:@panes/split:grid-rows-[minmax(0,1fr)]">
-        <section aria-label={listLabel} className={cx(slot, pane, "adv:[--adv-row-gutter:var(--adv-gutter)] adv:@panes/split:border-r adv:@panes/split:border-hairline", open && "adv:@max-panes/split:hidden")}>
+      <div ref={root} style={height ? ({ "--adv-split-height": height } as React.CSSProperties) : undefined}
+        className="adv:scroll-mt-[var(--adv-shell-top,0px)] adv:grid adv:min-w-0 adv:@panes/split:h-[max(var(--adv-pane-height-min),var(--adv-split-height,calc(100dvh-var(--adv-shell-top,0px))))] adv:@panes/split:grid-cols-[clamp(var(--adv-pane-width),28%,var(--adv-pane-width-max))_minmax(0,1fr)] adv:@panes/split:grid-rows-[minmax(0,1fr)]">
+        <section ref={panes.list} aria-label={listLabel} className={cx(slot, pane, "adv:[--adv-row-gutter:var(--adv-gutter)] adv:@panes/split:border-r adv:@panes/split:border-hairline", open && "adv:@max-panes/split:hidden")}>
           {list}
         </section>
-        <section className={cx(slot, pane, "adv:[--adv-page-margin:0px]", !open && "adv:@max-panes/split:hidden")}>
+        <section ref={panes.detail} className={cx(slot, pane, "adv:[--adv-page-margin:0px]", !open && "adv:@max-panes/split:hidden")}>
           {open ? (
             <>
               <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-hairline adv:bg-surface adv:px-2 adv:py-1 adv:@panes/split:hidden">

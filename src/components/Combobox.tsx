@@ -23,6 +23,17 @@ export function Combobox<Value, Multiple extends boolean | undefined = false, It
   return <AnchorContext.Provider value={anchor}><BaseCombobox.Root autoHighlight {...own(props)} /></AnchorContext.Provider>;
 }
 
+/**
+ * Escape closes the list and does nothing else. Base UI also clears the value when Escape is pressed on a closed
+ * box, which threw away every choice of a multi-select, and kept the key from the dialog around it.
+ */
+function escapeKeepsValue(onKeyDown: BaseCombobox.Input.Props["onKeyDown"]): NonNullable<BaseCombobox.Input.Props["onKeyDown"]> {
+  return (event) => {
+    onKeyDown?.(event);
+    if (event.key === "Escape" && event.currentTarget.getAttribute("aria-expanded") !== "true") event.preventBaseUIHandler();
+  };
+}
+
 const comboTrigger = cx(iconButton, controlSquare.sm, "adv:rounded-full");
 
 export interface ComboboxInputProps extends Locked<BaseCombobox.Input.Props> {
@@ -35,7 +46,7 @@ export function ComboboxInput({ showClear = true, ...rest }: ComboboxInputProps)
   const anchor = React.useContext(AnchorContext);
   return (
     <BaseCombobox.InputGroup ref={anchor ?? undefined} className={cx(controlGroup, controlHeight.md, "adv:gap-1 adv:pr-1")}>
-      <BaseCombobox.Input className={groupInput} {...own(rest)} />
+      <BaseCombobox.Input className={groupInput} {...own(rest)} onKeyDown={escapeKeepsValue(rest.onKeyDown)} />
       {showClear && (
         <BaseCombobox.Clear className={comboTrigger} aria-label={t.clear}>
           <Icon name="close" size={16} />
@@ -80,7 +91,7 @@ export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: Com
                 </BaseCombobox.Chip>
               );
             })}
-            <BaseCombobox.Input className={cx(groupInput, "adv:h-7 adv:min-w-24 adv:px-1.5")} placeholder={value.length ? undefined : placeholder} {...own(rest)} />
+            <BaseCombobox.Input className={cx(groupInput, "adv:h-7 adv:min-w-24 adv:px-1.5")} placeholder={value.length ? undefined : placeholder} {...own(rest)} onKeyDown={escapeKeepsValue(rest.onKeyDown)} />
           </>
         )}
       </BaseCombobox.Value>
@@ -103,7 +114,7 @@ export function ComboboxContent({ emptyText, children }: ComboboxContentProps) {
   const t = useStrings();
   const anchor = React.useContext(AnchorContext);
   return (
-    <SurfacePortal part={BaseCombobox.Portal}>
+    <SurfacePortal popup part={BaseCombobox.Portal}>
       <BaseCombobox.Positioner className={positioner} sideOffset={4} anchor={anchor ?? undefined}>
         <BaseCombobox.Popup className={cx(listPopup, "adv:max-w-(--available-width)")}>
           <BaseCombobox.Empty className={emptyState}>{emptyText ?? t.noResults}</BaseCombobox.Empty>

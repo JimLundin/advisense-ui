@@ -30,6 +30,7 @@
 ## DateRangePicker
 - It opens two months side by side; when the popup has no room, the months stack and the popup scrolls.
 - Each opening picks a fresh range: the first press is one end, the second is the other, in either order, and then it closes. Pressing the same day twice gives a one-day range.
+- With `disabledDays`, a range never runs across a day that can't be picked: a second press beyond one starts a new range from that day.
 - `onValueChange` is called with a complete `{ from, to }` or with `undefined`, never with half a range. Closing before the second press keeps the range it had.
 - The two ends are black circles; the days between them are a quiet band with ink text.
 

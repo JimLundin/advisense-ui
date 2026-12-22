@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, own , locked } from "../recipes";
-import { SurfacePortal } from "../surface";
+import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 import { useStrings } from "../provider";
 import { OverlayFrameContext } from "../hooks";
 import { Button } from "./Button";
@@ -22,11 +22,14 @@ export interface SheetProps extends Omit<BaseDrawer.Root.Props, "swipeDirection"
   /** Edge the sheet slides from. Default "right"; "bottom" is the mobile drawer. */
   side?: SheetSide;
 }
-/** Root of a sheet. Swipe toward its edge to dismiss. */
-export function Sheet({ side = "right", ...rest }: SheetProps) {
+/** Root of a sheet. Swipe toward its edge to dismiss. As with a Dialog, a press on the backdrop closes an open popup first. */
+export function Sheet({ side = "right", onOpenChange, ...rest }: SheetProps) {
+  const layer = useModalLayer(onOpenChange);
   return (
     <SheetSideContext.Provider value={side}>
-      <BaseDrawer.Root swipeDirection={swipe[side]} {...own(rest)} />
+      <ModalPopups value={layer.popups}>
+        <BaseDrawer.Root swipeDirection={swipe[side]} {...own(rest)} onOpenChange={layer.onOpenChange} />
+      </ModalPopups>
     </SheetSideContext.Provider>
   );
 }

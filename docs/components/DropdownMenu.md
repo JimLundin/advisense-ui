@@ -8,6 +8,7 @@ A list of actions under a trigger. Arrow keys move, type-ahead jumps and Escape 
 - **DropdownMenuGroup** takes a `label` for its small upper-case heading.
 - **ContextMenu** opens the same content at the pointer on right-click or long-press.
 - **Menubar** holds File, Edit and View menus for document-style tools.
+- A menu taller than the room on the screen scrolls.
 - Destructive items are red and go last, after a separator.
 
 ## Shared rules

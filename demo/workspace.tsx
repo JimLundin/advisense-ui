@@ -10,6 +10,7 @@ import {
   Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Tag, Avatar, Eyebrow, Meta, Rule, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Fieldset,
+  Popover, PopoverTrigger, PopoverContent, PopoverTitle,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, CommandDialog, Toaster, toast,
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
@@ -59,7 +60,9 @@ function useRoute() {
   const read = () => window.location.hash.replace(/^#\/?/, "") || "overview";
   const [route, setRoute] = React.useState(read);
   React.useEffect(() => {
-    const on = () => { setRoute(read()); window.scrollTo(0, 0); };
+    let view = read().split("/")[0];
+    /* A new view starts at its top. Within a view (a risk and back), SplitView looks after the scroll position. */
+    const on = () => { const next = read(); setRoute(next); if (next.split("/")[0] !== view) window.scrollTo(0, 0); view = next.split("/")[0]; };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
@@ -67,13 +70,16 @@ function useRoute() {
 }
 const go = (path: string) => { window.location.hash = `/${path}`; };
 
+/** What the demo's actions do instead of a real back end: say what would have happened. */
+const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
+
 /* ---------- Views ---------- */
 
 function Overview() {
   return (
     <Page eyebrow="Nordic Bank · Q4 2026" title={<>Good morning, <em>Anna</em></>}
       description="Three risks need a decision before the board meeting on 2027 / 01 / 20."
-      actions={<><Button variant="secondary" icon="download">Export</Button><Button variant="ghost" icon="share">Share</Button></>}>
+      actions={<><Button variant="secondary" icon="download" onClick={say("Overview exported", "overview-q4-2026.pdf is in your downloads.")}>Export</Button><Button variant="ghost" icon="share" onClick={say("Link copied", "Anyone in the workspace can open it.")}>Share</Button></>}>
       <Alert tone="warning" title="Sanctions list is 14 days old" action={{ label: "Review", onClick: () => go("risks/R-104") }}>
         Control C-12 failed its last test. Screening may miss recently listed parties.
       </Alert>
@@ -112,9 +118,9 @@ function RiskDetail({ risk }: { risk: Risk }) {
       actions={<>
         <Status level={risk.level} pill />
         <ButtonGroup label="Risk actions">
-          <Button variant="secondary" size="sm" icon="edit">Edit</Button>
-          <Button variant="secondary" size="sm" icon="content_copy">Duplicate</Button>
-          <Button variant="secondary" size="sm" icon="archive" aria-label="Archive" />
+          <Button variant="secondary" size="sm" icon="edit" onClick={say(`${risk.id} is open for editing`)}>Edit</Button>
+          <Button variant="secondary" size="sm" icon="content_copy" onClick={say(`${risk.id} duplicated`)}>Duplicate</Button>
+          <Button variant="secondary" size="sm" icon="archive" aria-label="Archive" onClick={say(`${risk.id} archived`)} />
         </ButtonGroup>
       </>}>
       <Tabs defaultValue="details">
@@ -145,7 +151,7 @@ function RiskDetail({ risk }: { risk: Risk }) {
                 <ListItem key={c.id} icon="verified_user" title={c.name} description={`Owner: ${c.owner}`} meta={c.id} href="#/controls" />
               ))}
             </List>
-          ) : <Empty icon="link_off" title="No controls linked" description="Link a control to show how this risk is mitigated." action={<Button variant="secondary" size="sm" icon="add">Link control</Button>} />}
+          ) : <Empty icon="link_off" title="No controls linked" description="Link a control to show how this risk is mitigated." action={<Button variant="secondary" size="sm" icon="add" onClick={say("Control linked")}>Link control</Button>} />}
         </TabsContent>
         <TabsContent value="history">
           <List label="History">
@@ -170,6 +176,8 @@ function Risks({ selected }: { selected?: string }) {
           <Page title="Risk register">
             <Input icon="search" placeholder="Search risks" aria-label="Search risks" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </Page>
+          {shown.length === 0 && <Empty icon="search_off" title="No risks match" description={`Nothing in the register contains "${filter}".`}
+            action={<Button variant="secondary" size="sm" onClick={() => setFilter("")}>Clear the search</Button>} />}
           <List label="Risks">
             {shown.map((r) => (
               <ListItem key={r.id} title={r.title} description={`${r.area} · ${r.owner}`} meta={r.id} trailing={<Status level={r.level} />}
@@ -178,7 +186,7 @@ function Risks({ selected }: { selected?: string }) {
           </List>
         </>
       }
-      detail={risk && <RiskDetail risk={risk} />}
+      detail={risk && <RiskDetail key={risk.id} risk={risk} />}
       placeholder={<Empty icon="list_alt" title="Select a risk" description="Its details, controls and history open here." />}
     />
   );
@@ -198,7 +206,7 @@ function NewRisk() {
     <Page eyebrow="Risk register" title="New risk" width="narrow" description="Describe the risk in a sentence. You can add controls and evidence after saving.">
       <Form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <Stack>
-          <Field label="Title"><Input placeholder="What could go wrong?" /></Field>
+          <Field label="Title"><Input required placeholder="What could go wrong?" /></Field>
           <Grid tile="md" gap="sm">
             <Field label="Area">
               <Select items={{ aml: "AML", op: "Operational risk", cy: "Cyber security", mo: "Model risk" }}>
@@ -254,7 +262,7 @@ function Controls() {
     <Page eyebrow="Control library" title="Controls" description="Tables turn into stacked cards when they run out of room.">
       <Toolbar label="Filter controls"
         search={<Input icon="search" placeholder="Search controls" aria-label="Search controls" value={query} onChange={(e) => setQuery(e.target.value)} />}
-        actions={<Button variant="ghost" icon="download">Export</Button>}>
+        actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>}>
         <Select items={results} value={result} onValueChange={(v) => setResult(v as string)}>
           <SelectTrigger aria-label="Result" />
           <SelectContent>{Object.entries(results).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
@@ -274,7 +282,7 @@ function RowMenu({ label }: { label: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" size="sm" icon="more_vert" aria-label={label} />} />
-      <DropdownMenuContent><DropdownMenuItem>Open</DropdownMenuItem><DropdownMenuItem>Remove</DropdownMenuItem></DropdownMenuContent>
+      <DropdownMenuContent><DropdownMenuItem onClick={say("Opened")}>Open</DropdownMenuItem><DropdownMenuItem onClick={say("Removed")}>Remove</DropdownMenuItem></DropdownMenuContent>
     </DropdownMenu>
   );
 }
@@ -301,7 +309,7 @@ function Client() {
   const owners = { all: "All owners", ...Object.fromEntries(docs.map((d) => [d.owner, d.owner])) };
   const shown = docs.filter((d) => (level === "all" || d.level === level) && (owner === "all" || d.owner === owner) && d.name.toLowerCase().includes(query.toLowerCase()));
   return (
-    <Page eyebrow="Client" title="Nordic Bank AB" actions={<Button icon="edit">Edit</Button>}>
+    <Page eyebrow="Client" title="Nordic Bank AB" actions={<Button icon="edit" onClick={say("Nordic Bank AB is open for editing")}>Edit</Button>}>
       <Columns side={<>
         <Section title="Details">
           <Stack gap="sm">
@@ -310,16 +318,16 @@ function Client() {
             <Stack gap="xs"><Eyebrow>Next review</Eyebrow><Meta>2027 / 03 / 31</Meta></Stack>
           </Stack>
         </Section>
-        <Section title="Team" actions={<Button variant="ghost" size="sm" icon="add">Add</Button>}>
+        <Section title="Team" actions={<Button variant="ghost" size="sm" icon="add" onClick={say("Team member added")}>Add</Button>}>
           <List label="Team">
             {people.slice(0, 3).map(([n, r]) => <ListItem key={n} leading={<Avatar name={n} size="sm" />} title={n} description={r} actions={<RowMenu label={`Actions for ${n}`} />} />)}
           </List>
         </Section>
       </>}>
-        <Section surface="none" title="Documents" actions={<Button variant="secondary" size="sm" icon="upload">Upload</Button>}>
+        <Section surface="none" title="Documents" actions={<Button variant="secondary" size="sm" icon="upload" onClick={say("Document uploaded")}>Upload</Button>}>
           <Toolbar label="Filter documents"
             search={<Input icon="search" placeholder="Search documents" aria-label="Search documents" value={query} onChange={(e) => setQuery(e.target.value)} />}
-            actions={<Button variant="ghost" icon="download">Export</Button>}>
+            actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>}>
             <Select items={owners} value={owner} onValueChange={(v) => setOwner(v as string)}>
               <SelectTrigger aria-label="Owner" />
               <SelectContent>{Object.entries(owners).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
@@ -352,7 +360,7 @@ function Inbox({ selected }: { selected?: string }) {
     <SplitView listLabel="Messages" onBack={() => go("inbox")} backLabel="All messages"
       list={<List label="Messages">{rows.map((m) => <ListItem key={m.id} title={m.title} description={m.from} meta={m.date} href={`#/inbox/${m.id}`} selected={m.id === selected} />)}</List>}
       detail={message && (
-        <Page titleAs="h2" eyebrow={message.from} title={message.title} actions={<Button size="sm">Reply</Button>}>
+        <Page key={message.id} titleAs="h2" eyebrow={message.from} title={message.title} actions={<Button size="sm" onClick={say("Reply sent")}>Reply</Button>}>
           <Text>The latest resolution on file is from 2024. Ask the client for the current one before the review on 2027 / 03 / 31.</Text>
         </Page>
       )}
@@ -390,9 +398,9 @@ const people = [["Anna Lindqvist", "Head of compliance"], ["Erik Hansen", "Opera
 function Team() {
   return (
     <Page eyebrow="Workspace" title="Team" width="narrow">
-      <Section title="Members" description="Five people have access" actions={<Button variant="secondary" size="sm" icon="add">Invite</Button>}>
+      <Section title="Members" description="Five people have access" actions={<Button variant="secondary" size="sm" icon="add" onClick={say("Invitation sent")}>Invite</Button>}>
         <List label="Members">
-          {people.map(([n, r]) => <ListItem key={n} leading={<Avatar name={n} />} title={n} description={r} actions={<Button variant="secondary" size="sm" aria-label={`Remove ${n}`}>Remove</Button>} />)}
+          {people.map(([n, r]) => <ListItem key={n} leading={<Avatar name={n} />} title={n} description={r} actions={<Button variant="secondary" size="sm" aria-label={`Remove ${n}`} onClick={say(`${n} was removed`)}>Remove</Button>} />)}
         </List>
       </Section>
     </Page>
@@ -410,7 +418,7 @@ function Settings() {
           <ListItem title="Weekly summary" description="Every Monday morning" actions={<Switch aria-label="Weekly summary" />} />
         </List>
       </Section>
-      <ActionBar><Button>Save settings</Button></ActionBar>
+      <ActionBar><Button onClick={say("Settings saved")}>Save settings</Button></ActionBar>
     </Page>
   );
 }
@@ -450,7 +458,16 @@ function App() {
     <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
       actions={<>
         <Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
-        <Button variant="ghost" icon="notifications" aria-label="Notifications" />
+        <Popover>
+          <PopoverTrigger render={<Button variant="ghost" icon="notifications" aria-label="Notifications" />} />
+          <PopoverContent align="end">
+            <PopoverTitle>Notifications</PopoverTitle>
+            <List label="Notifications">
+              <ListItem title="Control C-12 failed its test" description="2026 / 12 / 21" href="#/controls" />
+              <ListItem title="Board report is ready to review" description="2026 / 12 / 19" href="#/reports" />
+            </List>
+          </PopoverContent>
+        </Popover>
         <Avatar name="Anna Lindqvist" size="sm" />
       </>}>
       {content}
