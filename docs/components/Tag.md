@@ -9,3 +9,4 @@ Small pill in Source Code Pro for topics and practices, as on the website's insi
 - `onRemove` adds a remove button, for applied filters. The button's label is "Remove <tag>".
 - For a tag that toggles a filter, use a [Toggle](Toggle.md).
 - Text is sentence case, one to three words.
+- A text longer than the place it is in is shortened to one line.

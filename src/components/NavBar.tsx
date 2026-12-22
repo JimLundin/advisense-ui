@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cx, focusRing, text, type Locked, own, touchTarget, slot, bandGutter } from "../recipes";
 import { createPortal } from "react-dom";
+import { ModalPopups, useModalLayer } from "../surface";
 import { Anchor, useStrings } from "../provider";
 import { useFits, useLayout, useWhenHidden } from "../hooks";
 import { Logo } from "./Logo";
@@ -55,7 +56,9 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
   /* The menu closes when its button leaves because the links fit again. */
   const [menuButton, setMenuButton] = React.useState<HTMLElement | null>(null);
   useWhenHidden([menuButton], open, () => setOpen(false));
-  const moving = useMovable(actions);
+  /* The actions are declared beside the sheet, not in it, so their menus and lists are made known to it here. */
+  const layer = useModalLayer(setOpen);
+  const moving = useMovable(<ModalPopups value={layer.popups}>{actions}</ModalPopups>);
   /* Shown from container-wide up while the row fits; otherwise the menu button takes over. */
   const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
   return (
@@ -71,7 +74,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
         </nav>
         <div ref={moving.bar} className={cx("adv:items-center adv:gap-2", actions ? inline("adv:@wide:flex") : "adv:hidden")}>{moving.inBar}</div>
         <div ref={setMenuButton} className={cx("adv:ml-auto adv:flex-none", fits && "adv:@wide:hidden")}>
-          <Sheet side="right" open={open} onOpenChange={setOpen}>
+          <Sheet side="right" open={open} onOpenChange={layer.onOpenChange}>
             <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label={t.menu} />} />
             <SheetContent>
               <DialogHeader><SheetTitle>{t.menu}</SheetTitle></DialogHeader>

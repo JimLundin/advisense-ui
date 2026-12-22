@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, ownWidth, tagShape, tagRemove, text, type Locked, own } from "../recipes";
+import { cx, ground, ownWidth, tagShape, tagText, tagRemove, text, type Locked, own } from "../recipes";
 import { useStrings } from "../provider";
 
 export type TagTone = "neutral" | "green" | "blue";
@@ -18,7 +18,7 @@ export const Tag = React.forwardRef<HTMLSpanElement, TagProps>(function Tag({ to
   const t = useStrings();
   return (
     <span ref={ref} className={cx(tagShape, ownWidth, tones[tone])} {...own(rest)}>
-      {children}
+      <span className={tagText}>{children}</span>
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={t.remove(children)}
           className={tagRemove}>

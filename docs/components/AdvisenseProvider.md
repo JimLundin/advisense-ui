@@ -23,7 +23,7 @@ Inside the library, components never write `<a>`: they render `Anchor` or `Press
 ## `strings`: the library's own words
 Everything the library shows or announces by itself: "Menu", "More", "Close", "Previous page", "3 of 12", "(optional)", "Select all rows", the default status names, the footer tagline. Give only the strings that change. The full list with its English defaults is the `Strings` type in `src/provider.tsx`.
 
-- `locale` (default `en-GB`) is used for the dates and numbers the library formats itself: calendar day names, chart values.
+- `locale` (default `en-GB`) is used for the dates and numbers the library formats itself: calendar day names, chart values; and to read and show numbers in NumberField and Slider.
 - Some strings are functions, because word order differs between languages: `pageOf: (page, count) => `${page} av ${count}``.
 - Labels a component already takes as props (`backLabel`, `skipLabel`, `label`) win over the provider.
 

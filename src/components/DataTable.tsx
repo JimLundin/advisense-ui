@@ -70,7 +70,7 @@ export interface DataTableProps<Row> {
   /** Text in the search box. */
   search?: string;
   onSearchChange?: (search: string) => void;
-  /** Ids of the selected rows. */
+  /** Ids of the selected rows. Ids of rows no longer in `data` are not counted or reported; with `rowCount`, drop them yourself. */
   selectedIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
   /** Current page, from 1. */
@@ -109,7 +109,7 @@ export function DataTable<Row>({
     state: { sorting, globalFilter: search, rowSelection, pagination },
     onSortingChange: (u) => { const [first] = next(u, sorting); setSort(first ? { key: first.id, direction: first.desc ? "descending" : "ascending" } : null); if (page !== 1) setPage(1); },
     onGlobalFilterChange: (u) => setSearch(next(u, search)),
-    onRowSelectionChange: (u) => { const sel = next(u, rowSelection); setSelectedIds(Object.keys(sel).filter((id) => sel[id])); },
+    onRowSelectionChange: (u) => { const sel = next(u, rowSelection); setSelectedIds(existing(Object.keys(sel).filter((id) => sel[id]))); },
     onPaginationChange: (u) => { const p = next(u, pagination).pageIndex + 1; if (p !== page) setPage(p); },
     enableRowSelection: !!selectable,
     /* Every column sorts ascending first; TanStack's default starts numbers descending, so columns disagreed. */
@@ -131,13 +131,17 @@ export function DataTable<Row>({
   const shownPage = Math.min(page, Math.max(pageCount, 1));
   if (shownPage !== page) table.setOptions((o) => ({ ...o, state: { ...o.state, pagination: { ...pagination, pageIndex: shownPage - 1 } } }));
 
+  /* Rows that were removed are not selected any more. With server data only one page is known, so there the app decides. */
+  function existing(ids: string[]) { return server ? ids : ids.filter((id) => id in table.getCoreRowModel().rowsById); }
+
   const rows = table.getRowModel().rows;
   /* "2 of 40 selected" counts every row, not the ones a search leaves in view: a hidden row can still be selected. */
   const total = rowCount ?? data.length;
   const colCount = table.getVisibleLeafColumns().length + (selectable ? 1 : 0);
 
-  const count = selectable && <span className={text.meta} aria-live="polite">{t.selectedOf(selectedIds.length, total)}</span>;
-  const shownActions = (selectedIds.length > 0 && selectionActions?.(selectedIds)) || actions;
+  const chosen = existing(selectedIds);
+  const count = selectable && <span className={text.meta} aria-live="polite">{t.selectedOf(chosen.length, total)}</span>;
+  const shownActions = (chosen.length > 0 && selectionActions?.(chosen)) || actions;
 
   return (
     <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3">

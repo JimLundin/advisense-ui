@@ -19,6 +19,8 @@ toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: und
 
 - In an AppShell, toasts sit above the bottom bar and above the floating primary action, so they never cover it.
 
+- After its action, the focus goes back to where it was before the person entered the toasts.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

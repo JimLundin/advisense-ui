@@ -101,7 +101,7 @@ export const Tile = React.forwardRef<HTMLElement, TileProps>(function Tile({ ico
   const body = (
     <>
       <span className="adv:flex adv:flex-none"><Icon name={icon} size={24} /></span>
-      <span className="adv:flex adv:min-w-0 adv:flex-col adv:gap-1">
+      <span className="adv:flex adv:max-w-full adv:min-w-0 adv:flex-col adv:gap-1">
         <span className="adv:type-headline-xs">{title}</span>
         {description && <span className={cx(text.muted, "adv:type-body-sm")}>{description}</span>}
       </span>

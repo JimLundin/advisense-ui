@@ -85,9 +85,11 @@ export const touchTarget =
   "adv:pointer-coarse:relative adv:pointer-coarse:after:absolute adv:pointer-coarse:after:top-1/2 adv:pointer-coarse:after:left-1/2 adv:pointer-coarse:after:h-(--adv-control-lg) adv:pointer-coarse:after:w-full adv:pointer-coarse:after:min-w-(--adv-control-lg) adv:pointer-coarse:after:-translate-1/2 adv:pointer-coarse:after:content-['']";
 
 /** Tag shape: small pill with a mono label. Tags and the chips of a multi-select. */
-export const tagShape = cx(pill, "adv:type-label adv:h-6.5 adv:gap-1 adv:px-3");
+export const tagShape = cx(pill, "adv:type-label adv:h-6.5 adv:max-w-full adv:gap-1 adv:px-3");
+/** The words in a tag or chip: one line, shortened when the pill is wider than its place. */
+export const tagText = "adv:min-w-0 adv:truncate";
 /** The remove button inside a tag or chip. */
-export const tagRemove = cx("adv:-mr-1 adv:grid adv:size-4 adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing, touchTarget);
+export const tagRemove = cx("adv:-mr-1 adv:grid adv:size-4 adv:flex-none adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing, touchTarget);
 
 /** Selected / current state: black ground, surface text. Tags, segmented tabs, pagination. */
 export const selected = "adv:bg-ink adv:text-surface adv:fc-selected";

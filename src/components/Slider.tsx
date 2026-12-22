@@ -3,6 +3,7 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import {
   cx, type Locked, text, own, focusRingWithin } from "../recipes";
 import { InFieldContext } from "../hooks";
+import { useStrings } from "../provider";
 
 
 /* ---------- Slider, number field, one-time code ---------- */
@@ -15,10 +16,11 @@ export interface SliderProps extends Locked<BaseSlider.Root.Props> {
 }
 /** Pick a value or a range on a scale. Black track fill, square-cornered thumb in ink. */
 export function Slider({ label, showValue = true, ...rest }: SliderProps) {
+  const t = useStrings();
   const inField = React.useContext(InFieldContext);
   const values = Array.isArray(rest.value ?? rest.defaultValue) ? (rest.value ?? rest.defaultValue) as number[] : [0];
   return (
-    <BaseSlider.Root className="adv:flex adv:w-full adv:flex-col adv:gap-2" {...own(rest)}>
+    <BaseSlider.Root locale={t.locale} className="adv:flex adv:w-full adv:flex-col adv:gap-2" {...own(rest)}>
       <div className="adv:flex adv:justify-between">
         {inField ? <span /> : <BaseSlider.Label className={text.fieldLabel}>{label}</BaseSlider.Label>}
         {showValue && <BaseSlider.Value className={text.fieldLabel} />}

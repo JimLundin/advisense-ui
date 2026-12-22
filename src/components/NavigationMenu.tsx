@@ -23,9 +23,9 @@ export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationM
       <BaseNavigationMenu.List className="adv:relative adv:m-0 adv:flex adv:list-none adv:gap-1 adv:p-0" {...own(rest)}>{children}</BaseNavigationMenu.List>
       <SurfacePortal popup part={BaseNavigationMenu.Portal}>
         <BaseNavigationMenu.Positioner sideOffset={8} collisionPadding={16}
-          className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-(--adv-duration-base) adv:ease-out adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
-          <BaseNavigationMenu.Popup className={cx(overlaySurface, "adv:relative adv:h-(--popup-height) adv:w-(--popup-width) adv:origin-(--transform-origin) adv:border adv:border-hairline adv:transition-[opacity,scale,width,height] adv:duration-(--adv-duration-base) adv:ease-out adv:data-starting-style:scale-97 adv:data-starting-style:opacity-0 adv:data-ending-style:scale-97 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none")}>
-            <BaseNavigationMenu.Viewport className="adv:relative adv:size-full adv:overflow-hidden" />
+          className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-h-(--available-height) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-(--adv-duration-base) adv:ease-out adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
+          <BaseNavigationMenu.Popup className={cx(overlaySurface, "adv:relative adv:h-(--popup-height) adv:max-h-(--available-height) adv:w-(--popup-width) adv:origin-(--transform-origin) adv:border adv:border-hairline adv:transition-[opacity,scale,width,height] adv:duration-(--adv-duration-base) adv:ease-out adv:data-starting-style:scale-97 adv:data-starting-style:opacity-0 adv:data-ending-style:scale-97 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none")}>
+            <BaseNavigationMenu.Viewport className="adv:relative adv:size-full adv:max-h-[calc(var(--available-height)-2px)] adv:overflow-x-hidden adv:overflow-y-auto adv:overscroll-contain" />
           </BaseNavigationMenu.Popup>
         </BaseNavigationMenu.Positioner>
       </SurfacePortal>

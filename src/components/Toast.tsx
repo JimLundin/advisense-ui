@@ -19,7 +19,7 @@ export const toast = BaseToast.createToastManager();
 export type ToastType = "info" | "success" | "warning" | "error";
 const level: Record<ToastType, StatusLevel> = { info: "info", success: "low", warning: "medium", error: "high" };
 
-function ToastList() {
+function ToastList({ back }: { back: () => void }) {
   const t = useStrings();
   const { toasts } = BaseToast.useToastManager();
   return toasts.map((item) => (
@@ -32,7 +32,7 @@ function ToastList() {
           <BaseToast.Description className={cx(text.muted, "adv:m-0 adv:type-body-sm")} />
         </div>
         {/* Taking the action answers the toast, so it leaves: "Undo" should not stay on screen after undoing. */}
-        <BaseToast.Action render={<Button variant="secondary" size="sm" />} onClick={() => toast.close(item.id)} />
+        <BaseToast.Action render={<Button variant="secondary" size="sm" />} onClick={() => { toast.close(item.id); back(); }} />
         <BaseToast.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.dismiss} />} />
       </BaseToast.Content>
     </BaseToast.Root>
@@ -70,13 +70,16 @@ const ToastPortal = React.forwardRef<HTMLDivElement, BaseToast.Portal.Props>(fun
  */
 export function Toaster({ limit = 3, timeout = 5000 }: { limit?: number; timeout?: number }) {
   const [probe, clear] = useShellClearance(useShell());
+  /* Where the focus was before it came to a toast. An action closes its toast, so the focus goes back there. */
+  const from = React.useRef<HTMLElement | null>(null);
+  const back = () => { if (from.current?.isConnected) from.current.focus({ preventScroll: true }); };
   return (
     <BaseToast.Provider toastManager={toast} limit={limit} timeout={timeout}>
       {probe}
       <SurfacePortal part={ToastPortal}>
-        <BaseToast.Viewport style={{ "--adv-toast-clear": `${clear}px` } as React.CSSProperties}
+        <BaseToast.Viewport onFocus={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) from.current = e.relatedTarget as HTMLElement; }} style={{ "--adv-toast-clear": `${clear}px` } as React.CSSProperties}
           className="adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-toast-clear)+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-8 adv:medium:bottom-8 adv:medium:w-95">
-          <ToastList />
+          <ToastList back={back} />
         </BaseToast.Viewport>
       </SurfacePortal>
     </BaseToast.Provider>
