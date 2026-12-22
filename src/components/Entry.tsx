@@ -1,0 +1,39 @@
+import * as React from "react";
+import { cx, text, blocks, innerRhythm, type Locked, own } from "../recipes";
+
+
+/* ---------- Entry ---------- */
+
+export interface EntryProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>, "title">> {
+  /** Who it is from: an Avatar, or an Icon for an event. */
+  leading: React.ReactNode;
+  /** The person's name, or what happened. */
+  title: string;
+  /** When: a time or a date. */
+  meta?: string;
+  /** The entry's own controls, at the end of its first line: a ghost Button or a menu. */
+  actions?: React.ReactNode;
+  /** What they wrote. Text, or blocks, which are spaced as in a Section. */
+  children?: React.ReactNode;
+}
+
+/** A person beside what they wrote: a comment, a note, a step in a log. The text keeps clear of the picture at every width. */
+export const Entry = React.forwardRef<HTMLElement, EntryProps>(function Entry({ leading, title, meta, actions, children, ...rest }, ref) {
+  const id = React.useId();
+  return (
+    <article ref={ref} aria-labelledby={id} className="adv:flex adv:w-full adv:min-w-0 adv:items-start adv:gap-4 adv:type-body-ui adv:text-ink" {...own(rest)}>
+      {leading}
+      <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-0.5">
+        <div className="adv:flex adv:items-start adv:justify-between adv:gap-3">
+          <p className="adv:m-0 adv:flex adv:min-w-0 adv:flex-wrap adv:items-baseline adv:gap-x-3">
+            <span id={id} className="adv:min-w-0 adv:font-medium adv:wrap-anywhere">{title}</span>
+            {meta && <span className={text.meta}>{meta}</span>}
+          </p>
+          {/* Centred on the first line without making it taller. */}
+          {actions && <div className="adv:-my-1.5 adv:flex adv:flex-none adv:items-center adv:gap-2 adv:pointer-coarse:-my-3">{actions}</div>}
+        </div>
+        <div className={cx("adv:min-w-0 adv:wrap-anywhere", blocks(children, innerRhythm))}>{children}</div>
+      </div>
+    </article>
+  );
+});

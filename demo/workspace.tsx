@@ -9,9 +9,9 @@ import {
   AppShell, Page, Section, Columns, Toolbar, Grid, Stack, SplitView, List, ListItem, ActionBar,
   Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Avatar, Meta, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
-  Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Fieldset,
+  Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Checkbox, CheckboxGroup, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
-  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, CommandDialog, Toaster, toast,
+  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, CommandDialog, Toaster, toast,
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 
@@ -251,27 +251,29 @@ function NewRisk() {
   );
 }
 
-const results = { all: "All results", Effective: "Effective", Deficient: "Deficient", "Not tested": "Not tested" };
+/** Filters first: beside the table on a wide screen, folded above it on a narrow one. */
+const results = ["Effective", "Partly effective", "Deficient", "Not tested"];
 function Controls() {
   const [query, setQuery] = React.useState("");
-  const [result, setResult] = React.useState("all");
-  const shown = controls.filter((c) => (result === "all" || c.result === result) && `${c.id} ${c.name} ${c.owner}`.toLowerCase().includes(query.toLowerCase()));
+  const [chosen, setChosen] = React.useState<string[]>([]);
+  const shown = controls.filter((c) => (chosen.length === 0 || chosen.includes(c.result)) && `${c.id} ${c.name} ${c.owner}`.toLowerCase().includes(query.toLowerCase()));
   return (
     <Page eyebrow="Control library" title="Controls" description="Tables turn into stacked cards when they run out of room.">
-      <Toolbar label="Filter controls"
-        search={<Input icon="search" placeholder="Search controls" aria-label="Search controls" value={query} onChange={(e) => setQuery(e.target.value)} />}
-        actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>}>
-        <Select items={results} value={result} onValueChange={(v) => setResult(v as string)}>
-          <SelectTrigger aria-label="Result" />
-          <SelectContent>{Object.entries(results).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
-        </Select>
-      </Toolbar>
-      <Table caption="Key controls" rowKey={(r) => r.id} rows={shown}
-        columns={[
-          { key: "id", header: "ID" }, { key: "name", header: "Control" }, { key: "owner", header: "Owner" },
-          { key: "tested", header: "Last tested" },
-          { key: "result", header: "Result", render: (r) => <Status level={r.result === "Effective" ? "low" : r.result === "Deficient" ? "high" : r.result === "Not tested" ? "none" : "medium"}>{r.result}</Status> },
-        ]} />
+      <Columns sidePosition="start" sideLabel="Filters" sideNote={chosen.length ? `${chosen.length} chosen` : undefined} side={
+        <Fieldset legend="Result">
+          <CheckboxGroup value={chosen} onValueChange={setChosen}>{results.map((r) => <Checkbox key={r} value={r} label={r} />)}</CheckboxGroup>
+        </Fieldset>
+      }>
+        <Toolbar label="Search controls"
+          search={<Input icon="search" placeholder="Search controls" aria-label="Search controls" value={query} onChange={(e) => setQuery(e.target.value)} />}
+          actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>} />
+        <Table caption="Key controls" rowKey={(r) => r.id} rows={shown}
+          columns={[
+            { key: "id", header: "ID" }, { key: "name", header: "Control" }, { key: "owner", header: "Owner" },
+            { key: "tested", header: "Last tested" },
+            { key: "result", header: "Result", render: (r) => <Status level={r.result === "Effective" ? "low" : r.result === "Deficient" ? "high" : r.result === "Not tested" ? "none" : "medium"}>{r.result}</Status> },
+          ]} />
+      </Columns>
     </Page>
   );
 }
@@ -333,6 +335,10 @@ function Client() {
                 <SelectContent>{Object.entries(levels).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
               </Select>
             </>} />
+        </Section>
+        <Section title="Notes">
+          <Entry leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="2026 / 12 / 18" actions={<RowMenu label="Actions for the note from Anna Lindqvist" />}>The ownership chart is confirmed. Source of funds is still open: the client sends the last statement this week.</Entry>
+          <Entry leading={<Avatar name="Erik Hansen" />} title="Erik Hansen" meta="2026 / 12 / 19">Thanks. I will keep the risk at medium until it is here.</Entry>
         </Section>
         <Section title="Exposure" description="SEK million, last four quarters">
           <Chart type="bar" xKey="q" height={200} series={[{ key: "v", label: "Exposure" }]} data={[{ q: "Q1", v: 12 }, { q: "Q2", v: 18 }, { q: "Q3", v: 15 }, { q: "Q4", v: 22 }]} summary="Exposure by quarter: 12, 18, 15 and 22 million" />

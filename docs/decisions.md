@@ -196,3 +196,11 @@ Every interactive part was tried again, this time in combinations: a form in a d
 - **Selection is what exists.** A table with all its data drops ids that are gone. With server data it cannot tell a deleted row from one on another page, so that is left to the app.
 - **Long names break or shorten in the part that shows them,** not in the app. Running text breaks; pills keep one line.
 - **Not checked:** Safari itself (WebKit was), real devices and screen readers.
+
+## A side column that comes first, and Entry (0.18.0, 2026-12-22)
+Jim saw both on example screens at desktop, foldable and phone sizes before they were built.
+
+- **Filters unfold in place.** The other option was a panel that slides over the page with a "Show results" button. In place, nothing covers the results, the same behaviour suits the contents of an article, and Columns stays a content part: a panel is a surface and would have to know about the window.
+- **One copy of the content.** The side column is folded in CSS by the width of Columns, so what is ticked in it stays when a phone is turned or a window is resized.
+- **A label is required** when the side comes first, because it becomes the button. TypeScript asks for it only then.
+- **Entry is not a ListItem.** A row is short, has a line under it and usually opens something. An entry is read where it stands, so its text is never shortened.

@@ -19,6 +19,8 @@ Rows for list panes and simple collections: an optional icon, a title, one or tw
 - In a row that opens something, the title and the description take at most two lines each, so rows keep a steady rhythm. Plain rows show their full text.
 - Rows line up with the title of the place they are in: a Page, a Section, a dialog, a tab. The hover and selected fill reaches 12px past the text on both sides. Straight in AppShell and in the list pane of a SplitView, rows reach the edges instead.
 
+For comments and notes, use an [Entry](Entry.md).
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

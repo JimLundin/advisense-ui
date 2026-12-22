@@ -1,0 +1,22 @@
+# Entry
+
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
+A person beside what they wrote: a comment, a note, a step in a log. The text keeps clear of the picture at every width.
+
+```tsx
+<Section title="Comments">
+  <Entry leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="15:02"
+    actions={<Button variant="ghost" size="sm" icon="more_vert" aria-label="Actions for the comment from Anna Lindqvist" />}>
+    The certificate on the gateway had expired.
+  </Entry>
+  <Entry leading={<Avatar name="Erik Hansen" />} title="Erik Hansen" meta="15:20">Thanks. Can you add the number of customers?</Entry>
+</Section>
+```
+
+- `leading` is an Avatar, or an Icon for something that happened by itself.
+- Entries have no lines or boxes. A Section or a Stack spaces them.
+- The children are text, or blocks (a Text, an Alert, a List), which are spaced as in a Section.
+- It is an article named by its title, so screen readers can move from one to the next.
+
+**Entry or [ListItem](List.md)?** An Entry is read where it stands and shows its whole text. A ListItem is a short row, usually opened.
