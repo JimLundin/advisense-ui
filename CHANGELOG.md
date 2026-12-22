@@ -2,6 +2,27 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## VERSION (2026-12-22)
+
+Fixes the 23 findings of the second check of visuals and resizing. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed
+- **`Chart` follows the guide's charts (page 10).** One colour family per chart, with the new `tone` prop (`"blue"` by default, or `"green"`); semibold axis labels. **`type="donut"` is now `type="pie"`**: a solid pie with each share written on it.
+- `Hero` shows more of the photograph on phones, above the panel (page 25).
+- `Facts` is as wide as its place.
+- `Button` puts a label that is wider than its place on a second line, instead of cutting off both ends.
+- Four `Stat`s in a `Grid` stand four across or two by two, never three and one.
+
+### Fixed
+- Charts cut the first digits off amounts from about 100,000, lost their bars on phones, and drew long names over each other.
+- Turning a phone sideways in an `AppShell` jumped to the top of the page.
+- `DataTable` broke ids, dates, amounts and ratings over two lines, gave a row's menu an empty line on phones, and did not show that there were more columns to the side.
+- `Stat` broke numbers and words in the middle.
+- Very long words ran out of titles, `Facts`, `InfoPanel`, `Tile` and `Alert`.
+- Long destinations were cut at both ends in the rail, and a count covered its icon.
+- A `ToggleGroup` or segmented `Tabs` wider than the phone made the whole page scroll sideways.
+- A `Status` in the page actions sat above the buttons beside it on touch screens; ticked menu items started left of the others; a small `AvatarGroup` hid the second initial; dates broke over two lines; an open `Combobox` lost its field when the phone was turned.
+
 ## 0.16.0 (2026-12-22)
 
 Fixes the composition defects of the second architecture review. See the last section of [docs/decisions.md](docs/decisions.md).

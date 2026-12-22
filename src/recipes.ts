@@ -75,7 +75,9 @@ export const focusRingEdge = "adv:outline-none adv:focus-visible:outline-solid a
 export const motion = "adv:transition-colors adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none";
 
 /** The pill shape shared by buttons, tags, status pills, segmented tabs and pagination. */
-export const pill = "adv:inline-flex adv:items-center adv:justify-center adv:whitespace-nowrap adv:rounded-pill";
+export const pillShape = "adv:inline-flex adv:items-center adv:justify-center adv:rounded-pill";
+/** A pill whose label stays on one line. */
+export const pill = cx(pillShape, "adv:whitespace-nowrap");
 
 /**
  * Touch target. On touch screens, a small or text-only target (an inline link, the × on a tag) gets an invisible
@@ -225,6 +227,8 @@ export const listPadding = "adv:py-1";
 export const shortcut = `adv:ml-auto adv:pl-4 adv:type-label ${muted}`;
 
 /* ---------- Segmented control (ToggleGroup, Tabs "segmented") ---------- */
+/** Around the track: when the options are wider than their place, they scroll sideways in it. The padding leaves room for the focus ring and the touch targets; the margin takes it back. */
+export const segmentedScroll = "adv:-m-2.5 adv:max-w-[calc(100%+var(--adv-space-1)*2.5)] adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-2.5 adv:pointer-events-none adv:*:pointer-events-auto adv:[scrollbar-width:none]";
 export const segmentedTrack = "adv:inline-flex adv:w-fit adv:gap-0.5 adv:rounded-pill adv:border adv:border-control-border adv:p-0.75";
 export const segmentedItem = cx(pill, text.action, focusRing, motion, touchTarget, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
 /** Pressed / selected segment. Base UI marks it with data-pressed (toggles) or data-active (tabs). */
@@ -274,6 +278,14 @@ export const rhythmGap = "adv:gap-6 adv:@medium/slot:gap-8 adv:@large/slot:gap-1
 export const rhythm = cx("adv:flex adv:flex-col", rhythmGap);
 /** The space between the blocks inside a box: Section, a dialog's body, an accordion panel. */
 export const innerRhythm = "adv:flex adv:flex-col adv:gap-5";
+
+/** Headlines and labels: a word too long for its line is hyphenated or, failing that, broken. Ordinary words stay whole (base.css). */
+export const longWords = "adv:long-words";
+
+/** Keeps a date in the house style (2026 / 10 / 28) on one line, wherever it stands in a text. */
+export function keepDates<T>(node: T): T | string {
+  return typeof node === "string" ? node.replace(/(\d{2,4}) \/ (\d{2}) \/ (\d{2,4})/g, "$1\u00a0/\u00a0$2\u00a0/\u00a0$3") : node;
+}
 
 /** Children one by one, also those inside fragments, each with a stable key. */
 export function flatChildren(children: React.ReactNode, path = ""): Array<{ key: string; node: Exclude<React.ReactNode, boolean | null | undefined> }> {

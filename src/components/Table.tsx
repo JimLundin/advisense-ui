@@ -1,5 +1,6 @@
 import * as React from "react";
-import { cx, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, text, type Locked, own, touchTarget } from "../recipes";
+import { useScrollEdges, useLayout } from "../hooks";
+import { cx, scrollFade, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, text, type Locked, own, touchTarget } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -30,13 +31,17 @@ const stackControl = "adv:@max-regular:[--adv-choice-side:end] adv:@max-regular:
 const stackHeadControl = cx(stackControl, "adv:@max-regular:top-1/2 adv:@max-regular:-translate-y-1/2");
 const stackCellControl = cx(stackControl, "adv:@max-regular:top-3");
 /** A row that holds a control cell keeps the right-hand column free for it. */
-const stackControlRoom = "adv:@max-regular:relative adv:@max-regular:has-[>[data-adv-control]]:pr-10";
+const stackControlRoom = "adv:@max-regular:relative adv:@max-regular:has-[>[data-adv-control]]:pr-10 adv:@max-regular:has-[>[data-adv-corner]]:pr-12 adv:@max-regular:has-[>[data-adv-control]]:has-[>[data-adv-corner]]:pr-22";
 const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-3";
 const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
   "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase", mutedBefore);
 
 /** Row actions when stacked: a line of their own at the end of the card, right-aligned, without a label. */
 const stackCellActions = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1";
+/** A single small button (the ⋮ of a menu) needs no line: it goes to the top corner of the card, left of the row's checkbox if there is one. */
+const stackCorner = "adv:@max-regular:data-adv-corner:absolute adv:@max-regular:data-adv-corner:top-1 adv:@max-regular:data-adv-corner:right-0 adv:@max-regular:data-adv-corner:w-auto adv:@max-regular:data-adv-corner:p-0 adv:@max-regular:in-[tr:has(>[data-adv-control])]:data-adv-corner:right-10";
+/** Widest single action that counts as small: the touch size of an icon button. */
+const CORNER = 48;
 
 export interface TableRootProps extends Locked<React.TableHTMLAttributes<HTMLTableElement>> {
   /**
@@ -45,11 +50,12 @@ export interface TableRootProps extends Locked<React.TableHTMLAttributes<HTMLTab
    */
   variant?: TableVariant;
 }
-/** The table element in a horizontal scroller (tables scroll sideways on phones rather than squash). */
+/** The table element in a horizontal scroller. A table wider than its place scrolls sideways, and fades at the edge that has more columns behind it. */
 export function TableRoot({ variant = "report", children, ...rest }: TableRootProps) {
+  const [scroller, edges] = useScrollEdges<HTMLDivElement>();
   return (
     <TableVariantContext.Provider value={variant}>
-      <div className="adv:@container adv:w-full adv:overflow-x-auto adv:overscroll-x-contain">
+      <div ref={scroller} className={cx("adv:@container adv:w-full adv:overflow-x-auto adv:overscroll-x-contain", scrollFade[edges])}>
         <table className={cx("adv:w-full adv:border-separate adv:border-spacing-0 adv:type-body-sm adv:text-ink", stackBlock)} {...own(rest)}>{children}</table>
       </div>
     </TableVariantContext.Provider>
@@ -96,15 +102,34 @@ export function TableHead({ numeric, keyColumn, control, actions, children, ...r
       report && keyColumn && "adv:border-r adv:border-black", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
 }
+/** Longest value that stays on one line: an id, a date, an amount, a rating, a name. */
+const SHORT = 16;
+/**
+ * Marks a cell by what it turned out to hold, which only the rendered cell can tell: a value can be a string, a Status or the
+ * app's own component. Short values and figures stay on one line, and the longer columns take the wrapping.
+ */
+function useCellShape(numeric?: boolean, actions?: boolean) {
+  const ref = React.useRef<HTMLTableCellElement>(null);
+  useLayout(() => {
+    const cell = ref.current;
+    if (!cell) return;
+    const controls = actions ? cell.querySelectorAll<HTMLElement>("a, button") : [];
+    cell.toggleAttribute("data-adv-corner", controls.length === 1 && controls[0].offsetWidth <= CORNER);
+    const length = actions ? 0 : (cell.textContent ?? "").length;
+    cell.toggleAttribute("data-adv-short", !actions && (numeric || length <= SHORT));
+    cell.toggleAttribute("data-adv-long", !numeric && length > SHORT);
+  });
+  return ref;
+}
 export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLAttributes<HTMLTableCellElement>> {}
 export function TableCell({ numeric, keyColumn, control, actions, label, children, ...rest }: TableCellProps) {
   const report = useVariant() === "report";
+  const shape = useCellShape(numeric, actions);
   return (
-    <td data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? stackCellActions : stackCell,
+    <td ref={shape} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, stackCorner) : cx(stackCell, "adv:group/cell"),
       report ? cx("adv:@max-regular:px-4", keyColumn && "adv:border-r adv:border-r-black adv:font-bold") : "adv:border-b adv:border-hairline")} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
-      {/* A short value (an id, a date, a name) stays on one line; the longer columns take the wrapping. */}
-      {control ? children : <div className={cx("adv:min-w-0", typeof children === "string" && children.length <= 16 && "adv:whitespace-nowrap")}>{children}</div>}
+      {control ? children : <div className={"adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40"}>{children}</div>}
     </td>
   );
 }

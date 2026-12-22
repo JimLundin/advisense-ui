@@ -26,7 +26,7 @@ export function Toolbar({ label, search, actions, children, ...rest }: ToolbarPr
         {search && <div className="adv:max-w-(--adv-pane-width) adv:min-w-0 adv:flex-[1_1_12rem] adv:@max-regular:max-w-none adv:@max-regular:basis-full">{search}</div>}
         {/* Never narrower than what is in it, so a ToggleGroup keeps its width where a Select takes the standard one. */}
         {flatChildren(children).map(({ key, node }) => (
-          <div key={key} className="adv:max-w-full adv:min-w-min adv:flex-[0_0_10rem] adv:@max-regular:flex-[1_1_40%]">{node}</div>
+          <div key={key} className="adv:max-w-full adv:min-w-min adv:has-[[data-adv-segmented]]:min-w-fit adv:flex-[0_0_10rem] adv:@max-regular:flex-[1_1_40%]">{node}</div>
         ))}
         {actions && <div className="adv:ml-auto adv:flex adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
       </div>

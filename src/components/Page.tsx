@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, slot, pageGutter, rhythm, rhythmGap, type Locked, own } from "../recipes";
+import { cx, text, longWords, slot, pageGutter, rhythm, rhythmGap, type Locked, own } from "../recipes";
 import { EdgeRowsContext } from "../hooks";
 import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
 
@@ -37,13 +37,13 @@ export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", descri
         width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
         {(title || eyebrow || actions || breadcrumb) && (
           <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
-            <div className="adv:flex adv:min-w-0 adv:flex-col adv:gap-2">
+            <div className="adv:flex adv:max-w-full adv:min-w-0 adv:flex-col adv:gap-2">
               {breadcrumb && <Breadcrumb items={breadcrumb} />}
               {eyebrow && <p className={text.eyebrow}>{eyebrow}</p>}
-              {title && <Title className="adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:@large/slot:type-headline-lg adv:short:type-headline-sm adv:[&_em]:italic">{title}</Title>}
+              {title && <Title className={cx(longWords, "adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:@large/slot:type-headline-lg adv:short:type-headline-sm adv:[&_em]:italic")}>{title}</Title>}
               {description && <p className="adv:m-0 adv:max-w-180 adv:type-body-ui adv:text-ink">{description}</p>}
             </div>
-            {actions && <div className="adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
+            {actions && <div className="adv:flex adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
           </header>
         )}
         <EdgeRowsContext.Provider value={false}>{children}</EdgeRowsContext.Provider>
@@ -61,11 +61,13 @@ export interface GridProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
   gap?: "sm" | "md";
 }
 const tileCols = {
-  sm: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-sm),100%),1fr))]",
+  /* Exactly four key figures stand four across or two by two, never three and one: under the width of four, a tile takes half. */
+  sm: cx("adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-sm),100%),1fr))] adv:[--adv-tile-four:calc(var(--adv-tile-sm)*4+var(--adv-tile-gap)*3)]",
+    "adv:has-[>:nth-child(4):last-child]:grid-cols-[repeat(auto-fit,minmax(min(clamp(var(--adv-tile-sm),calc((var(--adv-tile-four)-100%)*999),calc(50%-var(--adv-tile-gap)/2-1px)),100%),1fr))]"),
   md: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-md),100%),1fr))]",
   lg: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-lg),100%),1fr))]",
 } as const;
-const gridGap = { sm: "adv:gap-4", md: "adv:gap-6" } as const;
+const gridGap = { sm: "adv:[--adv-tile-gap:var(--adv-space-2)] adv:gap-4", md: "adv:[--adv-tile-gap:var(--adv-space-3)] adv:gap-6" } as const;
 
 /**
  * Tiles that reflow by themselves: as many columns as fit at the tile's smallest width, one column on phones.
@@ -112,7 +114,7 @@ export function Columns({ side, children, ...rest }: ColumnsProps) {
 export function ActionBar({ children }: { children: React.ReactNode }) {
   return (
     <div data-adv-action-bar className={cx(
-      "adv:sticky adv:bottom-[var(--adv-shell-bottom,0px)] adv:z-(--adv-layer-bar) adv:mx-[calc(var(--adv-gutter,0px)*-1)] adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:px-[var(--adv-gutter,0px)] adv:pt-3 adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,env(safe-area-inset-bottom,0px)))] adv:*:flex-1",
+      "adv:sticky adv:bottom-[var(--adv-shell-bottom,0px)] adv:z-(--adv-layer-bar) adv:mx-[calc(var(--adv-gutter,0px)*-1)] adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:px-[var(--adv-gutter,0px)] adv:pt-3 adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,env(safe-area-inset-bottom,0px)))] adv:*:min-w-0 adv:*:flex-1",
       "adv:@medium/slot:static adv:@medium/slot:mx-0 adv:@medium/slot:justify-end adv:@medium/slot:px-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")}>
       {children}
     </div>

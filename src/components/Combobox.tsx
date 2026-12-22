@@ -109,6 +109,16 @@ export interface ComboboxContentProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- as above: the item type is the app's.
   children: React.ReactNode | ((item: any, index: number) => React.ReactNode);
 }
+/** While the list is open, turning or resizing the window keeps the field it belongs to in view. Drawn inside the list, so it lives as long. */
+function KeepFieldInView({ field }: { field: ElementRef<HTMLDivElement> | null }) {
+  React.useEffect(() => {
+    let frame = 0;
+    const show = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => field?.current?.scrollIntoView({ block: "nearest" })); };
+    window.addEventListener("resize", show);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", show); };
+  }, [field]);
+  return null;
+}
 /** The filtered list under the input. */
 export function ComboboxContent({ emptyText, children }: ComboboxContentProps) {
   const t = useStrings();
@@ -117,6 +127,7 @@ export function ComboboxContent({ emptyText, children }: ComboboxContentProps) {
     <SurfacePortal popup part={BaseCombobox.Portal}>
       <BaseCombobox.Positioner className={positioner} sideOffset={4} anchor={anchor ?? undefined}>
         <BaseCombobox.Popup className={cx(listPopup, "adv:max-w-(--available-width)")}>
+          <KeepFieldInView field={anchor} />
           <BaseCombobox.Empty className={emptyState}>{emptyText ?? t.noResults}</BaseCombobox.Empty>
           <BaseCombobox.List className="adv:data-empty:p-0">{children}</BaseCombobox.List>
         </BaseCombobox.Popup>

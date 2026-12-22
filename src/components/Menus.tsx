@@ -31,7 +31,8 @@ function ItemInner({ icon, shortcut: sc, children }: { icon?: string; shortcut?:
 
 /** The list of a menu. */
 const menuPopup = cx(popup, popupFits, listPadding, "adv:min-w-48");
-const indicatorSlot = "adv:flex adv:size-4 adv:items-center adv:justify-center";
+/** As wide as an item's icon, so that the labels of a menu line up. */
+const indicatorSlot = "adv:flex adv:size-5 adv:items-center adv:justify-center";
 
 /* ---------- Dropdown menu ---------- */
 

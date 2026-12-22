@@ -57,6 +57,37 @@ export function useFits<T extends HTMLElement>(resetKey?: unknown): [ElementRef<
   return [ref, fits];
 }
 
+/** Smallest size useFitText goes to, as a share of the text's own size. Under it the text breaks instead. */
+const SMALLEST_FIT = 0.4;
+/**
+ * Makes a short text (a key figure) smaller when its longest word is wider than its place. Attach the ref to a block
+ * whose font size is multiplied by --adv-fit. Words are measured unbroken, so a number is never split while it can shrink.
+ */
+export function useFitText<T extends HTMLElement>(content: unknown): ElementRef<T> {
+  const ref = React.useRef<T>(null);
+  useLayout(() => {
+    const el = ref.current;
+    const place = el?.parentElement;
+    if (!el || !place) return;
+    let width = -1;
+    const measure = () => {
+      width = place.clientWidth || place.getBoundingClientRect().width;
+      el.style.removeProperty("--adv-fit");
+      el.style.setProperty("overflow-wrap", "normal", "important");
+      const fit = el.scrollWidth > el.clientWidth ? el.clientWidth / el.scrollWidth : 1;
+      el.style.removeProperty("overflow-wrap");
+      if (fit < 1) el.style.setProperty("--adv-fit", String(Math.max(SMALLEST_FIT, Math.floor(fit * 98) / 100)));
+    };
+    const observer = new ResizeObserver(() => { if ((place.clientWidth || place.getBoundingClientRect().width) !== width) measure(); });
+    observer.observe(place);
+    let live = true;
+    document.fonts?.ready.then(() => { if (live) measure(); });
+    measure();
+    return () => { live = false; observer.disconnect(); };
+  }, [content]);
+  return ref;
+}
+
 /** Which ends of a horizontally scrolling row have more content out of view. */
 export type ScrollEdges = "none" | "start" | "end" | "both";
 

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, type Locked, own } from "../recipes";
+import { cx, text, longWords, keepDates, type Locked, own } from "../recipes";
 
 /** Information label in capitals: "OUR VISION", "ADVISENSE | OPERATIONAL RISK". */
 export const Eyebrow = React.forwardRef<HTMLParagraphElement, Locked<React.HTMLAttributes<HTMLParagraphElement>>>(function Eyebrow(props, ref) {
@@ -26,7 +26,7 @@ export interface HeadingProps extends Locked<React.HTMLAttributes<HTMLHeadingEle
 
 /** Playfair Display headline in sentence case. Wrap one word in <em> for the italic emphasis used on the website. */
 export const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(function Heading({ size = "md", as: Tag = "h2", ruled, ...rest }, ref) {
-  return <Tag ref={ref} className={cx("adv:m-0 adv:text-ink adv:[&_em]:italic", headingStyle[size], ruled && "adv:border-b adv:border-ink adv:pb-3")} {...own(rest)} />;
+  return <Tag ref={ref} className={cx("adv:m-0 adv:text-ink adv:[&_em]:italic", longWords, headingStyle[size], ruled && "adv:border-b adv:border-ink adv:pb-3")} {...own(rest)} />;
 });
 
 /** A paragraph of body copy. It stops at a readable line length (720px) however wide its place is. */
@@ -35,8 +35,8 @@ export const Text = React.forwardRef<HTMLParagraphElement, Locked<React.HTMLAttr
 });
 
 /** Monospace metadata: dates (2026 / 10 / 28), sources, authors. */
-export const Meta = React.forwardRef<HTMLSpanElement, Locked<React.HTMLAttributes<HTMLSpanElement>>>(function Meta(props, ref) {
-  return <span ref={ref} className={text.meta} {...own(props)} />;
+export const Meta = React.forwardRef<HTMLSpanElement, Locked<React.HTMLAttributes<HTMLSpanElement>>>(function Meta({ children, ...rest }, ref) {
+  return <span ref={ref} className={text.meta} {...own(rest)}>{React.Children.map(children, keepDates)}</span>;
 });
 
 /** Horizontal rule. "strong" is the black rule under panel headlines; default is the hairline. */

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, type Locked, own } from "../recipes";
+import { cx, longWords, type Locked, own } from "../recipes";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -32,7 +32,7 @@ export function Alert({ tone = "info", title, children, onDismiss, action, ...re
       <span className="adv:flex adv:h-5.5 adv:flex-none adv:items-center"><Icon name={l.icon} /></span>
       <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-wrap adv:items-center adv:gap-x-6 adv:gap-y-3">
         <div className="adv:flex adv:min-w-0 adv:flex-[1_1_240px] adv:flex-col adv:gap-1">
-          <p className="adv:m-0 adv:type-body-ui adv:font-bold">{title}</p>
+          <p className={cx(longWords, "adv:m-0 adv:type-body-ui adv:font-bold")}>{title}</p>
           {children && <div className="adv:type-body-sm">{children}</div>}
         </div>
         {action && <Button variant="secondary" size="sm" onClick={action.onClick}>{action.label}</Button>}

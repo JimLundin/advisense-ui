@@ -27,7 +27,7 @@ Related actions joined into one pill ("Edit / Duplicate / Archive", "Save / more
 ```
 
 ## Rules
-- Labels are sentence case, short and verbal: "Download report", not "Click here".
+- Labels are sentence case, short and verbal: "Download report", not "Click here". A label wider than its place goes on a second line.
 - Icons come from Material Symbols (`icon`, `iconAfter`). An icon-only button must have `aria-label`.
 - Pass `href` to render a link that looks like a button (navigation). Use `onClick` for actions.
 - Buttons inside an InfoPanel stay black on the accent in both themes.
