@@ -20,6 +20,37 @@ export function pinnedTheme(from: Element | null | undefined): "adv-dark" | "adv
   return dark ? "adv-dark" : "adv-light";
 }
 
+/** The portals of the popups (lists, menus, calendars, popovers) mounted inside the nearest dialog or sheet. */
+const PopupsContext = React.createContext<Set<HTMLElement> | null>(null);
+/* A Select stays mounted after it closes, so being there is not enough: the positioner in the portal says it is open. */
+const isOpen = (portal: HTMLElement) => portal.querySelector(":scope > [data-open]") !== null;
+
+interface OpenChange { reason: string; cancel: () => void }
+
+/**
+ * One press outside closes one layer. A list closes when the pointer goes down and a dialog when it comes up, so a
+ * single press on the backdrop would close both, and lose what was typed in the dialog. A dialog or sheet knows the
+ * popups inside it, and ignores a press outside that began while one was open. Wrap the root's children in
+ * `ModalPopups` with `popups`, and give the root `onOpenChange`.
+ */
+export function useModalLayer<Details extends OpenChange>(onOpenChange?: (open: boolean, details: Details) => void) {
+  const [popups] = React.useState(() => new Set<HTMLElement>());
+  const spent = React.useRef(false);
+  React.useEffect(() => {
+    const press = () => { spent.current = [...popups].some(isOpen); };
+    window.addEventListener("pointerdown", press, true);
+    return () => window.removeEventListener("pointerdown", press, true);
+  }, [popups]);
+  return {
+    popups,
+    onOpenChange: (open: boolean, details: Details) => {
+      if (!open && details.reason === "outside-press" && spent.current) details.cancel();
+      else onOpenChange?.(open, details);
+    },
+  };
+}
+export const ModalPopups = PopupsContext.Provider;
+
 /** Mounts with the popup, so the theme is read each time it opens. */
 function Boundary({ place, onTheme, children }: { place: { current: Element | null }; onTheme: (theme: "adv-dark" | "adv-light" | undefined) => void; children: React.ReactNode }) {
   useLayout(() => { onTheme(pinnedTheme(place.current)); }, [place, onTheme]);
@@ -32,18 +63,28 @@ function Boundary({ place, onTheme, children }: { place: { current: Element | nu
   );
 }
 
-/** A Base UI Portal (`part`) with the boundary in place. Every portal in the library is rendered through this. */
-export function SurfacePortal({ part: Portal, children }: { part: React.ElementType; children: React.ReactNode }) {
+/**
+ * A Base UI Portal (`part`) with the boundary in place. Every portal in the library is rendered through this.
+ * `popup` marks a surface that a press outside closes (a list, menu, calendar or popover): see useModalLayer.
+ */
+export function SurfacePortal({ part: Portal, popup, children }: { part: React.ElementType; popup?: boolean; children: React.ReactNode }) {
   const place = React.useRef<Element | null>(null);
   const [theme, setTheme] = React.useState<"adv-dark" | "adv-light" | undefined>();
   /* A marker finds out where in the page this is, then leaves, so it never counts as a sibling of the app's elements. */
   const [placed, setPlaced] = React.useState(false);
   const marker = React.useCallback((el: HTMLSpanElement | null) => { if (el) place.current = el.parentElement; }, []);
   useLayout(() => setPlaced(true), []);
+  const popups = React.useContext(PopupsContext);
+  const [portal, setPortal] = React.useState<HTMLElement | null>(null);
+  React.useEffect(() => {
+    if (!popup || !popups || !portal) return;
+    popups.add(portal);
+    return () => { popups.delete(portal); };
+  }, [popup, popups, portal]);
   return (
     <>
       {!placed && <span hidden ref={marker} />}
-      <Portal className={theme}><Boundary place={place} onTheme={setTheme}>{children}</Boundary></Portal>
+      <Portal ref={setPortal} className={theme}><Boundary place={place} onTheme={setTheme}>{children}</Boundary></Portal>
     </>
   );
 }

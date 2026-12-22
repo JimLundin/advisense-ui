@@ -1,7 +1,8 @@
 import * as React from "react";
 import { cx, focusRing, text, type Locked, own, touchTarget, slot, bandGutter } from "../recipes";
+import { createPortal } from "react-dom";
 import { Anchor, useStrings } from "../provider";
-import { useFits, useWhenHidden } from "../hooks";
+import { useFits, useLayout, useWhenHidden } from "../hooks";
 import { Logo } from "./Logo";
 import { Button } from "./Button";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "./Sheet";
@@ -22,6 +23,25 @@ export interface NavBarProps extends Locked<React.HTMLAttributes<HTMLElement>> {
 const navLink = cx(text.action, focusRing, touchTarget, "adv:whitespace-nowrap adv:border-b adv:border-transparent adv:py-1.5 adv:text-ink adv:no-underline adv:hover:border-ink adv:aria-[current=page]:border-ink");
 
 /**
+ * The actions, drawn once and shown in one of two places. They live in an element of their own that moves between the
+ * bar and the menu, so a search box keeps its text when the bar folds or the menu closes. The first render (the one a
+ * server makes) puts them straight in the bar.
+ */
+function useMovable(content: React.ReactNode) {
+  const [host, setHost] = React.useState<HTMLElement | null>(null);
+  const bar = React.useRef<HTMLDivElement>(null);
+  useLayout(() => {
+    const el = document.createElement("div");
+    el.className = "adv:contents";
+    bar.current?.append(el);
+    setHost(el);
+    return () => el.remove();
+  }, []);
+  const menu = React.useCallback((el: HTMLDivElement | null) => { if (host) (el ?? bar.current)?.append(host); }, [host]);
+  return { bar, menu, inBar: host ? createPortal(content, host) : content };
+}
+
+/**
  * Website and app header: logo upper-left (its primary placement), mono links, actions on the right.
  * Responds to its own width and its own content: when the links and actions no longer fit on one line (and always
  * under container-wide, 768px) they move into a sheet behind a menu button. One component; nothing for the app to
@@ -35,6 +55,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
   /* The menu closes when its button leaves because the links fit again. */
   const [menuButton, setMenuButton] = React.useState<HTMLElement | null>(null);
   useWhenHidden([menuButton], open, () => setOpen(false));
+  const moving = useMovable(actions);
   /* Shown from container-wide up while the row fits; otherwise the menu button takes over. */
   const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
   return (
@@ -48,7 +69,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
             ))}
           </ul>
         </nav>
-        {actions && <div className={cx("adv:items-center adv:gap-2", inline("adv:@wide:flex"))}>{actions}</div>}
+        <div ref={moving.bar} className={cx("adv:items-center adv:gap-2", actions ? inline("adv:@wide:flex") : "adv:hidden")}>{moving.inBar}</div>
         <div ref={setMenuButton} className={cx("adv:ml-auto adv:flex-none", fits && "adv:@wide:hidden")}>
           <Sheet side="right" open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label={t.menu} />} />
@@ -67,7 +88,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
                     ))}
                   </ul>
                 </nav>
-                {actions && <div className="adv:mt-6 adv:flex adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
+                {actions && <div ref={moving.menu} className="adv:mt-6 adv:flex adv:flex-wrap adv:items-center adv:gap-2" />}
               </DialogBody>
             </SheetContent>
           </Sheet>

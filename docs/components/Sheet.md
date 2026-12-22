@@ -5,6 +5,7 @@
 A panel that slides in from an edge: filters, details and navigation on phones. Swipe it toward its edge to dismiss.
 
 - `side`: `right` (default), `left`, `bottom` (the mobile drawer, with a grab handle) or `top`.
+- A press outside closes an open list or calendar first, then the sheet, as in Dialog. Dragging a Slider in a sheet moves the slider, not the sheet.
 - NavBar and SideNav use it on narrow screens.
 
 ## Shared rules

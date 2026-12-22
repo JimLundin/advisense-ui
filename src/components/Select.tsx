@@ -26,7 +26,7 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerPr
 /** The list of options. Opens over the trigger with the selected option aligned to it (as native selects do). */
 export function SelectContent({ children, ...rest }: Locked<BaseSelect.Popup.Props>) {
   return (
-    <SurfacePortal part={BaseSelect.Portal}>
+    <SurfacePortal popup part={BaseSelect.Portal}>
       <BaseSelect.Positioner className={positioner} sideOffset={4}>
         <BaseSelect.Popup className={listPopup} {...own(rest)}>
           <BaseSelect.List>{children}</BaseSelect.List>

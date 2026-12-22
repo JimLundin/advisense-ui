@@ -6,6 +6,7 @@ Switch between panels with Tabs, TabsList, TabsTrigger and TabsContent. Arrow ke
 
 - **underline** (default): sections of a page. When the tabs don't fit their slot the row scrolls sideways and fades at the end that has more tabs behind it. Tabs are 48px tall on touch screens.
 - **segmented**: views of the same data (table or chart). It shares its shape with ToggleGroup.
+- Every panel stays mounted while it is hidden, so what was typed in one tab is there when the person returns. Give a TabsContent `keepMounted={false}` when its content is costly and holds nothing to lose. In a Form, fields in hidden tabs are validated and submitted too; a failed submit opens the tab with the first field at fault.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.

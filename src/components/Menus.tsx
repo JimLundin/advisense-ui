@@ -2,7 +2,7 @@ import * as React from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
-import { cx, type Locked, popup, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own, locked, touchTarget } from "../recipes";
+import { cx, type Locked, popup, popupFits, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own, locked, touchTarget } from "../recipes";
 import { SurfacePortal } from "../surface";
 import { useLinkRender } from "../provider";
 import { Icon } from "./Icon";
@@ -29,6 +29,8 @@ function ItemInner({ icon, shortcut: sc, children }: { icon?: string; shortcut?:
   );
 }
 
+/** The list of a menu. */
+const menuPopup = cx(popup, popupFits, listPadding, "adv:min-w-48");
 const indicatorSlot = "adv:flex adv:size-4 adv:items-center adv:justify-center";
 
 /* ---------- Dropdown menu ---------- */
@@ -41,9 +43,9 @@ export interface DropdownMenuContentProps extends PlacementProps, Locked<BaseMen
 /** The menu list. Keyboard: arrows move, type-ahead jumps, Escape closes. */
 export function DropdownMenuContent({ side = "bottom", align = "start", sideOffset = 6, ...rest }: DropdownMenuContentProps) {
   return (
-    <SurfacePortal part={BaseMenu.Portal}>
+    <SurfacePortal popup part={BaseMenu.Portal}>
       <BaseMenu.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BaseMenu.Popup className={cx(popup, listPadding, "adv:min-w-48")} {...own(rest)} />
+        <BaseMenu.Popup className={menuPopup} {...own(rest)} />
       </BaseMenu.Positioner>
     </SurfacePortal>
   );
@@ -115,9 +117,9 @@ export const ContextMenu = BaseContextMenu.Root;
 export const ContextMenuTrigger = locked<BaseContextMenu.Trigger.Props>(BaseContextMenu.Trigger, "ContextMenuTrigger");
 export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
   return (
-    <SurfacePortal part={BaseContextMenu.Portal}>
+    <SurfacePortal popup part={BaseContextMenu.Portal}>
       <BaseContextMenu.Positioner className={positioner}>
-        <BaseContextMenu.Popup className={cx(popup, listPadding, "adv:min-w-48")} {...own(props)} />
+        <BaseContextMenu.Popup className={menuPopup} {...own(props)} />
       </BaseContextMenu.Positioner>
     </SurfacePortal>
   );
@@ -125,10 +127,29 @@ export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
 
 /* ---------- Menubar (application menus: File, Edit, View…) ---------- */
 
+/** Whether the last thing pressed in a menubar or its open menu was a key. */
+const MenubarKeyContext = React.createContext<{ current: boolean }>({ current: false });
+
 /** Horizontal bar of menus for document-style applications. Each menu is a DropdownMenu with a MenubarTrigger. */
-export function Menubar(props: Locked<React.ComponentProps<typeof BaseMenubar>>) {
-  return <BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)} />;
+export function Menubar({ onKeyDownCapture, onPointerDownCapture, ...props }: Locked<React.ComponentProps<typeof BaseMenubar>>) {
+  const byKey = React.useRef(false);
+  return <MenubarKeyContext.Provider value={byKey}><BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)}
+    onKeyDownCapture={(event) => { byKey.current = true; onKeyDownCapture?.(event); }}
+    onPointerDownCapture={(event) => { byKey.current = false; onPointerDownCapture?.(event); }} /></MenubarKeyContext.Provider>;
 }
-export const MenubarTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseMenu.Trigger.Props>>(function MenubarTrigger(props, ref) {
-  return <BaseMenu.Trigger ref={ref} className={cx(text.action, focusRing, motion, touchTarget, "adv:h-(--adv-control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...own(props)} />;
+/**
+ * One menu's button. With a menu open, the arrow keys move to the next button and its menu opens when it takes the
+ * focus. Base UI waits for a *visible* focus there, and Safari doesn't count one that began with the mouse: the old
+ * menu then stayed open under the new button. In that case the button opens its menu itself.
+ */
+export const MenubarTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseMenu.Trigger.Props>>(function MenubarTrigger({ onFocus, ...props }, ref) {
+  const byKey = React.useContext(MenubarKeyContext);
+  const follow = (event: React.FocusEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    const fromMenu = (event.relatedTarget as Element | null)?.closest?.("[role=menu]");
+    if (!byKey.current || !fromMenu || button.matches(":focus-visible")) return;
+    /* After this event: the old menu is closed by then, and the bar keeps count of its open menus in the right order. */
+    queueMicrotask(() => { if (button.getAttribute("aria-expanded") !== "true") button.click(); });
+  };
+  return <BaseMenu.Trigger ref={ref} className={cx(text.action, focusRing, motion, touchTarget, "adv:h-(--adv-control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...own(props)} onFocus={(event) => { onFocus?.(event); follow(event); }} />;
 });

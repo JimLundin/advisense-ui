@@ -191,6 +191,9 @@ export const popup = cx(
   popMotion,
 );
 
+/** Keeps a floating surface inside the room beside its trigger: it scrolls instead of running off a short screen. */
+export const popupFits = "adv:max-h-(--available-height) adv:overflow-y-auto adv:overscroll-contain";
+
 /** Positioner wrapper: keeps the popup above page content. */
 export const positioner = "adv:z-(--adv-layer-overlay) adv:outline-none";
 

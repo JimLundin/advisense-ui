@@ -10,6 +10,7 @@ import {
   Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Tag, Avatar, Heading, Eyebrow, Meta, Rule, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Fieldset,
+  Popover, PopoverTrigger, PopoverContent, PopoverTitle,
   CommandDialog, Toaster, toast,
   type StatusLevel, type SideNavSection, type DateRange,
 } from "@advisense/ui";
@@ -59,7 +60,9 @@ function useRoute() {
   const read = () => window.location.hash.replace(/^#\/?/, "") || "overview";
   const [route, setRoute] = React.useState(read);
   React.useEffect(() => {
-    const on = () => { setRoute(read()); window.scrollTo(0, 0); };
+    let view = read().split("/")[0];
+    /* A new view starts at its top. Within a view (a risk and back), SplitView looks after the scroll position. */
+    const on = () => { const next = read(); setRoute(next); if (next.split("/")[0] !== view) window.scrollTo(0, 0); view = next.split("/")[0]; };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
@@ -67,13 +70,16 @@ function useRoute() {
 }
 const go = (path: string) => { window.location.hash = `/${path}`; };
 
+/** What the demo's actions do instead of a real back end: say what would have happened. */
+const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
+
 /* ---------- Views ---------- */
 
 function Overview() {
   return (
     <Page eyebrow="Nordic Bank · Q4 2026" title={<>Good morning, <em>Anna</em></>}
       description="Three risks need a decision before the board meeting on 2027 / 01 / 20."
-      actions={<><Button variant="secondary" icon="download">Export</Button><Button variant="ghost" icon="share">Share</Button></>}>
+      actions={<><Button variant="secondary" icon="download" onClick={say("Overview exported", "overview-q4-2026.pdf is in your downloads.")}>Export</Button><Button variant="ghost" icon="share" onClick={say("Link copied", "Anyone in the workspace can open it.")}>Share</Button></>}>
       <Alert tone="warning" title="Sanctions list is 14 days old" action={{ label: "Review", onClick: () => go("risks/R-104") }}>
         Control C-12 failed its last test. Screening may miss recently listed parties.
       </Alert>
@@ -114,9 +120,9 @@ function RiskDetail({ risk }: { risk: Risk }) {
       actions={<>
         <Status level={risk.level} pill />
         <ButtonGroup label="Risk actions">
-          <Button variant="secondary" size="sm" icon="edit">Edit</Button>
-          <Button variant="secondary" size="sm" icon="content_copy">Duplicate</Button>
-          <Button variant="secondary" size="sm" icon="archive" aria-label="Archive" />
+          <Button variant="secondary" size="sm" icon="edit" onClick={say(`${risk.id} is open for editing`)}>Edit</Button>
+          <Button variant="secondary" size="sm" icon="content_copy" onClick={say(`${risk.id} duplicated`)}>Duplicate</Button>
+          <Button variant="secondary" size="sm" icon="archive" aria-label="Archive" onClick={say(`${risk.id} archived`)} />
         </ButtonGroup>
       </>}>
       <Tabs defaultValue="details">
@@ -147,7 +153,7 @@ function RiskDetail({ risk }: { risk: Risk }) {
                 <ListItem key={c.id} icon="verified_user" title={c.name} description={`Owner: ${c.owner}`} meta={c.id} href="#/controls" />
               ))}
             </List>
-          ) : <Empty icon="link_off" title="No controls linked" description="Link a control to show how this risk is mitigated." action={<Button variant="secondary" size="sm" icon="add">Link control</Button>} />}
+          ) : <Empty icon="link_off" title="No controls linked" description="Link a control to show how this risk is mitigated." action={<Button variant="secondary" size="sm" icon="add" onClick={say("Control linked")}>Link control</Button>} />}
         </TabsContent>
         <TabsContent value="history">
           <List label="History">
@@ -172,6 +178,8 @@ function Risks({ selected }: { selected?: string }) {
           <Page title="Risk register">
             <Input icon="search" placeholder="Search risks" aria-label="Search risks" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </Page>
+          {shown.length === 0 && <Empty icon="search_off" title="No risks match" description={`Nothing in the register contains "${filter}".`}
+            action={<Button variant="secondary" size="sm" onClick={() => setFilter("")}>Clear the search</Button>} />}
           <List label="Risks">
             {shown.map((r) => (
               <ListItem key={r.id} title={r.title} description={`${r.area} · ${r.owner}`} meta={r.id} trailing={<Status level={r.level} />}
@@ -180,7 +188,7 @@ function Risks({ selected }: { selected?: string }) {
           </List>
         </>
       }
-      detail={risk && <RiskDetail risk={risk} />}
+      detail={risk && <RiskDetail key={risk.id} risk={risk} />}
       placeholder={<Empty icon="list_alt" title="Select a risk" description="Its details, controls and history open here." />}
     />
   );
@@ -200,7 +208,7 @@ function NewRisk() {
     <Page eyebrow="Risk register" title="New risk" width="narrow" description="Describe the risk in a sentence. You can add controls and evidence after saving.">
       <Form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <Stack>
-          <Field label="Title"><Input placeholder="What could go wrong?" /></Field>
+          <Field label="Title"><Input required placeholder="What could go wrong?" /></Field>
           <Grid tile="md" gap="sm">
             <Field label="Area">
               <Select items={{ aml: "AML", op: "Operational risk", cy: "Cyber security", mo: "Model risk" }}>
@@ -300,7 +308,7 @@ function Settings() {
         </Stack>
       </Fieldset>
       <Field label="Workspace name"><Input defaultValue="Nordic Bank" /></Field>
-      <ActionBar><Button>Save settings</Button></ActionBar>
+      <ActionBar><Button onClick={say("Settings saved")}>Save settings</Button></ActionBar>
     </Page>
   );
 }
@@ -336,7 +344,16 @@ function App() {
     <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
       actions={<>
         <Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
-        <Button variant="ghost" icon="notifications" aria-label="Notifications" />
+        <Popover>
+          <PopoverTrigger render={<Button variant="ghost" icon="notifications" aria-label="Notifications" />} />
+          <PopoverContent align="end">
+            <PopoverTitle>Notifications</PopoverTitle>
+            <List label="Notifications">
+              <ListItem title="Control C-12 failed its test" description="2026 / 12 / 21" href="#/controls" />
+              <ListItem title="Board report is ready to review" description="2026 / 12 / 19" href="#/reports" />
+            </List>
+          </PopoverContent>
+        </Popover>
         <Avatar name="Anna Lindqvist" size="sm" />
       </>}>
       {content}

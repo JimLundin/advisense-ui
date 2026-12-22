@@ -9,6 +9,7 @@ Website and app header: the logo upper-left (its primary placement), mono links,
 - Mark the current page with `current: true`. It is underlined and announced as the current page.
 
 - The bar's content lines up with the page: it uses the same gutters and the same centred 1280px content width as Hero and Page.
+- `actions` are drawn once and move between the bar and the menu, so a search box keeps its text when the bar folds.
 - The menu sheet closes by itself when the window grows wide enough for the menu button to disappear.
 
 ## Shared rules

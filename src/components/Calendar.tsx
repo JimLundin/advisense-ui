@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Field as BaseField } from "@base-ui/react/field";
-import { DayPicker, type DayPickerProps } from "react-day-picker";
+import { DayPicker, rangeContainsModifiers, type DayPickerProps } from "react-day-picker";
 import {
   cx, controlHeight, controlSquare, text, focusRing,
-  positioner, popup,
+  positioner, popup, popupFits,
   pickerTrigger, iconButton, own, focusRingWithin } from "../recipes";
 import { SurfacePortal } from "../surface";
 import { useStrings, type Strings } from "../provider";
@@ -149,7 +149,6 @@ interface PickerFrameProps extends Pick<PickerFieldProps, "disabled" | "name" | 
   onOpenChange: (open: boolean) => void;
   /** Shown under the calendar when there is something to clear. */
   onClear?: () => void;
-  scrolls?: boolean;
   children: React.ReactNode;
 }
 
@@ -159,7 +158,7 @@ interface PickerFrameProps extends Pick<PickerFieldProps, "disabled" | "name" | 
  * validation state and the Field's label, and the trigger shows them. Focus sent to the input (by a failed
  * submit) goes on to the trigger.
  */
-function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, scrolls, disabled, name, required, children, ...aria }: PickerFrameProps) {
+function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, disabled, name, required, children, ...aria }: PickerFrameProps) {
   const t = useStrings();
   const trigger = React.useRef<HTMLButtonElement>(null);
   const valueId = React.useId();
@@ -185,9 +184,9 @@ function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, scro
             );
           }} />
       </span>
-      <SurfacePortal part={BasePopover.Portal}>
+      <SurfacePortal popup part={BasePopover.Portal}>
         <BasePopover.Positioner className={positioner} side="bottom" align="start" sideOffset={4} collisionPadding={8}>
-          <BasePopover.Popup className={cx(popup, "adv:min-w-0", scrolls && "adv:max-w-(--available-width) adv:max-h-(--available-height) adv:overflow-y-auto")}>
+          <BasePopover.Popup className={cx(popup, popupFits, "adv:min-w-0 adv:max-w-(--available-width)")}>
             {children}
             {onClear && (
               <div className="adv:flex adv:justify-end adv:border-t adv:border-hairline adv:p-2">
@@ -254,7 +253,8 @@ export interface DateRangePickerProps extends PickerFieldProps {
 /**
  * A start and end date in one trigger ("2027 / 01 / 01 – 2027 / 03 / 31"). Opens two months side by side; where
  * the popup has no room for two, they stack and it scrolls. Each opening picks a fresh range: the first press is the
- * start, the second the end (in either order; the same day twice is a one-day range), and then it closes. Closing
+ * start, the second the end (in either order; the same day twice is a one-day range), and then it closes. A range never runs
+ * across `disabledDays`: a second press beyond one starts over from that day. Closing
  * before the second press keeps the range it had. With `name` the value is submitted as "2027-01-01/2027-03-31".
  */
 export function DateRangePicker(props: DateRangePickerProps) {
@@ -270,11 +270,14 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const close = () => { setStart(undefined); setOpen(false); };
   const press = (day: Date) => {
     if (!start) return setStart(day);
-    setValue(day < start ? { from: day, to: start } : { from: start, to: day });
+    const range = day < start ? { from: day, to: start } : { from: start, to: day };
+    /* A day that can't be picked lies between: the range can't be, either, so this press is a new start. */
+    if (disabledDays && rangeContainsModifiers(range, disabledDays)) return setStart(day);
+    setValue(range);
     close();
   };
   return (
-    <PickerFrame {...frame} formValue={complete ? `${isoDate(complete.from!)}/${isoDate(complete.to!)}` : ""} label={label} icon="date_range" scrolls
+    <PickerFrame {...frame} formValue={complete ? `${isoDate(complete.from!)}/${isoDate(complete.to!)}` : ""} label={label} icon="date_range"
       open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}
       onClear={complete && !start && !props.required ? () => { setValue(undefined); close(); } : undefined}>
       <Calendar mode="range" numberOfMonths={2} selected={shown} defaultMonth={shown?.from} disabled={disabledDays}

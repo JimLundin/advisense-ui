@@ -11,10 +11,20 @@ import { Icon } from "./Icon";
 
 /**
  * A text box with parts attached: icons, units, prefixes and buttons inside one frame. The frame takes focus and
- * invalid state from its input. Compose InputGroupAddon (start or end) and one InputGroupInput.
+ * invalid state from its input, and a press on an icon or a unit goes to the input. Compose InputGroupAddon (start or
+ * end) and one InputGroupInput.
  */
 export function InputGroup({ children }: { children: React.ReactNode }) {
-  return <div className={cx(controlGroup, controlHeight.md)}>{children}</div>;
+  /* A press on the frame, an icon or a unit would take the focus off the input. Controls in an addon keep their press. */
+  const press = (event: React.MouseEvent<HTMLDivElement>) => {
+    const group = event.currentTarget, target = event.target as Element;
+    /* Only inside the group: the dialog or tab panel around it can take focus as well, and a menu opened from an addon is elsewhere on the page. */
+    const control = target.closest("input, textarea, button, a, select, label, [tabindex]");
+    if (event.button !== 0 || !group.contains(target) || (control && group.contains(control))) return;
+    event.preventDefault();
+    group.querySelector<HTMLElement>("input, textarea")?.focus();
+  };
+  return <div className={cx(controlGroup, controlHeight.md, "adv:cursor-text")} onMouseDown={press}>{children}</div>;
 }
 
 export interface InputGroupAddonProps {

@@ -22,6 +22,8 @@ List and detail, the most common app layout (a register and one risk, an inbox a
 
 - The selection lives in the app (usually the URL), so back, refresh and links work.
 - Put SplitView directly in AppShell, not inside a Page: from expanded up it fills the window. Use a Page inside each pane for gutters and a title. Each pane is a slot, so a Page or a List inside it follows the pane's width by itself.
+- With one pane at a time, the detail opens at its top and Back returns to the same place in the list. Leave the scroll position alone when only the selection changes, also in the router's own scroll handling.
+- Give the detail element a `key` (`<RiskDetail key={risk.id} … />`), so that choosing another item with both panes showing starts it afresh, at its top and on its first tab.
 - `placeholder` shows in the detail pane when nothing is selected and both panes are visible.
 
 - With both panes showing, the list pane takes 28% of the view, never less than 360px or more than 480px. The detail pane starts at its own gutter (a Page inside it is not centred) so its left edge is steady across widths.
