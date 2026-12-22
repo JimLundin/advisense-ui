@@ -1,0 +1,112 @@
+// Content check, against the built package: does what real apps put in the parts still fit? Long names, large amounts,
+// many bars and narrow places. The adaptive check uses the demos' ordinary content; the faults here only show with this.
+// Run: npm run test:content
+import { launch, reporter, harness, fileUrl } from "./lib.mjs";
+
+const report = reporter("content");
+/* Letters rounded to whole pixels, as on many Linux and Windows machines: the widest that text gets. */
+const browser = await launch(["--font-render-hinting=full"]);
+const { page, render } = await harness(browser);
+page.on("pageerror", (e) => report.fail(`page error: ${String(e).slice(0, 200)}`));
+let count = 0;
+const check = (name, ok, detail = "") => { count++; if (!ok) report.fail(`${name}${detail ? `: ${detail}` : ""}`); };
+
+const wide = (width, code) => render(`h('div', {id:'place', style:{width:${width}}}, ${code})`);
+/** Elements of the place whose text or box reaches past its right edge. */
+const past = () => page.evaluate(() => { const place = document.querySelector("#place"); const edge = place.getBoundingClientRect().right + 1;
+  return [...place.querySelectorAll("*")].filter((e) => !e.closest(".adv\\:sr-only, [data-adv-segmented]") && e.getBoundingClientRect().right > edge).map((e) => e.tagName + " " + e.textContent.slice(0, 20)); });
+
+const months = `['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((m, i) => ({m, a:i + 5, b:30 - i, c:i % 5 + 3, d:12}))`;
+const fourSeries = `series:['a','b','c','d'].map((k) => ({key:k, label:k}))`;
+const thinnest = () => page.evaluate(() => { const s = [...document.querySelectorAll(".recharts-bar-rectangle path")].map((e) => e.getBBox()); const across = document.querySelector(".recharts-yAxis .recharts-cartesian-axis-tick text")?.textContent === "Jan"; return Math.min(...s.map((b) => (across ? b.height : b.width))); });
+for (const width of [260, 340, 420, 600]) {
+  await wide(width, `h(A.Chart, {type:'bar', summary:'x', xKey:'m', ${fourSeries}, data:${months}})`);
+  await page.waitForTimeout(150);
+  const thin = await thinnest();
+  check(`chart: twelve months of four series have visible bars at ${width}px`, thin >= 4, String(thin));
+}
+/** Text of a chart that is cut by the edge of its drawing, and pairs of names that overlap. */
+const chartText = () => page.evaluate(() => { const box = document.querySelector("svg.recharts-surface").getBoundingClientRect(); const texts = [...document.querySelectorAll("svg.recharts-surface text")].map((e) => [e.textContent, e.getBoundingClientRect(), !e.getAttribute("transform")]);
+  const cut = texts.filter(([, r]) => r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1).map(([t]) => "cut " + t);
+  const flat = texts.filter(([, , straight]) => straight);
+  const over = flat.flatMap(([t, r], i) => flat.slice(i + 1).filter(([, q]) => r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1).map(([u]) => `${t} over ${u}`));
+  return [...cut, ...over]; });
+const longNames = `['Correspondent banking','Third-party cloud concentration','Credit scoring','Data protection officer'].map((m, i) => ({m, a:1200000 * (i + 1)}))`;
+for (const type of ["bar", "line"]) for (const width of [260, 420, 800]) {
+  await wide(width, `h(A.Chart, {type:'${type}', summary:'x', xKey:'m', series:[{key:'a', label:'Loss'}], data:${longNames}})`);
+  await page.waitForTimeout(150);
+  const faults = await chartText();
+  check(`chart (${type}): large amounts and long names are whole at ${width}px`, faults.length === 0, faults.join("; "));
+}
+await wide(320, `h(A.Chart, {type:'pie', summary:'x', xKey:'m', series:[{key:'a', label:'Share'}], data:[{m:'AML', a:57}, {m:'Cyber', a:40}, {m:'Model', a:3}]})`);
+await page.waitForTimeout(150);
+check("chart: a pie writes each share", (await page.$$eval("svg.recharts-surface text", (e) => e.map((t) => t.textContent).sort().join())) === "3%,40%,57%");
+
+const cells = `columns:[{accessorKey:'id', header:'ID'}, {accessorKey:'t', header:'Title'}, {accessorKey:'r', header:'Rating', cell:() => h(A.Status, {level:'high'})}, {accessorKey:'d', header:'Reported'}, {accessorKey:'u', header:'Business unit'}, {accessorKey:'x', header:'Loss', meta:{numeric:true}}, {id:'m', header:'Actions', meta:{actions:true}, enableSorting:false, cell:() => h(A.Button, {size:'sm', variant:'ghost', icon:'more_vert', 'aria-label':'Actions'})}], data:[{id:'I-1000', t:'Payment file sent twice to the clearing house', d:'2026 / 11 / 01', u:'Corporate and institutional banking', x:'1 250 000'}]`;
+await wide(640, `h(A.DataTable, {selectable:true, getRowId:(r) => r.id, ${cells}})`);
+{ const high = await page.evaluate(() => [...document.querySelectorAll("tbody td")].filter((e) => /^(I-1000|High risk|2026|1 250)/.test(e.textContent)).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().height; }));
+  check("data table: ids, ratings, dates and amounts stay on one line", high.length === 4 && high.every((h) => h < 30), high.join());
+  check("data table: fades at the edge that hides columns", await page.evaluate(() => { const s = document.querySelector("table").parentElement; return s.scrollWidth > s.clientWidth && getComputedStyle(s).maskImage !== "none"; })); }
+await wide(360, `h(A.DataTable, {selectable:true, getRowId:(r) => r.id, ${cells}})`);
+{ const [menu, first, tick] = await page.evaluate(() => { const row = document.querySelector("tbody tr"); return [row.querySelector("button[aria-label=Actions]"), row.querySelectorAll("td")[1], row.querySelector("[role=checkbox]")].map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y + r.height / 2, right: r.right }; }); });
+  check("data table: stacked, a row menu is in the corner of the record beside the checkbox", Math.abs(menu.y - first.y) < 8 && menu.right <= tick.x && first.right <= menu.x, JSON.stringify([menu, first, tick])); }
+
+const amountWhole = () => page.evaluate(() => { const v = [...document.querySelectorAll("#place span span")].find((e) => e.textContent.startsWith("SEK")); const r = document.createRange(); const n = v.firstChild; r.setStart(n, 4); r.setEnd(n, n.length); return r.getClientRects().length === 1 && r.getBoundingClientRect().right <= document.querySelector("#place").getBoundingClientRect().right; });
+/* The headline font arrives after the figure is drawn, as on a first visit: take it out of the stylesheet, then put it back. */
+await page.evaluate(() => { window.__faces = []; const walk = (group) => { for (let i = group.cssRules.length - 1; i >= 0; i--) { const rule = group.cssRules[i];
+  if (rule instanceof CSSFontFaceRule) { if (rule.cssText.includes("Playfair")) { window.__faces.push(rule.cssText); group.deleteRule(i); } } else if (rule.cssRules && !(rule instanceof CSSStyleRule)) walk(rule); } }; walk(document.styleSheets[0]); });
+await wide(130, `h(A.Stat, {label:'Exposure', value:'SEK 1,284,500,000'})`);
+check("stat: a long number gets smaller instead of breaking", await amountWhole());
+await page.evaluate(async () => { const style = document.createElement("style"); style.textContent = window.__faces.join("").replace(/url\("?([^")]+)"?\)/g, (_, url) => `url(${new URL(url, document.styleSheets[0].href).href})`); document.head.append(style); await document.fonts.load("44px 'Playfair Display'"); });
+await page.waitForTimeout(100);
+check("stat: and again when its font arrives late", await amountWhole());
+await wide(700, `h(A.Stack, {direction:'row'}, h(A.Stat, {label:'Open', value:'1,284'}), h(A.Stat, {label:'New', value:'12'}))`);
+check("stat: in a row it is as wide as its value, at full size", await page.evaluate(() => [...document.querySelectorAll("#place span span")].every((e) => getComputedStyle(e).fontSize === "44px")));
+const four = `h(A.Grid, {tile:'sm'}, ['a','b','c','d'].map((l) => h(A.Stat, {key:l, label:l, value:'1'})))`;
+for (const [width, want] of [[900, 4], [560, 2], [340, 2], [260, 1]]) {
+  await wide(width, four);
+  const across = await page.evaluate(() => new Set([...document.querySelector("#place > *").children].map((e) => Math.round(e.getBoundingClientRect().x))).size);
+  check(`grid: four key figures stand ${want} across at ${width}px`, across === want, String(across));
+}
+
+const word = "Informationssicherheitsbeauftragter";
+for (const [name, code] of [
+  ["page title", `h(A.Page, {title:'${word}'})`],
+  ["section title", `h(A.Section, {title:'${word}', actions:h(A.Button, {size:'sm'}, 'Ask')})`],
+  ["facts", `h(A.Facts, {items:[{label:'${word}', value:'${word}'}]})`],
+  ["info panel", `h(A.InfoPanel, {title:'${word}'})`],
+  ["tile", `h(A.Tile, {icon:'gavel', title:'${word}', href:'#'})`],
+  ["alert", `h(A.Alert, {title:'${word}'})`],
+  ["button", `h(A.Button, null, 'Approve and send to the risk committee for review')`],
+  ["choices", `h(A.ToggleGroup, {'aria-label':'x', defaultValue:['a']}, ['Last seven days','Last month','Last quarter','Year to date'].map((t) => h(A.ToggleGroupItem, {key:t, value:t}, t)))`],
+]) {
+  await wide(280, code);
+  const out = await past();
+  const text = await page.evaluate(() => { const edge = document.querySelector("#place").getBoundingClientRect().right + 1; const r = document.createRange(); r.selectNodeContents(document.querySelector("#place")); return [...r.getClientRects()].some((q) => q.right > edge) && !document.querySelector("[data-adv-segmented]"); });
+  check(`long content stays inside its place: ${name}`, out.length === 0 && !text, out.join("; "));
+}
+check("choices: a row too wide for its place scrolls by itself", await page.evaluate(() => { const s = document.querySelector("[data-adv-segmented]"); return s.scrollWidth > s.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }));
+await wide(280, `h(A.Meta, null, 'Published by the board 2026 / 10 / 28')`);
+check("meta: a date stays on one line", (await page.textContent("#place")).includes("2026\u00a0/\u00a010\u00a0/\u00a028"));
+
+/* A phone that is turned keeps its place on the page. Only touch emulation shows the jump. */
+{
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const p = await phone.newPage();
+  await p.goto(fileUrl("dist/demo/workspace.html") + "#/new");
+  await p.waitForSelector("h1");
+  await p.evaluate(() => scrollTo(0, 500));
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.waitForTimeout(400);
+  const y = await p.evaluate(() => scrollY);
+  check("app shell: turning a phone sideways keeps the place on the page", y > 100, String(y));
+  const bar = () => p.evaluate(() => Math.round(document.querySelector("header").getBoundingClientRect().bottom));
+  check("app shell: sideways, the top bar has scrolled away", (await bar()) <= 0, String(await bar()));
+  await p.evaluate(() => document.querySelector("header button").focus());
+  await p.waitForTimeout(100);
+  check("app shell: the top bar comes back for keyboard focus", (await bar()) > 40, String(await bar()));
+  await phone.close();
+}
+
+await browser.close();
+report.done(`${count} assertions`);

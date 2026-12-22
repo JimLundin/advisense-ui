@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { cx, focusRing, motion, text, type Locked, segmentedTrack, segmentedItem, segmentedOn, own, scrollFade, blocks, rhythm } from "../recipes";
+import { cx, focusRing, motion, text, type Locked, segmentedScroll, segmentedTrack, segmentedItem, segmentedOn, own, scrollFade, blocks, rhythm } from "../recipes";
 import { pressLabel, useReveal, useScrollEdges, useMergedRef } from "../hooks";
 
 
@@ -42,7 +42,9 @@ export function TabsList({ ref: appRef, ...props }: Locked<BaseTabs.List.Props>)
   const v = React.useContext(TabsVariantContext);
   const [ref, edges] = useScrollEdges<HTMLDivElement>();
   const merged = useMergedRef<HTMLDivElement>(ref, appRef as React.Ref<HTMLDivElement> | undefined);
-  return <BaseTabs.List activateOnFocus className={cx(tabsList[v], v === "underline" && scrollFade[edges])} {...own(props)} ref={merged} />;
+  /* Segmented: the scroller goes around the pill-shaped track, which keeps its outline. */
+  if (v === "segmented") return <div ref={ref} data-adv-segmented className={cx(segmentedScroll, scrollFade[edges])}><BaseTabs.List activateOnFocus className={tabsList[v]} {...own(props)} ref={appRef} /></div>;
+  return <BaseTabs.List activateOnFocus className={cx(tabsList[v], scrollFade[edges])} {...own(props)} ref={merged} />;
 }
 
 /** One tab. `value` links it to the TabsContent with the same value. */

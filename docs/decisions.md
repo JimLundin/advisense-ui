@@ -204,3 +204,14 @@ Jim saw both on example screens at desktop, foldable and phone sizes before they
 - **One copy of the content.** The side column is folded in CSS by the width of Columns, so what is ticked in it stays when a phone is turned or a window is resized.
 - **A label is required** when the side comes first, because it becomes the button. TypeScript asks for it only then.
 - **Entry is not a ListItem.** A row is short, has a line under it and usually opens something. An entry is read where it stands, so its text is never shortened.
+
+## Second check of visuals and resizing, of v0.15.0, and the 0.19.0 fixes (2026-12-22)
+With ordinary content the library held at every size. The faults came with the content of real work: large amounts, long names, twelve months of four series. Jim chose to fix all 23 findings and, where charts and the phone hero had drifted from the guide, to follow it.
+
+- **Charts work out their own room.** Axis labels are mono, so their width follows from their length and nothing has to be drawn and measured first. From that the chart decides whether bars stand or lie, whether names wrap, slant or thin out, and how tall horizontal bars have to be. A bar is never thinner than 5px: before, the line that separates bars covered them.
+- **One colour family per chart**, solid pies with shares on them and semibold labels, as on page 10. **The pale grid lines stay**, although the guide draws none, because they make values readable; Jim agreed. The order within a family puts the most different tints next to each other.
+- **The top bar is always sticky.** On a short screen it used to turn static to scroll away, and browsers that see the element they hold on to change like that go to the top of the page. It now sticks just outside the screen, and comes back for keyboard focus.
+- **A cell says what it holds after it is drawn.** Whether a value is short can't be read from the column definition, because a cell can draw anything. The cell looks at its own text instead.
+- **Shrink, then break.** A key figure is one value: half of a number on the next line is a different number. Titles are text, so a word that is too long is hyphenated in the page's language (set `lang`), or broken where the browser has no rules for it. Only words of 16 letters and more are touched, where the browser can be told so.
+- **Dates keep together** by no-break spaces that `Meta`, `Facts`, `InfoPanel`, `Card` and `Stat` put in dates written in the house style.
+- **Not checked:** Firefox, Safari, real devices, enlarged text settings and print.

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { cx, focusRing, focusRingInset, ground, text, type Locked, own } from "../recipes";
+import { cx, longWords, keepDates, focusRing, focusRingInset, ground, text, type Locked, own } from "../recipes";
+import { useFitText } from "../hooks";
 import { Anchor, Pressable, type PressableProps } from "../provider";
 import { Eyebrow, Heading } from "./Typography";
 import { Tag } from "./Tag";
@@ -41,7 +42,7 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ var
         <div className="adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
       )}
       {excerpt && <p className={cx("adv:m-0 adv:line-clamp-2 adv:type-body-sm", text.muted)}>{excerpt}</p>}
-      {meta && <span className={text.meta}>{meta}</span>}
+      {meta && <span className={text.meta}>{keepDates(meta)}</span>}
     </article>
   );
 });
@@ -58,12 +59,13 @@ export interface StatProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
   accent?: boolean;
 }
 
-/** Key figure: mono label, large Playfair number, optional change and note. */
+/** Key figure: mono label, large Playfair number, optional change and note. A long value breaks between words and gets smaller before it breaks inside one. */
 export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ label, value, delta, trend, note, accent, ...rest }, ref) {
+  const fitted = useFitText<HTMLSpanElement>(value);
   return (
     <div ref={ref} className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:border-t adv:border-ink adv:p-4") : "adv:border-t adv:border-ink adv:py-4 adv:text-ink")} {...own(rest)}>
       <Eyebrow>{label}</Eyebrow>
-      <span className="adv:wrap-anywhere adv:type-headline-lg">{value}</span>
+      <span className="adv:type-headline-lg"><span ref={fitted} className="adv:block adv:max-w-full adv:text-[length:calc(1em*var(--adv-fit,1))] adv:leading-[1.1] adv:wrap-anywhere">{keepDates(value)}</span></span>
       {delta && (
         <span className={cx(text.fieldLabel, "adv:inline-flex adv:items-center adv:gap-1")}>
           {trend && <Icon name={trend === "up" ? "arrow_upward" : "arrow_downward"} size={16} />}
@@ -102,7 +104,7 @@ export const Tile = React.forwardRef<HTMLElement, TileProps>(function Tile({ ico
     <>
       <span className="adv:flex adv:flex-none"><Icon name={icon} size={24} /></span>
       <span className="adv:flex adv:max-w-full adv:min-w-0 adv:flex-col adv:gap-1">
-        <span className="adv:type-headline-xs">{title}</span>
+        <span className={cx(longWords, "adv:type-headline-xs")}>{title}</span>
         {description && <span className={cx(text.muted, "adv:type-body-sm")}>{description}</span>}
       </span>
     </>

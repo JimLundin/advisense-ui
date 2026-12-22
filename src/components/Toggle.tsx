@@ -2,8 +2,8 @@ import * as React from "react";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import {
-  cx, type Locked, focusRing, motion, text, pill, ownWidth, disabled, touchTarget, segmentedTrack, segmentedItem, segmentedOn, own } from "../recipes";
-import { useControlled } from "../hooks";
+  cx, type Locked, focusRing, motion, text, pill, ownWidth, disabled, touchTarget, segmentedScroll, scrollFade, segmentedTrack, segmentedItem, segmentedOn, own } from "../recipes";
+import { useControlled, useScrollEdges } from "../hooks";
 import { Icon } from "./Icon";
 
 const none: readonly never[] = [];
@@ -31,13 +31,14 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function 
  */
 export function ToggleGroup({ value: valueProp, defaultValue, onValueChange, ...rest }: Locked<React.ComponentProps<typeof BaseToggleGroup>>) {
   const [value, setValue] = useControlled(valueProp, defaultValue ?? none);
+  const [scroller, edges] = useScrollEdges<HTMLDivElement>();
   return (
-    <BaseToggleGroup className={segmentedTrack} {...own(rest)} value={value}
+    <div ref={scroller} data-adv-segmented className={cx(segmentedScroll, scrollFade[edges])}><BaseToggleGroup className={segmentedTrack} {...own(rest)} value={value}
       onValueChange={(next, details) => {
         if (!rest.multiple && next.length === 0) return;
         setValue(next);
         onValueChange?.(next, details);
-      }} />
+      }} /></div>
   );
 }
 export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleProps>(function ToggleGroupItem({ icon, children, ...rest }, ref) {

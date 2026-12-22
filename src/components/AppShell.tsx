@@ -100,16 +100,16 @@ function PrimaryActionButton({ action, extended }: { action: PrimaryAction; exte
 
 /** One destination in the bottom bar or the rail: icon over a short label; the current one on a light-green pill. */
 function Destination({ label, icon, href, current, count, onClick }: { label: string; icon: string; href?: string; current?: boolean; count?: number; onClick?: (event: React.MouseEvent<HTMLElement>) => void }) {
-  const cls = cx(focusRing, "adv:group adv:flex adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:bg-transparent adv:px-0 adv:py-0 adv:text-ink adv:no-underline");
+  const cls = cx(focusRing, "adv:group adv:flex adv:max-w-full adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:bg-transparent adv:px-0 adv:py-0 adv:text-ink adv:no-underline");
   const body = (
     <>
       <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:w-14 adv:place-items-center adv:rounded-pill", current ? cx(ground.green, "adv:fc-current") : "adv:group-hover:bg-surface-subtle")}>
         <Icon name={icon} />
         {count !== undefined && count > 0 && (
-          <span className="adv:absolute adv:top-0 adv:right-2.5 adv:min-w-4 adv:rounded-pill adv:bg-ink adv:px-1 adv:text-center adv:type-eyebrow adv:text-surface">{count}</span>
+          <span className="adv:absolute adv:top-0 adv:left-8 adv:min-w-4 adv:rounded-pill adv:bg-ink adv:px-1 adv:text-center adv:type-eyebrow adv:text-surface">{count}</span>
         )}
       </span>
-      <span className={cx("adv:max-w-full adv:truncate adv:type-label", current ? "adv:text-ink" : text.muted)}>{label}</span>
+      <span className={cx("adv:max-w-full adv:truncate adv:px-0.5 adv:type-label", current ? "adv:text-ink" : text.muted)}>{label}</span>
     </>
   );
   return <Pressable href={href} onClick={onClick} aria-current={href !== undefined && current ? "page" : undefined} className={cls}>{body}</Pressable>;
@@ -165,7 +165,9 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
       {header ? (
         <div ref={headerRef} className="adv:sticky adv:top-0 adv:z-(--adv-layer-shell)">{header}</div>
       ) : (
-        <header className={cx("adv:sticky adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:side-nav:short:static", hasNav && "adv:side-nav:short:pl-[calc(var(--adv-rail-width)+var(--adv-space-3))]")}>
+        <header className={cx("adv:sticky adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6",
+          /* It scrolls away by its place, not by turning static: that made browsers jump to the top of the page when a phone was turned. Reached by keyboard, it comes back. */
+          "adv:side-nav:short:not-focus-within:top-[calc(var(--adv-app-bar-height)*-1)]", hasNav && "adv:side-nav:short:pl-[calc(var(--adv-rail-width)+var(--adv-space-3))]")}>
           <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}>
             {/* Beside an app name on a phone, the symbol alone: the name keeps the room. */}
             {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}

@@ -7,13 +7,13 @@ import { pathToFileURL } from "node:url";
 export const root = resolve(import.meta.dirname, "..");
 export const fileUrl = (p) => pathToFileURL(resolve(root, p)).href;
 
-export async function launch() {
+export async function launch(args = []) {
   for (const f of ["dist/advisense-ui.css", "dist/advisense-ui.iife.js", "dist/demo/workspace.html"]) {
     if (!existsSync(resolve(root, f))) throw new Error(`${f} is missing: run "npm run build && npm run demo" first`);
   }
   // PLAYWRIGHT_CHROMIUM lets a machine with its own Chromium skip "npx playwright install chromium".
   // The device lab reaches into its frames, which a browser only allows between files with this switch.
-  return chromium.launch({ args: ["--allow-file-access-from-files"], ...(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {}) });
+  return chromium.launch({ args: ["--allow-file-access-from-files", ...args], ...(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {}) });
 }
 
 /** Collects failures and sets the exit code. */

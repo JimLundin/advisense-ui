@@ -4,7 +4,7 @@
 
 **Toggle** is a pill that stays pressed: filter chips, or "Show archived". When pressed it turns black.
 
-**ToggleGroup** is the segmented control: one option of a few (or several, with `multiple`). Each option is a **ToggleGroupItem** with a `value`. It has the same shape as the segmented Tabs. A group of one choice keeps a choice: pressing the selected option again leaves it selected. With `multiple`, every option can be off.
+**ToggleGroup** is the segmented control: one option of a few (or several, with `multiple`). Each option is a **ToggleGroupItem** with a `value`. It has the same shape as the segmented Tabs. A group of one choice keeps a choice: pressing the selected option again leaves it selected. With `multiple`, every option can be off. Options that are wider than their place scroll sideways in it.
 
 ```tsx
 <ToggleGroup aria-label="View" defaultValue={["table"]}>

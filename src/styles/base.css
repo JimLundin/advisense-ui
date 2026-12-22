@@ -102,6 +102,15 @@
   }
 }
 
+/* Titles and labels: where the browser can be told to leave ordinary words alone (hyphenate-limit-chars), a word too long
+   for its line is hyphenated by the rules of the page's language. Elsewhere it breaks anywhere, as all text does (above). */
+@utility long-words {
+  @supports (hyphenate-limit-chars: 16 5 5) {
+    hyphens: auto;
+    hyphenate-limit-chars: 16 5 5;
+  }
+}
+
 /* Material Symbols, the only icon family. */
 @utility material-symbol {
   font-family: "Material Symbols Outlined";

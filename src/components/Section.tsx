@@ -33,7 +33,7 @@ export function Section({ title, description, actions, headingLevel = 2, surface
             <Heading as={`h${headingLevel}`} size="xs">{title}</Heading>
             {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-180 adv:type-body-sm")}>{description}</p>}
           </div>
-          {actions && <div className="adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
+          {actions && <div className="adv:flex adv:max-w-full adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
         </header>
         <EdgeRowsContext.Provider value={false}>{children}</EdgeRowsContext.Provider>
       </div>

@@ -49,12 +49,56 @@ export function useFits<T extends HTMLElement>(resetKey?: unknown): [ElementRef<
     /* The row's own size says nothing about its content, so watch the children too, and the fonts. */
     const content = new ResizeObserver(() => { if (state.current) check(); });
     for (const child of Array.from(el.children)) content.observe(child);
-    let live = true;
-    document.fonts?.ready.then(() => { if (live) restart(); });
+    const forget = onFontsLoaded(restart);
     check();
-    return () => { live = false; cancelAnimationFrame(frame); observer.disconnect(); content.disconnect(); };
+    return () => { forget(); cancelAnimationFrame(frame); observer.disconnect(); content.disconnect(); };
   }, [resetKey]);
   return [ref, fits];
+}
+
+/**
+ * Calls back each time web fonts arrive. `document.fonts.ready` is not enough: a font is fetched when the first text in it
+ * is laid out, and until then `ready` belongs to the fonts before it.
+ */
+function onFontsLoaded(callback: () => void): () => void {
+  document.fonts?.addEventListener("loadingdone", callback);
+  return () => document.fonts?.removeEventListener("loadingdone", callback);
+}
+
+/** Smallest size useFitText goes to, as a share of the text's own size. Under it the text breaks instead. */
+const SMALLEST_FIT = 0.4;
+/**
+ * Makes a short text (a key figure) smaller when its longest word is wider than its place. Attach the ref to a block
+ * whose font size is multiplied by --adv-fit. Words are measured unbroken, so a number is never split while it can shrink.
+ */
+export function useFitText<T extends HTMLElement>(content: unknown): ElementRef<T> {
+  const ref = React.useRef<T>(null);
+  useLayout(() => {
+    const el = ref.current;
+    const place = el?.parentElement;
+    if (!el || !place) return;
+    let width = -1;
+    const measure = () => {
+      width = place.clientWidth || place.getBoundingClientRect().width;
+      el.style.removeProperty("--adv-fit");
+      el.style.setProperty("overflow-wrap", "normal", "important");
+      const over = () => el.scrollWidth > el.clientWidth;
+      const set = (share: number) => el.style.setProperty("--adv-fit", String(share));
+      if (over()) {
+        let fit = Math.floor((el.clientWidth / el.scrollWidth) * 98) / 100;
+        set(Math.max(SMALLEST_FIT, fit));
+        /* Where letters are rounded to whole pixels (font hinting), small text is wider than its share. Go on until it fits. */
+        while (over() && fit > SMALLEST_FIT) set(Math.max(SMALLEST_FIT, (fit = Math.round((fit - 0.02) * 100) / 100)));
+      }
+      el.style.removeProperty("overflow-wrap");
+    };
+    const observer = new ResizeObserver(() => { if ((place.clientWidth || place.getBoundingClientRect().width) !== width) measure(); });
+    observer.observe(place);
+    const forget = onFontsLoaded(measure);
+    measure();
+    return () => { forget(); observer.disconnect(); };
+  }, [content]);
+  return ref;
 }
 
 /** Which ends of a horizontally scrolling row have more content out of view. */

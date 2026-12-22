@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, motion, pill, disabled, controlHeight, controlSquare, text, ownWidth, type ControlSize, type Locked, own } from "../recipes";
+import { cx, focusRing, motion, pillShape, disabled, controlSquare, text, ownWidth, type ControlSize, type Locked, own } from "../recipes";
 import { Pressable, useLink, useStrings, type PressableProps } from "../provider";
 import { JoinedContext } from "../hooks";
 import { Icon } from "./Icon";
@@ -15,7 +15,15 @@ const variants: Record<ButtonVariant, string> = {
 };
 /** sm, md, lg share the control heights with inputs; xl (56px, fab-size) is the floating primary action. */
 export type ButtonSize = ControlSize | "xl";
-const height: Record<ButtonSize, string> = { ...controlHeight, xl: "adv:h-(--adv-fab-size)" };
+/* A least height, not a fixed one: a label longer than its place goes on a second line instead of losing its ends. */
+const height: Record<ButtonSize, string> = {
+  sm: "adv:min-h-(--adv-control-sm) adv:pointer-coarse:min-h-(--adv-control-lg)",
+  md: "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg)",
+  lg: "adv:min-h-(--adv-control-lg)",
+  xl: "adv:min-h-(--adv-fab-size)",
+};
+/** Never narrower than the label, unless the place is: then the label wraps. */
+const wraps = "adv:min-w-fit adv:py-1 adv:text-balance adv:break-words";
 const square: Record<ButtonSize, string> = { ...controlSquare, xl: "adv:size-(--adv-fab-size)" };
 const padding: Record<ButtonSize, string> = { sm: "adv:px-3.5 adv:gap-1.5", md: "adv:px-5 adv:gap-2", lg: "adv:px-7 adv:gap-2", xl: "adv:px-6 adv:gap-2" };
 
@@ -37,7 +45,7 @@ export interface ButtonOwnProps {
  * wider than its slot the buttons share the width and their labels truncate. The Button styles
  * itself from this ("last" means no button after it: an open popover leaves focus guards beside its trigger); the group never reaches into its children.
  */
-const joined = "adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
+const joined = "adv:whitespace-nowrap adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
@@ -50,8 +58,8 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const t = useStrings();
   const inGroup = React.useContext(JoinedContext);
   const iconOnly = children == null && !!icon;
-  const className = cx(pill, text.action, motion, focusRing, disabled,
-    "adv:relative adv:cursor-pointer adv:border adv:no-underline", height[size], iconOnly ? square[size] : cx(ownWidth, padding[size]), variants[variant],
+  const className = cx(pillShape, text.action, motion, focusRing, disabled,
+    "adv:relative adv:cursor-pointer adv:border adv:no-underline", height[size], iconOnly ? square[size] : cx(ownWidth, padding[size], !inGroup && wraps), variants[variant],
     inGroup && joined, loading && "adv:cursor-progress");
   const glyph = size === "sm" ? 16 : 20;
   const content = (
