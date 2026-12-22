@@ -170,12 +170,14 @@ function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, disa
         <BaseField.Control name={name} required={required} disabled={disabled} value={formValue}
           render={(control) => {
             const { id, "aria-labelledby": labelledBy, "aria-describedby": describedBy, "aria-invalid": ariaInvalid, onFocus, ...input } = control;
+            /* The Field around it can be the one that is disabled. */
+            const locked = (input as React.ComponentProps<"input">).disabled;
             return (
               <>
                 <input {...input} tabIndex={-1} aria-hidden
                   className="adv:pointer-events-none adv:absolute adv:inset-x-0 adv:bottom-0 adv:m-0 adv:h-px adv:w-full adv:border-0 adv:p-0 adv:opacity-0"
                   onFocus={(e) => { onFocus?.(e); trigger.current?.focus(); }} />
-                <BasePopover.Trigger ref={trigger} id={id} disabled={disabled} className={cx(pickerTrigger, controlHeight.md, "adv:tabular-nums")}
+                <BasePopover.Trigger ref={trigger} id={id} disabled={locked} className={cx(pickerTrigger, controlHeight.md, "adv:tabular-nums")}
                   data-placeholder={formValue ? undefined : ""} data-invalid={(control as { "data-invalid"?: "" })["data-invalid"]}
                   aria-invalid={ariaInvalid} aria-describedby={describedBy} aria-required={required || undefined}
                   aria-labelledby={labelledBy ? `${labelledBy} ${valueId}` : undefined} {...aria}>

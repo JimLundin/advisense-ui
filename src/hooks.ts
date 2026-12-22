@@ -266,7 +266,7 @@ export function useWhenHidden(elements: Array<HTMLElement | null>, active: boole
 }
 
 /** Puts the focus on an element that is not a control, without a ring, and leaves it as it was once the focus moves on. */
-function focusPlace(el: HTMLElement): void {
+export function focusPlace(el: HTMLElement): void {
   const added = !el.hasAttribute("tabindex");
   const outline = el.style.outline;
   if (added) el.tabIndex = -1;
@@ -293,6 +293,32 @@ export function useKeepPlace(inside: ElementRef<Element>, place: () => Element |
       if (next) focusPlace(next);
     });
   }, []);
+}
+
+/**
+ * Keeps what Tab reaches clear of the bars around it. The room is set as scroll margins (base.css), and Safari's engine
+ * leaves those out when Tab moves the focus, though not when it is asked to scroll. Elsewhere this changes nothing.
+ */
+export function useTabClear<T extends HTMLElement>(): ElementRef<T> {
+  const ref = React.useRef<T>(null);
+  React.useEffect(() => {
+    const place = ref.current;
+    if (!place) return;
+    let tabbed = false, frame = 0;
+    /* The focus moves right after the key goes down, before any timer. (WebKit on Linux names Shift+Tab by its code only.) */
+    const key = (event: KeyboardEvent) => { if (event.key === "Tab" || event.code === "Tab") { tabbed = true; setTimeout(() => { tabbed = false; }); } };
+    const focus = (event: FocusEvent) => {
+      if (!tabbed) return;
+      const el = event.target as HTMLElement;
+      cancelAnimationFrame(frame);
+      /* The engine scrolls by itself in the first frame; this looks at the result. */
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { if (document.activeElement === el) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" }); }); });
+    };
+    window.addEventListener("keydown", key, true);
+    place.addEventListener("focusin", focus);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", key, true); place.removeEventListener("focusin", focus); };
+  }, []);
+  return ref;
 }
 
 /** The element that scrolls `el`: the nearest scrolling ancestor, or the page. */

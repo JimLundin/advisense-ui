@@ -10,7 +10,7 @@
  */
 import * as React from "react";
 import { cx, focusRing, motion, text, ground, selected as selectedFill, touchTarget } from "../recipes";
-import { EdgeRowsContext, ShellRootContext, useRegisterShell, useHeight, useWhenHidden } from "../hooks";
+import { EdgeRowsContext, ShellRootContext, useRegisterShell, useHeight, useTabClear, useWhenHidden } from "../hooks";
 import { Anchor, Pressable, useStrings } from "../provider";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
@@ -135,6 +135,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
   const navLabel = navLabelProp ?? t.mainNavigation;
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
   useRegisterShell(root);
+  const main = useTabClear<HTMLElement>();
   const [headerRef, headerHeight] = useHeight();
   const [moreOpen, setMoreOpen] = React.useState(false);
   /* "More" lives in the rail and the bottom bar. When the window grows into the side column, neither shows, and a drawer left open would cover the same links. */
@@ -170,8 +171,8 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
         <div ref={headerRef} className="adv:sticky adv:top-0 adv:z-(--adv-layer-shell)">{header}</div>
       ) : (
         <header className={cx("adv:sticky adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6",
-          /* It scrolls away by its place, not by turning static: that made browsers jump to the top of the page when a phone was turned. Reached by keyboard, it comes back. */
-          "adv:side-nav:short:not-focus-within:top-[calc(var(--adv-app-bar-height)*-1)]", hasNav && "adv:side-nav:short:pl-[calc(var(--adv-rail-width)+var(--adv-space-3))]")}>
+          /* It scrolls away by its place, not by turning static: that made browsers jump to the top of the page when a phone was turned. Reached by keyboard, it comes back; a press leaves the focus in it too, but not a visible one. */
+          "adv:side-nav:short:[&:not(:has(:focus-visible,[aria-expanded=true]))]:top-[calc(var(--adv-app-bar-height)*-1)]", hasNav && "adv:side-nav:short:pl-[calc(var(--adv-rail-width)+var(--adv-space-3))]")}>
           <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}>
             {/* Beside an app name on a phone, the symbol alone: the name keeps the room. */}
             {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}
@@ -198,7 +199,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
             <SideNav sections={sections} label={navLabel} />
           </aside>
         )}
-        <main id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:side-nav:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
+        <main ref={main} id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:side-nav:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
           {primaryAction && (
             <div className={cx("adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-(--adv-layer-shell) adv:rounded-pill adv:shadow-(--adv-shadow-overlay)", hasNav && shows.floatingAction)}>
               <PrimaryActionButton action={primaryAction} extended />
