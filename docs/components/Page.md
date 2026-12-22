@@ -4,7 +4,7 @@
 
 Layout parts that adapt by themselves, so apps never write a breakpoint or a margin.
 
-**Page** is the content column of a view: gutters that grow with the width the Page is given (16px, 24px from 600px, 48px from 1200px), vertical rhythm between its children, and the page header (eyebrow, h1 title, description, actions). The column stops at `content-max` (1280px) and centres on wide screens; `width="narrow"` (720px) is for forms and reading. `titleAs="h2"` is for a Page in a SplitView pane when the screen already has an h1. On short screens (phones held sideways) the rhythm tightens and the title shrinks.
+**Page** is the content column of a view: gutters that grow with the width the Page is given (16px, 24px from 600px, 48px from 1200px), vertical rhythm between its children, and the page header (eyebrow, h1 title, description, actions). The column stops at `content-max` (1280px) and centres on wide screens; `width="narrow"` (720px) is for forms and reading. `spacing="reading"` puts more air between the parts, for website and editorial pages. `titleAs="h2"` is for a Page in a SplitView pane when the screen already has an h1. On short screens (phones held sideways) the rhythm tightens and the title shrinks.
 
 ```tsx
 <Page eyebrow="Nordic Bank · Q4 2026" title="Overview" actions={<Button variant="secondary">Export</Button>}>
@@ -15,10 +15,10 @@ Layout parts that adapt by themselves, so apps never write a breakpoint or a mar
 
 **Grid** places tiles in as many columns as fit at the tile's smallest width, and one column when even one doesn't fit. No breakpoints, so it adapts the same way in a full page, a pane or a dialog.
 
-- `tile`: `sm` 160px (key figures: two across on a phone, four on a laptop), `md` 280px (cards, default), `lg` 360px (charts, panels).
+- `tile`: `sm` 148px (key figures: two across on a phone, four on an upright tablet), `md` 280px (cards, default), `lg` 360px (charts, panels).
 - `gap`: `md` 24px (default) or `sm` 16px.
 
-**Stack** spaces blocks evenly: `direction="column"` (default) or `"row"` (lines items up and wraps), `gap` `xs` 8px, `sm` 16px, `md` 24px.
+**Stack** spaces blocks evenly: `direction="column"` (default) or `"row"` (lines items up and wraps), `gap` `none`, `xs` 8px, `sm` 16px, `md` 24px (default).
 
 **Columns** puts a 320px side column beside the main content, for a record page: the work on the left, facts and people on the right. When it is narrower than 840px itself, the side column moves below. Both columns space their content as a Page does.
 

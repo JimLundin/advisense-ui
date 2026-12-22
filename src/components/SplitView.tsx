@@ -83,7 +83,7 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel, listLa
     <div className="adv:@container/split adv:mx-[calc(var(--adv-gutter,0px)*-1)] adv:min-w-0">
       <div ref={root} style={height ? ({ "--adv-split-height": height } as React.CSSProperties) : undefined}
         className="adv:scroll-mt-[var(--adv-shell-top,0px)] adv:grid adv:min-w-0 adv:@panes/split:h-[max(var(--adv-pane-height-min),var(--adv-split-height,calc(100dvh-var(--adv-shell-top,0px))))] adv:@panes/split:grid-cols-[clamp(var(--adv-pane-width),28%,var(--adv-pane-width-max))_minmax(0,1fr)] adv:@panes/split:grid-rows-[minmax(0,1fr)]">
-        <section ref={panes.list} aria-label={listLabel} className={cx(slot, pane, "adv:[--adv-row-gutter:var(--adv-gutter)] adv:@panes/split:border-r adv:@panes/split:border-hairline", open && "adv:@max-panes/split:hidden")}>
+        <section ref={panes.list} aria-label={listLabel} className={cx(slot, pane, "adv:[--adv-row-gutter:var(--adv-gutter)] adv:[--adv-row-gutter-end:initial] adv:[--adv-row-bleed:initial] adv:@panes/split:border-r adv:@panes/split:border-hairline", open && "adv:@max-panes/split:hidden")}>
           {list}
         </section>
         <section ref={panes.detail} className={cx(slot, pane, "adv:[--adv-page-margin:0px]", !open && "adv:@max-panes/split:hidden")}>
@@ -94,7 +94,7 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel, listLa
               </div>
               {detail}
             </>
-          ) : placeholder && <div className="adv:p-6">{placeholder}</div>}
+          ) : placeholder && <div className="adv:grid adv:h-full adv:place-items-center adv:p-6">{placeholder}</div>}
         </section>
       </div>
     </div>

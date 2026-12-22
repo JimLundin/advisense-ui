@@ -56,9 +56,9 @@ Charts, infographics and diagrams with many series draw on `data-blue` #60A7FF, 
 Build with the semantic tokens; they switch with the theme.
 
 - `surface`: white (light) / black (dark).
-- `ink`: black / white. Headlines, body and icons.
-- `ink-muted`: mid-grey / warm-grey. Information text and captions (4.6:1 and 10:1).
-- `hairline`: warm-grey / mid-grey. Rules and table lines.
+- `ink`: black / white. Headlines, body, information labels and icons.
+- `ink-muted`: mid-grey / warm-grey. Secondary text, dates and captions (4.6:1 and 10:1).
+- `hairline`: mid-grey at 30% / warm-grey at 30%. Lines between rows and around panels. The line that opens a block is `ink`.
 - `on-accent`: always black. Everything placed on `light-green`, `light-blue` and the tints.
 
 Accessibility: `mid-grey` on the accents measures only 3.6–3.8:1, so text on an accent panel is always `on-accent` (black). `warm-grey` is never text on white.
@@ -117,7 +117,7 @@ The `@advisense/ui` package is the Advisense interface library (React). They app
 
 - **Shapes.** Panels, cards, inputs, tables and dialogs are square. Buttons, tags, toggles, segmented controls and pagination are pills with Source Code Pro labels, as on the website example.
 - **Type.** Headlines are Playfair Display, body text is Roboto and every label, button, tab, tag, date and table header is Source Code Pro. Components use the named type styles and never set their own sizes.
-- **Colour.** Neutrals carry the interface. `light-green` and `light-blue` are grounds (InfoPanel, Card accent, selected rows, the current side-navigation item), never text. Everything on an accent is black in both themes. The status palette appears only in Status, Alert and risk views; the data palette only in charts.
+- **Colour.** Neutrals carry the interface. `light-green` and `light-blue` are grounds (InfoPanel, Card accent, selected rows, the current side-navigation item), never text. Everything on an accent is black in both themes. The status palette appears only in Status, Alert, risk views and chart series that are ratings; the data palette only in charts. Full `light-green` marks where you are and one key figure; `light-green-50` marks the selected row.
 - **One of each.** One primary Button per view, one accent per composition, one key Stat on green.
 - **Accessibility.** Text meets 4.5:1 on its ground, control borders 3:1 (`control-border`), and every control shows the 2px `focus-ring`. Colour never carries meaning on its own: Status always has a label.
 - **Behaviour.** Keyboard, focus and screen-reader support come from Base UI primitives; the component set mirrors shadcn/ui (forms, overlays, menus, navigation, data table, charts).
@@ -129,5 +129,6 @@ The `@advisense/ui` package is the Advisense interface library (React). They app
 - The spacing scale (`space-1` to `space-4`, base 8) is a proposal.
 - The screen type sizes listed above are derived, not specified.
 - Square corners (`radius-none`) for panels, images, cards, inputs and tables are read from the examples. Buttons and tags are pills (`radius-pill`), as on the website example (p. 25).
+- The black top edge of an outlined Section, the black bar on a selected row, the status-colour bar of an Alert, and icons without a frame are ours. So is how the dark theme uses the palette; it adds no accent colours of its own.
 - The status colours (`status-red`, `status-yellow`, `status-green`, `status-blue`) were sampled from the PDF, which prints no codes. They are provisional. In the dark theme `status-green` and `status-blue` use `data-green` and `data-periwinkle`, and red text uses `status-red-text`, because the sampled colours are too dark on black (proposed, see [Accessibility and themes](../accessibility.md)).
 - The UI type styles (`headline-xs`, `body-ui`, `body-sm`, `caption`, `label`, `eyebrow`), the control heights (`control-sm/md/lg`, `nav-height`), the frame sizes (`app-bar-height`, `bottom-bar-height`, `rail-width`, `sidenav-width`, `pane-width`, `fab-size`, `content-max`, `tile-*`), the window size classes and the semantic UI colours (`surface-subtle`, `control-border`, `focus-ring`, `scrim`) are additions for applications.

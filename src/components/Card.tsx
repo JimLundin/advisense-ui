@@ -35,7 +35,7 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ var
           <img src={image} alt={imageAlt} className="adv:size-full adv:object-cover adv:transition-transform adv:duration-(--adv-duration-slow) adv:group-hover:scale-103 adv:motion-reduce:transition-none" />
         </div>
       )}
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      {eyebrow && <p className={accent ? text.eyebrow : text.eyebrowMuted}>{eyebrow}</p>}
       <Heading as={`h${headingLevel}`} size="xs">{titleNode}</Heading>
       {tags && tags.length > 0 && (
         <div className="adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
@@ -61,7 +61,7 @@ export interface StatProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
 /** Key figure: mono label, large Playfair number, optional change and note. */
 export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ label, value, delta, trend, note, accent, ...rest }, ref) {
   return (
-    <div ref={ref} className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:p-6") : "adv:border-t adv:border-ink adv:py-6 adv:text-ink")} {...own(rest)}>
+    <div ref={ref} className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:border-t adv:border-ink adv:p-4") : "adv:border-t adv:border-ink adv:py-4 adv:text-ink")} {...own(rest)}>
       <Eyebrow>{label}</Eyebrow>
       <span className="adv:wrap-anywhere adv:type-headline-lg">{value}</span>
       {delta && (
@@ -95,12 +95,12 @@ export interface TileProps extends Omit<PressableProps, "className" | "style" | 
  * (384px) up, in a list or a wide cell, it sits beside it.
  */
 export const Tile = React.forwardRef<HTMLElement, TileProps>(function Tile({ icon, title, description, href, onClick, accent, ...rest }, ref) {
-  const cls = cx(accent ? focusRingInset : focusRing, "adv:flex adv:h-full adv:w-full adv:cursor-pointer adv:flex-col adv:items-start adv:gap-3 adv:border adv:p-4 adv:text-left adv:no-underline",
+  const cls = cx(accent ? focusRingInset : focusRing, "adv:flex adv:h-full adv:w-full adv:cursor-pointer adv:flex-col adv:items-start adv:gap-6 adv:border adv:p-4 adv:text-left adv:no-underline",
     "adv:@narrow:flex-row adv:@narrow:items-center adv:@narrow:gap-4",
     accent ? cx(ground.green, "adv:border-transparent") : "adv:border-hairline adv:bg-surface adv:text-ink adv:hover:border-ink");
   const body = (
     <>
-      <span className={cx("adv:grid adv:size-12 adv:flex-none adv:place-items-center", accent ? "adv:bg-white" : "adv:bg-surface-subtle")}><Icon name={icon} size={24} /></span>
+      <span className="adv:flex adv:flex-none"><Icon name={icon} size={24} /></span>
       <span className="adv:flex adv:min-w-0 adv:flex-col adv:gap-1">
         <span className="adv:type-headline-xs">{title}</span>
         {description && <span className={cx(text.muted, "adv:type-body-sm")}>{description}</span>}

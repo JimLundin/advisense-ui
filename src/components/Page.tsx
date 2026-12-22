@@ -15,6 +15,8 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
   actions?: React.ReactNode;
   /** "default" grows to content-max (1280px); "narrow" (720px) for forms and reading. */
   width?: "default" | "narrow";
+  /** "working" (default) for application views; "reading" gives editorial pages more air between sections. */
+  spacing?: "working" | "reading";
   children?: React.ReactNode;
 }
 
@@ -23,17 +25,18 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
  * in it respond to the width the Page was given (the window, a SplitView pane, a narrow column), not to the window.
  * It centres in its place unless that place publishes --adv-page-margin (a SplitView pane sets 0, to start at its edge).
  */
-export function Page({ eyebrow, title, titleAs: Title = "h1", description, actions, width = "default", children, ...rest }: PageProps) {
+export function Page({ eyebrow, title, titleAs: Title = "h1", description, actions, width = "default", spacing = "working", children, ...rest }: PageProps) {
   return (
     <div data-adv-page className={slot}>
-      <div className={cx(pageGutter, "adv:mx-(--adv-page-margin,auto) adv:flex adv:w-full adv:flex-col adv:gap-6 adv:py-6 adv:type-body-ui adv:text-ink adv:@medium/slot:gap-8 adv:@medium/slot:py-8 adv:@large/slot:py-12 adv:short:gap-4 adv:short:py-4",
+      <div className={cx(pageGutter, "adv:mx-(--adv-page-margin,auto) adv:flex adv:w-full adv:flex-col adv:type-body-ui adv:text-ink adv:[--adv-row-gutter:0px] adv:[--adv-row-gutter-end:0px] adv:[--adv-row-bleed:var(--adv-surface-subtle)]",
+        spacing === "reading" ? "adv:gap-12 adv:py-12 adv:@medium/slot:gap-16 adv:@medium/slot:py-16 adv:@large/slot:gap-20 adv:@large/slot:py-20" : "adv:gap-6 adv:py-6 adv:@medium/slot:gap-8 adv:@medium/slot:py-8 adv:@large/slot:gap-10 adv:@large/slot:py-12 adv:short:gap-4 adv:short:py-4",
         width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
         {(title || eyebrow || actions) && (
           <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
             <div className="adv:flex adv:min-w-0 adv:flex-col adv:gap-2">
               {eyebrow && <p className={text.eyebrow}>{eyebrow}</p>}
-              {title && <Title className="adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:short:type-headline-sm adv:[&_em]:italic">{title}</Title>}
-              {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-180 adv:type-body-ui")}>{description}</p>}
+              {title && <Title className="adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:@large/slot:type-headline-lg adv:short:type-headline-sm adv:[&_em]:italic">{title}</Title>}
+              {description && <p className="adv:m-0 adv:max-w-180 adv:type-body-ui adv:text-ink">{description}</p>}
             </div>
             {actions && <div className="adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
           </header>
@@ -47,7 +50,7 @@ export function Page({ eyebrow, title, titleAs: Title = "h1", description, actio
 /* ---------- Grid ---------- */
 
 export interface GridProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
-  /** Smallest tile width: "sm" 160px (key figures), "md" 280px (cards, default), "lg" 360px (charts, panels). */
+  /** Smallest tile width: "sm" 148px (key figures), "md" 280px (cards, default), "lg" 360px (charts, panels). */
   tile?: "sm" | "md" | "lg";
   /** Gap: "md" 24px (default) or "sm" 16px. */
   gap?: "sm" | "md";
@@ -116,10 +119,10 @@ export function ActionBar({ children }: { children: React.ReactNode }) {
 export interface StackProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
   /** "column" (default) stacks blocks; "row" lines items up and wraps them when they run out of room. */
   direction?: "column" | "row";
-  /** "xs" 8px, "sm" 16px, "md" 24px (default). */
-  gap?: "xs" | "sm" | "md";
+  /** "none", "xs" 8px, "sm" 16px, "md" 24px (default). */
+  gap?: "none" | "xs" | "sm" | "md";
 }
-const stackGap = { xs: "adv:gap-2", sm: "adv:gap-4", md: "adv:gap-6" } as const;
+const stackGap = { none: "", xs: "adv:gap-2", sm: "adv:gap-4", md: "adv:gap-6" } as const;
 
 /** Even spacing between blocks, so apps never set margins between components. */
 export function Stack({ direction = "column", gap = "md", ...rest }: StackProps) {

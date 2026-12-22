@@ -13,4 +13,5 @@ The identity's signature device: a solid, square panel that holds headline, text
 Optional eyebrow (`ADVISENSE | PRACTICE`), a Playfair headline (one `<em>` word allowed for italic emphasis), body text, then a black rule with a mono information line (`Advisense / Newsletter · 2027 / 01 / 28`) and/or up to two Buttons.
 
 - Text on the panel is always black (`on-accent`), in both themes.
-- `titleSize="lg"` is for heroes; the default `sm` is for panels within content.
+- `meta` takes one line or a list of lines; each gets a black rule, as on the guide's covers.
+- `titleSize="lg"` is for heroes. Its headline and padding grow with the place it is in; the default `sm` is for panels within content.

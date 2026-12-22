@@ -1,15 +1,15 @@
 import * as React from "react";
-import { cx, ground, type Locked, own } from "../recipes";
+import { cx, type Locked, own } from "../recipes";
 import { useStrings } from "../provider";
-import { StatusDot, type StatusLevel } from "./Tag";
+import { Icon } from "./Icon";
 import { Button } from "./Button";
 
 export type AlertTone = "info" | "success" | "warning" | "error";
-const look: Record<AlertTone, { ground: string; dot: StatusLevel }> = {
-  info: { ground: ground.blue, dot: "info" },
-  success: { ground: ground.green, dot: "low" },
-  warning: { ground: ground.subtle, dot: "medium" },
-  error: { ground: "adv:bg-surface adv:text-ink adv:shadow-[inset_0_0_0_1px_var(--adv-status-red)]", dot: "high" },
+const look: Record<AlertTone, { bar: string; icon: string }> = {
+  info: { bar: "adv:border-l-status-blue", icon: "info" },
+  success: { bar: "adv:border-l-status-green", icon: "check_circle" },
+  warning: { bar: "adv:border-l-status-yellow", icon: "warning" },
+  error: { bar: "adv:border-l-status-red", icon: "error" },
 };
 
 export interface AlertProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
@@ -22,24 +22,22 @@ export interface AlertProps extends Locked<React.HTMLAttributes<HTMLDivElement>>
   action?: { label: string; onClick: () => void };
 }
 
-/** Inline message with a status dot. Errors and warnings use role="alert"; info and success are polite. */
+/** Inline message with an icon and a bar in the status colour. Errors and warnings use role="alert"; info and success are polite. */
 export function Alert({ tone = "info", title, children, onDismiss, action, ...rest }: AlertProps) {
   const t = useStrings();
   const l = look[tone];
   return (
     <div role={tone === "error" || tone === "warning" ? "alert" : "status"}
-      className={cx("adv:grid adv:grid-cols-[auto_1fr_auto] adv:items-start adv:gap-x-3 adv:gap-y-1 adv:px-4 adv:py-3.5", l.ground)} {...own(rest)}>
-      <span className="adv:row-span-2 adv:mt-1.5"><StatusDot level={l.dot} /></span>
-      <p className="adv:m-0 adv:type-body-ui adv:font-bold">{title}</p>
-      {onDismiss ? (
-        <span className="adv:-my-1.5 adv:pointer-coarse:-my-3.5"><Button variant="ghost" size="sm" icon="close" aria-label={t.dismiss} onClick={onDismiss} /></span>
-      ) : <span />}
-      {(children || action) && (
-        <div className="adv:col-start-2 adv:flex adv:flex-col adv:items-start adv:gap-3 adv:type-body-sm">
-          {children}
-          {action && <Button variant="secondary" size="sm" onClick={action.onClick}>{action.label}</Button>}
+      className={cx("adv:flex adv:items-start adv:gap-3 adv:border adv:border-l-8 adv:border-control-border adv:bg-surface adv:px-4 adv:py-3.5 adv:text-ink", l.bar)} {...own(rest)}>
+      <span className="adv:flex adv:h-5.5 adv:flex-none adv:items-center"><Icon name={l.icon} /></span>
+      <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-wrap adv:items-center adv:gap-x-6 adv:gap-y-3">
+        <div className="adv:flex adv:min-w-0 adv:flex-[1_1_240px] adv:flex-col adv:gap-1">
+          <p className="adv:m-0 adv:type-body-ui adv:font-bold">{title}</p>
+          {children && <div className="adv:type-body-sm">{children}</div>}
         </div>
-      )}
+        {action && <Button variant="secondary" size="sm" onClick={action.onClick}>{action.label}</Button>}
+      </div>
+      {onDismiss && <span className="adv:-my-1.5 adv:pointer-coarse:-my-3.5"><Button variant="ghost" size="sm" icon="close" aria-label={t.dismiss} onClick={onDismiss} /></span>}
     </div>
   );
 }

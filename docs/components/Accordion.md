@@ -2,7 +2,7 @@
 
 **Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
 
-**Accordion** stacks sections in Playfair headings with hairline rules between rows. The + turns into × when a section is open. One section opens at a time, or several with `multiple`.
+**Accordion** stacks sections in Playfair headings with a black line on top and hairline rules between rows. The + turns into × when a section is open. One section opens at a time, or several with `multiple`.
 
 **Collapsible** shows and hides one region under a text trigger with a turning chevron.
 

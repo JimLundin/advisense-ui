@@ -93,8 +93,8 @@
 /* Headlines: Section headings inside reports and slides. */
 @utility type-headline-sm {
   font-family: var(--adv-font-serif);
-  font-size: 24px;
-  line-height: 30px;
+  font-size: 28px;
+  line-height: 32px;
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -102,7 +102,7 @@
 @utility type-headline-xs {
   font-family: var(--adv-font-serif);
   font-size: 20px;
-  line-height: 26px;
+  line-height: 24px;
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -181,8 +181,8 @@
 /* Information: Upper-case information labels above headlines and on table headers: OUR VISION, ARTICLE, ADVISENSE | OPERATIONAL RISK. Set in capitals. */
 @utility type-eyebrow {
   font-family: var(--adv-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }

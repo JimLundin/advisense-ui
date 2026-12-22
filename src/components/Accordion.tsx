@@ -14,7 +14,7 @@ const panelMotion = cx(
 
 /** Stacked sections that open one at a time (or several, with `multiple`). Hairline rules between rows. */
 export function Accordion(props: Locked<BaseAccordion.Root.Props>) {
-  return <BaseAccordion.Root className="adv:flex adv:w-full adv:flex-col adv:border-t adv:border-hairline" {...own(props)} />;
+  return <BaseAccordion.Root className="adv:flex adv:w-full adv:flex-col adv:border-t adv:border-ink" {...own(props)} />;
 }
 
 export function AccordionItem(props: Locked<BaseAccordion.Item.Props>) {

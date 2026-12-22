@@ -37,7 +37,7 @@ export interface InputGroupAddonProps {
 export function InputGroupAddon({ align = "start", children }: InputGroupAddonProps) {
   return (
     <span className={cx("adv:flex adv:h-full adv:flex-none adv:items-center adv:gap-1 adv:whitespace-nowrap", text.muted,
-      align === "start" ? "adv:order-first adv:pl-3 adv:-mr-2" : "adv:order-last adv:pr-1 adv:-ml-2")}>
+      align === "start" ? "adv:order-first adv:pl-3 adv:-mr-2" : "adv:order-last adv:pr-3.5 adv:has-[button]:pr-1 adv:-ml-2")}>
       {children}
     </span>
   );

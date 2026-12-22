@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, ground, text, slot, bandGutter, type Locked, own } from "../recipes";
-import { Eyebrow, Heading, Rule } from "./Typography";
+import { Eyebrow, Heading } from "./Typography";
 
 export type PanelGround = "green" | "blue" | "white";
 
@@ -14,21 +14,26 @@ export interface InfoPanelProps extends Locked<Omit<React.HTMLAttributes<HTMLEle
   /** Headline size: "lg" for heroes, "sm" (default) for panels in content. */
   titleSize?: "lg" | "sm";
   /** Metadata line under the rule: "Advisense / Newsletter · 2027 / 01 / 28". */
-  meta?: string;
+  meta?: string | string[];
   /** Actions, usually one primary and one secondary Button. */
   actions?: React.ReactNode;
   children?: React.ReactNode;
 }
 
+/** The headline of a hero panel grows with the slot: 33px on phones, 44px, then 64px. */
+function HeroTitle({ as: Tag, children }: { as: "h1" | "h2" | "h3"; children: React.ReactNode }) {
+  return <Tag className="adv:m-0 adv:type-headline adv:text-ink adv:@medium/slot:type-headline-lg adv:@large/slot:type-display adv:short:type-headline adv:[&_em]:italic">{children}</Tag>;
+}
+
 /** The signature layout device: a solid, square panel holding headline, text and information, placed on photography. */
 export function InfoPanel({ ground: g = "blue", eyebrow, title, titleAs = "h2", titleSize = "sm", meta, actions, children, ...rest }: InfoPanelProps) {
   return (
-    <section className={cx("adv:flex adv:max-w-120 adv:flex-col adv:gap-4 adv:p-6", ground[g])} {...own(rest)}>
+    <section className={cx("adv:flex adv:flex-col adv:gap-4 adv:p-6 adv:@medium/slot:p-10", titleSize === "lg" ? "adv:w-full adv:max-w-125 adv:@large/slot:max-w-170 adv:@large/slot:p-16 adv:short:p-6" : "adv:max-w-130", ground[g])} {...own(rest)}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <Heading as={titleAs} size={titleSize}>{title}</Heading>
-      {children && <div className="adv:type-body-sm">{children}</div>}
-      {meta && (<><Rule strong /><span className={text.fieldLabel}>{meta}</span></>)}
-      {actions && <div className="adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
+      {titleSize === "lg" ? <HeroTitle as={titleAs}>{title}</HeroTitle> : <Heading as={titleAs} size={titleSize}>{title}</Heading>}
+      {children && <div className={titleSize === "lg" ? "adv:type-body-ui adv:@medium/slot:type-body-lg adv:short:type-body-ui" : "adv:type-body-ui"}>{children}</div>}
+      {meta && <div className="adv:mt-4 adv:border-t adv:border-current">{([] as string[]).concat(meta).map((m) => <p key={m} className={cx(text.fieldLabel, "adv:border-b adv:border-current adv:py-2")}>{m}</p>)}</div>}
+      {actions && <div className="adv:mt-2 adv:flex adv:flex-wrap adv:gap-3 adv:@medium/slot:mt-4 adv:short:mt-0">{actions}</div>}
     </section>
   );
 }
@@ -52,7 +57,7 @@ const cssUrl = (url: string) => `url("${url.replace(/["\\\n\r]/g, (c) => encodeU
 export function Hero({ image, monochrome = true, panel, ...rest }: HeroProps) {
   return (
     <header className={slot} {...own(rest)}>
-      <div className={cx(bandGutter, "adv:relative adv:flex adv:min-h-105 adv:items-end adv:bg-mid-grey adv:bg-cover adv:bg-center adv:py-6 adv:@medium/slot:py-12 adv:short:min-h-0")} style={{ backgroundImage: cssUrl(image) }}>
+      <div className={cx(bandGutter, "adv:relative adv:flex adv:min-h-120 adv:items-end adv:@medium/slot:min-h-140 adv:@large/slot:min-h-180 adv:bg-mid-grey adv:bg-cover adv:bg-center adv:py-6 adv:@medium/slot:py-12 adv:short:min-h-0 adv:short:py-4")} style={{ backgroundImage: cssUrl(image) }}>
         <InfoPanel titleAs="h1" titleSize="lg" ground={panel.ground ?? (monochrome ? "blue" : "white")} {...own(panel)} />
       </div>
     </header>

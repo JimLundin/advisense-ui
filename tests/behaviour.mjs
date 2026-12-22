@@ -72,7 +72,7 @@ check("data table: server mode reports and leaves the rows alone", same(await lo
 /* ---- 5. Slots: a Page follows the width it is given, not the window ---- */
 await page.setViewportSize({ width: 1400, height: 800 });
 await render(`h('div', {style:{display:'flex'}}, h('div', {id:'narrow', style:{width:360}}, h(A.Page, {title:'Narrow'}, 'x')), h('div', {id:'wide', style:{width:1000}}, h(A.Page, {title:'Wide'}, 'y')))`);
-check("page: compact in a narrow slot on a wide window", (await px("#narrow h1", "fontSize")) === "24px" && (await px("#narrow [data-adv-page] > div", "paddingLeft")) === "16px", `${await px("#narrow h1", "fontSize")}, ${await px("#narrow [data-adv-page] > div", "paddingLeft")}`);
+check("page: compact in a narrow slot on a wide window", (await px("#narrow h1", "fontSize")) === "28px" && (await px("#narrow [data-adv-page] > div", "paddingLeft")) === "16px", `${await px("#narrow h1", "fontSize")}, ${await px("#narrow [data-adv-page] > div", "paddingLeft")}`);
 check("page: roomier in a wide slot", parseFloat(await px("#wide h1", "fontSize")) > 30 && (await px("#wide [data-adv-page] > div", "paddingLeft")) === "24px");
 await page.setViewportSize({ width: 400, height: 800 });
 await render(`h('div', null, h(A.ActionBar, null, h(A.Button, null, 'Save')))`);

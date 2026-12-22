@@ -20,7 +20,7 @@
   --adv-surface: var(--adv-white) !important;
   --adv-ink: var(--adv-black) !important;
   --adv-ink-muted: var(--adv-mid-grey) !important;
-  --adv-hairline: var(--adv-warm-grey) !important;
+  --adv-hairline: var(--adv-mid-grey-30) !important;
   --adv-on-accent: var(--adv-black) !important;
   --adv-status-red: #cf2627 !important;
   --adv-status-yellow: #fff810 !important;
@@ -39,7 +39,7 @@
   --adv-surface: var(--adv-black) !important;
   --adv-ink: var(--adv-white) !important;
   --adv-ink-muted: var(--adv-warm-grey) !important;
-  --adv-hairline: var(--adv-mid-grey) !important;
+  --adv-hairline: #373634 !important;
   --adv-status-green: var(--adv-data-green) !important;
   --adv-status-blue: var(--adv-data-periwinkle) !important;
   --adv-status-red-text: #ff7a75 !important;
@@ -72,7 +72,7 @@
   --adv-surface: var(--adv-white) !important;
   --adv-ink: var(--adv-black) !important;
   --adv-ink-muted: var(--adv-mid-grey) !important;
-  --adv-hairline: var(--adv-warm-grey) !important;
+  --adv-hairline: var(--adv-mid-grey-30) !important;
   --adv-on-accent: var(--adv-black) !important;
   --adv-status-red: #cf2627 !important;
   --adv-status-yellow: #fff810 !important;
@@ -90,7 +90,7 @@
   --adv-surface: var(--adv-black) !important;
   --adv-ink: var(--adv-white) !important;
   --adv-ink-muted: var(--adv-warm-grey) !important;
-  --adv-hairline: var(--adv-mid-grey) !important;
+  --adv-hairline: #373634 !important;
   --adv-status-green: var(--adv-data-green) !important;
   --adv-status-blue: var(--adv-data-periwinkle) !important;
   --adv-status-red-text: #ff7a75 !important;
@@ -122,7 +122,7 @@
   --adv-side-width: 320px !important;
   --adv-fab-size: 56px !important;
   --adv-content-max: 1280px !important;
-  --adv-tile-sm: 160px !important;
+  --adv-tile-sm: 148px !important;
   --adv-tile-md: 280px !important;
   --adv-tile-lg: 360px !important;
   --adv-radius-none: 0 !important;

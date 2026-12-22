@@ -4,8 +4,10 @@
 
 Static tabular data with a mono upper-case header, in two looks only:
 
-- **report** (default): the guide's report table. Light-green header, 50% body rows, and a black rule after the key column.
+- **report** (default): the guide's report table. Light-green header, rows that alternate the 50% and the full green, a bold key column and a black rule after it. The colours are the guide's own in both themes.
 - **data**: a neutral grid for applications, with hairline rows and hover.
+
+A text value of up to 16 characters (an id, a date, a name) stays on one line; longer columns wrap.
 
 **Responsive:** a table responds to its own width. Under 36rem every row becomes a card of label and value pairs. Same markup, so it still works in a side panel on a large screen.
 

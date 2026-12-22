@@ -2,6 +2,26 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.15.0 (2026-12-22)
+
+Polishes the look within the visual identity guide. Fonts, brand colours, shapes, buttons, form controls and navigation are unchanged. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed
+- **Lines.** A black line opens a block: under an open `Section` title, on the top edge of an outlined `Section`, on top of `Accordion` and along the axis of a `Chart`. The lines between rows (`hairline`) are the guide's 30% grey.
+- **Type.** Information labels are black with 0 tracking. `Page` titles are larger, as are `headline-sm` and `eyebrow`; the line height of `headline-xs` is tighter.
+- **Selected rows** in `List` and `DataTable` have the half-strength green and a black bar. The full green is left for the current page and the key figure.
+- **Report table.** Rows alternate the two greens, as in the guide. Values of up to 16 characters no longer break over two lines. Stacked rows have room at the sides.
+- `Alert` is an outlined box with an icon and a bar in the status colour, and puts its action beside the text.
+- Icons in `Tile`, `ListItem` and `Empty` have no frame.
+- `Hero` and `InfoPanel`: a larger headline and more room that grow with the place they are in.
+- List row titles take two lines before they are shortened. Rows straight in a `Page` line up with its title.
+- `tile-sm` is 148px, so four key figures fit across an upright tablet.
+
+### Added
+- `Facts`: label and value in ruled rows.
+- `Chart` series take `status`, for ratings in the colours of the status palette.
+- `Heading` takes `ruled`; `Page` takes `spacing="reading"`; `InfoPanel` `meta` takes several lines; `Stack` takes `gap="none"`.
+
 ## 0.14.0 (2026-12-22)
 
 Fixes the 15 findings of the interaction test of 0.11.0. See the last section of [docs/decisions.md](docs/decisions.md).
