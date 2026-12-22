@@ -53,15 +53,20 @@
   --adv-edge-right: var(--adv-safe-right);
 }
 
-/* Scrollbars. One look everywhere something scrolls: thin, the thumb in the muted ink of the theme, no track. The
-   page's own scrollbar is included (the root), and every library element that scrolls: panes, the rail, dialog and
+/* Scrollbars. One look everywhere something scrolls: thin, the thumb in the scrollbar colour of the theme, no track.
+   The page's own scrollbar is included (the root), and every library element that scrolls: panes, the rail, dialog and
    sheet bodies, lists, tables, text areas. scrollbar-color inherits; scrollbar-width does not, so it is set on each.
+   The page's own bar does have a track, in the page's ground. Nothing of the page lies behind that bar: with no track
+   the browser's canvas shows, which is a dark grey and not our black, and white in a frame. The body sets the track
+   back to none for everything in it.
    Browsers without the standard properties (Safari before 18.2) get the same bar from the -webkit- parts. */
-:root, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-ink-muted) transparent; }
+body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrollbar) transparent; }
+:root { scrollbar-color: var(--adv-scrollbar) var(--adv-surface); }
 :root, [class*="adv:"]:not(#adv):not(#adv) { scrollbar-width: thin; }
 @supports not (scrollbar-width: thin) {
   :root::-webkit-scrollbar, [class*="adv:"]::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
-  :root::-webkit-scrollbar-thumb, [class*="adv:"]::-webkit-scrollbar-thumb { background: var(--adv-ink-muted); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+  :root::-webkit-scrollbar { background: var(--adv-surface); }
+  :root::-webkit-scrollbar-thumb, [class*="adv:"]::-webkit-scrollbar-thumb { background: var(--adv-scrollbar); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 }
 
 /* Forced colours (Windows contrast themes) remove background colours, so a state drawn only as a fill would vanish.
