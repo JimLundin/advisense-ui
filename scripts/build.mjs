@@ -13,11 +13,13 @@ run("npx tsc -p .");
 const common = { entryPoints: ["src/index.ts"], bundle: true, jsx: "transform", target: "es2020", legalComments: "none" };
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const external = [...Object.keys(pkg.peerDependencies), ...Object.keys(pkg.dependencies)].flatMap((d) => [d, `${d}/*`]);
+// Every module is marked as client code: they use context and state, which React's server build does not have, so a
+// server component (Next.js) could not import them otherwise.
 // ESM for apps: one module per source file (plus shared chunks), not one bundle, so an app's bundler drops the
 // components it does not import. package.json marks every JS module free of side effects.
 for (const dir of ["dist/components", "dist/chunks"]) rmSync(dir, { recursive: true, force: true });
-const modules = ["src/index.ts", "src/recipes.ts", "src/hooks.ts", "src/provider.tsx", ...readdirSync("src/components").map((f) => `src/components/${f}`)];
-await build({ ...common, entryPoints: modules, format: "esm", splitting: true, outdir: "dist", outbase: "src", chunkNames: "chunks/[name]-[hash]", external });
+const modules = ["src/index.ts", "src/recipes.ts", "src/hooks.ts", "src/provider.tsx", "src/surface.tsx", ...readdirSync("src/components").map((f) => `src/components/${f}`)];
+await build({ ...common, entryPoints: modules, format: "esm", splitting: true, banner: { js: '"use client";' }, outdir: "dist", outbase: "src", chunkNames: "chunks/[name]-[hash]", external });
 
 // IIFE for the design system previews: every dependency is bundled, React comes from the page's globals.
 const shims = {

@@ -134,3 +134,12 @@ Jim asked for the side rail on the iPhone Duo instead of the buttons along the b
 - **400px is the floor** because an 80px rail then leaves the content 320px, the narrowest width the library supports.
 - **It matches the platform.** Apple's [guidance for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo) moves tab bars and toolbars to the side on the closed screen, and on the open screen in landscape, to save height. Two differences: Apple puts them on the trailing edge and returns to horizontal bars when the open device is upright. We keep our rail on the left in both, the same as on every other size.
 - **One condition.** `side-nav` and its opposite `bottom-nav` in `tokens.json` replace the width checks in AppShell, so the bar, the rail, the floating action and the insets switch together. This replaces the 0.10.0 rule that short windows need medium width.
+
+## Architecture and composability review of v0.11.0 and the 0.12.0 fixes (2026-12-22)
+An independent review composed screens the demos do not have. The layers held up; several combinations did not. Jim chose to fix the defects first (0.12.0) and to see the missing layout parts as a design before they are built.
+
+- **A portal is a boundary, handled once.** React context follows a portal and the DOM does not, so a popup received its parent's shaping (ButtonGroup) and lost its region's theme. `SurfacePortal` handles both for every surface. The library's accent grounds are not pinned themes: a menu opened from a green panel follows the page.
+- **Toasts sit above dialogs.** They had to be in the shell's element to inherit its insets, which put them under anything at the end of `<body>`. They now go to `<body>` and measure the insets instead. A failure reported while a dialog is open is the case that matters most.
+- **A Form around a dialog passes the height on.** The alternative, a `form="id"` attribute on a footer button, works too but has to be known.
+- **Triggers get refs.** React 18 drops a ref on a function component, and without it a popup has nothing to anchor to. React 19 hid this.
+- **The tests now compose.** Earlier checks opened single components and the demos, so these faults stayed hidden.

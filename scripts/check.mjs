@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { execSync } from "node:child_process";
 
 const components = readdirSync("src/components").filter((f) => f.endsWith(".tsx")).map((f) => `src/components/${f}`);
-const sources = [...components, "src/recipes.ts", "src/hooks.ts"];
+const sources = [...components, "src/recipes.ts", "src/hooks.ts", "src/surface.tsx"];
 const problems = [];
 const scan = (files, pattern, message, allow = () => false) => {
   for (const file of files) {
@@ -28,6 +28,10 @@ scan(components, /\{\.\.\.(?:rest|props)\}/g, "props spread without own()");
 scan(components, /as React\.ComponentType</g, "Base UI part re-exported by a type cast: use locked()");
 scan(components, /^export const \w+ = Base[\w.]+;/g, "Base UI part re-exported unlocked: use locked()",
   (m) => /\.(?:Root|Provider|Collection|SubmenuRoot)(?:;|$)/.test(m[0]));
+
+scan(components, /\(\{[^}]*\brender\b[^}]*\}: Locked/g, "`render` taken out of the props before own(): leave it in the rest");
+scan(components, /<Base\w+\.Portal\b/g, "Base UI portal used directly: use SurfacePortal from src/surface.tsx, which keeps theme and context right",
+  (m, file) => file.endsWith("Toast.tsx"));
 
 // 2b. One link, one stacking order, one set of durations.
 scan(components, /<a\s(?!href=\{`#)/g, "plain <a>: use Anchor or Pressable from src/provider.tsx, so the app's router is used");

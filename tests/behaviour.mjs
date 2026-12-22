@@ -87,7 +87,10 @@ check("shell: a custom header is measured", (await page.$eval("[data-adv-shell]"
 check("shell: nothing set on the page root", (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--adv-shell-top"))) === "");
 await page.evaluate(() => window.Advisense.toast.add({ title: "Saved" }));
 await page.waitForTimeout(200);
-check("shell: toasts are placed inside it", await page.evaluate(() => !!document.querySelector("[data-adv-shell] [data-adv-toast]")));
+await render(`h('div', {'data-adv-theme':'dark'}, h(A.AppShell, null, 'x'), h(A.Toaster, null))`);
+await page.evaluate(() => window.Advisense.toast.add({ title: "Saved" }));
+await page.waitForTimeout(200);
+check("shell: toasts take the theme it is pinned to", (await px("[data-adv-toast]", "backgroundColor")) === "rgb(0, 0, 0)", await px("[data-adv-toast]", "backgroundColor"));
 
 /* ---- 7. Dialog: opens, closes on Escape, hands focus back ---- */
 await render(`h(A.Dialog, null, h(A.DialogTrigger, {render: h(A.Button, {id:'open'})}, 'Open'), h(A.DialogContent, null, h(A.DialogTitle, null, 'Title')))`);
@@ -329,6 +332,77 @@ for (const [size, want] of Object.entries(sides)) {
   }));
   check(`navigation at ${size}: one, at the ${want}, with one primary action`, same(got, { navs: [want], actions: 1 }), JSON.stringify(got));
 }
+
+/* ---- 21. Composition: parts used inside and around each other ---- */
+const fields = `Array.from({length:14}, (_, i) => h(A.Field, {key:i, label:'Q'+i}, h(A.Input)))`;
+const inView = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+for (const [name, root, content, title] of [["dialog", "Dialog", "DialogContent", "DialogTitle"], ["alert dialog", "AlertDialog", "AlertDialogContent", "AlertDialogTitle"], ["sheet", "Sheet", "SheetContent", "SheetTitle"]]) {
+  await render(`h(A.${root}, {defaultOpen:true}, h(A.${content}, null, h(A.Form, null, h(A.DialogHeader, null, h(A.${title}, null, 'Edit')), h(A.DialogBody, null, h(A.Stack, null, ${fields})), h(A.DialogFooter, null, h(A.Button, {type:'submit', id:'save'}, 'Save')))))`);
+  check(`form around a ${name}: Save stays in view`, await inView(page, "#save"));
+  check(`form around a ${name}: the body scrolls`, await page.$eval("[data-adv-dialog-body]", (b) => b.scrollHeight > b.clientHeight + 50));
+}
+
+const rich = `[{accessorKey:'name', header:'Name', cell:()=>h(React.Fragment, null, h(A.Avatar, {name:'Anna L', size:'sm'}), h('span', {id:'who'}, 'Anna'), h(A.Tag, null, 'Lead'))}, {id:'act', header:'Actions', enableSorting:false, meta:{actions:true}, cell:()=>h(A.Button, {size:'sm', id:'act'}, 'Open')}]`;
+await render(`h('div', {style:{width:360}}, h(A.DataTable, {columns:${rich}, data:[{name:'a'}]}))`);
+const cell = await page.evaluate(() => {
+  const box = (s) => document.querySelector(s).getBoundingClientRect();
+  const td = box("td"), who = box("#who"), tag = [...document.querySelectorAll("td span")].find((e) => e.textContent === "Lead").getBoundingClientRect(), act = box("#act");
+  return { who: who.left - td.left > td.width * 0.35, tag: tag.width < 80 && tag.left > who.left, act: Math.abs(act.right - td.right) < 2, header: document.querySelector("th:last-child").textContent };
+});
+check("table stacked: everything in a cell stays in the value column", cell.who && cell.tag, JSON.stringify(cell));
+check("table stacked: row actions end at the right, with a named header", cell.act && cell.header === "Actions", JSON.stringify(cell));
+
+for (const beside of [false, true]) for (const phoneSize of [false, true]) {
+  const h1 = phoneSize ? await harness(browser, { hasTouch: true, viewport: { width: 390, height: 844 } }) : await harness(browser);
+  /* The docs ask apps for an isolated root: everything in it is then below what is at the end of <body>. */
+  await h1.page.addStyleTag({ content: "#root { isolation: isolate }" });
+  await h1.render(`h(React.Fragment, null, h(A.AppShell, {title:'App', navigation:${nav}}, h(A.Page, {title:'x'}, h(A.Dialog, null, h(A.DialogTrigger, {id:'open'}, 'Open'), h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit')), h(A.DialogBody, null, h(A.Input, {'aria-label':'n'}))))), ${beside ? "null" : "h(A.Toaster)"}), ${beside ? "h(A.Toaster)" : "null"})`);
+  await h1.page.evaluate(() => { window.Advisense.toast.add({ title: "Could not save", timeout: 0, actionProps: { children: "Retry", id: "retry", onClick: () => window.__log.push("retry") } }); });
+  await h1.page.waitForTimeout(700);
+  const where = `toaster ${beside ? "beside" : "in"} the shell, ${phoneSize ? "phone" : "desktop"}`;
+  if (phoneSize) check(`${where}: clear of the bottom bar`, await h1.page.evaluate(() => {
+    const bar = [...document.querySelectorAll("nav")].find((n) => getComputedStyle(n).position === "fixed").getBoundingClientRect();
+    return document.querySelector("[data-adv-toast]").getBoundingClientRect().bottom <= bar.top;
+  }));
+  await h1.page.click("#open");
+  await h1.page.waitForTimeout(400);
+  check(`${where}: above an open dialog`, await inView(h1.page, "#retry"));
+  await h1.page.click("#retry", { timeout: 2000 }).catch(() => {});
+  check(`${where}: its action works over a dialog, which stays open`, same(await h1.log(), ["retry"]) && (await h1.page.$$("[role=dialog]:not([data-adv-toast])")).length === 1);
+  await h1.page.context().close();
+}
+
+const ground = (sel) => page.$eval(sel, (e) => getComputedStyle(e).backgroundColor);
+for (const pin of [`'data-adv-theme':'dark'`, `className:'adv-dark'`]) {
+  await render(`h('div', {${pin}}, h(A.DropdownMenu, {defaultOpen:true}, h(A.DropdownMenuTrigger, null, 'Menu'), h(A.DropdownMenuContent, null, h(A.DropdownMenuItem, null, 'Item'))))`);
+  check(`theme: a menu keeps the theme pinned with ${pin}`, (await ground("[role=menu]")) === "rgb(0, 0, 0)", await ground("[role=menu]"));
+}
+await page.emulateMedia({ colorScheme: "dark" });
+await render(`h(A.InfoPanel, {title:'Green', ground:'green'}, h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, null, 'More'), h(A.PopoverContent, null, 'Text')))`);
+check("theme: a popup opened from an accent ground follows the page", (await ground("[role=dialog]")) === "rgb(0, 0, 0)", await ground("[role=dialog]"));
+await page.emulateMedia({ colorScheme: "light" });
+
+await render(`h(A.ButtonGroup, {label:'g'}, h(A.Button, null, 'A'), h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, {render:h(A.Button, {id:'last'}, 'B')}), h(A.PopoverContent, null, h('b', null, 'x'), h(A.Button, {id:'inner'}, 'C'))))`);
+check("button group: its shape stays out of a popover", (await px("#inner", "borderTopLeftRadius")) !== "0px" && (await px("#inner", "marginLeft")) === "0px");
+check("button group: the last button keeps its round end", (await px("#last", "borderTopRightRadius")) !== "0px" && (await px("#last", "borderTopLeftRadius")) === "0px");
+
+const triggers = { Button: ["null, 'T'", true], Link: ["{href:'#'}, 'T'"], Toggle: ["null, 'T'", true], Tag: ["null, 'T'"], Status: ["{level:'high'}"], Stat: ["{label:'L', value:'1'}"], Card: ["{title:'T'}"], Tile: ["{icon:'add', title:'T'}", true], ListItem: ["{title:'T'}", true], Avatar: ["{name:'Anna L'}"] };
+for (const [name, [args, native]] of Object.entries(triggers)) {
+  await render(`h('div', {style:{padding:'200px 0 0 300px', width:300}}, h(A.Popover, null, h(A.PopoverTrigger, {nativeButton:${!!native}, render:h(A.${name}, ${args})}), h(A.PopoverContent, {align:'start'}, h('span', {id:'pop'}, 'x'))))`);
+  const t = page.locator("[aria-expanded]").first();
+  if (!(await t.count())) { check(`${name} as a trigger: announced`, false); continue; }
+  await t.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(150);
+  const near = await page.evaluate(() => {
+    const p = document.querySelector("#pop")?.closest("[role=dialog]")?.getBoundingClientRect(), r = document.querySelector("[aria-expanded=true]")?.getBoundingClientRect();
+    return p && r ? [Math.round(p.left - r.left), Math.round(p.top - r.bottom)] : null;
+  });
+  check(`${name} as a trigger: opens by keyboard, beside itself, and says so`, near && Math.abs(near[0]) <= 2 && Math.abs(near[1] - 8) <= 2, JSON.stringify(near));
+}
+
+await render(`h(A.Collapsible, null, h(A.CollapsibleTrigger, {render:h('button', {id:'mine', className:'mine', style:{color:'red'}})}, 'x'))`);
+check("lock: a CollapsibleTrigger's render element carries no class or style", await page.$eval("#mine", (e) => !e.className && !e.getAttribute("style")));
 
 await browser.close();
 report.done(`${count} assertions`);

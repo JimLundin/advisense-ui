@@ -1,7 +1,9 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { cx, overlaySurface, focusRingEdge, text } from "../recipes";
-import { ShellRootContext } from "../hooks";
+import { cx, overlaySurface, focusRingEdge, text, own } from "../recipes";
+import { useLayout, useShell } from "../hooks";
+import { SurfacePortal, pinnedTheme } from "../surface";
 import { useStrings } from "../provider";
 import { StatusDot, type StatusLevel } from "./Tag";
 import { Button } from "./Button";
@@ -37,16 +39,46 @@ function ToastList() {
   ));
 }
 
-/** Render once near the app root. Toasts stack bottom-right and expand on hover or focus. On phones they sit above the floating primary action. */
+/**
+ * The room the shell's bars take at the bottom of the screen, in px. Toasts are drawn at the end of <body>, above every
+ * dialog, so they can't inherit the shell's insets; a probe inside the shell has that height, and is measured.
+ */
+function useShellClearance(shell: HTMLElement | null): [React.ReactNode, number] {
+  const [probe, setProbe] = React.useState<HTMLElement | null>(null);
+  const [clear, setClear] = React.useState(0);
+  useLayout(() => {
+    if (!probe) { setClear(0); return; }
+    const measure = () => setClear(probe.offsetHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(probe);
+    measure();
+    return () => observer.disconnect();
+  }, [probe]);
+  const node = shell && createPortal(<span ref={setProbe} aria-hidden className="adv:pointer-events-none adv:invisible adv:fixed adv:top-0 adv:left-0 adv:block adv:h-[var(--adv-shell-clear,var(--adv-shell-bottom,0px))] adv:w-px" />, shell);
+  return [node, clear];
+}
+
+/** A toast portal that takes the shell's pinned theme, or else that of the place the Toaster is in. */
+const ToastPortal = React.forwardRef<HTMLDivElement, BaseToast.Portal.Props>(function ToastPortal(props, ref) {
+  const shell = useShell();
+  return <BaseToast.Portal ref={ref} {...own(props)} className={pinnedTheme(shell) ?? props.className} />;
+});
+
+/**
+ * Render once, anywhere in the app: in AppShell or beside it. Toasts stack bottom-right, above everything, an open
+ * dialog included, and expand on hover or focus. On phones they sit above the shell's bottom bar and floating action.
+ */
 export function Toaster({ limit = 3, timeout = 5000 }: { limit?: number; timeout?: number }) {
-  const shell = React.useContext(ShellRootContext);
+  const [probe, clear] = useShellClearance(useShell());
   return (
     <BaseToast.Provider toastManager={toast} limit={limit} timeout={timeout}>
-      <BaseToast.Portal container={shell ?? undefined}>
-        <BaseToast.Viewport className="adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-clear,var(--adv-shell-bottom,0px))+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-8 adv:medium:bottom-8 adv:medium:w-95">
+      {probe}
+      <SurfacePortal part={ToastPortal}>
+        <BaseToast.Viewport style={{ "--adv-toast-clear": `${clear}px` } as React.CSSProperties}
+          className="adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-toast-clear)+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-8 adv:medium:bottom-8 adv:medium:w-95">
           <ToastList />
         </BaseToast.Viewport>
-      </BaseToast.Portal>
+      </SurfacePortal>
     </BaseToast.Provider>
   );
 }

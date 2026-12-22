@@ -32,6 +32,9 @@ const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regu
 const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
   "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase", mutedBefore);
 
+/** Row actions when stacked: a line of their own at the end of the card, right-aligned, without a label. */
+const stackCellActions = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1";
+
 export interface TableRootProps extends Locked<React.TableHTMLAttributes<HTMLTableElement>> {
   /**
    * "report" (default): the guide's report table. light-green header, 50% body rows, a black rule after the key column.
@@ -74,26 +77,31 @@ interface CellOwn {
   keyColumn?: boolean;
   /** Narrow cell holding a control (row checkbox). */
   control?: boolean;
+  /** Column of row actions (a menu button, a link): right-aligned; its header is read by screen readers but not shown. */
+  actions?: boolean;
 }
 interface CellLabel {
   /** Column name, shown beside the value when the table stacks on narrow screens. */
   label?: string;
 }
 export interface TableHeadProps extends CellOwn, Locked<React.ThHTMLAttributes<HTMLTableCellElement>> {}
-export function TableHead({ numeric, keyColumn, control, ...rest }: TableHeadProps) {
+export function TableHead({ numeric, keyColumn, control, actions, children, ...rest }: TableHeadProps) {
   const report = useVariant() === "report";
   return (
     <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
       report ? ground.green : cx("adv:border-b adv:border-ink", text.muted),
-      report && keyColumn && "adv:border-r adv:border-black", stackHead, control && stackHeadControl)} {...own(rest)} />
+      report && keyColumn && "adv:border-r adv:border-black", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
 }
 export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLAttributes<HTMLTableCellElement>> {}
-export function TableCell({ numeric, keyColumn, control, label, ...rest }: TableCellProps) {
+export function TableCell({ numeric, keyColumn, control, actions, label, children, ...rest }: TableCellProps) {
   const report = useVariant() === "report";
   return (
-    <td data-label={label} data-adv-control={control ? "" : undefined} className={cx(cellBase, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", control ? cx(stackBlock, stackCellControl) : stackCell,
-      report ? cx("adv:border-b-2 adv:border-surface", keyColumn && "adv:border-r adv:border-r-black adv:font-medium") : "adv:border-b adv:border-hairline")} {...own(rest)} />
+    <td data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? stackCellActions : stackCell,
+      report ? cx("adv:border-b-2 adv:border-surface", keyColumn && "adv:border-r adv:border-r-black adv:font-medium") : "adv:border-b adv:border-hairline")} {...own(rest)}>
+      {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
+      {control ? children : <div className="adv:min-w-0">{children}</div>}
+    </td>
   );
 }
 
@@ -117,6 +125,8 @@ export interface Column<Row> {
   render?: (row: Row) => React.ReactNode;
   numeric?: boolean;
   sortable?: boolean;
+  /** Column of row actions: right-aligned, its header hidden from view. */
+  actions?: boolean;
 }
 
 export interface TableProps<Row> extends TableRootProps {
@@ -143,7 +153,7 @@ export function Table<Row extends Record<string, unknown>>({
           {columns.map((c, i) => {
             const dir = sort?.key === c.key ? sort.direction : undefined;
             return (
-              <TableHead key={c.key} numeric={c.numeric} keyColumn={i === 0} aria-sort={c.sortable ? dir ?? "none" : undefined}>
+              <TableHead key={c.key} numeric={c.numeric} actions={c.actions} keyColumn={i === 0} aria-sort={c.sortable ? dir ?? "none" : undefined}>
                 {c.sortable ? <TableSortButton direction={dir} onClick={() => onSortChange?.(c.key)}>{c.header}</TableSortButton> : c.header}
               </TableHead>
             );
@@ -156,7 +166,7 @@ export function Table<Row extends Record<string, unknown>>({
           return (
             <TableRow key={k} selected={selectedKeys.includes(k)}>
               {columns.map((c, i) => (
-                <TableCell key={c.key} numeric={c.numeric} keyColumn={i === 0} label={c.header}>{c.render ? c.render(r) : String(r[c.key] ?? "")}</TableCell>
+                <TableCell key={c.key} numeric={c.numeric} actions={c.actions} keyColumn={i === 0} label={c.header}>{c.render ? c.render(r) : String(r[c.key] ?? "")}</TableCell>
               ))}
             </TableRow>
           );

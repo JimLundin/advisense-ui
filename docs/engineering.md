@@ -54,7 +54,8 @@ import { AppShell, Page, ActionBar, Button, Field, Input, Toaster } from "@advis
 - **Router and translations:** wrap the app in [AdvisenseProvider](components/AdvisenseProvider.md) to give the library the router's link component and any wording that is not English.
 - **What is published:** `package.json` lists the files: the modules, the stylesheet, the fonts, the types and `tokens.json`. The demos, the gallery, the test pages and the preview bundle are built into `dist/` too, but are not part of the package.
 - **Third-party types:** some props are the types of the library underneath (Base UI part props, TanStack column definitions, react-day-picker props). See [Decisions](decisions.md).
-- **Portals:** menus, dialogs and toasts render at the end of `<body>`. Give the app root `isolation: isolate` so they always sit above app content.
+- **Server components:** every module carries `"use client"`, so a Next.js server component can import and render the library directly. Functions (`formatDate`, `toast.add`) and `render` props that need a handler still belong in client code.
+- **Portals:** menus, dialogs and toasts render at the end of `<body>`, toasts above the rest. They keep a theme pinned around the place they were declared. Give the app root `isolation: isolate` so they always sit above app content.
 
 ## Where the lock ends
 
@@ -72,11 +73,11 @@ None of these happens by accident. Closing them fully would need Shadow DOM, whi
 
 | Check | What it enforces |
 | --- | --- |
-| `npm run check` (`scripts/check.mjs`) | Window width variants only in the frame and surface components; every forwarded-props spread goes through `own()`; no Base UI part re-exported outside the lock; no plain `<a>`; no raw `z-index` or duration; every custom property is `--adv-*` or one of Base UI's; no raw colours; prefixed theme classes; generated styles match `tokens.json` |
+| `npm run check` (`scripts/check.mjs`) | Window width variants only in the frame and surface components; every forwarded-props spread goes through `own()`; no Base UI part re-exported outside the lock; every portal goes through `SurfacePortal`; no plain `<a>`; no raw `z-index` or duration; every custom property is `--adv-*` or one of Base UI's; no raw colours; prefixed theme classes; generated styles match `tokens.json` |
 | `npm run lint` (ESLint) | The React hooks rules, no unused imports or variables, no unexplained `any` |
 | `npm run typecheck` | The library and the demos compile, with unused locals and parameters as errors. CI repeats it with the React 19 types |
 | `npm run test:isolation` (`tests/isolation.mjs`) | In a real browser: a class or style passed at runtime never reaches the DOM, whether as a prop, on an element given as `render`, or on a re-exported Base UI part; hostile app CSS (element, class, id, universal, layered, variable overrides) changes nothing; content components fit slots of 240 to 600px; NavBar with seven links folds into its menu instead of overflowing |
-| `npm run test:behaviour` (`tests/behaviour.mjs`) | Outcomes, not sweeps: every link goes through the provider's link; provider strings are used; Pagination shows and reports the right pages; DataTable sorts and selects by itself, obeys controlled state and leaves server data alone; a Page follows its slot, not the window; ActionBar never overflows; the shell's insets stay on the shell and a custom header is measured; Dialog returns focus; NumberField matches Input when invalid and on touch |
+| `npm run test:behaviour` (`tests/behaviour.mjs`) | Outcomes, not sweeps: every link goes through the provider's link; provider strings are used; Pagination shows and reports the right pages; DataTable sorts and selects by itself, obeys controlled state and leaves server data alone; a Page follows its slot, not the window; ActionBar never overflows; the shell's insets stay on the shell and a custom header is measured; Dialog returns focus; NumberField matches Input when invalid and on touch; parts composed with each other (a Form around a dialog, rich table cells, toasts over a dialog, popups from a pinned theme or a ButtonGroup, ten components as triggers) |
 | `npm run test:adaptive` (`tests/adaptive.mjs`) | Every demo view at 15 window sizes, including each size-class boundary: no sideways scroll, nothing outside the window, no console errors, no touch target under 44px |
 | `npm run test:a11y` (`tests/a11y.mjs`) | axe-core (WCAG 2.2 A and AA) on every preview and demo route in light and dark; a Tab walk that fails on a missing or low-contrast focus outline, an unnamed control or a focused element under a sticky bar; pressed state survives forced colours. See [Accessibility and themes](accessibility.md) |
 

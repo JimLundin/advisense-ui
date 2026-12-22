@@ -5,7 +5,7 @@
 Brief, non-blocking messages, stacked bottom-right. The stack expands on hover or focus, and toasts can be swiped away.
 
 ```tsx
-<Toaster />                     // once, near the app root
+<Toaster />                     // once, anywhere in the app
 toast.add({ title: "Report saved", description: "Q3 risk review", type: "success" });
 toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: undo } });
 ```
@@ -13,7 +13,7 @@ toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: und
 - `type`: `info`, `success`, `warning` or `error`, shown as a status dot. The title still carries the meaning.
 - Use Alert, not a toast, for anything the user must act on.
 
-- Inside an AppShell the toasts are placed in the shell, so they sit above its bottom bar. Elsewhere they go to the end of `<body>`.
+- Toasts are drawn above everything, an open dialog included, and their action can be used while the dialog stays open. They find the AppShell on the page by themselves, so Toaster can be in it or beside it.
 
 - A toast closes when its action is taken: "Undo" does not stay on screen after undoing.
 

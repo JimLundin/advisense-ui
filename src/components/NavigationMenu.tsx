@@ -1,6 +1,7 @@
 import * as React from "react";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
 import { cx, focusRing, motion, text, type Locked, positioner, overlaySurface, popMotion, own,  locked } from "../recipes";
+import { SurfacePortal } from "../surface";
 import { useLinkRender } from "../provider";
 import { Icon } from "./Icon";
 
@@ -20,14 +21,14 @@ export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationM
   return (
     <>
       <BaseNavigationMenu.List className="adv:relative adv:m-0 adv:flex adv:list-none adv:gap-1 adv:p-0" {...own(rest)}>{children}</BaseNavigationMenu.List>
-      <BaseNavigationMenu.Portal>
+      <SurfacePortal part={BaseNavigationMenu.Portal}>
         <BaseNavigationMenu.Positioner sideOffset={8} collisionPadding={16}
           className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-(--adv-duration-base) adv:ease-out adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
           <BaseNavigationMenu.Popup className={cx(overlaySurface, "adv:relative adv:h-(--popup-height) adv:w-(--popup-width) adv:origin-(--transform-origin) adv:border adv:border-hairline adv:transition-[opacity,scale,width,height] adv:duration-(--adv-duration-base) adv:ease-out adv:data-starting-style:scale-97 adv:data-starting-style:opacity-0 adv:data-ending-style:scale-97 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none")}>
             <BaseNavigationMenu.Viewport className="adv:relative adv:size-full adv:overflow-hidden" />
           </BaseNavigationMenu.Popup>
         </BaseNavigationMenu.Positioner>
-      </BaseNavigationMenu.Portal>
+      </SurfacePortal>
     </>
   );
 }

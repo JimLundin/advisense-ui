@@ -2,6 +2,7 @@ import * as React from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import {
   cx, type Locked, controlHeight, positioner, listLabel, listSeparator, listPopup, optionItem, optionIndicator, pickerTrigger, own , locked } from "../recipes";
+import { SurfacePortal } from "../surface";
 import { Icon } from "./Icon";
 
 
@@ -14,24 +15,24 @@ export interface SelectTriggerProps extends Locked<BaseSelect.Trigger.Props> {
   placeholder?: string;
 }
 /** The closed select: TextField box with the value and a chevron. */
-export function SelectTrigger({ placeholder, ...rest }: SelectTriggerProps) {
+export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(function SelectTrigger({ placeholder, ...rest }, ref) {
   return (
-    <BaseSelect.Trigger className={cx(pickerTrigger, controlHeight.md)} {...own(rest)}>
+    <BaseSelect.Trigger ref={ref} className={cx(pickerTrigger, controlHeight.md)} {...own(rest)}>
       <BaseSelect.Value placeholder={placeholder} className="adv:truncate" />
       <BaseSelect.Icon className="adv:flex adv:text-ink"><Icon name="expand_more" /></BaseSelect.Icon>
     </BaseSelect.Trigger>
   );
-}
+});
 /** The list of options. Opens over the trigger with the selected option aligned to it (as native selects do). */
 export function SelectContent({ children, ...rest }: Locked<BaseSelect.Popup.Props>) {
   return (
-    <BaseSelect.Portal>
+    <SurfacePortal part={BaseSelect.Portal}>
       <BaseSelect.Positioner className={positioner} sideOffset={4}>
         <BaseSelect.Popup className={listPopup} {...own(rest)}>
           <BaseSelect.List>{children}</BaseSelect.List>
         </BaseSelect.Popup>
       </BaseSelect.Positioner>
-    </BaseSelect.Portal>
+    </SurfacePortal>
   );
 }
 export function SelectItem({ children, ...rest }: Locked<BaseSelect.Item.Props>) {

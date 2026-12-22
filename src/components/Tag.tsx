@@ -14,10 +14,10 @@ export interface TagProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> 
 }
 
 /** Small pill for topics and practices ("Compliance", "Risk management"). */
-export function Tag({ tone = "neutral", onRemove, children, ...rest }: TagProps) {
+export const Tag = React.forwardRef<HTMLSpanElement, TagProps>(function Tag({ tone = "neutral", onRemove, children, ...rest }, ref) {
   const t = useStrings();
   return (
-    <span className={cx(tagShape, tones[tone])} {...own(rest)}>
+    <span ref={ref} className={cx(tagShape, tones[tone])} {...own(rest)}>
       {children}
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={t.remove(children)}
@@ -27,7 +27,7 @@ export function Tag({ tone = "neutral", onRemove, children, ...rest }: TagProps)
       )}
     </span>
   );
-}
+});
 
 export type StatusLevel = "high" | "medium" | "low" | "info" | "none";
 const dot: Record<StatusLevel, string> = {
@@ -47,15 +47,15 @@ export interface StatusProps extends Locked<React.HTMLAttributes<HTMLSpanElement
 }
 
 /** Risk and status indicator from the status reporting palette: a coloured dot plus a mono label. */
-export function Status({ level, pill: asPill, children, ...rest }: StatusProps) {
+export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function Status({ level, pill: asPill, children, ...rest }, ref) {
   const t = useStrings();
   return (
-    <span className={cx("adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...own(rest)}>
+    <span ref={ref} className={cx("adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...own(rest)}>
       <StatusDot level={level} />
       {children ?? t.status[level]}
     </span>
   );
-}
+});
 
 /** The status dot alone, for alerts and dense views. Decorative: pair it with text. */
 export function StatusDot({ level }: { level: StatusLevel }) {

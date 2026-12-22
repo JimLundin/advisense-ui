@@ -3,6 +3,7 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { cx, type Locked, overlayTitle, overlayDescription, popup, positioner, popMotion, selected, own , locked } from "../recipes";
+import { SurfacePortal } from "../surface";
 
 /* Shared positioning props for every anchored popup (popover, hover card, tooltip, menus, select). */
 export interface PlacementProps {
@@ -23,11 +24,11 @@ export interface PopoverContentProps extends PlacementProps, Locked<BasePopover.
 /** Anchored panel for short, non-modal content: a filter form, a small explanation, quick settings. */
 export function PopoverContent({ side = "bottom", align = "center", sideOffset = 8, children, ...rest }: PopoverContentProps) {
   return (
-    <BasePopover.Portal>
+    <SurfacePortal part={BasePopover.Portal}>
       <BasePopover.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
         <BasePopover.Popup className={cx(popup, "adv:w-72 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePopover.Popup>
       </BasePopover.Positioner>
-    </BasePopover.Portal>
+    </SurfacePortal>
   );
 }
 export function PopoverTitle(props: Locked<BasePopover.Title.Props>) {
@@ -45,11 +46,11 @@ export interface HoverCardContentProps extends PlacementProps, Locked<BasePrevie
 /** Preview of a linked person, article or entity, shown on hover and focus. */
 export function HoverCardContent({ side = "bottom", align = "center", sideOffset = 8, children, ...rest }: HoverCardContentProps) {
   return (
-    <BasePreviewCard.Portal>
+    <SurfacePortal part={BasePreviewCard.Portal}>
       <BasePreviewCard.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
         <BasePreviewCard.Popup className={cx(popup, "adv:w-80 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePreviewCard.Popup>
       </BasePreviewCard.Positioner>
-    </BasePreviewCard.Portal>
+    </SurfacePortal>
   );
 }
 
@@ -64,10 +65,10 @@ export interface TooltipContentProps extends PlacementProps, Locked<BaseTooltip.
 /** Black mono label. One short line, no interactive content. */
 export function TooltipContent({ side = "top", align = "center", sideOffset = 6, ...rest }: TooltipContentProps) {
   return (
-    <BaseTooltip.Portal>
+    <SurfacePortal part={BaseTooltip.Portal}>
       <BaseTooltip.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
         <BaseTooltip.Popup className={cx(selected, "adv:type-label adv:z-(--adv-layer-overlay) adv:px-2.5 adv:py-1.5 adv:origin-(--transform-origin)", popMotion)} {...own(rest)} />
       </BaseTooltip.Positioner>
-    </BaseTooltip.Portal>
+    </SurfacePortal>
   );
 }

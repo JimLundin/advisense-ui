@@ -43,3 +43,7 @@ Set `rowCount` to the total number of rows on the server. `data` then holds one 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Row actions
+
+Mark the column with `meta: { actions: true }` (on Table: `actions: true`). It is right-aligned, its header is read by screen readers but not shown, and in the stacked layout it ends the card. Give the header a word all the same: "Actions". A cell may hold several elements; they stay together when the table stacks.

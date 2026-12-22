@@ -22,17 +22,17 @@ export function AccordionItem(props: Locked<BaseAccordion.Item.Props>) {
 }
 
 /** The row heading. Renders an h3 with the toggle button inside. */
-export function AccordionTrigger({ children, ...rest }: Locked<BaseAccordion.Trigger.Props>) {
+export const AccordionTrigger = React.forwardRef<HTMLElement, Locked<BaseAccordion.Trigger.Props>>(function AccordionTrigger({ children, ...rest }, ref) {
   return (
     <BaseAccordion.Header className="adv:m-0">
-      <BaseAccordion.Trigger className={cx(focusRing, motion,
+      <BaseAccordion.Trigger ref={ref} className={cx(focusRing, motion,
         "adv:group adv:flex adv:w-full adv:cursor-pointer adv:items-center adv:justify-between adv:gap-4 adv:px-0 adv:py-4 adv:text-left adv:type-headline-xs adv:text-ink adv:hover:text-ink-muted adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted")} {...own(rest)}>
         {children}
         <span className="adv:flex adv:flex-none adv:transition-transform adv:duration-(--adv-duration-base) adv:group-data-panel-open:rotate-45 adv:motion-reduce:transition-none"><Icon name="add" /></span>
       </BaseAccordion.Trigger>
     </BaseAccordion.Header>
   );
-}
+});
 
 export function AccordionContent({ children, ...rest }: Locked<BaseAccordion.Panel.Props>) {
   return (
@@ -47,15 +47,15 @@ export function AccordionContent({ children, ...rest }: Locked<BaseAccordion.Pan
 export const Collapsible = locked<BaseCollapsible.Root.Props>(BaseCollapsible.Root, "Collapsible");
 
 /** Text trigger with a chevron that turns when open. Pass `render={<Button …/>}` for a button trigger. */
-export function CollapsibleTrigger({ children, render, ...rest }: Locked<BaseCollapsible.Trigger.Props>) {
-  if (render) return <BaseCollapsible.Trigger render={render} {...own(rest)}>{children}</BaseCollapsible.Trigger>;
+export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseCollapsible.Trigger.Props>>(function CollapsibleTrigger({ children, ...rest }, ref) {
+  if (rest.render) return <BaseCollapsible.Trigger ref={ref} {...own(rest)}>{children}</BaseCollapsible.Trigger>;
   return (
-    <BaseCollapsible.Trigger className={cx(focusRing, text.action, touchTarget, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
+    <BaseCollapsible.Trigger ref={ref} className={cx(focusRing, text.action, touchTarget, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
       <span className="adv:flex adv:transition-transform adv:duration-(--adv-duration-fast) adv:group-data-panel-open:rotate-90 adv:motion-reduce:transition-none"><Icon name="chevron_right" /></span>
       {children}
     </BaseCollapsible.Trigger>
   );
-}
+});
 
 export function CollapsibleContent(props: Locked<BaseCollapsible.Panel.Props>) {
   return <BaseCollapsible.Panel className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")} {...own(props)} />;

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, focusRing, focusRingInset, ground, text, type Locked, own } from "../recipes";
-import { Anchor, Pressable } from "../provider";
+import { Anchor, Pressable, type PressableProps } from "../provider";
 import { Eyebrow, Heading } from "./Typography";
 import { Tag } from "./Tag";
 import { Icon } from "./Icon";
@@ -23,13 +23,13 @@ export interface CardProps extends Locked<React.HTMLAttributes<HTMLElement>> {
 }
 
 /** Insight or article teaser: image, eyebrow, Playfair title, tags and a two-line excerpt. */
-export function Card({ variant = "article", href, image, imageAlt = "", eyebrow, title, headingLevel = 3, excerpt, tags, meta, ...rest }: CardProps) {
+export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ variant = "article", href, image, imageAlt = "", eyebrow, title, headingLevel = 3, excerpt, tags, meta, ...rest }, ref) {
   const accent = variant === "accent";
   const titleNode = href ? (
     <Anchor href={href} className={cx("adv:text-current adv:no-underline adv:after:absolute adv:after:inset-0 adv:group-hover:underline adv:group-hover:underline-offset-4 adv:group-hover:decoration-1", focusRing)}>{title}</Anchor>
   ) : title;
   return (
-    <article className={cx("adv:group adv:relative adv:flex adv:min-w-0 adv:flex-col adv:gap-3", accent ? cx(ground.green, "adv:p-6") : "adv:text-ink")} {...own(rest)}>
+    <article ref={ref} className={cx("adv:group adv:relative adv:flex adv:min-w-0 adv:flex-col adv:gap-3", accent ? cx(ground.green, "adv:p-6") : "adv:text-ink")} {...own(rest)}>
       {image && !accent && (
         <div className="adv:aspect-4/3 adv:overflow-hidden adv:bg-surface-subtle">
           <img src={image} alt={imageAlt} className="adv:size-full adv:object-cover adv:transition-transform adv:duration-(--adv-duration-slow) adv:group-hover:scale-103 adv:motion-reduce:transition-none" />
@@ -44,7 +44,7 @@ export function Card({ variant = "article", href, image, imageAlt = "", eyebrow,
       {meta && <span className={text.meta}>{meta}</span>}
     </article>
   );
-}
+});
 
 export interface StatProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
   label: string;
@@ -59,9 +59,9 @@ export interface StatProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
 }
 
 /** Key figure: mono label, large Playfair number, optional change and note. */
-export function Stat({ label, value, delta, trend, note, accent, ...rest }: StatProps) {
+export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ label, value, delta, trend, note, accent, ...rest }, ref) {
   return (
-    <div className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:p-6") : "adv:border-t adv:border-ink adv:py-6 adv:text-ink")} {...own(rest)}>
+    <div ref={ref} className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:p-6") : "adv:border-t adv:border-ink adv:py-6 adv:text-ink")} {...own(rest)}>
       <Eyebrow>{label}</Eyebrow>
       <span className="adv:wrap-anywhere adv:type-headline-lg">{value}</span>
       {delta && (
@@ -73,11 +73,11 @@ export function Stat({ label, value, delta, trend, note, accent, ...rest }: Stat
       {note && <p className={text.help}>{note}</p>}
     </div>
   );
-}
+});
 
 /* ---------- Tile ---------- */
 
-export interface TileProps {
+export interface TileProps extends Omit<PressableProps, "className" | "style" | "title" | "children" | "href" | "onClick"> {
   /** Material Symbols name: the large icon that identifies the tile. */
   icon: string;
   title: string;
@@ -94,7 +94,7 @@ export interface TileProps {
  * narrow slot (two across on a phone, a small grid cell) the icon sits above the text; from container-narrow
  * (384px) up, in a list or a wide cell, it sits beside it.
  */
-export function Tile({ icon, title, description, href, onClick, accent }: TileProps) {
+export const Tile = React.forwardRef<HTMLElement, TileProps>(function Tile({ icon, title, description, href, onClick, accent, ...rest }, ref) {
   const cls = cx(accent ? focusRingInset : focusRing, "adv:flex adv:h-full adv:w-full adv:cursor-pointer adv:flex-col adv:items-start adv:gap-3 adv:border adv:p-4 adv:text-left adv:no-underline",
     "adv:@narrow:flex-row adv:@narrow:items-center adv:@narrow:gap-4",
     accent ? cx(ground.green, "adv:border-transparent") : "adv:border-hairline adv:bg-surface adv:text-ink adv:hover:border-ink");
@@ -109,7 +109,7 @@ export function Tile({ icon, title, description, href, onClick, accent }: TilePr
   );
   return (
     <div className="adv:@container adv:min-w-0">
-      <Pressable href={href} onClick={onClick} className={cls}>{body}</Pressable>
+      <Pressable {...own(rest)} ref={ref} href={href} onClick={onClick} className={cls}>{body}</Pressable>
     </div>
   );
-}
+});

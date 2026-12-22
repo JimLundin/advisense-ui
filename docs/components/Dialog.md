@@ -26,3 +26,17 @@ A modal surface over a scrim. Focus is trapped inside it and returned to the tri
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## A form in a dialog
+
+Put the Form around the body and the footer. The body scrolls and the footer with the submit button stays in view. Sheet and AlertDialog work the same way.
+
+```tsx
+<DialogContent>
+  <Form onSubmit={save}>
+    <DialogHeader><DialogTitle>Edit client</DialogTitle></DialogHeader>
+    <DialogBody><Stack><Field label="Name"><Input name="name" /></Field></Stack></DialogBody>
+    <DialogFooter><Button type="submit">Save</Button></DialogFooter>
+  </Form>
+</DialogContent>
+```

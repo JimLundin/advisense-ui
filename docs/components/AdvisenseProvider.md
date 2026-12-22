@@ -14,7 +14,7 @@ import { AdvisenseProvider } from "@advisense/ui";
 ## `link`: the app router's link
 Every link the library draws goes through this component: NavBar, SideNav, the AppShell bars, Breadcrumb, Footer, Card, Tile, ListItem, Button with `href`, Link, and the link items of menus. With a router's link here, navigation does not reload the page.
 
-- Next.js: `link={NextLink}`.
+- Next.js: `link={NextLink}`. Do this in a file with `"use client"`, because a component is passed as a prop. The library's own modules are already marked.
 - React Router: `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`.
 - It receives `href`, `className` and every other anchor prop, and must pass them all on to the element it renders.
 

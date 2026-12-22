@@ -17,6 +17,8 @@ declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Right-aligned, tabular figures. */
     numeric?: boolean;
+    /** Column of row actions: right-aligned, its header hidden from view. Also set `enableSorting: false`. */
+    actions?: boolean;
     /**
      * The text the search box matches for this column, when the cell shows something other than the raw value
      * (a status "high" shown as "High risk", an id shown as a name).
@@ -150,7 +152,7 @@ export function DataTable<Row>({
                 const ariaDir = dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined;
                 const label = h.isPlaceholder ? null : flexRender(h.column.columnDef.header, h.getContext());
                 return (
-                  <TableHead key={h.id} numeric={h.column.columnDef.meta?.numeric} aria-sort={h.column.getCanSort() ? ariaDir ?? "none" : undefined}>
+                  <TableHead key={h.id} numeric={h.column.columnDef.meta?.numeric} actions={h.column.columnDef.meta?.actions} aria-sort={h.column.getCanSort() ? ariaDir ?? "none" : undefined}>
                     {h.column.getCanSort() ? <TableSortButton direction={ariaDir} onClick={() => h.column.toggleSorting()}>{label}</TableSortButton> : label}
                   </TableHead>
                 );
@@ -167,7 +169,7 @@ export function DataTable<Row>({
                 </TableCell>
               )}
               {r.getVisibleCells().map((c) => (
-                <TableCell key={c.id} numeric={c.column.columnDef.meta?.numeric} label={typeof c.column.columnDef.header === "string" ? c.column.columnDef.header : c.column.id}>{flexRender(c.column.columnDef.cell, c.getContext())}</TableCell>
+                <TableCell key={c.id} numeric={c.column.columnDef.meta?.numeric} actions={c.column.columnDef.meta?.actions} label={typeof c.column.columnDef.header === "string" ? c.column.columnDef.header : c.column.id}>{flexRender(c.column.columnDef.cell, c.getContext())}</TableCell>
               ))}
             </TableRow>
           )) : (

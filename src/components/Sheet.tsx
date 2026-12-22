@@ -1,7 +1,9 @@
 import * as React from "react";
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, own , locked } from "../recipes";
+import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
+import { OverlayFrameContext } from "../hooks";
 import { Button } from "./Button";
 
 /* ---------- Sheet (side panel / bottom drawer, swipe to dismiss) ---------- */
@@ -36,20 +38,20 @@ export function SheetContent({ children, ...rest }: Locked<BaseDrawer.Popup.Prop
   const t = useStrings();
   const side = React.useContext(SheetSideContext);
   return (
-    <BaseDrawer.Portal>
+    <SurfacePortal part={BaseDrawer.Portal}>
       <BaseDrawer.Backdrop className={backdrop} />
       <BaseDrawer.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:pointer-events-none">
         <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:transition-transform adv:duration-(--adv-duration-slow) adv:ease-out adv:motion-reduce:transition-none", overlaySurface, sheetPlace[side])} {...own(rest)}>
           {side === "bottom" && <span aria-hidden className="adv:mx-auto adv:mt-3 adv:h-1 adv:w-10 adv:flex-none adv:rounded-pill adv:bg-hairline" />}
           <BaseDrawer.Content className="adv:relative adv:flex adv:min-h-0 adv:flex-1 adv:flex-col">
-            {children}
+            <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
             <span className={closeCorner}>
               <BaseDrawer.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.close} />} />
             </span>
           </BaseDrawer.Content>
         </BaseDrawer.Popup>
       </BaseDrawer.Viewport>
-    </BaseDrawer.Portal>
+    </SurfacePortal>
   );
 }
 export function SheetTitle(props: Locked<BaseDrawer.Title.Props>) {

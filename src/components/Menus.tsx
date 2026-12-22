@@ -3,6 +3,7 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import { cx, type Locked, popup, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own, locked, touchTarget } from "../recipes";
+import { SurfacePortal } from "../surface";
 import { useLinkRender } from "../provider";
 import { Icon } from "./Icon";
 import type { PlacementProps } from "./Popover";
@@ -40,11 +41,11 @@ export interface DropdownMenuContentProps extends PlacementProps, Locked<BaseMen
 /** The menu list. Keyboard: arrows move, type-ahead jumps, Escape closes. */
 export function DropdownMenuContent({ side = "bottom", align = "start", sideOffset = 6, ...rest }: DropdownMenuContentProps) {
   return (
-    <BaseMenu.Portal>
+    <SurfacePortal part={BaseMenu.Portal}>
       <BaseMenu.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
         <BaseMenu.Popup className={cx(popup, listPadding, "adv:min-w-48")} {...own(rest)} />
       </BaseMenu.Positioner>
-    </BaseMenu.Portal>
+    </SurfacePortal>
   );
 }
 export function DropdownMenuItem({ icon, shortcut: sc, destructive, children, ...rest }: MenuItemProps) {
@@ -114,11 +115,11 @@ export const ContextMenu = BaseContextMenu.Root;
 export const ContextMenuTrigger = locked<BaseContextMenu.Trigger.Props>(BaseContextMenu.Trigger, "ContextMenuTrigger");
 export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
   return (
-    <BaseContextMenu.Portal>
+    <SurfacePortal part={BaseContextMenu.Portal}>
       <BaseContextMenu.Positioner className={positioner}>
         <BaseContextMenu.Popup className={cx(popup, listPadding, "adv:min-w-48")} {...own(props)} />
       </BaseContextMenu.Positioner>
-    </BaseContextMenu.Portal>
+    </SurfacePortal>
   );
 }
 
@@ -128,6 +129,6 @@ export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
 export function Menubar(props: Locked<React.ComponentProps<typeof BaseMenubar>>) {
   return <BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)} />;
 }
-export function MenubarTrigger(props: Locked<BaseMenu.Trigger.Props>) {
-  return <BaseMenu.Trigger className={cx(text.action, focusRing, motion, touchTarget, "adv:h-(--adv-control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...own(props)} />;
-}
+export const MenubarTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseMenu.Trigger.Props>>(function MenubarTrigger(props, ref) {
+  return <BaseMenu.Trigger ref={ref} className={cx(text.action, focusRing, motion, touchTarget, "adv:h-(--adv-control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...own(props)} />;
+});

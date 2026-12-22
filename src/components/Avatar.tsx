@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
-import { cx, text } from "../recipes";
+import { cx, focusRing, text, type Locked, own } from "../recipes";
 
 /* ---------- Avatar ---------- */
 
-export interface AvatarProps {
+export interface AvatarProps extends Locked<Omit<React.HTMLAttributes<HTMLSpanElement>, "children">> {
   name: string;
   /** Portrait URL. Shown in black and white; initials show while it loads or if it fails. */
   src?: string;
@@ -13,16 +13,16 @@ export interface AvatarProps {
 const avatarSize = { sm: "adv:size-7", md: "adv:size-10", lg: "adv:size-16" } as const;
 
 /** Round portrait for experts and authors; initials on the quiet neutral ground when there is no photo, so an avatar never adds a second accent to a view. */
-export function Avatar({ name, src, size = "md" }: AvatarProps) {
+export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(function Avatar({ name, src, size = "md", ...rest }, ref) {
   const initials = name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   return (
-    <BaseAvatar.Root aria-label={name} role="img"
-      className={cx("adv:inline-grid adv:flex-none adv:select-none adv:place-items-center adv:overflow-hidden adv:rounded-full adv:align-middle", "adv:bg-surface-subtle adv:text-ink", text.fieldLabel, avatarSize[size])}>
+    <BaseAvatar.Root ref={ref} aria-label={name} role="img"
+      className={cx("adv:inline-grid adv:flex-none adv:select-none adv:place-items-center adv:overflow-hidden adv:rounded-full adv:align-middle", "adv:bg-surface-subtle adv:text-ink", text.fieldLabel, focusRing, avatarSize[size])} {...own(rest)}>
       {src && <BaseAvatar.Image src={src} alt="" className="adv:size-full adv:object-cover adv:grayscale" />}
       <BaseAvatar.Fallback>{initials}</BaseAvatar.Fallback>
     </BaseAvatar.Root>
   );
-}
+});
 
 /** Overlapping avatars (a team, the authors of a report). */
 export function AvatarGroup({ children }: { children: React.ReactNode }) {

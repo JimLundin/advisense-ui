@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cx, focusRing, motion, pill, disabled, controlHeight, controlSquare, text, type ControlSize, type Locked, own } from "../recipes";
 import { Pressable, useLink, useStrings, type PressableProps } from "../provider";
+import { JoinedContext } from "../hooks";
 import { Icon } from "./Icon";
 import { Spinner } from "./Feedback";
 
@@ -32,12 +33,11 @@ export interface ButtonOwnProps {
 }
 
 /**
- * Set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders; when the group is
+ * JoinedContext is set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders; when the group is
  * wider than its slot the buttons share the width and their labels truncate. The Button styles
- * itself from this; the group never reaches into its children.
+ * itself from this ("last" means no button after it: an open popover leaves focus guards beside its trigger); the group never reaches into its children.
  */
-const JoinedContext = React.createContext(false);
-const joined = "adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:not-last:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
+const joined = "adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
@@ -88,14 +88,14 @@ export interface LinkProps extends Locked<React.AnchorHTMLAttributes<HTMLAnchorE
 }
 
 /** Text link in ink. With `href` it goes through the app router's link (AdvisenseProvider). */
-export function Link({ variant = "inline", children, href, ...rest }: LinkProps) {
+export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link({ variant = "inline", children, href, ...rest }, ref) {
   const LinkPart = useLink();
   const Part: React.ElementType = href !== undefined ? LinkPart : "a";
   return (
-    <Part href={href} className={cx("adv:text-ink adv:underline-offset-4 adv:decoration-1", focusRing,
+    <Part ref={ref} href={href} className={cx("adv:text-ink adv:underline-offset-4 adv:decoration-1", focusRing,
       variant === "inline" ? "adv:underline adv:hover:decoration-2" : cx("adv:group adv:inline-flex adv:items-center adv:gap-1.5 adv:no-underline adv:hover:underline", text.action))} {...own(rest)}>
       {children}
       {variant === "arrow" && <span aria-hidden className="adv:transition-transform adv:group-hover:translate-x-0.5 adv:motion-reduce:transition-none">→</span>}
     </Part>
   );
-}
+});

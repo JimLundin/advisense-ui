@@ -4,6 +4,7 @@ import { emptyState,
   cx, type Locked, controlHeight, controlSquare,
   positioner, listPopup, listLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagRemove, ground, own , locked } from "../recipes";
 import type { ElementRef } from "../hooks";
+import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 
@@ -102,14 +103,14 @@ export function ComboboxContent({ emptyText, children }: ComboboxContentProps) {
   const t = useStrings();
   const anchor = React.useContext(AnchorContext);
   return (
-    <BaseCombobox.Portal>
+    <SurfacePortal part={BaseCombobox.Portal}>
       <BaseCombobox.Positioner className={positioner} sideOffset={4} anchor={anchor ?? undefined}>
         <BaseCombobox.Popup className={cx(listPopup, "adv:max-w-(--available-width)")}>
           <BaseCombobox.Empty className={emptyState}>{emptyText ?? t.noResults}</BaseCombobox.Empty>
           <BaseCombobox.List className="adv:data-empty:p-0">{children}</BaseCombobox.List>
         </BaseCombobox.Popup>
       </BaseCombobox.Positioner>
-    </BaseCombobox.Portal>
+    </SurfacePortal>
   );
 }
 export function ComboboxItem({ children, ...rest }: Locked<BaseCombobox.Item.Props>) {
