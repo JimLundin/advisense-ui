@@ -16,6 +16,7 @@ A person beside what they wrote: a comment, a note, a step in a log. The text ke
 
 - `leading` is an Avatar, or an Icon for something that happened by itself.
 - Entries have no lines or boxes. A Section or a Stack spaces them.
+- A conversation is a Page of Entries that ends with a [MessageBar](MessageBar.md).
 - The children are text, or blocks (a Text, an Alert, a List), which are spaced as in a Section.
 - It is an article named by its title, so screen readers can move from one to the next.
 

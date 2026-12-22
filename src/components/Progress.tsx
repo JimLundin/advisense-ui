@@ -1,14 +1,12 @@
 import * as React from "react";
 import { Progress as BaseProgress } from "@base-ui/react/progress";
 import { Meter as BaseMeter } from "@base-ui/react/meter";
-import { cx, type Locked, own } from "../recipes";
+import { cx, type Locked, own, barTrack, barFill, barMoving } from "../recipes";
 import { useStrings } from "../provider";
 
 /* ---------- Progress and Meter ---------- */
 
-/** Track and bar shared by Progress and Meter: thin, square, ink on subtle. */
-const barTrack = "adv:h-1.5 adv:w-full adv:overflow-hidden adv:bg-track";
-const barFill = "adv:block adv:h-full adv:bg-ink adv:fc-mark adv:transition-[width] adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none";
+/** The line over the bar: its label and value. */
 const barHead = "adv:flex adv:justify-between adv:gap-4 adv:type-label adv:text-ink";
 
 export interface ProgressProps extends Locked<BaseProgress.Root.Props> {
@@ -27,8 +25,8 @@ export function Progress({ label, showValue = true, ...rest }: ProgressProps) {
         <BaseProgress.Label>{label}</BaseProgress.Label>
         {showValue && <BaseProgress.Value />}
       </div>
-      <BaseProgress.Track className={barTrack}>
-        <BaseProgress.Indicator className={cx(barFill, "adv:data-indeterminate:w-1/3 adv:data-indeterminate:animate-[adv-indeterminate_1.2s_ease-in-out_infinite] adv:motion-reduce:data-indeterminate:w-full adv:motion-reduce:data-indeterminate:animate-pulse")} />
+      <BaseProgress.Track className={cx(barTrack, "adv:h-1.5")}>
+        <BaseProgress.Indicator className={cx(barFill, rest.value === null && barMoving)} />
       </BaseProgress.Track>
     </BaseProgress.Root>
   );
@@ -50,7 +48,7 @@ export function Meter({ label, showValue = true, ...rest }: MeterProps) {
         <BaseMeter.Label>{label}</BaseMeter.Label>
         {showValue && <BaseMeter.Value />}
       </div>
-      <BaseMeter.Track className={barTrack}>
+      <BaseMeter.Track className={cx(barTrack, "adv:h-1.5")}>
         <BaseMeter.Indicator className={barFill} />
       </BaseMeter.Track>
     </BaseMeter.Root>

@@ -647,5 +647,79 @@ check("meter and progress: numbers follow the provider's locale", (await page.$e
 await render(`h('div', {id:'one', style:{width:350}}, h(A.DataTable, {columns:[{accessorKey:'a', header:'Name'}], data:[]}))`);
 check("data table: stacked, the empty message is centred", await page.evaluate(() => { const p = [...document.querySelectorAll("tbody p")][0].getBoundingClientRect(); const place = document.querySelector("#one").getBoundingClientRect(); return Math.abs((p.left + p.right) / 2 - (place.left + place.right) / 2) < 2; }));
 
+/* ---- Every part that draws something takes an id and data- attributes ---- */
+const day = `{columns:[{accessorKey:'a', header:'A'}], data:[{a:1}]`;
+const chart = `{type:'bar', xKey:'x', series:[{key:'y', label:'Y'}], data:[{x:'a', y:1}], summary:'S'`;
+const groups = `[{label:'G', items:[{value:'a', label:'A', onClick(){}}]}]`;
+const marks = `id:'mark', 'data-test':'yes', className:'mine', style:{padding:99}`;
+const inDialog = (part) => `h(A.AlertDialog, {defaultOpen:true}, h(A.AlertDialogContent, null, h(A.AlertDialogTitle, null, 'T'), ${part}))`;
+const inTable = (part) => `h(A.TableRoot, null, ${part})`;
+const marked = {
+  AppShell: `h(A.AppShell, {title:'T', M})`, SplitView: `h(A.SplitView, {list:'l', onBack(){}, M})`, ActionBar: `h(A.ActionBar, {M}, h(A.Button, null, 'B'))`,
+  MessageBar: `h(A.MessageBar, {label:'L', onSend(){}, M})`, List: `h(A.List, {M})`, SideNav: `h(A.SideNav, {sections:[], M})`, Breadcrumb: `h(A.Breadcrumb, {items:[{label:'A'}], M})`,
+  Pagination: `h(A.Pagination, {page:1, pageCount:3, onPageChange(){}, M})`, Facts: `h(A.Facts, {items:[], M})`, Footer: `h(A.Footer, {links:[], M})`, ButtonGroup: `h(A.ButtonGroup, {label:'L', M})`,
+  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Empty: `h(A.Empty, {title:'T', M})`,
+  InputGroup: `h(A.InputGroup, {M}, h(A.InputGroupInput))`, InputGroupAddon: `h(A.InputGroup, null, h(A.InputGroupAddon, {M}, 'kg'), h(A.InputGroupInput))`,
+  DatePicker: `h(A.DatePicker, {M})`, DateRangePicker: `h(A.DateRangePicker, {M})`, DataTable: `h(A.DataTable, ${day}, M})`, Chart: `h(A.Chart, ${chart}, M})`,
+  TableCaption: inTable(`h(A.TableCaption, {M}, 'C')`), TableHeader: inTable(`h(A.TableHeader, {M})`), TableBody: inTable(`h(A.TableBody, {M})`), TableSortButton: `h(A.TableSortButton, {onClick(){}, M}, 'S')`,
+  Command: `h(A.Command, {groups:${groups}, M})`, CommandDialog: `h(A.CommandDialog, {open:true, onOpenChange(){}, groups:${groups}, M})`, Toaster: `h(A.Toaster, {M})`,
+  ComboboxContent: `h(A.Combobox, {items:['a'], defaultOpen:true}, h(A.ComboboxInput), h(A.ComboboxContent, {M}, (c) => h(A.ComboboxItem, {key:c, value:c}, c)))`,
+  DialogHeader: inDialog(`h(A.DialogHeader, {M})`), DialogBody: inDialog(`h(A.DialogBody, {M})`), DialogFooter: inDialog(`h(A.DialogFooter, {M})`),
+  AlertDialogCancel: inDialog(`h(A.AlertDialogCancel, {M})`), AlertDialogAction: inDialog(`h(A.AlertDialogAction, {M}, 'Go')`),
+};
+for (const [name, code] of Object.entries(marked)) {
+  await render(code.replace("M}", `${marks}}`));
+  const seen = await page.evaluate(() => [...document.querySelectorAll("[data-test=yes]")].map((e) => [e.id, e.classList.contains("mine"), e.style.padding].join()));
+  check(`${name}: takes an id and data-, once, and no look`, same(seen, ["mark,false,"]), seen.join(" | "));
+}
+await render(`h(A.Field, {label:'Due'}, h(A.DatePicker, {id:'due'}))`);
+check("date picker: its label follows an id of the app's", await page.evaluate(() => document.querySelector("label").htmlFor === "due" && document.querySelector("button#due") !== null));
+
+/* ---- DataTable while rows load ---- */
+const loadable = (props) => `h('div', {style:{width:800}}, h(A.DataTable, {columns:${cols}, getRowId:(r)=>r.id, selectable:true, pageSize:3, ${props}}))`;
+const tall = (sel) => page.$eval(sel, (e) => e.getBoundingClientRect().height);
+await render(loadable(`data:[], loading:true`));
+check("data table: a first load shows rows to come, not an empty table", (await page.locator("tbody tr").count()) === 3 && !(await page.textContent("#root")).includes("No results") && (await page.getAttribute("table", "aria-busy")) === "true");
+check("data table: a first load is announced, and its placeholders are not", (await page.textContent("[role=status]")) === "Loading" && (await page.locator("tbody tr:not([aria-hidden])").count()) === 0);
+const before = await tall("table");
+await render(loadable(`data:${rows}`));
+check("data table: the table keeps its height when the first rows come", (await tall("table")) === before && (await page.textContent("[role=status]")) === "", `${before} ${await tall("table")}`);
+await render(loadable(`data:${rows}, loading:true`));
+check("data table: rows from before stay while new ones load", same(await texts("tbody tr td:nth-child(2)"), ["Beta", "Alpha", "Gamma"]) && (await px("tbody", "opacity")) === "0.6" && (await tall("table")) === before, `${await px("tbody", "opacity")} ${await tall("table")}`);
+
+/* ---- AlertDialogAction: an answer that takes time ---- */
+const ask = (props) => `h(A.AlertDialog, {defaultOpen:true, onOpenChange:(o)=>log(o)}, h(A.AlertDialogContent, null, h(A.DialogHeader, null, h(A.AlertDialogTitle, null, 'Delete?')), h(A.DialogFooter, null, h(A.AlertDialogCancel), h(A.AlertDialogAction, {${props}}, 'Delete'))))`;
+const dialogs = () => page.locator("[role=alertdialog]").count();
+const action = "[role=alertdialog] button:text-is('Delete')";
+await render(ask(`onClick:()=>{ log('run'); return new Promise((yes, no) => { window.__yes = yes; window.__no = no; }); }, errorText:'It was not deleted'`));
+await page.click(action);
+await page.keyboard.press("Escape");
+await page.click(action, { force: true });
+await page.waitForTimeout(250);
+check("alert dialog: stays open while the action is at work, and runs it once", (await dialogs()) === 1 && same(await log(), [["run"]]) && (await page.isDisabled("[role=alertdialog] button:text-is('Cancel')")));
+await page.evaluate(() => window.__no(new Error()));
+await page.waitForTimeout(100);
+check("alert dialog: a failure is said, and the focus is still on the action", (await page.textContent("[role=alertdialog] [role=alert]")).includes("It was not deleted") && await page.evaluate(() => document.activeElement.textContent.includes("Delete")));
+await page.click(action);
+await page.waitForTimeout(50);
+check("alert dialog: trying again takes the message away", (await page.locator("[role=alertdialog] [role=alert]").count()) === 0);
+await page.evaluate(() => window.__yes());
+await page.waitForTimeout(400);
+check("alert dialog: closes when the work is done", (await dialogs()) === 0 && same(await log(), [["run"], [false]]));
+await render(ask(`onClick:()=>log('run')`));
+await page.click(action);
+await page.waitForTimeout(400);
+check("alert dialog: an action that is done at once closes it at once", (await dialogs()) === 0 && same(await log(), [["run"], [false]]));
+await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense; window.Owned = () => { const [open, set] = useState(true); window.__open = set; return h(A.AlertDialog, { open, onOpenChange: set }, h(A.AlertDialogContent, null, h(A.AlertDialogTitle, null, "T"), h(A.DialogFooter, null, h(A.AlertDialogCancel), h(A.AlertDialogAction, { onClick: () => new Promise((yes) => { window.__late = yes; }) }, "Delete")))); }; });
+await render("h(window.Owned)");
+await page.click(action);
+await page.evaluate(() => window.__open(false));
+await page.waitForTimeout(400);
+await page.evaluate(() => window.__open(true));
+await page.waitForTimeout(100);
+await page.evaluate(() => window.__late());
+await page.waitForTimeout(400);
+check("alert dialog: an answer that comes late does not close the next question", (await dialogs()) === 1 && !(await page.isDisabled("[role=alertdialog] button:text-is('Cancel')")));
+
 await browser.close();
 report.done(`${count} assertions`);

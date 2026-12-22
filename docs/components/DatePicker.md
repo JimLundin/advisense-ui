@@ -63,6 +63,8 @@ Field it takes the label, `required` and the error; with `name` its value is sub
 | `aria-label` | `string` | Accessible name when the picker is not inside a Field with a label. |
 | `disabledDays` | `DayPickerProps["disabled"]` | Days that cannot be picked, in react-day-picker matcher form. |
 
+Also takes `id` and `data-` attributes.
+
 ### DateRangePicker
 
 A start and end date in one trigger ("2027 / 01 / 01 – 2027 / 03 / 31"). Opens two months side by side; where
@@ -82,6 +84,8 @@ before the second press keeps the range it had. With `name` the value is submitt
 | `required` | `boolean` | The form cannot be submitted without a value, and the value cannot be cleared in the calendar. |
 | `aria-label` | `string` | Accessible name when the picker is not inside a Field with a label. |
 | `disabledDays` | `DayPickerProps["disabled"]` | Days that cannot be picked, in react-day-picker matcher form. |
+
+Also takes `id` and `data-` attributes.
 
 ### Calendar
 

@@ -51,7 +51,7 @@ Content components use a second, smaller scale of **container sizes** (`containe
 
 1. **Use the frame.** Put the app in `AppShell` with `navigation` and, per view, a `primaryAction`. Put each view in a `Page` (or a `SplitView` for list and detail). Don't build headers, bottom bars or rails yourself.
 2. **Name 3 to 5 main destinations** in the first navigation section, each with an icon and a label of one or two short words. Everything else goes in later sections.
-3. **One primary action per view.** It goes in `primaryAction`, not in the page. Task pages (forms) drop it and end with an `ActionBar` instead.
+3. **One primary action per view.** It goes in `primaryAction`, not in the page. Task pages (forms) drop it and end with an `ActionBar` instead, and conversations with a `MessageBar`.
 4. **No breakpoints in apps.** Lay out with `Grid` (tiles reflow by themselves) and `Stack`. If a layout needs a breakpoint, it belongs in the library: ask for it here.
 5. **Respect the safe areas.** Use `viewport-fit=cover` in the page's viewport meta; the library then keeps clear of what the device covers: the camera of a phone held sideways, the status bar over an app installed on the home screen, and the home indicator. Grounds and photographs still reach the edges; text and controls do not. This holds for AppShell, NavBar, Hero, Page, List, Footer, dialogs, sheets and toasts. Something you place against the edge yourself has to do it itself.
 
@@ -72,7 +72,7 @@ Content does not stretch without limit. Page, Hero, NavBar and Footer share one 
 
 ## Paper
 
-Every page can be printed as it is. Paper always gets the light theme, also from a device in dark mode. Navigation, the primary action, ActionBar and toasts are left out. The list and the detail of a SplitView are printed whole, and rows, cards and charts are not cut by the end of a page unless they are longer than one. Colours are printed even if the browser's *Background graphics* is off, because ratings and legends depend on them.
+Every page can be printed as it is. Paper always gets the light theme, also from a device in dark mode. Navigation, the primary action, ActionBar, MessageBar and toasts are left out. The list and the detail of a SplitView are printed whole, and rows, cards and charts are not cut by the end of a page unless they are longer than one. Colours are printed even if the browser's *Background graphics* is off, because ratings and legends depend on them.
 
 ## Larger text
 

@@ -3,7 +3,7 @@ import {
   ResponsiveContainer, BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, type TooltipContentProps, type PieLabelRenderProps,
 } from "recharts";
-import { cx, text } from "../recipes";
+import { cx, text, own, type PartProps } from "../recipes";
 import { useLayout, type ElementRef } from "../hooks";
 import { useStrings } from "../provider";
 import type { StatusLevel } from "./Tag";
@@ -37,7 +37,7 @@ export interface ChartSeries {
   level?: Exclude<StatusLevel, "none">;
 }
 
-export interface ChartProps {
+export interface ChartProps extends PartProps {
   /** Colour family: "blue" (default) or "green", to go with the accent of the page. */
   tone?: "blue" | "green";
   /** Kind of chart. */
@@ -176,7 +176,7 @@ function Share({ cx: x = 0, cy: y = 0, midAngle = 0, outerRadius = 0, percent = 
 }
 
 /** A chart in the Advisense data palette, with a legend above it. */
-export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizontal: horizontalProp, height: heightProp = 280, format: formatProp, summary }: ChartProps) {
+export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizontal: horizontalProp, height: heightProp = 280, format: formatProp, summary, ...rest }: ChartProps) {
   const t = useStrings();
   const format = formatProp ?? ((v: number) => v.toLocaleString(t.locale));
   const [box, width, narrow] = useWidth<HTMLDivElement>();
@@ -254,7 +254,7 @@ export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizo
   }
 
   return (
-    <figure className="adv:m-0 adv:flex adv:w-full adv:flex-col adv:gap-3">
+    <figure className="adv:m-0 adv:flex adv:w-full adv:flex-col adv:gap-3" {...own(rest)}>
       <Legend items={legend} colours={legend.map((_, i) => type === "pie" ? colour(tone, i) : seriesColour(series[i], i))} />
       <div ref={box} role={data.length ? "img" : undefined} aria-label={data.length ? summary : undefined} style={{ height }} className="adv:w-full">
         {data.length

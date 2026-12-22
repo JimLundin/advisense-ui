@@ -43,6 +43,19 @@ Set `rowCount` to the total number of rows on the server. `data` then holds one 
   page={page} onPageChange={setPage} sort={sort} onSortChange={setSort} search={q} onSearchChange={setQ} />
 ```
 
+## While rows load
+Set `loading` for as long as the rows are on their way.
+
+```tsx
+<DataTable data={rows ?? []} loading={isFetching} rowCount={total} columns={columns} page={page} onPageChange={setPage} />
+```
+
+- **No rows yet:** a page of grey placeholders under the real header, so the table has its size from the start and "No results." does not flash by.
+- **Rows from before** (a new page, sort or search): keep them in `data` until the new ones are there. They fade under a moving line, and the page does not jump.
+- Screen readers hear "Loading" once, and the table is marked busy.
+- Everything stays usable meanwhile, so a person can go on typing in the search box.
+
+## Columns
 - Columns are TanStack `ColumnDef`s (`DataTableColumn<Row>`). `meta: { numeric: true }` right-aligns figures, and `enableSorting: false` locks a column.
 - It stacks into cards on narrow widths, like Table, and its pagination turns compact.
 
@@ -86,6 +99,7 @@ Application data grid: sortable headers, search, row selection and paging. Alway
 | `selectionActions` | `(ids: string[]) => React.ReactNode` | Actions on the selected rows. While any row is selected they take the place of `actions`. |
 | `pageSize` | `number` | Rows per page; 0 shows all. Default 10. |
 | `getRowLabel` | `(row: Row) => string` | Names a row for its checkbox ("Select row: Acme AB"). Default: the value of the first column. |
+| `loading` | `boolean` | Rows are on their way. With no rows yet, grey placeholders stand in their place; with rows from before (another page, sort or search), those stay, faded, under a moving line, until `data` changes. |
 | `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
 | `sort` | `TableSort \| null` | Current sort, or null for none. |
 | `defaultSort` | `TableSort \| null` | Starting sort, when the table keeps the sort itself. |
@@ -97,6 +111,8 @@ Application data grid: sortable headers, search, row selection and paging. Alway
 | `page` | `number` | Current page, from 1. |
 | `onPageChange` | `(page: number) => void` | Called with the new page. A new sort or search asks for page 1. |
 | `rowCount` | `number` | Total number of rows on the server. Setting it switches the table to server data: `data` holds one page, and the table no longer sorts, filters or pages by itself. It reports sort, search and page; the app fetches. |
+
+Also takes `id` and `data-` attributes.
 
 ### Type TableSort
 

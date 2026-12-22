@@ -41,4 +41,6 @@ Also takes its element's HTML attributes.
 
 Overlapping avatars (a team, the authors of a report).
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

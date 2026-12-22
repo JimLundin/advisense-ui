@@ -30,6 +30,10 @@ for (const exported of checker.getExportsOfModule(checker.getSymbolAtLocation(pr
   if (signature) parts.set(exported.name, { symbol, declaration, props: signature.parameters[0] && checker.getTypeOfSymbolAtLocation(signature.parameters[0], declaration) });
 }
 
+/** Roots that hold state or settings and have no element of their own. */
+const drawsNothing = /^(?:AdvisenseProvider|TooltipProvider|Dialog|AlertDialog|Sheet|Popover|HoverCard|Tooltip|DropdownMenu|DropdownMenuSub|ContextMenu|Select|Combobox|ComboboxCollection)$/;
+/** Options of a list: Base UI gives them their ids, which tell a screen reader which one is highlighted. They take `data-`. */
+const idIsTaken = /^(?:SelectItem|ComboboxItem)$/;
 const undocumented = [];
 const written = (node) => cell(node.getText()).replace(/\\\|/g, "|");
 
@@ -75,7 +79,7 @@ function propTable(owner, types, shapes) {
       if (!source || (prop.name === "render" && /ReactElement/.test(source.type?.getText() ?? ""))) continue;
       const text = typeText(source.type);
       const doc = comment(prop);
-      if (prop.name === "children" && !doc) continue;
+      if ((prop.name === "children" && !doc) || source.parent.name?.text === "PartProps") continue;
       const row = rows.get(prop.name) ?? { types: [], optional: false, doc: "" };
       rows.set(prop.name, row);
       row.optional ||= !!source.questionToken;
@@ -126,6 +130,7 @@ function inherited(declaration) {
   const from = [];
   if (base.length) from.push(`the props of Base UI's ${base.join(" and ")}`);
   if (/\bDayPickerProps\b(?!\[)/.test(all)) from.push("the props of react-day-picker's `DayPicker`");
+  if (/\bPartProps\b/.test(all)) from.push("`id` and `data-` attributes");
   if (/HTMLAttributes</.test(all)) from.push("its element's HTML attributes");
   return from.length ? ["", `Also takes ${from.join(" and ")}.`] : [];
 }
@@ -163,6 +168,8 @@ export function reference() {
     if (after !== before) changed.set(path, after);
   }
   for (const name of parts.keys()) if (!seen.has(name)) problems.push(`${name} is exported but in no guide: add it to a "parts" line in docs/components`);
+  /* One rule for every part that draws something (docs/engineering.md): an app can name it, for a test, an analytics script or a link. */
+  for (const [name, part] of parts) if (!drawsNothing.test(name) && !idIsTaken.test(name) && !(part.props && members(part.props).every((t) => t.getProperty("id")))) problems.push(`${name} takes no id and data- attributes: extend PartProps and forward the rest with own()`);
   for (const name of new Set(undocumented)) problems.push(`${name} has no comment in src: say what it is for, the guides are made from it`);
   return { problems, changed };
 }

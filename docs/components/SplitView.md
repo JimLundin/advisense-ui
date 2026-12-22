@@ -60,4 +60,6 @@ element a `key` (the item's id) so that another item starts afresh at its top wh
 | `backLabel` | `string` | Text of the button back to the list, shown when only one pane fits. Default: the provider's "Back". |
 | `listLabel` | `string` | Accessible name of the list pane. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

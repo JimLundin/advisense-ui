@@ -29,4 +29,6 @@ The guide's information block: mono label, value, and an ink rule above, between
 | --- | --- | --- |
 | `items` (required) | `Array<{ label: string; value: React.ReactNode }>` | Label and value, one row each. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

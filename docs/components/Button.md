@@ -62,4 +62,6 @@ Related actions joined into one pill: "Previous / Next", "Save / ▾ more option
 | `label` (required) | `string` | Accessible name of the group, e.g. "Text alignment". |
 | `children` (required) | `React.ReactNode` | Buttons, or triggers rendered as Buttons. Use the secondary variant: the shared borders draw the joins. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

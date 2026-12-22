@@ -24,6 +24,6 @@ Every guide names its layer; see [How components compose](../composition.md).
 
 **Feedback:** [Alert](Alert.md), [Progress](Progress.md), [Toast](Toast.md)
 
-**Data:** [Stat](Stat.md), [Facts](Facts.md), [Entry](Entry.md), [Table](Table.md), [DataTable](DataTable.md), [Chart](Chart.md)
+**Data:** [Stat](Stat.md), [Facts](Facts.md), [Entry](Entry.md), [MessageBar](MessageBar.md), [Table](Table.md), [DataTable](DataTable.md), [Chart](Chart.md)
 
 **Brand layouts:** [InfoPanel](InfoPanel.md), [Hero](Hero.md)

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, ownWidth, tagShape, tagText, tagRemove, text, type Locked, own } from "../recipes";
+import { cx, ground, ownWidth, tagShape, tagText, tagRemove, text, type Locked, own, type PartProps } from "../recipes";
 import { useStrings } from "../provider";
 
 export type TagTone = "neutral" | "green" | "blue";
@@ -58,12 +58,12 @@ export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function St
   );
 });
 
-export interface StatusDotProps {
+export interface StatusDotProps extends PartProps {
   /** How serious it is. */
   level: StatusLevel;
 }
 
 /** The status dot alone, for alerts and dense views. Decorative: pair it with text. */
-export function StatusDot({ level }: StatusDotProps) {
-  return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:rounded-full adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] adv:fc-mark", dot[level])} />;
+export function StatusDot({ level, ...rest }: StatusDotProps) {
+  return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:rounded-full adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] adv:fc-mark", dot[level])} {...own(rest)} />;
 }

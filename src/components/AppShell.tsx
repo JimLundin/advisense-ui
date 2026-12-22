@@ -9,7 +9,7 @@
  *   short    height ≤ 480px (phones held sideways)                 from medium up: rail instead of the bottom bar; the top bar scrolls away
  */
 import * as React from "react";
-import { cx, focusRing, motion, text, ground, selected as selectedFill, touchTarget } from "../recipes";
+import { cx, focusRing, motion, text, ground, selected as selectedFill, touchTarget, own, type PartProps } from "../recipes";
 import { EdgeRowsContext, ShellRootContext, useRegisterShell, useHeight, useTabClear, useWhenHidden } from "../hooks";
 import { Anchor, Pressable, useStrings } from "../provider";
 import { Logo } from "./Logo";
@@ -33,7 +33,7 @@ export interface PrimaryAction {
   href?: string;
 }
 
-export interface AppShellProps {
+export interface AppShellProps extends PartProps {
   /** App name beside the logo in the top bar: "Risk workspace". */
   title?: string;
   /** Where the logo leads. Default "/". */
@@ -133,7 +133,7 @@ function Destination({ label, icon, href, current, count, onClick }: { label: st
  * - large and up (laptops, desktops): a side column with every section.
  * A foldable is one continuous screen: it gets the size class of whichever screen is in use, folded or open.
  */
-export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabelProp, skipLabel, sidebarLabel, primaryAction, actions, header, children }: AppShellProps) {
+export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabelProp, skipLabel, sidebarLabel, primaryAction, actions, header, children, ...rest }: AppShellProps) {
   const t = useStrings();
   const navLabel = navLabelProp ?? t.mainNavigation;
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
@@ -163,7 +163,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
 
   return (
     <ShellRootContext.Provider value={root}>
-    <div ref={setRoot} data-adv-shell className={cx("adv:flex adv:min-h-dvh adv:print:min-h-0 adv:flex-col adv:bg-surface adv:type-body-ui adv:text-ink",
+    <div ref={setRoot} data-adv-shell {...own(rest)} className={cx("adv:flex adv:min-h-dvh adv:print:min-h-0 adv:flex-col adv:bg-surface adv:type-body-ui adv:text-ink",
       header ? insets.header : insets.appBar, hasNav ? insets.bottomBar : insets.noBottomBar, primaryAction && insets.floatingAction)}
       style={header && headerHeight !== undefined ? { "--adv-header-height": `${headerHeight}px` } as React.CSSProperties : undefined}>
       <a href={`#${mainId}`} onClick={(e) => { e.preventDefault(); document.getElementById(mainId)?.focus(); }}

@@ -1,7 +1,7 @@
 import * as React from "react";
-import { longWords, keepDates, cx, text } from "../recipes";
+import { longWords, keepDates, cx, text, own, type PartProps } from "../recipes";
 
-export interface FactsProps {
+export interface FactsProps extends PartProps {
   /** Label and value, one row each. */
   items: Array<{ label: string; value: React.ReactNode }>;
 }
@@ -10,9 +10,9 @@ export interface FactsProps {
 const row = "adv:grid adv:min-h-11 adv:grid-cols-[minmax(0,min(40%,14rem))_minmax(0,1fr)] adv:items-center adv:gap-4 adv:border-b adv:border-ink adv:py-2";
 
 /** The guide's information block: mono label, value, and an ink rule above, between and below the rows. */
-export function Facts({ items }: FactsProps) {
+export function Facts({ items, ...rest }: FactsProps) {
   return (
-    <dl className="adv:m-0 adv:flex adv:w-full adv:flex-col adv:border-t adv:border-ink adv:text-ink">
+    <dl className="adv:m-0 adv:flex adv:w-full adv:flex-col adv:border-t adv:border-ink adv:text-ink" {...own(rest)}>
       {items.map((it, i) => (
         <div key={i} className={row}>
           <dt className={cx(text.fieldLabel, longWords)}>{it.label}</dt>

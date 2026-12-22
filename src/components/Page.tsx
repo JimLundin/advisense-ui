@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, longWords, datesIn, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, focusRing, touchTarget, type Locked, own } from "../recipes";
+import { cx, text, longWords, datesIn, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, focusRing, touchTarget, type Locked, own, type PartProps } from "../recipes";
 import { EdgeRowsContext, useReveal } from "../hooks";
 import { Icon } from "./Icon";
 import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
@@ -36,7 +36,11 @@ export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", descri
   return (
     <div data-adv-page className={slot}>
       <div className={cx(pageGutter, "adv:mx-(--adv-page-margin,auto) adv:w-full adv:type-body-ui adv:text-ink",
-        spacing === "reading" ? "adv:flex adv:flex-col adv:gap-12 adv:py-12 adv:@medium/slot:gap-16 adv:@medium/slot:py-16 adv:@large/slot:gap-20 adv:@large/slot:py-20" : cx(rhythm, "adv:py-6 adv:@medium/slot:py-8 adv:@large/slot:py-12 adv:short:py-4"),
+        spacing === "reading" ? "adv:flex adv:flex-col adv:gap-12 adv:[--adv-gutter-block:--spacing(12)] adv:@medium/slot:gap-16 adv:@medium/slot:[--adv-gutter-block:--spacing(16)] adv:@large/slot:gap-20 adv:@large/slot:[--adv-gutter-block:--spacing(20)]"
+          : cx(rhythm, "adv:[--adv-gutter-block:--spacing(6)] adv:@medium/slot:[--adv-gutter-block:--spacing(8)] adv:@large/slot:[--adv-gutter-block:--spacing(12)] adv:short:[--adv-gutter-block:--spacing(4)]"),
+        "adv:py-(--adv-gutter-block)",
+        /* A conversation: the message box stands at the foot of the place, also when there is little to read. */
+        "adv:has-[>[data-adv-message-bar]]:min-h-(--adv-fill,calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px))) adv:has-[>[data-adv-message-bar]]:pb-0",
         width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
         {(title || eyebrow || actions || breadcrumb) && (
           <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
@@ -159,11 +163,11 @@ function SideStart({ label, note, children }: { label: string; note?: string; ch
  * slot's edges through the Page gutter; on a short screen (or a page zoomed in far) it stays at the end of the page. From container-medium up it is a right-aligned row under the content.
  * Put the primary action last.
  */
-export function ActionBar({ children }: { children: React.ReactNode }) {
+export function ActionBar({ children, ...rest }: PartProps & { children: React.ReactNode }) {
   return (
     <div data-adv-action-bar className={cx(
       "adv:sticky adv:bottom-[var(--adv-shell-bottom,0px)] adv:z-(--adv-layer-bar) adv:ml-[calc(var(--adv-gutter-left,0px)*-1)] adv:mr-[calc(var(--adv-gutter-right,0px)*-1)] adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:pl-(--adv-gutter-left,0px) adv:pr-(--adv-gutter-right,0px) adv:pt-3 adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom)))] adv:*:min-w-0 adv:*:flex-1 adv:short:static adv:screen-only",
-      "adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:justify-end adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")}>
+      "adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:justify-end adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")} {...own(rest)}>
       {children}
     </div>
   );

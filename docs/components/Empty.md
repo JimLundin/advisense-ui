@@ -26,4 +26,6 @@ Empty state for lists, tables and search results with nothing to show.
 | `description` | `string` | Why it is empty, or how to fill it. |
 | `actions` | `React.ReactNode` | Usually one Button. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

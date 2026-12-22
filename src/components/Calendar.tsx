@@ -5,7 +5,7 @@ import { DayPicker, rangeContainsModifiers, type DayPickerProps } from "react-da
 import {
   cx, controlHeight, controlSquare, text, focusRing,
   positioner, popup, popupFits,
-  pickerTrigger, iconButton, own, focusRingWithin } from "../recipes";
+  pickerTrigger, iconButton, own, focusRingWithin, type PartProps } from "../recipes";
 import { SurfacePortal } from "../surface";
 import { useStrings, type Strings } from "../provider";
 import { Icon } from "./Icon";
@@ -126,7 +126,7 @@ function isoDate(d: Date): string {
 }
 
 /** What both pickers take as a form control. */
-interface PickerFieldProps {
+interface PickerFieldProps extends PartProps {
   /** Shown when no date is chosen. Default: the provider's text. */
   placeholder?: string;
   /** Shows the value but does not open. */
@@ -141,7 +141,7 @@ interface PickerFieldProps {
   disabledDays?: DayPickerProps["disabled"];
 }
 
-interface PickerFrameProps extends Pick<PickerFieldProps, "disabled" | "name" | "required" | "aria-label"> {
+interface PickerFrameProps extends PartProps, Pick<PickerFieldProps, "disabled" | "name" | "required" | "aria-label"> {
   /** What the form receives; "" when there is no value. */
   formValue: string;
   /** Text in the trigger. */
@@ -160,16 +160,16 @@ interface PickerFrameProps extends Pick<PickerFieldProps, "disabled" | "name" | 
  * validation state and the Field's label, and the trigger shows them. Focus sent to the input (by a failed
  * submit) goes on to the trigger.
  */
-function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, disabled, name, required, children, ...aria }: PickerFrameProps) {
+function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, disabled, name, required, id, children, ...rest }: PickerFrameProps) {
   const t = useStrings();
   const trigger = React.useRef<HTMLButtonElement>(null);
   const valueId = React.useId();
   return (
     <BasePopover.Root open={open} onOpenChange={onOpenChange}>
       <span className="adv:relative adv:block">
-        <BaseField.Control name={name} required={required} disabled={disabled} value={formValue}
+        <BaseField.Control id={id} name={name} required={required} disabled={disabled} value={formValue}
           render={(control) => {
-            const { id, "aria-labelledby": labelledBy, "aria-describedby": describedBy, "aria-invalid": ariaInvalid, onFocus, ...input } = control;
+            const { id: fieldId, "aria-labelledby": labelledBy, "aria-describedby": describedBy, "aria-invalid": ariaInvalid, onFocus, ...input } = control;
             /* The Field around it can be the one that is disabled. */
             const locked = (input as React.ComponentProps<"input">).disabled;
             return (
@@ -177,10 +177,10 @@ function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, disa
                 <input {...input} tabIndex={-1} aria-hidden
                   className="adv:pointer-events-none adv:absolute adv:inset-x-0 adv:bottom-0 adv:m-0 adv:h-px adv:w-full adv:border-0 adv:p-0 adv:opacity-0"
                   onFocus={(e) => { onFocus?.(e); trigger.current?.focus(); }} />
-                <BasePopover.Trigger ref={trigger} id={id} disabled={locked} className={cx(pickerTrigger, controlHeight.md, "adv:tabular-nums")}
+                <BasePopover.Trigger ref={trigger} id={fieldId} disabled={locked} className={cx(pickerTrigger, controlHeight.md, "adv:tabular-nums")}
                   data-placeholder={formValue ? undefined : ""} data-invalid={(control as { "data-invalid"?: "" })["data-invalid"]}
                   aria-invalid={ariaInvalid} aria-describedby={describedBy} aria-required={required || undefined}
-                  aria-labelledby={labelledBy ? `${labelledBy} ${valueId}` : undefined} {...aria}>
+                  aria-labelledby={labelledBy ? `${labelledBy} ${valueId}` : undefined} {...own(rest)}>
                   <span id={valueId} className="adv:truncate">{label}</span>
                   <Icon name={icon} />
                 </BasePopover.Trigger>

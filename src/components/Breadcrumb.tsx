@@ -1,19 +1,19 @@
 import * as React from "react";
-import { cx, focusRing, text, touchTarget } from "../recipes";
+import { cx, focusRing, text, touchTarget, own, type PartProps } from "../recipes";
 import { Anchor, useStrings } from "../provider";
 
 
 /* ---------- Breadcrumb ---------- */
 
-export interface BreadcrumbProps {
+export interface BreadcrumbProps extends PartProps {
   /** The pages from the top to the current one. The last item needs no `href`. */
   items: Array<{ label: string; href?: string }>;
 }
 /** The path to the current page. The last item is the page itself and is not a link. */
-export function Breadcrumb({ items }: BreadcrumbProps) {
+export function Breadcrumb({ items, ...rest }: BreadcrumbProps) {
   const t = useStrings();
   return (
-    <nav aria-label={t.breadcrumb}>
+    <nav aria-label={t.breadcrumb} {...own(rest)}>
       <ol className={cx(text.eyebrow, "adv:m-0 adv:flex adv:list-none adv:flex-wrap adv:gap-2 adv:p-0")}>
         {items.map((it, i) => {
           const last = i === items.length - 1;

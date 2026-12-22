@@ -21,4 +21,6 @@ The path to the current page. The last item is the page itself and is not a link
 | --- | --- | --- |
 | `items` (required) | `Array<{ label: string; href?: string }>` | The pages from the top to the current one. The last item needs no `href`. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

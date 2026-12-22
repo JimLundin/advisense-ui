@@ -3,7 +3,7 @@ import { Field as BaseField } from "@base-ui/react/field";
 import { Input as BaseInput } from "@base-ui/react/input";
 import {
   cx, type Locked, controlBox, controlHeight, text,
-  controlGroup, groupInput, own } from "../recipes";
+  controlGroup, groupInput, own, type PartProps } from "../recipes";
 import { Icon } from "./Icon";
 
 
@@ -14,7 +14,7 @@ import { Icon } from "./Icon";
  * invalid state from its input, and a press on an icon or a unit goes to the input. Compose InputGroupAddon (start or
  * end) and one InputGroupInput.
  */
-export function InputGroup({ children }: { children: React.ReactNode }) {
+export function InputGroup({ children, ...rest }: PartProps & { children: React.ReactNode }) {
   /* A press on the frame, an icon or a unit would take the focus off the input. Controls in an addon keep their press. */
   const press = (event: React.MouseEvent<HTMLDivElement>) => {
     const group = event.currentTarget, target = event.target as Element;
@@ -24,20 +24,20 @@ export function InputGroup({ children }: { children: React.ReactNode }) {
     event.preventDefault();
     group.querySelector<HTMLElement>("input, textarea")?.focus();
   };
-  return <div className={cx(controlGroup, controlHeight.md, "adv:cursor-text")} onMouseDown={press}>{children}</div>;
+  return <div className={cx(controlGroup, controlHeight.md, "adv:cursor-text")} {...own(rest)} onMouseDown={press}>{children}</div>;
 }
 
-export interface InputGroupAddonProps {
+export interface InputGroupAddonProps extends PartProps {
   /** Side of the input. Default "start". */
   align?: "start" | "end";
   /** An Icon, a short text ("https://", "SEK", "kg"), or ghost Buttons at size sm. */
   children: React.ReactNode;
 }
 /** Content at the start or end of an InputGroup. Text and icons are muted; Buttons keep their own look. */
-export function InputGroupAddon({ align = "start", children }: InputGroupAddonProps) {
+export function InputGroupAddon({ align = "start", children, ...rest }: InputGroupAddonProps) {
   return (
     <span className={cx("adv:flex adv:h-full adv:flex-none adv:items-center adv:gap-1 adv:whitespace-nowrap", text.muted,
-      align === "start" ? "adv:order-first adv:pl-3 adv:-mr-2" : "adv:order-last adv:pr-3.5 adv:has-[button]:pr-1 adv:-ml-2")}>
+      align === "start" ? "adv:order-first adv:pl-3 adv:-mr-2" : "adv:order-last adv:pr-3.5 adv:has-[button]:pr-1 adv:-ml-2")} {...own(rest)}>
       {children}
     </span>
   );

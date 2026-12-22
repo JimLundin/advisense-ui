@@ -33,4 +33,6 @@ focus of someone paging by keyboard does not drop to the page when they reach th
 | `onPageChange` (required) | `(page: number) => void` | Called with the page the person asks for. |
 | `label` | `string` | Accessible name of the navigation. Default: the provider's "Pagination"; give each one its own when a page has two. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

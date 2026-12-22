@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useScrollEdges, useLayout } from "../hooks";
-import { cx, scrollFade, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget } from "../recipes";
+import { cx, scrollFade, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, type PartProps } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -61,14 +61,20 @@ export function TableRoot({ variant = "report", children, ...rest }: TableRootPr
   );
 }
 /** Caption above the table, also read by screen readers. */
-export function TableCaption({ children }: { children: React.ReactNode }) {
-  return <caption className={cx(text.eyebrow, "adv:pb-2 adv:text-left", stackBlock)}>{children}</caption>;
+export function TableCaption({ children, ...rest }: PartProps & { children: React.ReactNode }) {
+  return <caption className={cx(text.eyebrow, "adv:pb-2 adv:text-left", stackBlock)} {...own(rest)}>{children}</caption>;
 }
 /** The header part: holds one TableRow with `header`. */
-export function TableHeader({ children }: { children: React.ReactNode }) { return <thead className={stackBlock}>{children}</thead>; }
+export function TableHeader({ children, ...rest }: PartProps & { children: React.ReactNode }) { return <thead className={stackBlock} {...own(rest)}>{children}</thead>; }
+export interface TableBodyProps extends PartProps {
+  /** The rows are faded while new ones that replace them are on their way. DataTable does this by itself. */
+  faded?: boolean;
+  children: React.ReactNode;
+}
 /** The body part: holds the rows. */
-export function TableBody({ children }: { children: React.ReactNode }) { return <tbody className={stackBlock}>{children}</tbody>; }
-
+export function TableBody({ faded, children, ...rest }: TableBodyProps) {
+  return <tbody className={cx(stackBlock, "adv:transition-opacity adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none", faded && "adv:opacity-60")} {...own(rest)}>{children}</tbody>;
+}
 export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowElement>> {
   /** Data variant: highlighted in light-green-50. */
   selected?: boolean;
@@ -140,7 +146,7 @@ export function TableCell({ numeric, keyColumn, control, actions, label, childre
 }
 
 export type SortDirection = "ascending" | "descending" | undefined;
-export interface TableSortButtonProps {
+export interface TableSortButtonProps extends PartProps {
   /** How the column is sorted now; undefined when it is not. */
   direction: SortDirection;
   /** Called on a press. The app decides the next direction. */
@@ -149,9 +155,9 @@ export interface TableSortButtonProps {
 }
 
 /** Header button that cycles sorting; the icon shows the current direction. Put inside TableHead (with aria-sort). */
-export function TableSortButton({ direction, onClick, children }: TableSortButtonProps) {
+export function TableSortButton({ direction, onClick, children, ...rest }: TableSortButtonProps) {
   return (
-    <button type="button" onClick={onClick} className={cx("adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:bg-transparent adv:p-0 adv:uppercase adv:text-current", focusRing, touchTarget)}>
+    <button type="button" onClick={onClick} className={cx("adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:bg-transparent adv:p-0 adv:uppercase adv:text-current", focusRing, touchTarget)} {...own(rest)}>
       {children}
       <Icon size={16} name={direction === "ascending" ? "arrow_upward" : direction === "descending" ? "arrow_downward" : "unfold_more"} />
     </button>

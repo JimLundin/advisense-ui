@@ -1,12 +1,12 @@
 import * as React from "react";
-import { cx, focusRing, text, touchTarget, slot, bandGutter } from "../recipes";
+import { cx, focusRing, text, touchTarget, slot, bandGutter, own, type PartProps } from "../recipes";
 import { Anchor, useStrings } from "../provider";
 import { Logo } from "./Logo";
 
 
 /* ---------- Footer ---------- */
 
-export interface FooterProps {
+export interface FooterProps extends PartProps {
   /** Links in the footer: privacy, cookies, contact. */
   links: Array<{ label: string; href: string }>;
   /** Office cities, joined as AARHUS / BERGEN / … */
@@ -19,10 +19,10 @@ export interface FooterProps {
  * Black site footer, with a hairline above it that shows on a black page: tagline, logo lower-right (its primary placement), links and the office list. Its padding
  * follows its own width, and its content lines up with a Page of the same width.
  */
-export function Footer({ links, cities = [], tagline }: FooterProps) {
+export function Footer({ links, cities = [], tagline, ...rest }: FooterProps) {
   const t = useStrings();
   return (
-    <footer data-adv-theme="dark" className={cx(slot, "adv:border-t adv:border-hairline adv:bg-black adv:text-white")}>
+    <footer data-adv-theme="dark" className={cx(slot, "adv:border-t adv:border-hairline adv:bg-black adv:text-white")} {...own(rest)}>
       <div className={cx(bandGutter, "adv:grid adv:gap-6 adv:py-6 adv:@large/slot:py-12")}>
         <div className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-6">
           <p className="adv:m-0 adv:type-headline-sm">{tagline ?? t.tagline}</p>

@@ -3,7 +3,7 @@ import {
   useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender,
   type ColumnDef, type SortingState, type RowSelectionState, type RowData,
 } from "@tanstack/react-table";
-import { cx, stackBlock, text } from "../recipes";
+import { choiceLabel, cx, stackBlock, text, own, barTrack, barFill, barMoving, type PartProps } from "../recipes";
 import { useControlled } from "../hooks";
 import { useStrings } from "../provider";
 import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort } from "./Table";
@@ -11,7 +11,7 @@ import { Checkbox } from "./Choice";
 import { Input } from "./Input";
 import { Toolbar } from "./Toolbar";
 import { Pagination } from "./Pagination";
-import { Empty } from "./Feedback";
+import { Empty, Skeleton } from "./Feedback";
 
 declare module "@tanstack/react-table" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the augmentation must repeat TanStack's type parameters.
@@ -33,7 +33,7 @@ declare module "@tanstack/react-table" {
 export type DataTableColumn<Row> = ColumnDef<Row, any>;
 export type { ColumnDef } from "@tanstack/react-table";
 
-export interface DataTableProps<Row> {
+export interface DataTableProps<Row> extends PartProps {
   /** Column definitions. Set `meta: { numeric: true }` for figures (right-aligned, tabular); `enableSorting: false` to lock a column. */
   columns: DataTableColumn<Row>[];
   /** The rows. With `rowCount` set, only the rows of the current page. */
@@ -56,6 +56,11 @@ export interface DataTableProps<Row> {
   pageSize?: number;
   /** Names a row for its checkbox ("Select row: Acme AB"). Default: the value of the first column. */
   getRowLabel?: (row: Row) => string;
+  /**
+   * Rows are on their way. With no rows yet, grey placeholders stand in their place; with rows from before (another page, sort or
+   * search), those stay, faded, under a moving line, until `data` changes.
+   */
+  loading?: boolean;
   /** Shown when nothing matches. Default: the provider's "No results." */
   emptyText?: string;
   /*
@@ -89,11 +94,25 @@ export interface DataTableProps<Row> {
 
 const none: string[] = [];
 
+/** Uneven, as text is, and the same on every render: the first column longest. */
+const placeholderWidth = (row: number, column: number, numeric?: boolean) => (numeric ? 32 : column === 0 ? 104 + ((row * 53) % 64) : 56 + ((row * 31 + column * 17) % 32));
+
+/** A moving line under the header while the rows below it are replaced. It takes no height, so nothing moves when it comes and goes. */
+function LoadingLine({ colSpan }: { colSpan: number }) {
+  return (
+    <tr aria-hidden className={stackBlock}>
+      <td colSpan={colSpan} className={cx("adv:relative adv:h-0 adv:p-0", stackBlock)}>
+        <span className={cx(barTrack, "adv:absolute adv:inset-x-0 adv:-top-px adv:h-1")}><span className={cx(barFill, barMoving)} /></span>
+      </td>
+    </tr>
+  );
+}
+
 /** Application data grid: sortable headers, search, row selection and paging. Always the "data" look. */
 export function DataTable<Row>({
-  columns, data, getRowId, getRowLabel, caption, searchPlaceholder, filters, actions, selectable, selectionActions, pageSize = 10, emptyText,
+  columns, data, getRowId, getRowLabel, caption, searchPlaceholder, filters, actions, selectable, selectionActions, pageSize = 10, loading = false, emptyText,
   sort: sortProp, defaultSort = null, onSortChange, search: searchProp, onSearchChange,
-  selectedIds: selectedProp, onSelectionChange, page: pageProp, onPageChange, rowCount,
+  selectedIds: selectedProp, onSelectionChange, page: pageProp, onPageChange, rowCount, ...rest
 }: DataTableProps<Row>) {
   const t = useStrings();
   const [sort, setSort] = useControlled<TableSort | null>(sortProp, defaultSort, onSortChange);
@@ -146,12 +165,15 @@ export function DataTable<Row>({
   const total = rowCount ?? data.length;
   const colCount = table.getVisibleLeafColumns().length + (selectable ? 1 : 0);
 
+  /* Nothing to show yet, or rows from before while new ones are fetched. */
+  const starting = loading && rows.length === 0;
+  const refreshing = loading && !starting;
   const chosen = existing(selectedIds);
-  const count = selectable && <span className={text.meta} aria-live="polite">{t.selectedOf(chosen.length, total)}</span>;
+  const count = selectable && !(starting && total === 0) && <span className={text.meta} aria-live="polite">{t.selectedOf(chosen.length, total)}</span>;
   const shownActions = (chosen.length > 0 && selectionActions?.(chosen)) || actions;
 
   return (
-    <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3">
+    <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3" {...own(rest)}>
       {searchPlaceholder || filters || shownActions ? (
         <Toolbar label={caption ?? t.tableTools} actions={(count || shownActions) && <>{count}{shownActions}</>}
           search={searchPlaceholder && (
@@ -161,7 +183,8 @@ export function DataTable<Row>({
           {filters}
         </Toolbar>
       ) : count}
-      <TableRoot variant="data">
+      <span role="status" className="adv:sr-only">{loading ? t.loading : ""}</span>
+      <TableRoot variant="data" aria-busy={loading || undefined}>
         {caption && <TableCaption>{caption}</TableCaption>}
         <TableHeader>
           {table.getHeaderGroups().map((hg) => (
@@ -184,9 +207,22 @@ export function DataTable<Row>({
               })}
             </TableRow>
           ))}
+          {refreshing && <LoadingLine colSpan={colCount} />}
         </TableHeader>
-        <TableBody>
-          {rows.length ? rows.map((r) => (
+        <TableBody faded={refreshing}>
+          {starting ? Array.from({ length: pageSize || 5 }, (_, i) => (
+            <TableRow key={`loading-${i}`} aria-hidden>
+              {selectable && <TableCell control><span className={choiceLabel}><span className="adv:mt-0.5 adv:grid adv:size-4.5 adv:items-end"><Skeleton /></span></span></TableCell>}
+              {table.getVisibleLeafColumns().map((c, j) => {
+                const { header, meta } = c.columnDef;
+                return (
+                  <TableCell key={c.id} numeric={meta?.numeric} actions={meta?.actions} label={typeof header === "string" ? header : c.id}>
+                    {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}><Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          )) : rows.length ? rows.map((r) => (
             <TableRow key={r.id} selected={r.getIsSelected()}>
               {selectable && (
                 <TableCell control>

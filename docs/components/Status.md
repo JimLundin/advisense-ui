@@ -43,4 +43,6 @@ The status dot alone, for alerts and dense views. Decorative: pair it with text.
 | --- | --- | --- |
 | `level` (required) | `"high" \| "medium" \| "low" \| "info" \| "none"` | How serious it is. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->
