@@ -2,8 +2,11 @@ import * as React from "react";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import {
-  cx, type Locked, focusRing, motion, text, pill, disabled, segmentedTrack, segmentedItem, segmentedOn, own } from "../recipes";
+  cx, type Locked, focusRing, motion, text, pill, disabled, touchTarget, segmentedTrack, segmentedItem, segmentedOn, own } from "../recipes";
+import { useControlled } from "../hooks";
 import { Icon } from "./Icon";
+
+const none: readonly never[] = [];
 
 
 /* ---------- Toggle, toggle group ---------- */
@@ -15,16 +18,27 @@ export interface ToggleProps extends Locked<BaseToggle.Props> {
 /** A pill that stays pressed: filter chips, "Show archived". Pressed = black. */
 export function Toggle({ icon, children, ...rest }: ToggleProps) {
   return (
-    <BaseToggle className={cx(pill, text.fieldLabel, focusRing, motion, "adv:h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
+    <BaseToggle className={cx(pill, text.fieldLabel, focusRing, motion, touchTarget, "adv:h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
       "adv:data-pressed:border-ink adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-pressed:fc-selected", disabled)} {...own(rest)}>
       {icon && <Icon name={icon} size={16} />}
       {children}
     </BaseToggle>
   );
 }
-/** Segmented control: one (or with `multiple`, several) of a few options. Items are ToggleGroupItem. */
-export function ToggleGroup(props: Locked<React.ComponentProps<typeof BaseToggleGroup>>) {
-  return <BaseToggleGroup className={segmentedTrack} {...own(props)} />;
+/**
+ * Segmented control: one (or with `multiple`, several) of a few options. Items are ToggleGroupItem. A group of one
+ * choice keeps a choice: pressing the selected option again leaves it selected, as a radio group would.
+ */
+export function ToggleGroup({ value: valueProp, defaultValue, onValueChange, ...rest }: Locked<React.ComponentProps<typeof BaseToggleGroup>>) {
+  const [value, setValue] = useControlled(valueProp, defaultValue ?? none);
+  return (
+    <BaseToggleGroup className={segmentedTrack} {...own(rest)} value={value}
+      onValueChange={(next, details) => {
+        if (!rest.multiple && next.length === 0) return;
+        setValue(next);
+        onValueChange?.(next, details);
+      }} />
+  );
 }
 export function ToggleGroupItem({ icon, children, ...rest }: ToggleProps) {
   return (

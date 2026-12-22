@@ -40,8 +40,13 @@ check("pagination: pages around the current one", same((await texts("nav > span:
 await page.click("nav button[aria-label='Next page']");
 await page.click("nav button:text-is('12')");
 check("pagination: reports the page asked for", same(await log(), [[6], [12]]));
-await render(`h('div', {style:{width:700}}, h(A.Pagination, {page:1, pageCount:3, onChange(){}}))`);
-check("pagination: previous is off on the first page", await page.$eval("nav button[aria-label='Previous page']", (b) => b.disabled));
+await render(`h('div', {style:{width:700}}, h(A.Pagination, {page:1, pageCount:3, onChange:(p)=>log(p)}))`);
+await page.focus("nav button[aria-label='Previous page']");
+check("pagination: previous is off on the first page, and still holds the focus", await page.$eval("nav button[aria-label='Previous page']", (b) => b.getAttribute("aria-disabled") === "true" && !b.disabled && document.activeElement === b));
+await page.keyboard.press("Enter");
+check("pagination: an end button does nothing", same(await log(), []));
+await render(`h('div', {id:'one'}, h(A.Pagination, {page:1, pageCount:1, onChange(){}}))`);
+check("pagination: nothing to show for one page", (await page.$eval("#one", (e) => e.childElementCount)) === 0);
 
 /* ---- 4. DataTable: own state, controlled state, server data ---- */
 const rows = `[{id:'a',name:'Beta',n:2},{id:'b',name:'Alpha',n:3},{id:'c',name:'Gamma',n:1}]`;
@@ -100,6 +105,158 @@ check("number field: invalid looks like an invalid input", invalid === await px(
 const touch = await harness(browser, { hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 await touch.render(`h(A.NumberField, {defaultValue:1})`);
 check("number field: 16px text on touch screens", (await touch.page.$eval("input", (e) => getComputedStyle(e).fontSize)) === "16px");
+
+/* ---- 9. Forms: messages, dates as form controls, reset ---- */
+const form = (fields) => `h(A.Form, {onSubmit:(e)=>{e.preventDefault(); log(Object.fromEntries(new FormData(e.target)))}}, ${fields}, h(A.Button, {type:'submit'}, 'Save'), h(A.Button, {type:'reset', variant:'ghost'}, 'Reset'))`;
+const fieldText = (n) => page.$eval(`form > div:nth-of-type(${n})`, (d) => d.innerText.replace(/\s*\n\s*/g, " | "));
+await render(form(`h(A.Field, {label:'Name', name:'name'}, h(A.Input, {required:true})),
+  h(A.Field, {label:'Code', name:'code', validate:(v)=> v === 'ok' ? null : 'Use the code "ok".'}, h(A.Input, {defaultValue:'no'})),
+  h(A.Field, {label:'Due date', name:'due'}, h(A.DatePicker, {required:true}))`));
+await page.click("button[type=submit]");
+await page.waitForTimeout(150);
+check("field: a native constraint prints its message", /Name \| .+\S/.test(await fieldText(1)) && (await fieldText(1)).length > 12, await fieldText(1));
+check("field: a validate message is printed", (await fieldText(2)).includes('Use the code "ok".'), await fieldText(2));
+check("form: an invalid form is not submitted", same(await log(), []));
+check("date picker: required is enforced and shown on the trigger", (await page.$eval("form > div:nth-of-type(3) button", (b) => b.getAttribute("aria-invalid") === "true" || b.hasAttribute("data-invalid"))) && (await fieldText(3)).split("|").length > 3, await fieldText(3));
+check("date picker: named by its Field label, with the value", (await page.getByRole("button", { name: /^Due date/ }).count()) === 1);
+await page.fill("input[name=name]", "Ada");
+await page.fill("input[name=code]", "ok");
+await page.getByText("Due date", { exact: true }).click();
+await page.waitForTimeout(150);
+check("date picker: the label opens it", await page.locator("[role=dialog]").isVisible());
+check("calendar: month and year lists, named by the provider", same(await page.$$eval("[role=dialog] select", (s) => s.map((e) => e.getAttribute("aria-label"))), ["Month", "Year"]));
+await page.selectOption("[role=dialog] select >> nth=1", "2031");
+await page.selectOption("[role=dialog] select >> nth=0", "2");
+await page.click("[role=dialog] td:not([data-outside]) button:text-is('15')");
+await page.waitForTimeout(200);
+check("date picker: picking closes it and shows the date", (await page.locator("[role=dialog]").count()) === 0 && (await fieldText(3)).startsWith("Due date | 2031 / 03 / 15"), await fieldText(3));
+await page.click("button[type=submit]");
+await page.waitForTimeout(150);
+check("date picker: the value is submitted under its name", same(await log(), [[{ name: "Ada", code: "ok", due: "2031-03-15" }]]));
+
+await render(form(`h(A.Field, {label:'Name', name:'name'}, h(A.Input, {defaultValue:'start'})),
+  h(A.Field, {label:'Due date', name:'due'}, h(A.DatePicker, {defaultValue:new Date(2026,0,5)})),
+  h(A.Field, {label:'Kind', name:'kind'}, h(A.Select, {defaultValue:'a', items:[{value:'a',label:'Alpha'},{value:'b',label:'Beta'}]}, h(A.SelectTrigger), h(A.SelectContent, null, h(A.SelectItem,{value:'a'},'Alpha'), h(A.SelectItem,{value:'b'},'Beta')))),
+  h(A.Field, {label:'Agreement', name:'agree'}, h(A.Checkbox, {label:'I accept the terms'})),
+  h(A.Field, {label:'Level', name:'level'}, h(A.RadioGroup, {defaultValue:'x'}, h(A.Radio,{value:'x',label:'X'}), h(A.Radio,{value:'y',label:'Y'}))),
+  h(A.Field, {label:'Amount', name:'amount'}, h(A.Slider, {defaultValue:20}))`));
+check("choices: a checkbox or radio in a Field keeps its own name", (await page.getByRole("checkbox", { name: "I accept the terms" }).count()) === 1 && (await page.getByRole("radio", { name: "Y", exact: true }).count()) === 1 && (await page.getByRole("radiogroup", { name: "Level" }).count()) === 1);
+check("slider: one label inside a Field", (await page.getByText("Amount", { exact: true }).count()) === 1 && (await page.getByRole("slider", { name: "Amount" }).count()) === 1);
+await page.fill("input[name=name]", "changed");
+await page.getByRole("checkbox").click();
+await page.getByRole("radio", { name: "Y", exact: true }).click();
+await page.getByRole("combobox").click();
+await page.getByRole("option", { name: "Beta" }).click();
+await page.getByRole("slider").focus();
+await page.keyboard.press("ArrowRight");
+await page.getByRole("button", { name: /^Due date/ }).click();
+await page.click("[role=dialog] td:not([data-outside]) button:text-is('9')");
+await page.waitForTimeout(200);
+await page.click("button[type=submit]");
+check("form: changed values are submitted", same(await log(), [[{ name: "changed", due: "2026-01-09", kind: "b", agree: "on", level: "y", amount: "21" }]]));
+await page.focus("button[type=reset]");
+await page.keyboard.press("Enter");
+await page.waitForTimeout(250);
+check("form: reset keeps the focus on the reset button", (await page.evaluate(() => document.activeElement?.textContent)) === "Reset");
+await page.click("button[type=submit]");
+check("form: reset returns every control to its default", same(await log(), [[{ name: "start", due: "2026-01-05", kind: "a", level: "x", amount: "20" }]]));
+
+/* ---- 10. Date range ---- */
+await render(`h('div', {style:{padding:20}}, h(A.DateRangePicker, {'aria-label':'Period', defaultValue:{from:new Date(2026,11,10), to:new Date(2026,11,14)}, onValueChange:(r)=>log(r && [r.from.getDate(), r.to.getDate()])}))`);
+const trigger = () => page.$eval("#root button", (b) => b.innerText.split("\n")[0]);
+await page.click("#root button");
+await page.waitForTimeout(150);
+const dayStyle = (n) => page.$eval(`[role=dialog] td button[aria-label^='${n} December 2026']`, (b) => [getComputedStyle(b).color, getComputedStyle(b).backgroundColor]);
+const [midInk, midGround] = await dayStyle(12);
+const [endInk, endGround] = await dayStyle(10);
+check("date range: days between the ends are ink on the quiet band", midInk === endGround && midGround !== endGround && midInk !== midGround, `${midInk} on ${midGround}`);
+check("date range: the ends are the black circle", endInk !== endGround && endGround === "rgb(0, 0, 0)", `${endInk} on ${endGround}`);
+await page.click("[role=dialog] td button[aria-label^='20 December 2026']");
+await page.waitForTimeout(150);
+check("date range: stays open after the first end, and reports nothing yet", (await page.locator("[role=dialog]").isVisible()) && same(await log(), []) && (await trigger()) === "2026 / 12 / 20 – …", await trigger());
+await page.click("[role=dialog] td button[aria-label^='17 December 2026']");
+await page.waitForTimeout(250);
+check("date range: the second press completes it in date order and closes", (await page.locator("[role=dialog]").count()) === 0 && same(await log(), [[[17, 20]]]) && (await trigger()) === "2026 / 12 / 17 – 2026 / 12 / 20", await trigger());
+await page.click("#root button");
+await page.click("[role=dialog] td button[aria-label^='3 December 2026']");
+await page.keyboard.press("Escape");
+await page.waitForTimeout(250);
+check("date range: leaving halfway keeps the range it had", same(await log(), []) && (await trigger()) === "2026 / 12 / 17 – 2026 / 12 / 20", await trigger());
+await page.click("#root button");
+await page.getByRole("button", { name: "Clear" }).click();
+await page.waitForTimeout(250);
+check("date range: clear empties it", same(await log(), [[null]]) && (await trigger()) !== "2026 / 12 / 17 – 2026 / 12 / 20", await trigger());
+
+/* ---- 11. Choosing: combobox, toggle group, tabs ---- */
+await render(`h('div', null, h(A.Combobox, {items:['Sweden','Norway','Denmark'], onValueChange:(v)=>log(v)}, h(A.ComboboxInput, {'aria-label':'Country'}), h(A.ComboboxContent, null, (i)=>h(A.ComboboxItem,{key:i,value:i},i))))`);
+await page.click("input");
+await page.keyboard.type("nor");
+await page.waitForTimeout(150);
+await page.keyboard.press("Enter");
+check("combobox: Enter picks the first match", same(await log(), [["Norway"]]));
+await render(`h('div', null, h(A.Combobox, {items:['Sweden','Norway'], multiple:true, defaultValue:['Sweden','Norway'], onValueChange:(v)=>log(v)}, h(A.ComboboxChips, {'aria-label':'Countries'}), h(A.ComboboxContent, null, (i)=>h(A.ComboboxItem,{key:i,value:i},i))))`);
+await page.click("input");
+await page.keyboard.press("Backspace");
+check("combobox: Backspace removes the last chip", same(await log(), [[["Sweden"]]]));
+await render(`h(A.ToggleGroup, {defaultValue:['list'], onValueChange:(v)=>log(v)}, h(A.ToggleGroupItem, {value:'list'}, 'List'), h(A.ToggleGroupItem, {value:'grid'}, 'Grid'))`);
+await page.click("button:text-is('List')");
+check("toggle group: one choice cannot be pressed away", same(await log(), []) && (await page.$eval("button:text-is('List')", (b) => b.getAttribute("aria-pressed"))) === "true");
+await page.click("button:text-is('Grid')");
+check("toggle group: another choice replaces it", same(await log(), [[["grid"]]]));
+await render(`h(A.ToggleGroup, {multiple:true, defaultValue:['a'], onValueChange:(v)=>log(v)}, h(A.ToggleGroupItem, {value:'a'}, 'A'), h(A.ToggleGroupItem, {value:'b'}, 'B'))`);
+await page.click("button:text-is('A')");
+check("toggle group: several choices can all be off", same(await log(), [[[]]]));
+await render(`h(A.Tabs, {defaultValue:'one'}, h(A.TabsList, {'aria-label':'Sections'}, h(A.TabsTrigger, {value:'one'}, 'One'), h(A.TabsTrigger, {value:'two'}, 'Two')), h(A.TabsContent, {value:'one'}, 'First panel'), h(A.TabsContent, {value:'two'}, 'Second panel'))`);
+await page.focus("[role=tab]");
+await page.keyboard.press("ArrowRight");
+await page.waitForTimeout(100);
+check("tabs: the arrow keys show the tab they land on", (await page.locator("[role=tabpanel]:visible").innerText()) === "Second panel");
+
+/* ---- 12. DataTable: search what is shown, name each row, sort the same way ---- */
+const risk = `[{id:'a',name:'Acme',level:'high',n:2},{id:'b',name:'Borg',level:'low',n:3},{id:'c',name:'Cyan',level:'high',n:1}]`;
+const riskCols = `[{accessorKey:'name',header:'Name'},{accessorKey:'level',header:'Level',cell:(c)=>c.getValue()==='high'?'High risk':'Low risk',meta:{searchText:(r)=>r.level==='high'?'High risk':'Low risk'}},{accessorKey:'n',header:'N',meta:{numeric:true}}]`;
+await render(`h('div', {style:{width:800}}, h(A.DataTable, {columns:${riskCols}, data:${risk}, getRowId:(r)=>r.id, selectable:true, searchPlaceholder:'Search'}))`);
+check("data table: each row checkbox names its row", same(await page.$$eval("tbody [role=checkbox]", (e) => e.map((b) => b.getAttribute("aria-label"))), ["Select row: Acme", "Select row: Borg", "Select row: Cyan"]));
+await page.click("thead th:last-child button");
+check("data table: numbers sort ascending first, like text", same(await texts("tbody tr td:nth-child(2)"), ["Cyan", "Acme", "Borg"]));
+await page.fill("input[type=search]", "High risk");
+await page.waitForTimeout(100);
+check("data table: search matches the text the cell shows", same(await texts("tbody tr td:nth-child(2)"), ["Cyan", "Acme"]), (await texts("tbody tr td:nth-child(2)")).join(" "));
+
+/* ---- 13. Small things: toast action, empty chart, inline command ---- */
+await render(`h('div', null, h(A.Toaster, null), h(A.Chart, {type:'bar', data:[], xKey:'q', series:[{key:'v',label:'Value'}], summary:'Nothing yet'}), h(A.Command, {groups:[{label:'Go', items:[{value:'a', label:'Alpha', onSelect(){}}]}]}))`);
+check("chart: says when there is no data", (await page.locator("figure").innerText()).includes("No data."));
+check("command: no Esc hint when it is not in a dialog", !(await page.locator("#root").innerText()).includes("Esc"));
+await page.evaluate(() => window.Advisense.toast.add({ title: "Deleted", actionProps: { children: "Undo", onClick: () => window.__log.push(["undo"]) } }));
+await page.waitForTimeout(200);
+await page.click("[data-adv-toast] button:text-is('Undo')");
+await page.waitForTimeout(400);
+check("toast: taking its action runs it and closes the toast", same(await log(), [["undo"]]) && (await page.locator("[data-adv-toast]").count()) === 0);
+
+/* ---- 14. Touch targets: small controls get a 44px hit area on touch screens ---- */
+await touch.render(`h('div', {style:{padding:40, display:'flex', flexDirection:'column', gap:40, alignItems:'flex-start'}},
+  h(A.Tag, {onRemove(){}}, 'Risk'), h(A.Toggle, null, 'Archived'),
+  h(A.ToggleGroup, {defaultValue:['a']}, h(A.ToggleGroupItem, {value:'a'}, 'List'), h(A.ToggleGroupItem, {value:'b'}, 'Grid')),
+  h(A.Breadcrumb, {items:[{label:'Home', href:'/'}, {label:'Here'}]}),
+  h(A.Collapsible, null, h(A.CollapsibleTrigger, null, 'Details'), h(A.CollapsibleContent, null, 'More')),
+  h(A.Menubar, null, h(A.DropdownMenu, null, h(A.MenubarTrigger, null, "File"))),
+  h('div', {style:{width:300}}, h(A.Slider, {label:'Amount', defaultValue:20})))`);
+const hit = await touch.page.evaluate(() => {
+  const out = {};
+  const targets = { "tag remove": "span > button[aria-label^=Remove]", toggle: "button[aria-pressed]:not([data-value])", segment: "[role=group] button", breadcrumb: "nav a", collapsible: "button[aria-expanded]:not([role=menuitem])", menubar: "[role=menubar] [role=menuitem]" };
+  for (const [name, sel] of Object.entries(targets)) {
+    const el = document.querySelector(sel);
+    if (!el) { out[name] = "missing"; continue; }
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    // The hit area reaches 22px above and below the centre when both points still land on the control.
+    out[name] = [document.elementFromPoint(x, y - 21), document.elementFromPoint(x, y + 21)].every((e) => e && (e === el || el.contains(e)));
+  }
+  const control = document.querySelector("div[class*='touch-none']");
+  out.slider = control.getBoundingClientRect().height >= 44;
+  return out;
+});
+for (const [name, ok] of Object.entries(hit)) check(`touch target: ${name}`, ok === true, String(ok));
 
 await browser.close();
 report.done(`${count} assertions`);

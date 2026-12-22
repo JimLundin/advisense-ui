@@ -14,7 +14,7 @@ export interface TabsProps extends Locked<BaseTabs.Root.Props> {
   variant?: TabsVariant;
 }
 
-/** Tabs: arrow keys move between tabs, each tab owns a panel. Compose TabsList, TabsTrigger and TabsContent. */
+/** Tabs: arrow keys move between tabs and show the tab they land on; each tab owns a panel. Compose TabsList, TabsTrigger and TabsContent. */
 export function Tabs({ variant = "underline", ...rest }: TabsProps) {
   return (
     <TabsVariantContext.Provider value={variant}>
@@ -42,7 +42,7 @@ export function TabsList({ ref: appRef, ...props }: Locked<BaseTabs.List.Props>)
   const v = React.useContext(TabsVariantContext);
   const [ref, edges] = useScrollEdges<HTMLDivElement>();
   const merged = useMergedRef<HTMLDivElement>(ref, appRef as React.Ref<HTMLDivElement> | undefined);
-  return <BaseTabs.List className={cx(tabsList[v], v === "underline" && scrollFade[edges])} {...own(props)} ref={merged} />;
+  return <BaseTabs.List activateOnFocus className={cx(tabsList[v], v === "underline" && scrollFade[edges])} {...own(props)} ref={merged} />;
 }
 
 /** One tab. `value` links it to the TabsContent with the same value. */

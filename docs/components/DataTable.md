@@ -32,6 +32,12 @@ Set `rowCount` to the total number of rows on the server. `data` then holds one 
 - Columns are TanStack `ColumnDef`s (`DataTableColumn<Row>`). `meta: { numeric: true }` right-aligns figures, and `enableSorting: false` locks a column.
 - It stacks into cards on narrow widths, like Table, and its pagination turns compact.
 
+## Search, sorting and row names
+- The search box matches each column's value. When a cell shows something else (a level `high` shown as "High risk"), give the column `meta: { searchText: (row) => "High risk" }` so people can search for what they see.
+- Every column sorts ascending on the first press, numbers included.
+- Each row's checkbox is named after its row: "Select row: Acme AB". The name is the first column's value; pass `getRowLabel={(row) => row.name}` for another.
+- The header checkbox selects the rows of the current page; the count beside the search box is of all rows.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

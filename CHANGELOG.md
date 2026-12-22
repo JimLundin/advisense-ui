@@ -2,6 +2,39 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.9.0 (2026-12-22)
+
+Fixes the findings of the component usability evaluation of 0.7.0. See "Usability evaluation of v0.7.0 and the 0.9.0 fixes" in [docs/decisions.md](docs/decisions.md).
+
+### Breaking
+- **`DateRangePicker` `onValueChange`** is called with a complete range or `undefined`, never with `{ from, to: undefined }`. Each opening picks a fresh range (first press, second press, close).
+- **`DatePicker` and `DateRangePicker` are controlled only when `value` is passed.** Leaving `value` out now means the picker keeps the date itself (`defaultValue`), where before it showed nothing.
+- **`Form` mounts its content afresh on reset**, so that every control returns to its default. State kept inside components within the form is reset with it.
+- **`Pagination` renders nothing for one page or none**, and its end buttons are `aria-disabled` instead of `disabled`.
+- **`ToggleGroup` without `multiple`** no longer lets the selected option be pressed off.
+- **`Tabs`** show a tab as soon as an arrow key lands on it.
+- **`Combobox`** highlights the first match while typing, so Enter picks it.
+- **`DataTable`**: numeric columns sort ascending first; row checkboxes are named "Select row: <first column>".
+- **`Slider` inside a `Field`** no longer shows its own label; `label` is optional there.
+- **`Card`**: with `href`, a press on a tag opens the card.
+- **Calendar captions** are month and year lists, limited to 100 years back and 10 ahead unless `startMonth` / `endMonth` are given.
+- New strings: `month`, `year`, `previousMonth`, `nextMonth`, `noData`.
+
+### Added
+- `DatePicker`, `DateRangePicker`: `name`, `required`, `defaultValue`; they take label, help text, error and invalid state from `Field`, submit their value, and have a Clear button.
+- `DataTable`: `getRowLabel`, and `meta.searchText` on a column.
+- `Chart` says "No data." when `data` is empty.
+
+### Fixed
+- `Field` prints validation messages from native constraints, `validate` and the Form's `errors`. Before, only the `error` prop printed text.
+- Days between the two ends of a date range were white on pale grey (and black on near-black in the dark theme). They are ink on the quiet band.
+- A Checkbox or Radio inside a `Field` was announced with the Field's label instead of its own.
+- A form reset returns Select, Combobox, Checkbox, RadioGroup, Switch, Slider, NumberField, InputOTP and the date pickers to their defaults, not only the text inputs.
+- Combobox chips with the same label no longer share a React key.
+- A toast closes when its action is taken.
+- Touch screens: Toggle, segmented items, sort headers, Breadcrumb links, the Collapsible trigger and Menubar triggers get the 48px hit area; the Slider thumb is 24px on a 48px band.
+- A Command outside a dialog no longer says "Esc to close".
+
 ## 0.8.0 (2026-12-22)
 
 Fixes the findings of the code review of 0.7.0. See "Code review of v0.7.0 and the 0.8.0 fixes" in [docs/decisions.md](docs/decisions.md).

@@ -2,7 +2,7 @@ import * as React from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
-import { cx, type Locked, popup, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own , locked } from "../recipes";
+import { cx, type Locked, popup, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own, locked, touchTarget } from "../recipes";
 import { useLinkRender } from "../provider";
 import { Icon } from "./Icon";
 import type { PlacementProps } from "./Popover";
@@ -126,8 +126,8 @@ export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
 
 /** Horizontal bar of menus for document-style applications. Each menu is a DropdownMenu with a MenubarTrigger. */
 export function Menubar(props: Locked<React.ComponentProps<typeof BaseMenubar>>) {
-  return <BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)} />;
+  return <BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)} />;
 }
 export function MenubarTrigger(props: Locked<BaseMenu.Trigger.Props>) {
-  return <BaseMenu.Trigger className={cx(text.action, focusRing, motion, "adv:h-(--adv-control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...own(props)} />;
+  return <BaseMenu.Trigger className={cx(text.action, focusRing, motion, touchTarget, "adv:h-(--adv-control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...own(props)} />;
 }

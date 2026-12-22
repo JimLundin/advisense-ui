@@ -5,14 +5,38 @@ import { Form as BaseForm } from "@base-ui/react/form";
 import {
   cx, type Locked, text, own } from "../recipes";
 import { useStrings } from "../provider";
+import { InFieldContext } from "../hooks";
 import { Icon } from "./Icon";
 
 
 /* ---------- Form and Field: layout + validation ---------- */
 
-/** Form with Base UI validation: fields validate on submit, then live; `errors` shows server errors by field name. */
-export function Form(props: Locked<React.ComponentProps<typeof BaseForm>>) {
-  return <BaseForm className="adv:flex adv:flex-col adv:gap-6" {...own(props)} />;
+/**
+ * Form with Base UI validation: fields validate on submit, then live; `errors` shows server errors by field name.
+ * A reset (a `type="reset"` button, or `form.reset()`) returns every control that keeps its own value to its
+ * `defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
+ * form's content is mounted afresh instead. Values the app owns (`value` props) are the app's to reset, in `onReset`.
+ */
+export function Form({ children, onReset, ...rest }: Locked<React.ComponentProps<typeof BaseForm>>) {
+  const form = React.useRef<HTMLFormElement>(null);
+  const [round, setRound] = React.useState(0);
+  const refocus = React.useRef(false);
+  React.useEffect(() => {
+    /* The reset button was mounted afresh with the rest: hand the focus back to it. */
+    if (refocus.current) form.current?.querySelector<HTMLElement>("[type=reset]")?.focus();
+    refocus.current = false;
+  }, [round]);
+  return (
+    <BaseForm className="adv:flex adv:flex-col adv:gap-6" {...own(rest)} ref={form}
+      onReset={(event) => {
+        onReset?.(event);
+        if (event.defaultPrevented) return;
+        refocus.current = !!form.current?.contains(document.activeElement);
+        setRound((n) => n + 1);
+      }}>
+      <React.Fragment key={round}>{children}</React.Fragment>
+    </BaseForm>
+  );
 }
 
 export interface FieldProps extends Locked<BaseField.Root.Props> {
@@ -36,12 +60,17 @@ export function Field({ label, description, error, optional, invalid, children, 
         {label}
         {optional && <span className={cx("adv:font-normal", text.muted)}> {t.optional}</span>}
       </BaseField.Label>
-      {children}
+      <InFieldContext.Provider value>{children}</InFieldContext.Provider>
       {description && <BaseField.Description className={text.help}>{description}</BaseField.Description>}
-      <BaseField.Error className={cx(text.error, "adv:flex adv:items-center adv:gap-1.5")} match={error ? true : undefined}>
-        <Icon name="error" size={16} />
-        {error}
-      </BaseField.Error>
+      {/* The message is Base UI's (native constraint, `validate`, the Form's `errors`) unless `error` is given.
+          It goes through `render`: children here would replace the message instead of joining it. */}
+      <BaseField.Error className={cx(text.error, "adv:flex adv:items-start adv:gap-1.5")} match={error ? true : undefined}
+        render={({ children: message, ...box }) => (
+          <div {...box}>
+            <span className="adv:flex adv:h-lh adv:flex-none adv:items-center"><Icon name="error" size={16} /></span>
+            <span className="adv:min-w-0">{error ?? message}</span>
+          </div>
+        )} />
     </BaseField.Root>
   );
 }

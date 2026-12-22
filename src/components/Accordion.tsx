@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { cx, focusRing, motion, text, type Locked, own , locked } from "../recipes";
+import { cx, focusRing, motion, text, touchTarget, type Locked, own , locked } from "../recipes";
 import { Icon } from "./Icon";
 
 /** Height transition shared by Accordion and Collapsible panels (Base UI measures the height). */
@@ -50,7 +50,7 @@ export const Collapsible = locked<BaseCollapsible.Root.Props>(BaseCollapsible.Ro
 export function CollapsibleTrigger({ children, render, ...rest }: Locked<BaseCollapsible.Trigger.Props>) {
   if (render) return <BaseCollapsible.Trigger render={render} {...own(rest)}>{children}</BaseCollapsible.Trigger>;
   return (
-    <BaseCollapsible.Trigger className={cx(focusRing, text.action, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
+    <BaseCollapsible.Trigger className={cx(focusRing, text.action, touchTarget, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
       <span className="adv:flex adv:transition-transform adv:duration-(--adv-duration-fast) adv:group-data-panel-open:rotate-90 adv:motion-reduce:transition-none"><Icon name="chevron_right" /></span>
       {children}
     </BaseCollapsible.Trigger>

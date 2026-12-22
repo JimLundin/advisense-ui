@@ -6,6 +6,7 @@ Bar, line, area and donut charts on Recharts. Every visual decision is fixed her
 
 - Apps choose the type, data, series, `stacked` and `format`. They never choose colours or fonts.
 - `summary` is required: it is the chart's accessible name and the caption of a table of the values that only screen readers see. Write the point of the chart, not "bar chart".
+- With no rows in `data`, the chart area says "No data." (`strings.noData`).
 - The drawing is not a Tab stop. Bars and slices are separated by a thin surface-colour line, because the data colours are close to each other.
 - **Responsive:** bar charts turn horizontal by themselves when the chart is under 360px wide.
 - Up to eight series. For more, the data needs a table.

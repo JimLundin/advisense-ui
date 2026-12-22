@@ -6,6 +6,8 @@ Previous, numbered pages with gaps, and next. The current page is the black pill
 
 - When exactly one page would hide behind a gap, it is shown instead.
 - **Responsive:** under 24rem of its own width, the numbers give way to "4 of 12".
+- With one page or none it renders nothing.
+- Previous and next stay focusable at the ends (`aria-disabled`), so keyboard focus is not lost on the last page.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.

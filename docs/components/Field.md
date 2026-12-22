@@ -10,8 +10,9 @@
 </Field>
 ```
 
-- Wrap Input, Textarea, Select, Combobox, DatePicker, NumberField and InputOTP in Field to label them. Field wires up `id`, `aria-describedby` and `aria-invalid`.
-- Validation messages come from native constraints or `validate`, and appear after the first submit. Then they update live. Pass `error` for server errors.
+- Wrap Input, Textarea, Select, Combobox, DatePicker, DateRangePicker, NumberField, InputOTP and Slider in Field to label them. Field wires up `id`, `aria-describedby` and `aria-invalid`.
+- Validation messages come from native constraints (`required`, `type="email"`, `pattern`…), from `validate`, or from the Form's `errors` (server errors by field name). They appear under the control after the first submit, then update live. `error` on the Field shows a message at once and wins over the others.
+- A Checkbox or Radio with its own `label` keeps that name inside a Field; the Field's label then names the group (RadioGroup, CheckboxGroup) or stands as a heading over a single checkbox.
 - `optional` adds "(optional)" to the label; required is the default assumption.
 - `icon` puts a Material Symbol inside the left edge of the Input. It is shorthand for an InputGroup with one icon addon.
 
@@ -30,6 +31,10 @@ A text box with parts attached inside one frame: icons, units, prefixes and butt
 - `InputGroupAddon` takes an Icon, a short text (`https://`, `SEK`, `kg`) or ghost Buttons at size `sm`. `align` is `start` (default) or `end`.
 - One InputGroupInput per group. Combobox uses the same frame.
 - Use **Form** around fields to get Base UI's submit-time validation.
+
+## Form
+- An invalid form is not submitted; focus goes to the first invalid control.
+- **Reset** (a `type="reset"` button or `form.reset()`) returns every control that keeps its own value to its `defaultValue`: Input, Textarea, Select, Combobox, Checkbox, RadioGroup, Switch, Slider, NumberField, InputOTP and the date pickers. It also clears the messages. To do this the form mounts its content afresh, so state kept inside components within the form is reset too. Values the app owns (`value` props) are the app's to reset, in `onReset`; call `event.preventDefault()` there to stop the form's own reset.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.

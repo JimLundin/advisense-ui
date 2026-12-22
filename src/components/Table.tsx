@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, ground, groundGreenSoft, mutedBefore, text, type Locked, own } from "../recipes";
+import { cx, focusRing, ground, groundGreenSoft, mutedBefore, text, type Locked, own, touchTarget } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -93,7 +93,7 @@ export type SortDirection = "ascending" | "descending" | undefined;
 /** Header button that cycles sorting; the icon shows the current direction. Put inside TableHead (with aria-sort). */
 export function TableSortButton({ direction, onClick, children }: { direction: SortDirection; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cx("adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:bg-transparent adv:p-0 adv:uppercase adv:text-current", focusRing)}>
+    <button type="button" onClick={onClick} className={cx("adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:bg-transparent adv:p-0 adv:uppercase adv:text-current", focusRing, touchTarget)}>
       {children}
       <Icon size={16} name={direction === "ascending" ? "arrow_upward" : direction === "descending" ? "arrow_downward" : "unfold_more"} />
     </button>
