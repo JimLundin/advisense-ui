@@ -30,6 +30,7 @@
   --color-status-red-text: var(--adv-status-red-text);
   --color-surface-subtle: var(--adv-surface-subtle);
   --color-track: var(--adv-track);
+  --color-scrollbar: var(--adv-scrollbar);
   --color-control-border: var(--adv-control-border);
   --color-focus-ring: var(--adv-focus-ring);
   --color-scrim: var(--adv-scrim);

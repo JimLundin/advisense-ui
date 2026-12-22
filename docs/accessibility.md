@@ -33,8 +33,10 @@ is built in, what an app still has to do, what is checked automatically and what
 ## Scrollbars
 
 Nothing is left with the browser's default scrollbar. The page root and every library element that scrolls get a thin
-bar with the thumb in muted ink and no track (`scrollbar-width` and `scrollbar-color`, with `::-webkit-scrollbar` for
-browsers without them), in both themes. Tabs hide theirs on purpose. The rules are in `src/styles/base.css`, and
+bar in the `scrollbar` colour and no track (`scrollbar-width` and `scrollbar-color`, with `::-webkit-scrollbar` for
+browsers without them), in both themes. The page's own bar has a track in the page's ground, because the browser's canvas
+would show there otherwise. To pin a whole page to one theme, set `data-adv-theme` on `<html>`: the page's scrollbar belongs
+to that element and does not follow a theme set further in. Tabs hide theirs on purpose. The rules are in `src/styles/base.css`, and
 `tests/behaviour.mjs` fails if a scrolling element computes to the default.
 
 ## Dark theme
@@ -48,7 +50,7 @@ whatever the device says. The library uses this itself: the footer is always dar
 override, but should not need to. The element is painted with that theme's surface and ink. Accent grounds (green, blue, white panels, report
 tables) stay light inside a dark page on purpose, and everything on them stays black-on-colour.
 
-Values that exist only for the dark theme, all added in v0.6.0 and approved by Jim on 2026-12-22. The brand guide defines no dark theme, so they are ours, not official brand codes:
+Values that exist only for the dark theme, added in v0.6.0 unless noted and approved by Jim on 2026-12-22. The brand guide defines no dark theme, so they are ours, not official brand codes:
 
 | Token | Light | Dark | Why |
 | --- | --- | --- | --- |
@@ -57,6 +59,7 @@ Values that exist only for the dark theme, all added in v0.6.0 and approved by J
 | `status-blue` | #0300af | `data-periwinkle` | The dark blue dot is 1.6:1 on black. |
 | `surface-subtle` | `warm-grey-30` | #2a2a27 (was #1c1c1a) | Hover rows, tags and skeletons were close to invisible. |
 | `track` | `warm-grey-30` | #5c5b56 | The empty part of progress bars, meters and sliders: 3.1:1 on black. |
+| `scrollbar` | `mid-grey` | `track` | Added in 0.23.1. Muted ink is 10:1 on black, so the bar stood out more than in light (4.6:1). Now 3.1:1. |
 
 ## What is checked automatically
 

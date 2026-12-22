@@ -1,7 +1,7 @@
 // Behaviour check, against the built package: does each stateful or structural piece do its job?
 // The other browser checks sweep for faults (overflow, contrast, leaked styles); this one asserts outcomes.
 // Run: npm run test:behaviour
-import { launch, reporter, harness } from "./lib.mjs";
+import { launch, reporter, harness, fileUrl } from "./lib.mjs";
 
 const report = reporter("behaviour");
 const browser = await launch();
@@ -275,13 +275,36 @@ check("theme: the browser's own parts follow the device", (await dark.page.evalu
 await render(`h(A.AppShell, {title:'App', navigation:${nav}}, h(A.SplitView, {list: h(A.List, null, h(A.ListItem, {title:'Row'})), detail: h(A.Textarea, {'aria-label':'Note'}), onBack:()=>{}}), h(A.Table, {columns:[{key:'a', header:'A'}], data:[{a:1}], getRowId:(r)=>String(r.a)}))`);
 const bars = await page.evaluate(() => {
   const scrollers = [document.documentElement, ...document.querySelectorAll("[class*='adv:']")].filter((e) => e === document.documentElement || /auto|scroll/.test(getComputedStyle(e).overflowX + getComputedStyle(e).overflowY));
-  const muted = getComputedStyle(document.documentElement).getPropertyValue("--adv-ink-muted").trim();
+  const muted = getComputedStyle(document.documentElement).getPropertyValue("--adv-scrollbar").trim();
   const probe = document.body.appendChild(document.createElement("i")); probe.style.color = muted;
   const colour = getComputedStyle(probe).color; probe.remove();
   return { n: scrollers.length, bad: scrollers.filter((e) => { const c = getComputedStyle(e); return c.scrollbarWidth === "auto" || !c.scrollbarColor.startsWith(colour); }).map((e) => e.tagName + "." + String(e.className).slice(0, 60)) };
 });
 check("scrollbars: scrolling parts found", bars.n >= 4, String(bars.n));
 check("scrollbars: none is left in the browser's default look", bars.bad.length === 0, bars.bad.join(" | "));
+/* The strip beside the page, as it is painted: in a white frame a page without a track shows white there. */
+const classic = await launch(["--disable-features=OverlayScrollbar,FluentOverlayScrollbar"], { ignoreDefaultArgs: ["--hide-scrollbars"] });
+for (const [device, pin, ground] of [["dark", null, 0], ["light", "dark", 0], ["dark", "light", 255], ["light", null, 255]]) {
+  const host = await (await classic.newContext({ colorScheme: device, viewport: { width: 400, height: 400 } })).newPage();
+  await host.goto(fileUrl("dist/test/behaviour.html"));
+  await host.evaluate(async (theme) => {
+    document.body.innerHTML = `<iframe src="behaviour.html" style="position:fixed;inset:0;width:400px;height:400px;border:0;background:#fff"></iframe>`;
+    const frame = document.querySelector("iframe");
+    await new Promise((r) => { frame.onload = r; });
+    if (theme) frame.contentDocument.documentElement.setAttribute("data-adv-theme", theme);
+    frame.contentDocument.body.innerHTML = `<div style="height:3000px"></div>`;
+  }, pin);
+  await host.waitForTimeout(200);
+  const png = (await host.screenshot({ clip: { x: 390, y: 300, width: 10, height: 60 } })).toString("base64");
+  const seen = await host.evaluate(async (src) => {
+    const img = new Image(); img.src = "data:image/png;base64," + src; await img.decode();
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    return [...new Set(Array.from({ length: c.width }, (_, x) => [...g.getImageData(x, 30, 1, 1).data].slice(0, 3).join()))];
+  }, png);
+  check(`scrollbars: the page's bar lies on the page's ground (${device} device, ${pin ?? "not pinned"})`, seen.length === 1 && seen[0] === [ground, ground, ground].join(), seen.join(" | "));
+}
+await classic.close();
 
 /* ---- 17. A navigation drawer does not outlive the menu button ---- */
 const phone = await harness(browser, { viewport: { width: 390, height: 800 } });
