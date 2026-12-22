@@ -85,7 +85,7 @@ export function Toaster({ limit = 3, timeout = 5000 }: ToasterProps) {
       {probe}
       <SurfacePortal part={ToastPortal}>
         <BaseToast.Viewport onFocus={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) from.current = e.relatedTarget as HTMLElement; }} style={{ "--adv-toast-clear": `${clear}px` } as React.CSSProperties}
-          className="adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-toast-clear)+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-8 adv:medium:bottom-8 adv:medium:w-95">
+          className="adv:screen-only adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-toast-clear)+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-[max(var(--adv-space-1)*4,var(--adv-safe-right))] adv:medium:bottom-8 adv:medium:w-95">
           <ToastList back={back} />
         </BaseToast.Viewport>
       </SurfacePortal>

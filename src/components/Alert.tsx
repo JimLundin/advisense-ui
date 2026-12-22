@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, longWords, type Locked, own } from "../recipes";
+import { cx, longWords, datesIn, type Locked, own } from "../recipes";
 import { useKeepPlace } from "../hooks";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
@@ -34,11 +34,11 @@ export function Alert({ tone = "info", title, children, onDismiss, actions, ...r
   return (
     <div ref={root} role={tone === "error" || tone === "warning" ? "alert" : "status"}
       className={cx("adv:flex adv:items-start adv:gap-3 adv:border adv:border-l-8 adv:border-control-border adv:bg-surface adv:px-4 adv:py-3.5 adv:text-ink", l.bar)} {...own(rest)}>
-      <span className="adv:flex adv:h-5.5 adv:flex-none adv:items-center"><Icon name={l.icon} /></span>
+      <span className="adv:flex adv:h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))] adv:flex-none adv:items-center"><Icon name={l.icon} /></span>
       <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-wrap adv:items-center adv:gap-x-6 adv:gap-y-3">
         <div className="adv:flex adv:min-w-0 adv:flex-[1_1_240px] adv:flex-col adv:gap-1">
           <p className={cx(longWords, "adv:m-0 adv:type-body-ui adv:font-bold")}>{title}</p>
-          {children && <div className="adv:type-body-sm">{children}</div>}
+          {children && <div className="adv:type-body-sm">{datesIn(children)}</div>}
         </div>
         {actions && <div className="adv:flex adv:max-w-full adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
       </div>

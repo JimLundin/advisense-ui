@@ -66,7 +66,7 @@ export interface ChartProps {
 const axis = { stroke: "var(--adv-ink)", tick: { fill: "var(--adv-ink)", fontFamily: "var(--adv-font-mono)", fontSize: 12, fontWeight: 600 }, tickLine: false };
 
 /** Series colour key. The colour arrives as a variable, so the square's look stays in the stylesheet. */
-const swatch = "adv:block adv:size-2.5 adv:bg-(--adv-swatch)";
+const swatch = "adv:block adv:size-2.5 adv:bg-(--adv-swatch) adv:fc-keep";
 
 function ChartTooltip({ active, payload, label, format }: Partial<TooltipContentProps<number, string>> & { format: (v: number) => string }) {
   if (!active || !payload?.length) return null;

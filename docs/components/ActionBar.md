@@ -34,7 +34,7 @@ The buttons that finish a task page: Save, Submit, Cancel. Put the primary actio
 
 The actions that finish a task page (Save, Submit). In a narrow slot (a phone, a narrow pane) it sticks to the
 bottom of the screen, above the navigation bar, with full-width buttons within thumb reach, and reaches the
-slot's edges through the Page gutter. From container-medium up it is a right-aligned row under the content.
+slot's edges through the Page gutter; on a short screen (or a page zoomed in far) it stays at the end of the page. From container-medium up it is a right-aligned row under the content.
 Put the primary action last.
 
 <!-- /parts -->

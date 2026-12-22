@@ -17,7 +17,7 @@ Black site footer with the tagline in Playfair, the white logo lower-right (its 
 
 ### Footer
 
-Black site footer: tagline, logo lower-right (its primary placement), links and the office list. Its padding
+Black site footer, with a hairline above it that shows on a black page: tagline, logo lower-right (its primary placement), links and the office list. Its padding
 follows its own width, and its content lines up with a Page of the same width.
 
 | Prop | Type | |

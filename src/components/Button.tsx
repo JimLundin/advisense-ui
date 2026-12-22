@@ -42,10 +42,10 @@ export interface ButtonOwnProps {
 
 /**
  * JoinedContext is set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders; when the group is
- * wider than its slot the buttons share the width and their labels truncate. The Button styles
+ * wider than its slot the buttons share the width and their labels go on a second line. The Button styles
  * itself from this ("last" means no button after it: an open popover leaves focus guards beside its trigger); the group never reaches into its children.
  */
-const joined = "adv:whitespace-nowrap adv:min-w-0 adv:shrink adv:not-first:-ml-px adv:not-first:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
+const joined = "adv:min-w-min adv:shrink adv:py-1 adv:text-balance adv:@max-narrow/slot:px-2.5 adv:not-first:-ml-px adv:not-first:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
@@ -68,7 +68,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const content = (
     <>
       {loading ? <Spinner size={glyph} label={t.working} /> : icon && <Icon name={icon} size={glyph} />}
-      {inGroup && children != null ? <span className="adv:min-w-0 adv:truncate">{children}</span> : children}
+      {children}
       {iconAfter && !loading && <Icon name={iconAfter} size={glyph} />}
     </>
   );

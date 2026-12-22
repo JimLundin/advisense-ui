@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, longWords, slot, pageGutter, rhythm, rhythmGap, innerRhythm, focusRing, touchTarget, type Locked, own } from "../recipes";
+import { cx, text, longWords, datesIn, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, focusRing, touchTarget, type Locked, own } from "../recipes";
 import { EdgeRowsContext, useReveal } from "../hooks";
 import { Icon } from "./Icon";
 import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
@@ -44,7 +44,7 @@ export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", descri
               {breadcrumb && <Breadcrumb items={breadcrumb} />}
               {eyebrow && <p className={text.eyebrow}>{eyebrow}</p>}
               {title && <Title className={cx(longWords, "adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:@large/slot:type-headline-lg adv:short:type-headline-sm adv:[&_em]:italic")}>{title}</Title>}
-              {description && <p className="adv:m-0 adv:max-w-180 adv:type-body-ui adv:text-ink">{description}</p>}
+              {description && <p className="adv:m-0 adv:max-w-180 adv:type-body-ui adv:text-ink">{datesIn(description)}</p>}
             </div>
             {actions && <div className="adv:flex adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
           </header>
@@ -103,7 +103,7 @@ interface ColumnsSideStart extends ColumnsBase {
 }
 export type ColumnsProps = ColumnsSideEnd | ColumnsSideStart;
 /** A column's edges are not the page's, so nothing in it reaches out through the Page gutter. */
-const column = cx("adv:[--adv-gutter:0px] adv:min-w-0", rhythm);
+const column = cx(noGutter, "adv:min-w-0", rhythm);
 const columnsGrid = cx(rhythmGap, "adv:grid adv:grid-cols-[minmax(0,1fr)]");
 
 /**
@@ -140,7 +140,7 @@ function SideStart({ label, note, children }: { label: string; note?: string; ch
   const line = "adv:w-full adv:items-center adv:gap-3 adv:py-3 adv:text-ink";
   const words = <><span className={text.action}>{label}</span>{note && <span className={text.meta}>{note}</span>}</>;
   return (
-    <div role="group" aria-label={label} className="adv:min-w-0 adv:border-t adv:border-ink adv:border-b adv:border-b-hairline adv:[--adv-gutter:0px] adv:@columns/columns:border-b-0">
+    <div role="group" aria-label={label} className={cx(noGutter, "adv:min-w-0 adv:border-t adv:border-ink adv:border-b adv:border-b-hairline adv:@columns/columns:border-b-0")}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
         className={cx(line, focusRing, touchTarget, "adv:flex adv:cursor-pointer adv:border-0 adv:bg-transparent adv:px-0 adv:text-left adv:@columns/columns:hidden")}>
         <Icon name={open ? "remove" : "add"} />{words}
@@ -156,14 +156,14 @@ function SideStart({ label, note, children }: { label: string; note?: string; ch
 /**
  * The actions that finish a task page (Save, Submit). In a narrow slot (a phone, a narrow pane) it sticks to the
  * bottom of the screen, above the navigation bar, with full-width buttons within thumb reach, and reaches the
- * slot's edges through the Page gutter. From container-medium up it is a right-aligned row under the content.
+ * slot's edges through the Page gutter; on a short screen (or a page zoomed in far) it stays at the end of the page. From container-medium up it is a right-aligned row under the content.
  * Put the primary action last.
  */
 export function ActionBar({ children }: { children: React.ReactNode }) {
   return (
     <div data-adv-action-bar className={cx(
-      "adv:sticky adv:bottom-[var(--adv-shell-bottom,0px)] adv:z-(--adv-layer-bar) adv:mx-[calc(var(--adv-gutter,0px)*-1)] adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:px-[var(--adv-gutter,0px)] adv:pt-3 adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,env(safe-area-inset-bottom,0px)))] adv:*:min-w-0 adv:*:flex-1",
-      "adv:@medium/slot:static adv:@medium/slot:mx-0 adv:@medium/slot:justify-end adv:@medium/slot:px-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")}>
+      "adv:sticky adv:bottom-[var(--adv-shell-bottom,0px)] adv:z-(--adv-layer-bar) adv:ml-[calc(var(--adv-gutter-left,0px)*-1)] adv:mr-[calc(var(--adv-gutter-right,0px)*-1)] adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:pl-(--adv-gutter-left,0px) adv:pr-(--adv-gutter-right,0px) adv:pt-3 adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom)))] adv:*:min-w-0 adv:*:flex-1 adv:short:static adv:screen-only",
+      "adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:justify-end adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")}>
       {children}
     </div>
   );

@@ -72,17 +72,17 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
   const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
   return (
     <div className={slot}>
-      <header ref={row} className={cx("adv:flex adv:h-(--adv-nav-height) adv:short:h-(--adv-app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:text-ink", bandGutter)} {...own(rest)}>
+      <header ref={row} className={cx("adv:flex adv:h-[calc(var(--adv-nav-height)+var(--adv-safe-top))] adv:short:h-[calc(var(--adv-app-bar-height)+var(--adv-safe-top))] adv:pt-(--adv-safe-top) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:text-ink", bandGutter)} {...own(rest)}>
         <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={22} /></Anchor>
-        <nav aria-label={t.mainNavigation} className={cx("adv:mx-auto", inline("adv:@wide:block"))}>
+        <nav aria-label={t.mainNavigation} className={cx("adv:mx-auto", inline("adv:@wide:block"), "adv:screen-only")}>
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
             {items.map((it) => (
               <li key={it.href}><Anchor href={it.href} aria-current={it.current ? "page" : undefined} className={navLink}>{it.label}</Anchor></li>
             ))}
           </ul>
         </nav>
-        <div ref={moving.bar} className={cx("adv:items-center adv:gap-2", actions ? inline("adv:@wide:flex") : "adv:hidden")}>{moving.inBar}</div>
-        <div ref={setMenuButton} className={cx("adv:ml-auto adv:flex-none", fits && "adv:@wide:hidden")}>
+        <div ref={moving.bar} className={cx("adv:items-center adv:gap-2", actions ? inline("adv:@wide:flex") : "adv:hidden", "adv:screen-only")}>{moving.inBar}</div>
+        <div ref={setMenuButton} className={cx("adv:ml-auto adv:flex-none adv:screen-only", fits && "adv:@wide:hidden")}>
           <Sheet side="right" open={open} onOpenChange={layer.onOpenChange}>
             <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label={t.menu} />} />
             <SheetContent>

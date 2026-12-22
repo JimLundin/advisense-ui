@@ -54,7 +54,7 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   const row = cx("adv:flex adv:min-w-0 adv:flex-1 adv:gap-4 adv:py-3.5 adv:text-left", actions ? "adv:items-center" : "adv:items-start", gutter);
   const body = (
     <>
-      {leading ?? (icon && <span className="adv:flex adv:h-5.5 adv:flex-none adv:items-center"><Icon name={icon} /></span>)}
+      {leading ?? (icon && <span className="adv:flex adv:h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))] adv:flex-none adv:items-center"><Icon name={icon} /></span>)}
       <span className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-0.5">
         {/* A target is shortened to keep the rhythm: opening it shows the rest. Plain text has nowhere else to be read. */}
         <span className={cx("adv:type-body-ui adv:font-medium", pressable && "adv:line-clamp-2")}>{title}</span>

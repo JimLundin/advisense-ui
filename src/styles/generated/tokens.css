@@ -34,7 +34,7 @@
   --adv-scrim: rgba(0, 0, 0, 0.48) !important;
   --adv-shadow-overlay: 0 8px 32px rgba(0, 0, 0, 0.16) !important;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
 :root {
   --adv-surface: var(--adv-black) !important;
   --adv-ink: var(--adv-white) !important;
@@ -114,7 +114,7 @@
   --adv-nav-height: 72px !important;
   --adv-app-bar-height: 56px !important;
   --adv-bottom-bar-height: 64px !important;
-  --adv-rail-width: 80px !important;
+  --adv-rail-width: calc(80px * var(--adv-text-scale)) !important;
   --adv-sidenav-width: 240px !important;
   --adv-pane-width: 360px !important;
   --adv-pane-width-max: 480px !important;
@@ -150,3 +150,10 @@
   --adv-font-sans: Roboto, "Helvetica Neue", Arial, sans-serif !important;
   --adv-font-mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace !important;
 }
+:root { --adv-text-scale: 1 !important; }
+@supports (text-size-adjust: 100%) { @media (min-width: calc((18px - 1em) * 100000)) { :root { --adv-text-scale: 1.125 !important; } } }
+@supports (text-size-adjust: 100%) { @media (min-width: calc((20px - 1em) * 100000)) { :root { --adv-text-scale: 1.25 !important; } } }
+@supports (text-size-adjust: 100%) { @media (min-width: calc((22px - 1em) * 100000)) { :root { --adv-text-scale: 1.375 !important; } } }
+@supports (text-size-adjust: 100%) { @media (min-width: calc((24px - 1em) * 100000)) { :root { --adv-text-scale: 1.5 !important; } } }
+@supports (text-size-adjust: 100%) { @media (min-width: calc((28px - 1em) * 100000)) { :root { --adv-text-scale: 1.75 !important; } } }
+@supports (text-size-adjust: 100%) { @media (min-width: calc((32px - 1em) * 100000)) { :root { --adv-text-scale: 2 !important; } } }

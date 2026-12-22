@@ -37,14 +37,21 @@ const fonts = Object.entries(t.type.families).map(([k, v]) => `  --${P}font-${k}
 
 let css = header;
 // The page follows the device: the first theme by default, and a theme whose id is a value of prefers-color-scheme
-// ("dark") when the device asks for it. An element can still be pinned with data-adv-theme or the adv-<id> class
+// ("dark") when the device asks for it, on a screen: paper is always the first theme. An element can still be pinned with data-adv-theme or the adv-<id> class
 // (accent grounds, the black footer); those rules come last, so at equal weight they win over the device.
 const block = (id) => [...colors[id], ...shadows[id]].join("\n");
 css += `:root {\n${block(first)}\n}\n`;
-for (const id of others) if (["dark", "light"].includes(id)) css += `@media (prefers-color-scheme: ${id}) {\n:root {\n${block(id)}\n}\n}\n`;
+for (const id of others) if (["dark", "light"].includes(id)) css += `@media screen and (prefers-color-scheme: ${id}) {\n:root {\n${block(id)}\n}\n}\n`;
 css += `[data-adv-theme="${first}"], .${P}${first} {\n${block(first)}\n}\n`;
 for (const id of others) css += `[data-adv-theme="${id}"], .${P}${id} {\n${block(id)}\n}\n`;
 css += `:root {\n${[...plain, ...fonts].join("\n")}\n}\n`;
+// Text size. An app's own html font size must not change the library, so nothing is sized in rem. In a media query,
+// though, 1em is the text size the reader chose in the browser, whatever the app sets. Each step of the scale is a
+// query that is true at any width once that size is reached: below it the width asked for is impossibly large.
+// Only Chrome and Edge get it (they alone know unprefixed text-size-adjust). In Firefox and Safari the reader enlarges
+// text with the browser's own text zoom, which already reaches sizes in px; there 1em grows with it and would count twice.
+css += `:root { --${P}text-scale: 1${I}; }\n`;
+for (const px of [18, 20, 22, 24, 28, 32]) css += `@supports (text-size-adjust: 100%) { @media (min-width: calc((${px}px - 1em) * 100000)) { :root { --${P}text-scale: ${px / 16}${I}; } } }\n`;
 writeFileSync(resolve(outDir, "tokens.css"), css);
 
 // Tailwind theme. Default palette, fonts and radii are cleared: only brand values exist.
@@ -70,8 +77,8 @@ for (const g of t.type.groups) {
     const fam = s.family ?? g.family;
     const decl = [
       `font-family: var(--${P}font-${fam});`,
-      `font-size: ${s.fontSize};`,
-      `line-height: ${s.lineHeight};`,
+      `font-size: calc(${s.fontSize} * var(--${P}text-scale));`,
+      `line-height: calc(${s.lineHeight} * var(--${P}text-scale));`,
       `font-weight: ${s.fontWeight};`,
       `letter-spacing: ${s.letterSpacing ?? 0};`,
     ];

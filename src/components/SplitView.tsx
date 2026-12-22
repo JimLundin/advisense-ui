@@ -79,18 +79,18 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel, listLa
   const [fill, height] = useFillHeight<HTMLDivElement>();
   const panes = usePanePlaces(open, React.isValidElement(detail) ? detail.key : null);
   const root = useMergedRef<HTMLDivElement>(fill, panes.root);
-  const pane = "adv:min-w-0 adv:@panes/split:overflow-y-auto adv:@panes/split:overscroll-contain";
+  const pane = "adv:min-w-0 adv:@panes/split:overflow-y-auto adv:@panes/split:overscroll-contain adv:print:overflow-visible";
   return (
-    <div className="adv:@container/split adv:mx-[calc(var(--adv-gutter,0px)*-1)] adv:w-[calc(100%+var(--adv-gutter,0px)*2)] adv:flex-none">
+    <div className="adv:@container/split adv:ml-[calc(var(--adv-gutter-left,0px)*-1)] adv:mr-[calc(var(--adv-gutter-right,0px)*-1)] adv:w-[calc(100%+var(--adv-gutter-left,0px)+var(--adv-gutter-right,0px))] adv:flex-none">
       <div ref={root} style={height ? ({ "--adv-split-height": height } as React.CSSProperties) : undefined}
-        className="adv:scroll-mt-[var(--adv-shell-top,0px)] adv:grid adv:min-w-0 adv:@panes/split:h-[max(var(--adv-pane-height-min),var(--adv-split-height,calc(100dvh-var(--adv-shell-top,0px))))] adv:@panes/split:grid-cols-[clamp(var(--adv-pane-width),28%,var(--adv-pane-width-max))_minmax(0,1fr)] adv:@panes/split:grid-rows-[minmax(0,1fr)]">
-        <section ref={panes.list} aria-label={listLabel} className={cx(slot, pane, "adv:[--adv-row-gutter:var(--adv-gutter)] adv:@panes/split:border-r adv:@panes/split:border-hairline", open && "adv:@max-panes/split:hidden")}>
+        className="adv:scroll-mt-[var(--adv-shell-top,0px)] adv:grid adv:min-w-0 adv:@panes/split:h-[max(var(--adv-pane-height-min),var(--adv-split-height,calc(100dvh-var(--adv-shell-top,0px))))] adv:@panes/split:grid-cols-[clamp(var(--adv-pane-width),28%,var(--adv-pane-width-max))_minmax(0,1fr)] adv:@panes/split:grid-rows-[minmax(0,1fr)] adv:print:h-auto adv:print:grid-rows-[auto]">
+        <section ref={panes.list} aria-label={listLabel} className={cx(slot, pane, "adv:[--adv-row-gutter:var(--adv-gutter-left)] adv:@max-panes/split:[--adv-end-gutter:var(--adv-gutter-right)] adv:@panes/split:[--adv-edge-right:0px] adv:@panes/split:border-r adv:@panes/split:border-hairline", open && "adv:@max-panes/split:hidden")}>
           <EdgeRowsContext.Provider value={true}>{list}</EdgeRowsContext.Provider>
         </section>
-        <section ref={panes.detail} className={cx(slot, pane, "adv:[--adv-page-margin:0px]", !open && "adv:@max-panes/split:hidden")}>
+        <section ref={panes.detail} className={cx(slot, pane, "adv:[--adv-page-margin:0px] adv:[--adv-end-gutter:var(--adv-gutter-right)] adv:@panes/split:[--adv-edge-left:0px]", !open && "adv:@max-panes/split:hidden")}>
           {open ? (
             <>
-              <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-hairline adv:bg-surface adv:px-2 adv:py-1 adv:@panes/split:hidden">
+              <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-hairline adv:bg-surface adv:pr-2 adv:pl-[max(var(--adv-space-1),var(--adv-edge-left))] adv:py-1 adv:screen-only adv:@panes/split:hidden">
                 <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel ?? t.back}</Button>
               </div>
               <EdgeRowsContext.Provider value={false}>{detail}</EdgeRowsContext.Provider>
