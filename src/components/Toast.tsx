@@ -64,11 +64,18 @@ const ToastPortal = React.forwardRef<HTMLDivElement, BaseToast.Portal.Props>(fun
   return <BaseToast.Portal ref={ref} {...own(props)} className={pinnedTheme(shell) ?? props.className} />;
 });
 
+export interface ToasterProps {
+  /** How many toasts show at once. Default 3. */
+  limit?: number;
+  /** Milliseconds before a toast leaves. Default 5000. */
+  timeout?: number;
+}
+
 /**
  * Render once, anywhere in the app: in AppShell or beside it. Toasts stack bottom-right, above everything, an open
  * dialog included, and expand on hover or focus. On phones they sit above the shell's bottom bar and floating action.
  */
-export function Toaster({ limit = 3, timeout = 5000 }: { limit?: number; timeout?: number }) {
+export function Toaster({ limit = 3, timeout = 5000 }: ToasterProps) {
   const [probe, clear] = useShellClearance(useShell());
   /* Where the focus was before it came to a toast. An action closes its toast, so the focus goes back there. */
   const from = React.useRef<HTMLElement | null>(null);

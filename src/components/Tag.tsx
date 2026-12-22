@@ -39,6 +39,7 @@ const dot: Record<StatusLevel, string> = {
 };
 
 export interface StatusProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> {
+  /** How serious it is; sets the colour of the dot. */
   level: StatusLevel;
   /** Label beside the dot. Defaults to the level's name; colour alone never carries the meaning. */
   children?: string;
@@ -57,7 +58,12 @@ export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function St
   );
 });
 
+export interface StatusDotProps {
+  /** How serious it is. */
+  level: StatusLevel;
+}
+
 /** The status dot alone, for alerts and dense views. Decorative: pair it with text. */
-export function StatusDot({ level }: { level: StatusLevel }) {
+export function StatusDot({ level }: StatusDotProps) {
   return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:rounded-full adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] adv:fc-mark", dot[level])} />;
 }

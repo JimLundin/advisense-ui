@@ -215,3 +215,13 @@ With ordinary content the library held at every size. The faults came with the c
 - **Shrink, then break.** A key figure is one value: half of a number on the next line is a different number. Titles are text, so a word that is too long is hyphenated in the page's language (set `lang`), or broken where the browser has no rules for it. Only words of 16 letters and more are touched, where the browser can be told so.
 - **Dates keep together** by no-break spaces that `Meta`, `Facts`, `InfoPanel`, `Card` and `Stat` put in dates written in the house style.
 - **Not checked:** Firefox, Safari, real devices, enlarged text settings and print.
+
+## One name for one thing, and generated prop lists (0.20.0, 2026-12-22)
+The last two findings of the second architecture review. Someone who built screens from the guides alone had to open the source for 49 parts, and met the same thing under two names.
+
+- **Renamed without aliases.** Old names kept beside new ones are a second definition of the same thing, and the package is not published yet. The changelog lists all of them.
+- **`actions` is always elements.** Alert took a label and a handler and drew the button itself, so its action could never be a link or show that it was loading. The app now passes the Button. The cost is that it also chooses the size, which the guide states.
+- **Handlers are named after the state and get its new value.** Table reported the pressed column and DataTable the new sort under the same name. Table now reports the sort too, in the same order.
+- **`titleAs` instead of a number**, because Page and InfoPanel had it and it says what comes out.
+- **Lists come from the comments in the source**, not from a second text. So a prop is described once, the editor shows the same words, and a missing comment fails the check.
+- **Left as they are, on purpose:** names from the web and from the libraries underneath (`legend`, `src`, `onChange` with an event, TanStack's column definitions), and `sidePosition`, `sideLabel` and `sideNote` on Columns, which belong to `side`.

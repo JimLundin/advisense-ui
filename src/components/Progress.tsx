@@ -11,6 +11,7 @@ const barFill = "adv:block adv:h-full adv:bg-ink adv:fc-mark adv:transition-[wid
 const barHead = "adv:flex adv:justify-between adv:gap-4 adv:type-label adv:text-ink";
 
 export interface ProgressProps extends Locked<BaseProgress.Root.Props> {
+  /** What is in progress, shown above the bar. */
   label: string;
   /** Shows the formatted value on the right of the label. */
   showValue?: boolean;
@@ -32,7 +33,9 @@ export function Progress({ label, showValue = true, ...rest }: ProgressProps) {
 }
 
 export interface MeterProps extends Locked<BaseMeter.Root.Props> {
+  /** What is measured, shown above the bar. */
   label: string;
+  /** Shows the value at the right. */
   showValue?: boolean;
 }
 

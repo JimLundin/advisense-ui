@@ -7,13 +7,21 @@ import { Icon } from "./Icon";
 
 /* ---------- List ---------- */
 
+export interface ListProps {
+  /** Accessible name, when no heading names the list. */
+  label?: string;
+  children: React.ReactNode;
+}
+
 /** A list of rows, for list panes and simple collections. Rows are ListItems. */
-export function List({ label, children }: { label?: string; children: React.ReactNode }) {
+export function List({ label, children }: ListProps) {
   return <ul aria-label={label} className="adv:m-0 adv:list-none adv:p-0">{children}</ul>;
 }
 
 export interface ListItemProps extends Omit<PressableProps, "className" | "style" | "title" | "children" | "href" | "onClick"> {
+  /** The row's main text. */
   title: string;
+  /** Second line, in quiet text. */
   description?: string;
   /** Mono metadata at the top right: an id or a date. */
   meta?: string;
@@ -25,7 +33,9 @@ export interface ListItemProps extends Omit<PressableProps, "className" | "style
   trailing?: React.ReactNode;
   /** The row's own controls, at the end: a Button, a Switch, a menu. Each is a target of its own, beside the row's. */
   actions?: React.ReactNode;
+  /** Makes the row a link. */
   href?: string;
+  /** Called on a press; makes the row a button. */
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   /** The item shown in the detail pane. Light-green, like the current page in navigation. */
   selected?: boolean;

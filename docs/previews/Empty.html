@@ -3,5 +3,5 @@
 <script>
 const h = React.createElement, A = window.Advisense;
 const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
-ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(A.Empty,{icon:'inbox',title:'No findings yet',description:'Findings appear here once a review is submitted.',action:h(A.Button,{size:'sm'},'Start review')})));
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(A.Empty,{icon:'inbox',title:'No findings yet',description:'Findings appear here once a review is submitted.',actions:h(A.Button,{size:'sm'},'Start review')})));
 </script>

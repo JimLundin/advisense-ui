@@ -61,10 +61,13 @@ export function TableRoot({ variant = "report", children, ...rest }: TableRootPr
     </TableVariantContext.Provider>
   );
 }
+/** Caption above the table, also read by screen readers. */
 export function TableCaption({ children }: { children: React.ReactNode }) {
   return <caption className={cx(text.eyebrow, "adv:pb-2 adv:text-left", stackBlock)}>{children}</caption>;
 }
+/** The header part: holds one TableRow with `header`. */
 export function TableHeader({ children }: { children: React.ReactNode }) { return <thead className={stackBlock}>{children}</thead>; }
+/** The body part: holds the rows. */
 export function TableBody({ children }: { children: React.ReactNode }) { return <tbody className={stackBlock}>{children}</tbody>; }
 
 export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowElement>> {
@@ -73,6 +76,7 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
   /** Header rows take no row styling. */
   header?: boolean;
 }
+/** One row. In a narrow table it becomes a card. */
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
   const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, stackControlRoom, report ? cx(groundGreenSoft, "adv:even:bg-light-green") : selected ? cx(groundGreenSoft, currentBar) : "adv:hover:bg-surface-subtle");
@@ -94,6 +98,7 @@ interface CellLabel {
   label?: string;
 }
 export interface TableHeadProps extends CellOwn, Locked<React.ThHTMLAttributes<HTMLTableCellElement>> {}
+/** A column's header cell. */
 export function TableHead({ numeric, keyColumn, control, actions, children, ...rest }: TableHeadProps) {
   const report = useVariant() === "report";
   return (
@@ -122,6 +127,7 @@ function useCellShape(numeric?: boolean, actions?: boolean) {
   return ref;
 }
 export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLAttributes<HTMLTableCellElement>> {}
+/** One cell of the body. */
 export function TableCell({ numeric, keyColumn, control, actions, label, children, ...rest }: TableCellProps) {
   const report = useVariant() === "report";
   const shape = useCellShape(numeric, actions);
@@ -135,8 +141,16 @@ export function TableCell({ numeric, keyColumn, control, actions, label, childre
 }
 
 export type SortDirection = "ascending" | "descending" | undefined;
+export interface TableSortButtonProps {
+  /** How the column is sorted now; undefined when it is not. */
+  direction: SortDirection;
+  /** Called on a press. The app decides the next direction. */
+  onClick: () => void;
+  children: React.ReactNode;
+}
+
 /** Header button that cycles sorting; the icon shows the current direction. Put inside TableHead (with aria-sort). */
-export function TableSortButton({ direction, onClick, children }: { direction: SortDirection; onClick: () => void; children: React.ReactNode }) {
+export function TableSortButton({ direction, onClick, children }: TableSortButtonProps) {
   return (
     <button type="button" onClick={onClick} className={cx("adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:bg-transparent adv:p-0 adv:uppercase adv:text-current", focusRing, touchTarget)}>
       {children}
@@ -147,32 +161,53 @@ export function TableSortButton({ direction, onClick, children }: { direction: S
 
 /* ---------- Table: static data from a column list ---------- */
 
-export interface Column<Row> {
+/** The sorted column and its direction. */
+export interface TableSort {
+  /** The column's `key`; in a DataTable, its `id` or `accessorKey`. */
   key: string;
+  /** Which way it is sorted. */
+  direction: "ascending" | "descending";
+}
+
+export interface TableColumn<Row> {
+  /** Field of the row this column shows, and its id in `sort`. */
+  key: string;
+  /** Name of the column. */
   header: string;
   /** Cell content. Defaults to row[key]. */
   render?: (row: Row) => React.ReactNode;
+  /** Right-aligned, tabular figures. */
   numeric?: boolean;
+  /** The header is a button that asks for sorting. */
   sortable?: boolean;
   /** Column of row actions: right-aligned, its header hidden from view. */
   actions?: boolean;
 }
 
 export interface TableProps<Row> extends TableRootProps {
-  columns: Column<Row>[];
-  rows: Row[];
-  rowKey: (row: Row) => string;
+  /** The columns, from left to right. */
+  columns: TableColumn<Row>[];
+  /** The rows, in the order they are shown. */
+  data: Row[];
+  /** Stable row id. */
+  getRowId: (row: Row) => string;
   /** Caption, read by screen readers and shown above the table. */
   caption?: string;
-  sort?: { key: string; direction: "ascending" | "descending" };
-  onSortChange?: (key: string) => void;
+  /** Current sort, or null for none. The app sorts `data`; for sorting built in, use DataTable. */
+  sort?: TableSort | null;
+  /** Called with the sort a press on a header asks for: ascending, then descending, then none. */
+  onSortChange?: (sort: TableSort | null) => void;
   /** Data variant: highlights these rows. */
-  selectedKeys?: string[];
+  selectedIds?: string[];
 }
+
+/** The order DataTable cycles in, too. */
+const nextSort = (key: string, direction: SortDirection): TableSort | null =>
+  direction === "descending" ? null : { key, direction: direction ? "descending" : "ascending" };
 
 /** Tabular data with a mono upper-case header. For sorting, filtering and paging built in, use DataTable. */
 export function Table<Row extends Record<string, unknown>>({
-  columns, rows, rowKey, caption, sort, onSortChange, selectedKeys = [], ...rest
+  columns, data, getRowId, caption, sort, onSortChange, selectedIds = [], ...rest
 }: TableProps<Row>) {
   return (
     <TableRoot {...own(rest)}>
@@ -183,17 +218,17 @@ export function Table<Row extends Record<string, unknown>>({
             const dir = sort?.key === c.key ? sort.direction : undefined;
             return (
               <TableHead key={c.key} numeric={c.numeric} actions={c.actions} keyColumn={i === 0} aria-sort={c.sortable ? dir ?? "none" : undefined}>
-                {c.sortable ? <TableSortButton direction={dir} onClick={() => onSortChange?.(c.key)}>{c.header}</TableSortButton> : c.header}
+                {c.sortable ? <TableSortButton direction={dir} onClick={() => onSortChange?.(nextSort(c.key, dir))}>{c.header}</TableSortButton> : c.header}
               </TableHead>
             );
           })}
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map((r) => {
-          const k = rowKey(r);
+        {data.map((r) => {
+          const k = getRowId(r);
           return (
-            <TableRow key={k} selected={selectedKeys.includes(k)}>
+            <TableRow key={k} selected={selectedIds.includes(k)}>
               {columns.map((c, i) => (
                 <TableCell key={c.key} numeric={c.numeric} actions={c.actions} keyColumn={i === 0} label={c.header}>{c.render ? c.render(r) : String(r[c.key] ?? "")}</TableCell>
               ))}

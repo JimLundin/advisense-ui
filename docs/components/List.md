@@ -24,3 +24,38 @@ For comments and notes, use an [Entry](Entry.md).
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: List ListItem -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### List
+
+A list of rows, for list panes and simple collections. Rows are ListItems.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` | `string` | Accessible name, when no heading names the list. |
+
+### ListItem
+
+One row: optional icon or avatar, title, a line of description, meta and a status, and controls of its own.
+With `href` or `onClick` everything but the `actions` is one target; without either the row is plain text.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `title` (required) | `string` | The row's main text. |
+| `description` | `string` | Second line, in quiet text. |
+| `meta` | `string` | Mono metadata at the top right: an id or a date. |
+| `icon` | `string` | Material Symbols name, shown before the title, on its line. |
+| `leading` | `React.ReactNode` | Leading content in place of an icon: an Avatar. |
+| `trailing` | `React.ReactNode` | Trailing content under the meta: a Status or Tag. Part of the row's target, so not for anything pressable. |
+| `actions` | `React.ReactNode` | The row's own controls, at the end: a Button, a Switch, a menu. Each is a target of its own, beside the row's. |
+| `href` | `string` | Makes the row a link. |
+| `onClick` | `(event: React.MouseEvent<HTMLElement>) => void` | Called on a press; makes the row a button. |
+| `selected` | `boolean` | The item shown in the detail pane. Light-green, like the current page in navigation. |
+
+Also takes its element's HTML attributes.
+
+<!-- /parts -->

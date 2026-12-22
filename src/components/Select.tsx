@@ -35,6 +35,7 @@ export function SelectContent({ children, ...rest }: Locked<BaseSelect.Popup.Pro
     </SurfacePortal>
   );
 }
+/** One choice, with a check mark when it is chosen. Give it a `value`. */
 export function SelectItem({ children, ...rest }: Locked<BaseSelect.Item.Props>) {
   return (
     <BaseSelect.Item className={optionItem} {...own(rest)}>
@@ -43,10 +44,13 @@ export function SelectItem({ children, ...rest }: Locked<BaseSelect.Item.Props>)
     </BaseSelect.Item>
   );
 }
+/** Related choices under a SelectLabel. */
 export const SelectGroup = locked<BaseSelect.Group.Props>(BaseSelect.Group, "SelectGroup");
+/** Small upper-case heading of a SelectGroup. */
 export function SelectLabel(props: Locked<BaseSelect.GroupLabel.Props>) {
   return <BaseSelect.GroupLabel className={listLabel} {...own(props)} />;
 }
+/** Line between groups of choices. */
 export function SelectSeparator(props: Locked<BaseSelect.Separator.Props>) {
   return <BaseSelect.Separator className={listSeparator} {...own(props)} />;
 }

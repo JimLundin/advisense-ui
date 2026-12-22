@@ -7,10 +7,21 @@ import type { NavItem } from "./NavBar";
 
 /* ---------- Side navigation ---------- */
 
-export interface SideNavItem extends NavItem { icon?: string; count?: number }
-export interface SideNavSection { title?: string; items: SideNavItem[] }
+export interface SideNavItem extends NavItem {
+  /** Material Symbols name before the label. */
+  icon?: string;
+  /** Number after the label: open items, unread messages. */
+  count?: number;
+}
+export interface SideNavSection {
+  /** Heading of the group. */
+  label?: string;
+  /** The links of the group. */
+  items: SideNavItem[];
+}
 
 export interface SideNavProps {
+  /** The links, in groups. */
   sections: SideNavSection[];
   /** Accessible name. Default: the provider's "Sections". */
   label?: string;
@@ -29,7 +40,7 @@ export function SideNav({ sections, label, onNavigate }: SideNavProps) {
     <nav aria-label={label ?? t.sections} className="adv:flex adv:flex-col adv:gap-0.5 adv:text-ink">
       {sections.map((s, si) => (
         <div key={si} className="adv:flex adv:flex-col adv:gap-0.5">
-          {s.title && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.title}</p>}
+          {s.label && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.label}</p>}
           {s.items.map((it) => (
             <Anchor key={it.href} href={it.href} onClick={onNavigate && ((e: React.MouseEvent<HTMLElement>) => onNavigate(e, it))} aria-current={it.current ? "page" : undefined}
               className={cx("adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", it.current ? focusRingInset : focusRing,

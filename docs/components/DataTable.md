@@ -63,3 +63,48 @@ Set `rowCount` to the total number of rows on the server. `data` then holds one 
 ## Row actions
 
 Mark the column with `meta: { actions: true }` (on Table: `actions: true`). It is right-aligned, its header is read by screen readers but not shown, and in the stacked layout it ends the card. Give the header a word all the same: "Actions". A cell may hold several elements; they stay together when the table stacks.
+
+## Parts and props
+
+<!-- parts: DataTable -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### DataTable
+
+Application data grid: sortable headers, search, row selection and paging. Always the "data" look.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `columns` (required) | `DataTableColumn<Row>[]` | Column definitions. Set `meta: { numeric: true }` for figures (right-aligned, tabular); `enableSorting: false` to lock a column. |
+| `data` (required) | `Row[]` | The rows. With `rowCount` set, only the rows of the current page. |
+| `getRowId` | `(row: Row) => string` | Stable row id (needed for selection). |
+| `caption` | `string` | Caption, read by screen readers and shown above the table. |
+| `searchPlaceholder` | `string` | Shows a search box that filters every column. |
+| `filters` | `React.ReactNode` | Filters beside the search box: Select, Combobox, DatePicker, ToggleGroup, each with an `aria-label`. The app filters `data`. |
+| `actions` | `React.ReactNode` | Actions on the whole table (Export, New), at the end of the toolbar. |
+| `selectable` | `boolean` | Adds a checkbox column. |
+| `selectionActions` | `(ids: string[]) => React.ReactNode` | Actions on the selected rows. While any row is selected they take the place of `actions`. |
+| `pageSize` | `number` | Rows per page; 0 shows all. Default 10. |
+| `getRowLabel` | `(row: Row) => string` | Names a row for its checkbox ("Select row: Acme AB"). Default: the value of the first column. |
+| `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
+| `sort` | `TableSort \| null` | Current sort, or null for none. |
+| `defaultSort` | `TableSort \| null` | Starting sort, when the table keeps the sort itself. |
+| `onSortChange` | `(sort: TableSort \| null) => void` | Called with the new sort when a person presses a column header, or null when they turn sorting off. |
+| `search` | `string` | Text in the search box. |
+| `onSearchChange` | `(search: string) => void` | Called with the text on every change in the search box. |
+| `selectedIds` | `string[]` | Ids of the selected rows. Ids of rows no longer in `data` are not counted or reported; with `rowCount`, drop them yourself. |
+| `onSelectionChange` | `(ids: string[]) => void` | Called with the ids of all selected rows, on other pages too. |
+| `page` | `number` | Current page, from 1. |
+| `onPageChange` | `(page: number) => void` | Called with the new page. A new sort or search asks for page 1. |
+| `rowCount` | `number` | Total number of rows on the server. Setting it switches the table to server data: `data` holds one page, and the table no longer sorts, filters or pages by itself. It reports sort, search and page; the app fetches. |
+
+### Type TableSort
+
+The sorted column and its direction.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `key` (required) | `string` | The column's `key`; in a DataTable, its `id` or `accessorKey`. |
+| `direction` (required) | `"ascending" \| "descending"` | Which way it is sorted. |
+
+<!-- /parts -->

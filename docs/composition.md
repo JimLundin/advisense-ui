@@ -49,8 +49,29 @@ Dialog / Sheet / Popover      surfaces: window → bottom sheet or centred, same
 
 The same Tile is a tall square two-across on a phone and a wide row in a list on a desktop, and nobody wrote code for either: the Grid gave it a width and the Tile chose its shape from that width.
 
+## Names
+
+The same thing has the same name in every component, so what you learn from one holds for the next.
+
+| Name | What it is |
+| --- | --- |
+| `title`, `description` | The heading of a part and the text under it |
+| `titleAs` | The heading element of the title (`"h2"`), when the page outline needs another. The look stays |
+| `label` | The name of a control, a link, a group of items or a region. In a part with no visible name, it is the accessible name |
+| `actions` | A place for Buttons and other controls. Always elements, never a description of a button |
+| `items` | A list of plain objects with a `label` |
+| `data`, `getRowId`, `selectedIds` | The rows of a table, the id of a row and the ids of the selected ones |
+| `value`, `page`, `sort`, `search`, `open` with `onValueChange`, `onPageChange`, `onSortChange`, `onSearchChange`, `onOpenChange` | A state the app can own. The handler has the name of the state and gets its new value, not an event |
+| `onClick`, `href` | Called on a press; makes it a link |
+| `level` | A rating or status: `high`, `medium`, `low`, `info` |
+| `variant`, `size`, `tone`, `accent` | Looks to choose from: the shape, how large, which colour, and the one that stands out |
+| `emptyText`, `placeholder` | Shown when a list has nothing to show; shown in an empty box or pane |
+
+Booleans are off unless set, so the one that hides something says so (`hideClose`). Names from the web and from the libraries underneath stay as they are there: `onChange` on Input and Textarea with an event, `legend` on Fieldset, `src` on Avatar, `accessorKey` in the columns of DataTable.
+
 ## Checking a change
 
 - A new or changed component says in its guide which layer it is in.
-- Run `npm test`. `npm run check` fails if anything outside the frame and surfaces uses a window width variant, writes a plain `<a>`, a raw `z-index` or a raw duration, or re-exports a Base UI part outside the lock, and the browser checks open every demo view at 15 sizes and every content component in narrow slots. See [Checks](engineering.md#checks).
+- Run `npm run reference` after changing a prop or its comment: it writes the list at the end of the guide.
+- Run `npm test`. `npm run check` fails if a guide does not list a part or prop as the source has it, if anything outside the frame and surfaces uses a window width variant, writes a plain `<a>`, a raw `z-index` or a raw duration, or re-exports a Base UI part outside the lock, and the browser checks open every demo view at 15 sizes and every content component in narrow slots. See [Checks](engineering.md#checks).
 - `npm run demo` and open the device lab to see the change at every size.

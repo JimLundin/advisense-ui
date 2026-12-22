@@ -3,5 +3,5 @@
 <script>
 const h = React.createElement, A = window.Advisense;
 const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
-ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, (function(){function P(){const [p,setP]=React.useState(4);return h('div',{style:{display:'grid',gap:16}},h(A.Pagination,{page:p,pageCount:12,onChange:setP}),h('div',{style:{width:280}},h(A.Pagination,{label:"Pagination, compact",page:p,pageCount:12,onChange:setP})))}return h(P)})()));
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, (function(){function P(){const [p,setP]=React.useState(4);return h('div',{style:{display:'grid',gap:16}},h(A.Pagination,{page:p,pageCount:12,onPageChange:setP}),h('div',{style:{width:280}},h(A.Pagination,{label:"Pagination, compact",page:p,pageCount:12,onPageChange:setP})))}return h(P)})()));
 </script>

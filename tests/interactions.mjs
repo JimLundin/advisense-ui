@@ -340,7 +340,7 @@ for (const [name, code] of Object.entries({
   page: `h(A.Page, {title:${long}, description:${long}})`, section: `h(A.Section, {title:${long}}, ${long})`, alert: `h(A.Alert, {title:${long}, onDismiss:()=>{}}, ${long})`,
   "list row": `h(A.Section, {title:'S'}, h(A.List, null, h(A.ListItem, {title:${long}, description:${long}, actions:h(A.Button, null, 'Open')})))`,
   chips: `h(A.Combobox, {items:[${long}], multiple:true, defaultValue:[${long}]}, h(A.ComboboxChips, null))`, tag: `h(A.Tag, {onRemove:()=>{}}, ${long})`, empty: `h(A.Empty, {title:${long}, description:${long}})`,
-  dialog: `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, ${long}))))`, facts: `h(A.Facts, {items:[{label:'File', value:${long}}]})`, card: `h(A.Card, {title:${long}, excerpt:${long}})`, tile: `h(A.Tile, {title:${long}, icon:'group', href:'#'})`,
+  dialog: `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, ${long}))))`, facts: `h(A.Facts, {items:[{label:'File', value:${long}}]})`, card: `h(A.Card, {title:${long}, description:${long}})`, tile: `h(A.Tile, {title:${long}, icon:'group', href:'#'})`,
 })) {
   await render(`h('div', {style:{padding:16}}, ${code})`);
   const over = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll("[role=dialog]")].map((e) => e.scrollWidth - e.clientWidth)));

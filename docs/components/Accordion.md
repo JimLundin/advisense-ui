@@ -13,3 +13,52 @@
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: Accordion AccordionItem AccordionTrigger AccordionContent Collapsible CollapsibleTrigger CollapsibleContent -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Accordion
+
+Stacked sections that open one at a time (or several, with `multiple`). Hairline rules between rows.
+
+Also takes the props of Base UI's `Accordion.Root`.
+
+### AccordionItem
+
+One section: an AccordionTrigger and an AccordionContent. Give it a `value` to open it from the app.
+
+Also takes the props of Base UI's `Accordion.Item`.
+
+### AccordionTrigger
+
+The row heading. Renders an h3 with the toggle button inside.
+
+Also takes the props of Base UI's `Accordion.Trigger`.
+
+### AccordionContent
+
+The section's content. It stays mounted while closed, so what was typed in it is kept; `keepMounted={false}` opts out. Blocks in it are spaced as in a Section.
+
+Also takes the props of Base UI's `Accordion.Panel`.
+
+### Collapsible
+
+One part that opens and closes, without the rules of an Accordion. Holds a CollapsibleTrigger and a CollapsibleContent.
+
+Also takes the props of Base UI's `Collapsible.Root`.
+
+### CollapsibleTrigger
+
+Text trigger with a chevron that turns when open. Pass `render={<Button …/>}` for a button trigger.
+
+Also takes the props of Base UI's `Collapsible.Trigger`.
+
+### CollapsibleContent
+
+The part that opens and closes. Kept mounted, as AccordionContent.
+
+Also takes the props of Base UI's `Collapsible.Panel`.
+
+<!-- /parts -->

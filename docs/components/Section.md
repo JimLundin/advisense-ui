@@ -15,8 +15,31 @@ A titled part of a page that holds anything: form fields, a list, a chart, a tab
 
 - `surface`: `outline` (default) draws a thin box with a black top edge, padded 16px, or 24px from 600px of its own width. `none` leaves the section open, with a black line under the title; use it for a table, or for the main content of a page beside boxed sections.
 - `actions` act on the whole section and sit beside the title. Use small Buttons.
-- `headingLevel` is 2 by default. Set 3 for a section inside a section.
+- `titleAs` is "h2" by default. Set "h3" for a section inside a section.
 - List rows inside line up with the title. The hover and selected fill of a row that can be pressed reaches 12px past the text on both sides.
 - Screen reader users reach a section by its heading. It is not a landmark, because a page full of named regions is harder to move through, not easier.
 
 **Section, Card or InfoPanel?** A Section holds content you work with. A [Card](Card.md) is one item to open, among others. An [InfoPanel](InfoPanel.md) is a coloured brand panel with a short message.
+
+## Parts and props
+
+<!-- parts: Section -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Section
+
+A titled part of a page, holding any content: form fields, a list, a chart, a table. Sections stack in a Page or in
+Columns, which space them. The padding follows the section's own width. It is found by its heading and is not a
+landmark: a page of named regions is noise, and their names clash with the navigation's.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `title` (required) | `React.ReactNode` | Name of the section. |
+| `description` | `React.ReactNode` | One line under the title. |
+| `actions` | `React.ReactNode` | Actions for the whole section, beside the title: small Buttons. |
+| `titleAs` | `"h2" \| "h3" \| "h4"` | The title's heading element. Default "h2": a section directly under the page title. The look does not change. |
+| `surface` | `"outline" \| "none"` | "outline" (default) draws a thin box around the section; "none" leaves it open, for content that needs the full width, like a table. |
+
+Also takes its element's HTML attributes.
+
+<!-- /parts -->

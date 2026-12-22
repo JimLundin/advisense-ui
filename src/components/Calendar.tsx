@@ -127,7 +127,9 @@ function isoDate(d: Date): string {
 
 /** What both pickers take as a form control. */
 interface PickerFieldProps {
+  /** Shown when no date is chosen. Default: the provider's text. */
   placeholder?: string;
+  /** Shows the value but does not open. */
   disabled?: boolean;
   /** Field name: the value is submitted with the form under it. */
   name?: string;
@@ -215,6 +217,7 @@ export interface DatePickerProps extends PickerFieldProps {
   value?: Date | undefined;
   /** Starting date when the picker keeps the value itself. A Form's reset returns to it. */
   defaultValue?: Date;
+  /** Called with the date a person picks, or undefined when it is cleared. */
   onValueChange?: (date: Date | undefined) => void;
 }
 
@@ -240,7 +243,12 @@ export function DatePicker(props: DatePickerProps) {
 
 /* ---------- Date range picker ---------- */
 
-export interface DateRange { from: Date | undefined; to?: Date | undefined }
+export interface DateRange {
+  /** First day. */
+  from: Date | undefined;
+  /** Last day, the same as `from` for a range of one day. */
+  to?: Date | undefined;
+}
 
 export interface DateRangePickerProps extends PickerFieldProps {
   /** The range, owned by the app. Pass `undefined` for "no dates"; leave the prop out to let the picker keep it. */

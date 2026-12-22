@@ -2,6 +2,34 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.20.0 (2026-12-22)
+
+One name for one thing, and guides that list everything. **Several props have new names**; there are no aliases, and TypeScript points at every place to change. The look is the same. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed (breaking)
+
+| Part | Before | Now |
+| --- | --- | --- |
+| `Pagination` | `onChange` | `onPageChange` |
+| `Table` | `rows`, `rowKey`, `selectedKeys` | `data`, `getRowId`, `selectedIds` |
+| `Table` | `onSortChange(key)` | `onSortChange(sort)`: the next `{ key, direction }`, or `null` for none, as in `DataTable` |
+| `Alert` | `action={{ label, onClick }}` | `actions={<Button variant="secondary" size="sm" …>}`, so it can be a link |
+| `Empty` | `action` | `actions` |
+| `Card` | `excerpt`, `headingLevel={2}`, `variant="accent"` | `description`, `titleAs="h2"`, `accent` |
+| `Section` | `headingLevel={3}` | `titleAs="h3"` |
+| `Stat` | `note` | `description` |
+| `Chart` series | `status` | `level`, as on `Status` |
+| `SideNav` and `AppShell` sections | `title` | `label` |
+| `Command` items | `onSelect` | `onClick` |
+| Types | `Column`, `DataTableSort` | `TableColumn`, `TableSort` |
+
+In plain JavaScript nothing warns about an old name, so search for them.
+
+### Added
+- **Every guide ends with its parts and props**, generated from the source with `npm run reference`. `npm run check` fails when a part or prop is missing, out of date or has no comment. 49 parts and 39 props were in no guide before.
+- Guide for `ScrollArea` and `Separator`.
+- [Names](docs/composition.md#names): what each prop name means across the library.
+
 ## 0.19.0 (2026-12-22)
 
 Fixes the 23 findings of the second check of visuals and resizing. See the last section of [docs/decisions.md](docs/decisions.md).

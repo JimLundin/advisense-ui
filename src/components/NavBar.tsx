@@ -12,10 +12,19 @@ import { DialogHeader, DialogBody } from "./Dialog";
 
 /* ---------- Top navigation ---------- */
 
-export interface NavItem { label: string; href: string; current?: boolean }
+export interface NavItem {
+  /** Text of the link. */
+  label: string;
+  /** Where the link leads. */
+  href: string;
+  /** The page that is open now. Set it on one item. */
+  current?: boolean;
+}
 
 export interface NavBarProps extends Locked<React.HTMLAttributes<HTMLElement>> {
+  /** The links. When they do not fit, they fold into a menu. */
   items: NavItem[];
+  /** Where the logo leads. Default "/". */
   homeHref?: string;
   /** Right-hand actions: search, language, the Contact button. */
   actions?: React.ReactNode;

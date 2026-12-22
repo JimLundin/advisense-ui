@@ -5,7 +5,7 @@
 A search box over grouped actions. It is built on Base UI Autocomplete, with the first match always highlighted, so Enter runs it.
 
 - **CommandDialog** is the ⌘K palette: Command in a dialog near the top of the screen. Bind the shortcut in the app and control `open`.
-- Pass `groups` of `{ value, label, icon?, shortcut?, onSelect }`.
+- Pass `groups` of `{ value, label, icon?, shortcut?, onClick }`.
 
 - The hint row shows "Esc to close" only in **CommandDialog**; a Command placed in the page has nothing to close.
 
@@ -14,3 +14,50 @@ A search box over grouped actions. It is built on Base UI Autocomplete, with the
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: Command CommandDialog -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Command
+
+Search box over grouped actions. Arrow keys move, Enter runs. Inline: use CommandDialog for the ⌘K palette.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `groups` (required) | `CommandGroup[]` | The actions, in groups. |
+| `placeholder` | `string` | Text in the empty search box, and its accessible name. Default: the provider's "Search". |
+| `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
+| `onDone` | `() => void` | Called after an item runs (CommandDialog uses it to close). |
+
+### CommandDialog
+
+The command palette: Command in a dialog near the top of the screen. Bind ⌘K / Ctrl+K in the app.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `open` (required) | `boolean` | Whether the palette is open. The app owns this. |
+| `onOpenChange` (required) | `(open: boolean) => void` | Called when the palette asks to open or close: after an action, Escape or a press outside. |
+| `placeholder` | `string` | Text in the empty search box, and its accessible name. Default: the provider's "Search". |
+| `groups` (required) | `CommandGroup[]` | The actions, in groups. |
+| `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
+
+### Type CommandGroup
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` (required) | `string` | Heading of the group. Each group needs its own. |
+| `items` (required) | `CommandItem[]` | The actions in the group. |
+
+### Type CommandItem
+
+| Prop | Type | |
+| --- | --- | --- |
+| `value` (required) | `string` | Unique id of the action. |
+| `label` (required) | `string` | What it does. The search matches this text. |
+| `icon` | `string` | Material Symbols name. |
+| `shortcut` | `string` | Keyboard shortcut hint, e.g. "⌘K". |
+| `onClick` (required) | `() => void` | Runs the item, pressed or chosen with Enter. |
+
+<!-- /parts -->

@@ -80,7 +80,7 @@ function Overview() {
     <Page eyebrow="Nordic Bank · Q4 2026" title={<>Good morning, <em>Anna</em></>}
       description="Three risks need a decision before the board meeting on 2027 / 01 / 20."
       actions={<><Button variant="secondary" icon="download" onClick={say("Overview exported", "overview-q4-2026.pdf is in your downloads.")}>Export</Button><Button variant="ghost" icon="share" onClick={say("Link copied", "Anyone in the workspace can open it.")}>Share</Button></>}>
-      <Alert tone="warning" title="Sanctions list is 14 days old" action={{ label: "Review", onClick: () => go("risks/R-104") }}>
+      <Alert tone="warning" title="Sanctions list is 14 days old" actions={<Button variant="secondary" size="sm" onClick={() => go("risks/R-104")}>Review</Button>}>
         Control C-12 failed its last test. Screening may miss recently listed parties.
       </Alert>
       <Grid tile="sm">
@@ -98,7 +98,7 @@ function Overview() {
       <Grid tile="lg">
         <Section title="Open risks by area">
           <Chart type="bar" stacked summary="Open risks by area and rating" xKey="area" height={260}
-            series={[{ key: "high", label: "High", status: "high" }, { key: "medium", label: "Medium", status: "medium" }, { key: "low", label: "Low", status: "low" }]} data={byArea} />
+            series={[{ key: "high", label: "High", level: "high" }, { key: "medium", label: "Medium", level: "medium" }, { key: "low", label: "Low", level: "low" }]} data={byArea} />
         </Section>
         <Section title="Due this month">
           <List label="Due this month">
@@ -146,7 +146,7 @@ function RiskDetail({ risk }: { risk: Risk }) {
                 <ListItem key={c.id} icon="verified_user" title={c.name} description={`Owner: ${c.owner}`} meta={c.id} href="#/controls" />
               ))}
             </List>
-          ) : <Empty icon="link_off" title="No controls linked" description="Link a control to show how this risk is mitigated." action={<Button variant="secondary" size="sm" icon="add" onClick={say("Control linked")}>Link control</Button>} />}
+          ) : <Empty icon="link_off" title="No controls linked" description="Link a control to show how this risk is mitigated." actions={<Button variant="secondary" size="sm" icon="add" onClick={say("Control linked")}>Link control</Button>} />}
         </TabsContent>
         <TabsContent value="history">
           <List label="History">
@@ -172,7 +172,7 @@ function Risks({ selected }: { selected?: string }) {
             <Input icon="search" placeholder="Search risks" aria-label="Search risks" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </Page>
           {shown.length === 0 && <Empty icon="search_off" title="No risks match" description={`Nothing in the register contains "${filter}".`}
-            action={<Button variant="secondary" size="sm" onClick={() => setFilter("")}>Clear the search</Button>} />}
+            actions={<Button variant="secondary" size="sm" onClick={() => setFilter("")}>Clear the search</Button>} />}
           <List label="Risks">
             {shown.map((r) => (
               <ListItem key={r.id} title={r.title} description={`${r.area} · ${r.owner}`} meta={r.id} trailing={<Status level={r.level} />}
@@ -267,7 +267,7 @@ function Controls() {
         <Toolbar label="Search controls"
           search={<Input icon="search" placeholder="Search controls" aria-label="Search controls" value={query} onChange={(e) => setQuery(e.target.value)} />}
           actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>} />
-        <Table caption="Key controls" rowKey={(r) => r.id} rows={shown}
+        <Table caption="Key controls" getRowId={(r) => r.id} data={shown}
           columns={[
             { key: "id", header: "ID" }, { key: "name", header: "Control" }, { key: "owner", header: "Owner" },
             { key: "tested", header: "Last tested" },
@@ -386,10 +386,10 @@ function Reports() {
   return (
     <Page eyebrow="Library" title="Reports">
       <Grid>
-        <Card headingLevel={2} href="#/reports" image={shade("#3a3a38", "#b6b4ad")} eyebrow="Board report" title="Q4 risk and compliance overview" tags={["Board", "Q4"]} meta="2026 / 12 / 19" excerpt="Status of top risks, control testing and regulatory change for the board meeting." />
-        <Card headingLevel={2} href="#/reports" image={shade("#777670", "#e9e8e6")} eyebrow="Assessment" title="DORA readiness assessment" tags={["DORA"]} meta="2026 / 11 / 30" excerpt="Gap analysis against the ICT risk management framework and incident reporting rules." />
-        <Card headingLevel={2} href="#/reports" image={shade("#000000", "#777670")} eyebrow="Thematic review" title="Sanctions screening effectiveness" tags={["AML"]} meta="2026 / 10 / 14" excerpt="Sample testing of 2,400 alerts across correspondent banking flows." />
-        <Card headingLevel={2} variant="accent" title="Schedule the Q1 report" excerpt="Reports build themselves from the register on the first working day of the quarter." />
+        <Card titleAs="h2" href="#/reports" image={shade("#3a3a38", "#b6b4ad")} eyebrow="Board report" title="Q4 risk and compliance overview" tags={["Board", "Q4"]} meta="2026 / 12 / 19" description="Status of top risks, control testing and regulatory change for the board meeting." />
+        <Card titleAs="h2" href="#/reports" image={shade("#777670", "#e9e8e6")} eyebrow="Assessment" title="DORA readiness assessment" tags={["DORA"]} meta="2026 / 11 / 30" description="Gap analysis against the ICT risk management framework and incident reporting rules." />
+        <Card titleAs="h2" href="#/reports" image={shade("#000000", "#777670")} eyebrow="Thematic review" title="Sanctions screening effectiveness" tags={["AML"]} meta="2026 / 10 / 14" description="Sample testing of 2,400 alerts across correspondent banking flows." />
+        <Card titleAs="h2" accent title="Schedule the Q1 report" description="Reports build themselves from the register on the first working day of the quarter." />
       </Grid>
     </Page>
   );
@@ -438,7 +438,7 @@ function App() {
       { label: "Controls", href: "#/controls", icon: "verified_user", current: at("controls") },
       { label: "Reports", href: "#/reports", icon: "description", current: at("reports") },
     ] },
-    { title: "Workspace", items: [
+    { label: "Workspace", items: [
       { label: "Client file", href: "#/client", icon: "folder", current: at("client") },
       { label: "Inbox", href: "#/inbox", icon: "inbox", current: at("inbox") },
       { label: "Team", href: "#/team", icon: "group", current: at("team") },
@@ -475,8 +475,8 @@ function App() {
       {content}
       <CommandDialog open={search} onOpenChange={setSearch} placeholder="Search risks and pages…"
         groups={[
-          { label: "Risks", items: risks.slice(0, 4).map((r) => ({ value: r.id, label: `${r.id} ${r.title}`, icon: "warning", onSelect: () => go(`risks/${r.id}`) })) },
-          { label: "Go to", items: [{ value: "new", label: "New risk", icon: "add", onSelect: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onSelect: () => go("settings") }] },
+          { label: "Risks", items: risks.slice(0, 4).map((r) => ({ value: r.id, label: `${r.id} ${r.title}`, icon: "warning", onClick: () => go(`risks/${r.id}`) })) },
+          { label: "Go to", items: [{ value: "new", label: "New risk", icon: "add", onClick: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onClick: () => go("settings") }] },
         ]} />
       <Toaster />
     </AppShell>

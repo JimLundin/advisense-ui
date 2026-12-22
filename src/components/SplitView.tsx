@@ -16,6 +16,7 @@ export interface SplitViewProps {
   placeholder?: React.ReactNode;
   /** Back from the detail to the list, on sizes that show one pane at a time. Usually clears the selection. */
   onBack: () => void;
+  /** Text of the button back to the list, shown when only one pane fits. Default: the provider's "Back". */
   backLabel?: string;
   /** Accessible name of the list pane. */
   listLabel?: string;

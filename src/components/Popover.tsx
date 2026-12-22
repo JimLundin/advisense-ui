@@ -7,7 +7,9 @@ import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 
 /* Shared positioning props for every anchored popup (popover, hover card, tooltip, menus, select). */
 export interface PlacementProps {
+  /** Side of the trigger it opens on. It moves to another side when there is no room. */
   side?: "top" | "bottom" | "left" | "right";
+  /** How it lines up with the trigger along that side. */
   align?: "start" | "center" | "end";
   /** Distance from the trigger in px. Default 8. */
   sideOffset?: number;
@@ -24,7 +26,9 @@ export function Popover<Payload>({ onOpenChange, ...rest }: BasePopover.Root.Pro
   const layer = useModalLayer(onOpenChange);
   return <PopoverLayerContext.Provider value={layer.popups}><BasePopover.Root {...own(rest)} onOpenChange={layer.onOpenChange} /></PopoverLayerContext.Provider>;
 }
+/** Opens the popover. Pass `render={<Button …/>}`. */
 export const PopoverTrigger = locked<BasePopover.Trigger.Props>(BasePopover.Trigger, "PopoverTrigger");
+/** Closes the popover. Pass `render={<Button …/>}`. */
 export const PopoverClose = locked<BasePopover.Close.Props>(BasePopover.Close, "PopoverClose");
 
 export interface PopoverContentProps extends PlacementProps, Locked<BasePopover.Popup.Props> {}
@@ -39,16 +43,20 @@ export function PopoverContent({ side = "bottom", align = "center", sideOffset =
     </SurfacePortal>
   );
 }
+/** The panel's title, and its accessible name. */
 export function PopoverTitle(props: Locked<BasePopover.Title.Props>) {
   return <BasePopover.Title className={cx(overlayTitle, "adv:mb-1")} {...own(props)} />;
 }
+/** Text under the title. */
 export function PopoverDescription(props: Locked<BasePopover.Description.Props>) {
   return <BasePopover.Description className={overlayDescription} {...own(props)} />;
 }
 
 /* ---------- Hover card ---------- */
 
+/** Root: holds a HoverCardTrigger and a HoverCardContent. */
 export const HoverCard = BasePreviewCard.Root;
+/** The link or name that shows the card on hover and keyboard focus. */
 export const HoverCardTrigger = locked<BasePreviewCard.Trigger.Props>(BasePreviewCard.Trigger, "HoverCardTrigger");
 export interface HoverCardContentProps extends PlacementProps, Locked<BasePreviewCard.Popup.Props> {}
 /** Preview of a linked person, article or entity, shown on hover and focus. */
@@ -66,6 +74,7 @@ export function HoverCardContent({ side = "bottom", align = "center", sideOffset
 
 /** Put once near the app root: tooltips then open instantly when moving between triggers. */
 export const TooltipProvider = BaseTooltip.Provider;
+/** Root: holds a TooltipTrigger and a TooltipContent. */
 export const Tooltip = BaseTooltip.Root;
 /** The element the tooltip describes. Pass `render={<Button …/>}`. */
 export const TooltipTrigger = locked<BaseTooltip.Trigger.Props>(BaseTooltip.Trigger, "TooltipTrigger");

@@ -6,7 +6,7 @@ Bar, line, area and pie charts on Recharts. Every visual decision is fixed here:
 
 - **One colour family per chart**, as in the guide (page 10): `tone="blue"` (default) or `"green"`, to go with the accent of the page. A chart with more than four series or slices goes on into the other family.
 - Apps choose the type, data, series, `stacked` and `format`. They never choose colours or fonts.
-- `status` on a series (`high`, `medium`, `low`, `info`) says that the series is a risk rating or a status. It then has the same colour as a [Status](Status.md) of that level. Leave it out for everything else: the status colours mean risk.
+- `level` on a series (`high`, `medium`, `low`, `info`) says that the series is a risk rating or a status. It then has the same colour as a [Status](Status.md) of that level. Leave it out for everything else: the status colours mean risk.
 - `summary` is required: it is the chart's accessible name and the caption of a table of the values that only screen readers see. Write the point of the chart, not "bar chart".
 - With no rows in `data`, the chart area says "No data." (`strings.noData`).
 - The drawing is not a Tab stop. Bars and slices are separated by a thin surface-colour line, because the data colours are close to each other.
@@ -20,3 +20,35 @@ Bar, line, area and pie charts on Recharts. Every visual decision is fixed here:
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: Chart -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Chart
+
+A chart in the Advisense data palette, with a legend above it.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `tone` | `"blue" \| "green"` | Colour family: "blue" (default) or "green", to go with the accent of the page. |
+| `type` (required) | `"bar" \| "line" \| "area" \| "pie"` | Kind of chart. |
+| `data` (required) | `Array<Record<string, string \| number>>` | Rows: one per category (x value), with a field per series. |
+| `xKey` (required) | `string` | Category field (x axis; slice name for pie). |
+| `series` (required) | `ChartSeries[]` | Up to 8. A pie uses the first series only, and writes each slice's share on it. |
+| `stacked` | `boolean` | Bar and area: stack the series. |
+| `horizontal` | `boolean` | Bar: horizontal bars. Left unset, bars turn horizontal by themselves when the chart is narrower than container-narrow (384px) or standing bars would be too thin to see. |
+| `height` | `number` | Pixel height. Default 280. Horizontal bars take more when they need it to stay visible. Width always fills the parent. |
+| `format` | `(v: number) => string` | Formats values on the axis and in the tooltip, e.g. (v) => `${v}%`. |
+| `summary` (required) | `string` | Accessible summary of what the chart shows: the point of it, in a sentence. Required. The drawing is exposed as one image with this name, and the values follow it as a table that only screen readers see. |
+
+### Type ChartSeries
+
+| Prop | Type | |
+| --- | --- | --- |
+| `key` (required) | `string` | Field of each data row. |
+| `label` (required) | `string` | Legend and tooltip label. |
+| `level` | `Exclude<StatusLevel, "none">` | The series is a risk rating or a status: its level, as on Status. It takes that colour from the status palette. |
+
+<!-- /parts -->

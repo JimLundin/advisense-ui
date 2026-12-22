@@ -16,3 +16,34 @@ Website and app header: the logo upper-left (its primary placement), mono links,
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: NavBar -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### NavBar
+
+Website and app header: logo upper-left (its primary placement), mono links, actions on the right.
+Responds to its own width and its own content: when the links and actions no longer fit on one line (and always
+under container-wide, 768px) they move into a sheet behind a menu button. One component; nothing for the app to
+switch, and no limit on the number of links to remember. Its gutters are the band gutters, so the logo and the
+actions line up with a Hero and a Page of the same width, and stop at content-max on wide screens.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `items` (required) | `NavItem[]` | The links. When they do not fit, they fold into a menu. |
+| `homeHref` | `string` | Where the logo leads. Default "/". |
+| `actions` | `React.ReactNode` | Right-hand actions: search, language, the Contact button. |
+
+Also takes its element's HTML attributes.
+
+### Type NavItem
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` (required) | `string` | Text of the link. |
+| `href` (required) | `string` | Where the link leads. |
+| `current` | `boolean` | The page that is open now. Set it on one item. |
+
+<!-- /parts -->

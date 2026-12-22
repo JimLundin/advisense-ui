@@ -115,7 +115,7 @@ const SettingsContext = React.createContext<Settings>({ link: "a", strings: defa
 export interface AdvisenseProviderProps {
   /**
    * The app router's link, so navigation does not reload the page. Next.js: `link={NextLink}`. React Router:
-   * `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain <a>.
+   * `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain `<a>`.
    */
   link?: LinkComponent;
   /** Translations or other wording. Give only the strings that change; the rest stay English. */

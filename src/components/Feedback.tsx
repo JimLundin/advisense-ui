@@ -5,14 +5,28 @@ import { Icon } from "./Icon";
 
 /* ---------- Small pieces ---------- */
 
+export interface SkeletonProps {
+  /** The outline of what is loading. Default "line". */
+  shape?: "line" | "block" | "circle";
+  /** Width, as a number of px or a CSS length. A line or block fills its place without it. */
+  width?: number | string;
+}
+
 /** Loading placeholder in the shape of the content it stands for. */
-export function Skeleton({ shape = "line", width }: { shape?: "line" | "block" | "circle"; width?: number | string }) {
+export function Skeleton({ shape = "line", width }: SkeletonProps) {
   const s = { line: "adv:h-4", block: "adv:h-24", circle: "adv:size-10 adv:rounded-full" }[shape];
   return <span aria-hidden className={cx("adv:block adv:animate-pulse adv:bg-surface-subtle adv:motion-reduce:animate-none", s)} style={width != null ? { width } : undefined} />;
 }
 
+export interface SpinnerProps {
+  /** Accessible name. Default: the provider's "Loading". */
+  label?: string;
+  /** Size in px. Default 20. */
+  size?: 16 | 20 | 24;
+}
+
 /** Busy indicator for work that has no measurable progress. */
-export function Spinner({ label, size = 20 }: { label?: string; size?: 16 | 20 | 24 }) {
+export function Spinner({ label, size = 20 }: SpinnerProps) {
   const t = useStrings();
   return (
     <span role="status" aria-label={label ?? t.loading} className="adv:inline-flex adv:w-fit adv:animate-spin adv:text-current adv:motion-reduce:animate-none">
@@ -29,20 +43,22 @@ export function Kbd({ children }: { children: string }) {
 export interface EmptyProps {
   /** Material Symbol name shown above the title. */
   icon?: string;
+  /** What is missing: "No findings yet". */
   title: string;
+  /** Why it is empty, or how to fill it. */
   description?: string;
   /** Usually one Button. */
-  action?: React.ReactNode;
+  actions?: React.ReactNode;
 }
 
 /** Empty state for lists, tables and search results with nothing to show. */
-export function Empty({ icon, title, description, action }: EmptyProps) {
+export function Empty({ icon, title, description, actions }: EmptyProps) {
   return (
     <div className="adv:flex adv:flex-col adv:items-center adv:gap-2 adv:px-6 adv:py-12 adv:text-center">
       {icon && <span className="adv:mb-2 adv:flex adv:text-ink"><Icon name={icon} size={24} /></span>}
       <p className="adv:m-0 adv:max-w-full adv:type-headline-xs adv:text-ink">{title}</p>
       {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-[min(100%,25rem)] adv:type-body-sm")}>{description}</p>}
-      {action && <div className="adv:mt-2">{action}</div>}
+      {actions && <div className="adv:mt-2 adv:flex adv:flex-wrap adv:justify-center adv:gap-2">{actions}</div>}
     </div>
   );
 }

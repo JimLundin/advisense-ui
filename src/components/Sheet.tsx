@@ -33,7 +33,9 @@ export function Sheet({ side = "right", onOpenChange, ...rest }: SheetProps) {
     </SheetSideContext.Provider>
   );
 }
+/** Opens the sheet. Pass `render={<Button …/>}`. */
 export const SheetTrigger = locked<BaseDrawer.Trigger.Props>(BaseDrawer.Trigger, "SheetTrigger");
+/** Closes the sheet. Pass `render={<Button …/>}`. */
 export const SheetClose = locked<BaseDrawer.Close.Props>(BaseDrawer.Close, "SheetClose");
 
 /** The panel: full height at the side, or up to 85% of the screen at the top or bottom. */
@@ -57,9 +59,11 @@ export function SheetContent({ children, ...rest }: Locked<BaseDrawer.Popup.Prop
     </SurfacePortal>
   );
 }
+/** The sheet's title, and its accessible name. Every sheet needs one. */
 export function SheetTitle(props: Locked<BaseDrawer.Title.Props>) {
   return <BaseDrawer.Title className={overlayTitle} {...own(props)} />;
 }
+/** One or two lines under the title. */
 export function SheetDescription(props: Locked<BaseDrawer.Description.Props>) {
   return <BaseDrawer.Description className={overlayDescription} {...own(props)} />;
 }

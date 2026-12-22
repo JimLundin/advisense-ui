@@ -49,7 +49,10 @@ const joined = "adv:whitespace-nowrap adv:min-w-0 adv:shrink adv:not-first:-ml-p
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
-export interface ButtonLinkProps extends ButtonOwnProps, Locked<React.AnchorHTMLAttributes<HTMLAnchorElement>> { href: string }
+export interface ButtonLinkProps extends ButtonOwnProps, Locked<React.AnchorHTMLAttributes<HTMLAnchorElement>> {
+  /** Makes it a link that looks like a button. */
+  href: string;
+}
 
 /** Pill-shaped action with a Source Code Pro label, as on the website ("Talk to an expert"). One primary per view. */
 export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps | ButtonLinkProps>(function Button(

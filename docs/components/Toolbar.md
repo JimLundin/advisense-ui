@@ -20,3 +20,24 @@ Search, filters and actions on one line above a list or table.
 - Filters have no visible label here, so give each an `aria-label`.
 - Above a [DataTable](DataTable.md), use the table's own `searchPlaceholder`, `filters` and `actions`: it draws this Toolbar.
 - It is a labelled group, not an ARIA toolbar: Tab moves between the controls, as in a form.
+
+## Parts and props
+
+<!-- parts: Toolbar -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Toolbar
+
+Search, filters and actions on one line above a list or table. Form controls fill the width they are given, which
+suits a form; here each gets a place of its own, so they share a line and wrap in pairs when the toolbar is narrow.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` (required) | `string` | What the controls are for ("Filter documents"). Read by screen readers. |
+| `search` | `React.ReactNode` | The search field: it takes the room that is left, and a line of its own in a narrow place. |
+| `actions` | `React.ReactNode` | Actions on the whole collection (Export, New), at the end of the row. |
+| `children` | `React.ReactNode` | The filters: Select, Combobox, DatePicker, ToggleGroup. Give each its own `aria-label`. |
+
+Also takes its element's HTML attributes.
+
+<!-- /parts -->

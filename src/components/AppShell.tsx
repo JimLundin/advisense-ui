@@ -23,16 +23,20 @@ import { SideNav, type SideNavSection } from "./SideNav";
 
 /** The one primary action of the current view: "New risk", "Upload evidence". */
 export interface PrimaryAction {
+  /** What it does: "New risk". Also its accessible name where only the icon shows. */
   label: string;
   /** Material Symbols name. Shown alone in the rail, so pick one that reads without the label. */
   icon: string;
+  /** Called on a press. */
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  /** Makes it a link, for an action that has its own page. */
   href?: string;
 }
 
 export interface AppShellProps {
   /** App name beside the logo in the top bar: "Risk workspace". */
   title?: string;
+  /** Where the logo leads. Default "/". */
   homeHref?: string;
   /**
    * Destinations. The first section holds the main ones (3 to 5, each with an icon): they make the bottom bar and

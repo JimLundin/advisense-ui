@@ -41,6 +41,7 @@ export function ToggleGroup({ value: valueProp, defaultValue, onValueChange, ...
       }} /></div>
   );
 }
+/** One button of a ToggleGroup. Give it a `value`. */
 export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleProps>(function ToggleGroupItem({ icon, children, ...rest }, ref) {
   return (
     <BaseToggle ref={ref} className={cx(segmentedItem, segmentedOn, "adv:gap-1.5")} {...own(rest)}>

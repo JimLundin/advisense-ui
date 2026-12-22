@@ -5,9 +5,11 @@ import { cx, focusRing, text, type Locked, own } from "../recipes";
 /* ---------- Avatar ---------- */
 
 export interface AvatarProps extends Locked<Omit<React.HTMLAttributes<HTMLSpanElement>, "children">> {
+  /** Full name: the accessible name, and the source of the initials. */
   name: string;
   /** Portrait URL. Shown in black and white; initials show while it loads or if it fails. */
   src?: string;
+  /** Diameter. Default "md". */
   size?: "sm" | "md" | "lg";
 }
 const avatarSize = { sm: "adv:size-7", md: "adv:size-10", lg: "adv:size-16" } as const;

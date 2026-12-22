@@ -29,23 +29,23 @@ check("router links: all through the provider", links.every(([, r]) => r), links
 
 /* ---- 2. The library's own words come from the provider ---- */
 await render(`h(A.AdvisenseProvider, {strings:{previousPage:'Föregående sida', nextPage:'Nästa sida', pageOf:(p,n)=>p+' av '+n, status:{high:'Hög risk'}}},
-  h('div', {style:{width:300}}, h(A.Pagination, {page:2, pageCount:9, onChange(){}})), h(A.Status, {level:'high'}), h(A.Status, {level:'low'}))`);
+  h('div', {style:{width:300}}, h(A.Pagination, {page:2, pageCount:9, onPageChange(){}})), h(A.Status, {level:'high'}), h(A.Status, {level:'low'}))`);
 check("strings: pagination labels", same(await page.$$eval("nav button[aria-label]", (e) => e.map((b) => b.getAttribute("aria-label"))), ["Föregående sida", "Nästa sida"]));
 check("strings: page x of y", (await texts("nav [aria-current=page]")).includes("2 av 9"));
 check("strings: partial override keeps the rest", same(await texts("#root > span"), ["Hög risk", "Low risk"]));
 
 /* ---- 3. Pagination ---- */
-await render(`h('div', {style:{width:700}}, h(A.Pagination, {page:5, pageCount:12, onChange:(p)=>log(p)}))`);
+await render(`h('div', {style:{width:700}}, h(A.Pagination, {page:5, pageCount:12, onPageChange:(p)=>log(p)}))`);
 check("pagination: pages around the current one", same((await texts("nav > span:last-of-type > *")), ["1", "…", "4", "5", "6", "…", "12"]), (await texts("nav > span:last-of-type > *")).join(" "));
 await page.click("nav button[aria-label='Next page']");
 await page.click("nav button:text-is('12')");
 check("pagination: reports the page asked for", same(await log(), [[6], [12]]));
-await render(`h('div', {style:{width:700}}, h(A.Pagination, {page:1, pageCount:3, onChange:(p)=>log(p)}))`);
+await render(`h('div', {style:{width:700}}, h(A.Pagination, {page:1, pageCount:3, onPageChange:(p)=>log(p)}))`);
 await page.focus("nav button[aria-label='Previous page']");
 check("pagination: previous is off on the first page, and still holds the focus", await page.$eval("nav button[aria-label='Previous page']", (b) => b.getAttribute("aria-disabled") === "true" && !b.disabled && document.activeElement === b));
 await page.keyboard.press("Enter");
 check("pagination: an end button does nothing", same(await log(), []));
-await render(`h('div', {id:'one'}, h(A.Pagination, {page:1, pageCount:1, onChange(){}}))`);
+await render(`h('div', {id:'one'}, h(A.Pagination, {page:1, pageCount:1, onPageChange(){}}))`);
 check("pagination: nothing to show for one page", (await page.$eval("#one", (e) => e.childElementCount)) === 0);
 
 /* ---- 4. DataTable: own state, controlled state, server data ---- */
@@ -227,7 +227,7 @@ await page.waitForTimeout(100);
 check("data table: search matches the text the cell shows", same(await texts("tbody tr td:nth-child(2)"), ["Cyan", "Acme"]), (await texts("tbody tr td:nth-child(2)")).join(" "));
 
 /* ---- 13. Small things: toast action, empty chart, inline command ---- */
-await render(`h('div', null, h(A.Toaster, null), h(A.Chart, {type:'bar', data:[], xKey:'q', series:[{key:'v',label:'Value'}], summary:'Nothing yet'}), h(A.Command, {groups:[{label:'Go', items:[{value:'a', label:'Alpha', onSelect(){}}]}]}))`);
+await render(`h('div', null, h(A.Toaster, null), h(A.Chart, {type:'bar', data:[], xKey:'q', series:[{key:'v',label:'Value'}], summary:'Nothing yet'}), h(A.Command, {groups:[{label:'Go', items:[{value:'a', label:'Alpha', onClick(){}}]}]}))`);
 check("chart: says when there is no data", (await page.locator("figure").innerText()).includes("No data."));
 check("command: no Esc hint when it is not in a dialog", !(await page.locator("#root").innerText()).includes("Esc"));
 await page.evaluate(() => window.Advisense.toast.add({ title: "Deleted", actionProps: { children: "Undo", onClick: () => window.__log.push(["undo"]) } }));
@@ -272,7 +272,7 @@ check("theme: data-adv-theme=light pins light on a dark device", (await ink(dark
 check("theme: the browser's own parts follow the device", (await dark.page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === "light dark");
 
 /* ---- 16. Scrollbars are ours wherever something scrolls ---- */
-await render(`h(A.AppShell, {title:'App', navigation:${nav}}, h(A.SplitView, {list: h(A.List, null, h(A.ListItem, {title:'Row'})), detail: h(A.Textarea, {'aria-label':'Note'}), onBack:()=>{}}), h(A.Table, {columns:[{key:'a', header:'A'}], rows:[{a:1}], rowKey:(r)=>String(r.a)}))`);
+await render(`h(A.AppShell, {title:'App', navigation:${nav}}, h(A.SplitView, {list: h(A.List, null, h(A.ListItem, {title:'Row'})), detail: h(A.Textarea, {'aria-label':'Note'}), onBack:()=>{}}), h(A.Table, {columns:[{key:'a', header:'A'}], data:[{a:1}], getRowId:(r)=>String(r.a)}))`);
 const bars = await page.evaluate(() => {
   const scrollers = [document.documentElement, ...document.querySelectorAll("[class*='adv:']")].filter((e) => e === document.documentElement || /auto|scroll/.test(getComputedStyle(e).overflowX + getComputedStyle(e).overflowY));
   const muted = getComputedStyle(document.documentElement).getPropertyValue("--adv-ink-muted").trim();
@@ -552,6 +552,21 @@ check("split view: one pane when its own place is narrow, in a wide window", !(a
 
 await render(`h(A.TableRoot, {variant:'data'}, h(A.TableBody, null, h(A.TableRow, null, h(A.TableCell, null, h('span', {id:'cell'}, 'Text')), h(A.TableCell, {actions:true}, h(A.Button, {id:'menu', size:'sm', variant:'ghost', icon:'more_vert', 'aria-label':'Actions'})))))`);
 { const [c, m] = [await box(page, "#cell"), await box(page, "#menu")]; check("table: a row menu sits on the line of the row's text", Math.abs(c.y + c.h / 2 - (m.y + m.h / 2)) <= 1.5, JSON.stringify([c, m])); }
+
+/* ---- Names: a Table reports its sort as a DataTable does, and Alert takes elements ---- */
+{
+  const table = (sort) => `h(A.Table, {variant:'data', columns:[{key:'a', header:'A', sortable:true}], data:[{a:'1'},{a:'2'}], getRowId:(r)=>r.a, selectedIds:['2'], sort:${sort}, onSortChange:(s)=>log(s)})`;
+  const next = [];
+  for (const sort of ["null", "{key:'a', direction:'ascending'}", "{key:'a', direction:'descending'}"]) {
+    await render(table(sort));
+    await page.click("th button");
+    next.push(...(await log()));
+  }
+  check("table: a header asks for ascending, descending, then none", same(next, [[{ key: "a", direction: "ascending" }], [{ key: "a", direction: "descending" }], [null]]), JSON.stringify(next));
+  check("table: selectedIds marks the row", same(await page.$$eval("tbody tr", (l) => l.map((r) => r.getAttribute("aria-selected"))), ["false", "true"]));
+  await render(`h(A.Alert, {title:'Due', actions:h(A.Button, {size:'sm', variant:'secondary', href:'/review'}, 'Open')})`);
+  check("alert: its action can be a link", (await page.getByRole("link", { name: "Open" }).getAttribute("href")) === "/review");
+}
 
 await browser.close();
 report.done(`${count} assertions`);

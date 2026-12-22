@@ -14,17 +14,19 @@ const look: Record<AlertTone, { bar: string; icon: string }> = {
 };
 
 export interface AlertProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
+  /** What kind of message it is; sets the bar and the icon. Default "info". */
   tone?: AlertTone;
+  /** What happened, in a few words. */
   title: string;
   children?: React.ReactNode;
   /** Shows a close button. */
   onDismiss?: () => void;
-  /** One optional action, rendered as a small secondary button. */
-  action?: { label: string; onClick: () => void };
+  /** What can be done about it: one small secondary Button, or a Link. */
+  actions?: React.ReactNode;
 }
 
 /** Inline message with an icon and a bar in the status colour. Errors and warnings use role="alert"; info and success are polite. */
-export function Alert({ tone = "info", title, children, onDismiss, action, ...rest }: AlertProps) {
+export function Alert({ tone = "info", title, children, onDismiss, actions, ...rest }: AlertProps) {
   const t = useStrings();
   const l = look[tone];
   const root = React.useRef<HTMLDivElement>(null);
@@ -38,7 +40,7 @@ export function Alert({ tone = "info", title, children, onDismiss, action, ...re
           <p className={cx(longWords, "adv:m-0 adv:type-body-ui adv:font-bold")}>{title}</p>
           {children && <div className="adv:type-body-sm">{children}</div>}
         </div>
-        {action && <Button variant="secondary" size="sm" onClick={action.onClick}>{action.label}</Button>}
+        {actions && <div className="adv:flex adv:max-w-full adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
       </div>
       {onDismiss && <span className="adv:-my-1.5 adv:pointer-coarse:-my-3.5"><Button variant="ghost" size="sm" icon="close" aria-label={t.dismiss} onClick={onDismiss} /></span>}
     </div>

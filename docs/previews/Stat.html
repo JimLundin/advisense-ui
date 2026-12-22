@@ -4,7 +4,7 @@
 const h = React.createElement, A = window.Advisense;
 const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
 ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(A.Grid,{tile:'sm'},
- h(A.Stat,{label:'Controls tested',value:'1,284',delta:'+12% vs Q2',trend:'up',note:'Across 14 business units'}),
+ h(A.Stat,{label:'Controls tested',value:'1,284',delta:'+12% vs Q2',trend:'up',description:'Across 14 business units'}),
  h(A.Stat,{label:'Open findings',value:'37',delta:'−4 vs Q2',trend:'down'}),
- h(A.Stat,{label:'Clients',value:'1,200+',accent:true,note:'In 14 countries'}))));
+ h(A.Stat,{label:'Clients',value:'1,200+',accent:true,description:'In 14 countries'}))));
 </script>

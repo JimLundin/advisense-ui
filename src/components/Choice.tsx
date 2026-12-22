@@ -63,6 +63,7 @@ export function CheckboxGroup(props: Locked<React.ComponentProps<typeof BaseChec
 
 /** One of a set of choices. Use inside RadioGroup. */
 export interface RadioProps extends ChoiceText, Locked<BaseRadio.Root.Props> {}
+/** One choice of a RadioGroup. Give it a `value`. */
 export const Radio = React.forwardRef<HTMLElement, RadioProps>(function Radio({ label, description, ...rest }, ref) {
   return (
     <ChoiceLabel own={!!label}>

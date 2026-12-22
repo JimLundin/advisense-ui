@@ -15,3 +15,18 @@ Facts about one thing in rows of label and value, with a black line above, betwe
 - Keep labels to one or two words and values short. For a figure that should stand out, use a [Stat](Stat.md). For many records, use a [Table](Table.md).
 - The label column is at most 224px wide, so a value stays close to its label while the lines run as wide as the block.
 - It is a description list, so screen readers read each value with its label.
+
+## Parts and props
+
+<!-- parts: Facts -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Facts
+
+The guide's information block: mono label, value, and an ink rule above, between and below the rows.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `items` (required) | `Array<{ label: string; value: React.ReactNode }>` | Label and value, one row each. |
+
+<!-- /parts -->

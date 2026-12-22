@@ -49,3 +49,62 @@ The frame of an application: top bar, navigation, the view's primary action and 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+
+## Parts and props
+
+<!-- parts: AppShell -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### AppShell
+
+The frame of an application. One component that changes shape with the window, so apps never build a phone
+layout of their own:
+- compact (phones): top bar, bottom navigation bar within thumb reach, primary action floating above it.
+- phone screens that are wide for their height (a closed iPhone Duo), medium (opened foldables, small tablets) and
+  short screens (phones held sideways): a navigation rail with the primary action on top. On short screens the top bar is not pinned: it scrolls away with the page to save height,
+  and the rail runs the full height beside it, tightened so every destination fits without scrolling.
+- expanded (tablets, wide foldables opened): still the rail, so list and detail have room side by side.
+- large and up (laptops, desktops): a side column with every section.
+A foldable is one continuous screen: it gets the size class of whichever screen is in use, folded or open.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `title` | `string` | App name beside the logo in the top bar: "Risk workspace". |
+| `homeHref` | `string` | Where the logo leads. Default "/". |
+| `navigation` | `SideNavSection[]` | Destinations. The first section holds the main ones (3 to 5, each with an icon): they make the bottom bar and the rail. The side column shows every section. Anything that does not fit is reached through "More". |
+| `navLabel` | `string` | Accessible name of the navigation. Default: the provider's "Main". |
+| `skipLabel` | `string` | Text of the link that jumps past the shell to the page content. It is the first Tab stop and shows only on keyboard focus. Default "Skip to content". |
+| `sidebarLabel` | `string` | Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". |
+| `primaryAction` | `PrimaryAction` | The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. |
+| `actions` | `React.ReactNode` | Top-bar actions: search, notifications, account. Use icon-only ghost Buttons and Avatars. |
+| `header` | `React.ReactNode` | Replaces the built-in top bar, usually with a website NavBar. |
+
+### Type SideNavSection
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` | `string` | Heading of the group. |
+| `items` (required) | `SideNavItem[]` | The links of the group. |
+
+### Type SideNavItem
+
+| Prop | Type | |
+| --- | --- | --- |
+| `icon` | `string` | Material Symbols name before the label. |
+| `count` | `number` | Number after the label: open items, unread messages. |
+| `label` (required) | `string` | Text of the link. |
+| `href` (required) | `string` | Where the link leads. |
+| `current` | `boolean` | The page that is open now. Set it on one item. |
+
+### Type PrimaryAction
+
+The one primary action of the current view: "New risk", "Upload evidence".
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` (required) | `string` | What it does: "New risk". Also its accessible name where only the icon shows. |
+| `icon` (required) | `string` | Material Symbols name. Shown alone in the rail, so pick one that reads without the label. |
+| `onClick` | `(event: React.MouseEvent<HTMLElement>) => void` | Called on a press. |
+| `href` | `string` | Makes it a link, for an action that has its own page. |
+
+<!-- /parts -->

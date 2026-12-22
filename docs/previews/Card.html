@@ -4,6 +4,6 @@
 const h = React.createElement, A = window.Advisense;
 const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
 ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{display:'grid',gridTemplateColumns:'repeat(2, minmax(0, 300px))',gap:24}},
- h(A.Card,{href:'#',image:IMG_CARD,eyebrow:'Article',title:'Stay a step ahead of financial crime',tags:['Compliance','AML'],excerpt:'Why financial crime and AML can no longer be treated as a compliance exercise, and what to do instead.',meta:'2026 / 10 / 28'}),
- h(A.Card,{variant:'accent',href:'#',eyebrow:'Our vision',title:'We see a future where risk, resilience and governance feel like confidence',excerpt:'For every client in every market we serve.',meta:'Advisense / About us'}))));
+ h(A.Card,{href:'#',image:IMG_CARD,eyebrow:'Article',title:'Stay a step ahead of financial crime',tags:['Compliance','AML'],description:'Why financial crime and AML can no longer be treated as a compliance exercise, and what to do instead.',meta:'2026 / 10 / 28'}),
+ h(A.Card,{accent:true,href:'#',eyebrow:'Our vision',title:'We see a future where risk, resilience and governance feel like confidence',description:'For every client in every market we serve.',meta:'Advisense / About us'}))));
 </script>

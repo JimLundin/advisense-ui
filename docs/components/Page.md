@@ -58,3 +58,70 @@ A Page is a *slot*: a named container (`adv:@container/slot`) that it and everyt
 - Screen height is the one thing a slot can't tell: on short screens (phones held sideways) the rhythm tightens through the `short` condition.
 - Running text goes in `Text` (see Heading), which stops lines at a readable 720px however wide the page is.
 - `short` applies from medium width up. A window that is both narrow and short keeps the phone layout.
+
+## Parts and props
+
+<!-- parts: Page Columns Grid Stack -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Page
+
+The content column of a view: gutters and vertical rhythm, and the page title. A Page is a slot: it and everything
+in it respond to the width the Page was given (the window, a SplitView pane, a narrow column), not to the window.
+It centres in its place unless that place publishes --adv-page-margin (a SplitView pane sets 0, to start at its edge).
+
+| Prop | Type | |
+| --- | --- | --- |
+| `breadcrumb` | `BreadcrumbProps["items"]` | The path to this page, above the title. The last item is the page itself. |
+| `eyebrow` | `string` | Small label above the title: the client, the period. |
+| `title` | `React.ReactNode` | The page's h1. |
+| `titleAs` | `"h1" \| "h2"` | "h2" when the screen already has its h1: a Page in a SplitView pane under a page title or beside a titled list. |
+| `description` | `React.ReactNode` | One or two lines under the title. |
+| `actions` | `React.ReactNode` | Page-level actions beside the title. They wrap under it on narrow screens. |
+| `width` | `"default" \| "narrow"` | "default" grows to content-max (1280px); "narrow" (720px) for forms and reading. |
+| `spacing` | `"working" \| "reading"` | "working" (default) for application views; "reading" gives editorial pages more air between sections. |
+
+Also takes its element's HTML attributes.
+
+### Columns
+
+A main column with a side column beside it when there is room for both (from 840px of its own width). Both columns
+space their content as a Page does. The order on screen is the order for keyboards and screen readers.
+- At the end (default): 320px, for facts and people. When narrow it is below the main column.
+- At the start: 240px, for what a person uses before the content, such as filters or the contents of an article.
+  When narrow it folds to one line above the main column and unfolds in place.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `sidePosition` | `"end" \| "start"` | "end" (default): after the main column, and below it when narrow. "start": before it, and folded above it when narrow. |
+| `sideLabel` | `string` | Names a side column that comes first ("Filters", "On this page"). When narrow, it is the button that unfolds the column. |
+| `sideNote` | `string` | A short state beside the label, readable while the column is folded: "2 chosen". |
+| `side` (required) | `React.ReactNode` | The side column: details, people, related items (usually Sections), or filters and contents when it comes first. |
+| `children` (required) | `React.ReactNode` | The main column. It takes the rest of the width. |
+
+Also takes its element's HTML attributes.
+
+### Grid
+
+Tiles that reflow by themselves: as many columns as fit at the tile's smallest width, one column on phones.
+No breakpoints to set, so it adapts the same way in a full page, a pane or a dialog.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `tile` | `"sm" \| "md" \| "lg"` | Smallest tile width: "sm" 148px (key figures), "md" 280px (cards, default), "lg" 360px (charts, panels). |
+| `gap` | `"sm" \| "md"` | Gap: "md" 24px (default) or "sm" 16px. |
+
+Also takes its element's HTML attributes.
+
+### Stack
+
+Even spacing between blocks, so apps never set margins between components.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `direction` | `"column" \| "row"` | "column" (default) stacks blocks; "row" lines items up and wraps them when they run out of room. |
+| `gap` | `"none" \| "xs" \| "sm" \| "md"` | "none", "xs" 8px, "sm" 16px, "md" 24px (default). |
+
+Also takes its element's HTML attributes.
+
+<!-- /parts -->

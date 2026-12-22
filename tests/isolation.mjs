@@ -115,14 +115,14 @@ await appCss("");
 /* ---- 3. Content in narrow slots ---- */
 const slot = (w) => `h('div',{id:'slot',style:{width:${w}}},
   h(A.Grid,null,h(A.Stat,{label:'Open risks',value:'1,284',delta:'+4 vs Q3'}),h(A.Tile,{icon:'shield',title:'Control tests',description:'12 due this week'})),
-  h(A.Pagination,{page:5,pageCount:20,onChange(){}}),
+  h(A.Pagination,{page:5,pageCount:20,onPageChange(){}}),
   h(A.Tabs,{defaultValue:'a'},h(A.TabsList,null,h(A.TabsTrigger,{value:'a'},'Details'),h(A.TabsTrigger,{value:'b'},'Controls and tests'),h(A.TabsTrigger,{value:'c'},'History'),h(A.TabsTrigger,{value:'d'},'Attachments'))),
   h(A.ButtonGroup,{label:'Quarter'},h(A.Button,{variant:'secondary'},'Previous quarter'),h(A.Button,{variant:'secondary'},'Next quarter')),
   h(A.Alert,{title:'Assessment overdue',tone:'error'},'The annual assessment for this risk was due three weeks ago.'),
   h(A.Field,{label:'Owner'},h(A.Input,null)),
   h(A.Stack,{direction:'row'},h(A.Button,null,'Save changes'),h(A.Button,{variant:'secondary'},'Discard')),
   h(A.Progress,{value:40,label:'Done'}),
-  h(A.Card,{title:'DORA one year in: what supervisors expect',excerpt:'A short excerpt of the article.',tags:['Resilience','Regulation']}))`;
+  h(A.Card,{title:'DORA one year in: what supervisors expect',description:'A short excerpt of the article.',tags:['Resilience','Regulation']}))`;
 for (const w of [240, 320, 400, 600]) {
   await render(slot(w));
   const over = await page.evaluate((width) => {

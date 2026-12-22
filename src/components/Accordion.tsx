@@ -18,6 +18,7 @@ export function Accordion(props: Locked<BaseAccordion.Root.Props>) {
   return <BaseAccordion.Root className="adv:flex adv:w-full adv:flex-col adv:border-t adv:border-ink" {...own(props)} />;
 }
 
+/** One section: an AccordionTrigger and an AccordionContent. Give it a `value` to open it from the app. */
 export function AccordionItem(props: Locked<BaseAccordion.Item.Props>) {
   return <BaseAccordion.Item className="adv:border-b adv:border-hairline" {...own(props)} />;
 }
@@ -50,6 +51,7 @@ export function AccordionContent({ ref: appRef, children, ...rest }: Locked<Base
 /** Where the trigger of a Collapsible announces itself, so that its panel can be opened from within (useReveal). */
 const TriggerContext = React.createContext<React.MutableRefObject<HTMLElement | null>>({ current: null });
 
+/** One part that opens and closes, without the rules of an Accordion. Holds a CollapsibleTrigger and a CollapsibleContent. */
 export const Collapsible = React.forwardRef<HTMLDivElement, Locked<BaseCollapsible.Root.Props>>(function Collapsible(props, ref) {
   const trigger = React.useRef<HTMLElement | null>(null);
   return <TriggerContext.Provider value={trigger}><BaseCollapsible.Root {...own(props)} ref={ref} /></TriggerContext.Provider>;
