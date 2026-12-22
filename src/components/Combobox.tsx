@@ -26,11 +26,14 @@ export function Combobox<Value, Multiple extends boolean | undefined = false, It
 /**
  * Escape closes the list and does nothing else. Base UI also clears the value when Escape is pressed on a closed
  * box, which threw away every choice of a multi-select, and kept the key from the dialog around it.
+ * Enter on text that matches nothing puts the box back to its value, and does not submit the form as well: the form
+ * would send the old value while the box still shows the text.
  */
-function escapeKeepsValue(onKeyDown: BaseCombobox.Input.Props["onKeyDown"]): NonNullable<BaseCombobox.Input.Props["onKeyDown"]> {
+function settleFirst(onKeyDown: BaseCombobox.Input.Props["onKeyDown"]): NonNullable<BaseCombobox.Input.Props["onKeyDown"]> {
   return (event) => {
     onKeyDown?.(event);
     if (event.key === "Escape" && event.currentTarget.getAttribute("aria-expanded") !== "true") event.preventBaseUIHandler();
+    if (event.key === "Enter" && event.currentTarget.value !== "" && event.currentTarget.hasAttribute("data-list-empty")) event.preventDefault();
   };
 }
 
@@ -46,7 +49,7 @@ export function ComboboxInput({ showClear = true, ...rest }: ComboboxInputProps)
   const anchor = React.useContext(AnchorContext);
   return (
     <BaseCombobox.InputGroup ref={anchor ?? undefined} className={cx(controlGroup, controlHeight.md, "adv:gap-1 adv:pr-1")}>
-      <BaseCombobox.Input className={groupInput} {...own(rest)} onKeyDown={escapeKeepsValue(rest.onKeyDown)} />
+      <BaseCombobox.Input className={groupInput} {...own(rest)} onKeyDown={settleFirst(rest.onKeyDown)} />
       {showClear && (
         <BaseCombobox.Clear className={comboTrigger} aria-label={t.clear}>
           <Icon name="close" size={16} />
@@ -91,7 +94,7 @@ export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: Com
                 </BaseCombobox.Chip>
               );
             })}
-            <BaseCombobox.Input className={cx(groupInput, "adv:h-7 adv:min-w-24 adv:px-1.5")} placeholder={value.length ? undefined : placeholder} {...own(rest)} onKeyDown={escapeKeepsValue(rest.onKeyDown)} />
+            <BaseCombobox.Input className={cx(groupInput, "adv:h-7 adv:min-w-24 adv:px-1.5")} placeholder={value.length ? undefined : placeholder} {...own(rest)} onKeyDown={settleFirst(rest.onKeyDown)} />
           </>
         )}
       </BaseCombobox.Value>

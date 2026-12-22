@@ -10,7 +10,7 @@
  */
 import * as React from "react";
 import { cx, focusRing, motion, text, ground, selected as selectedFill, touchTarget } from "../recipes";
-import { EdgeRowsContext, ShellRootContext, useRegisterShell, useHeight, useWhenHidden } from "../hooks";
+import { EdgeRowsContext, ShellRootContext, useRegisterShell, useHeight, useTabClear, useWhenHidden } from "../hooks";
 import { Anchor, Pressable, useStrings } from "../provider";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
@@ -138,6 +138,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
   const navLabel = navLabelProp ?? t.mainNavigation;
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
   useRegisterShell(root);
+  const main = useTabClear<HTMLElement>();
   const [headerRef, headerHeight] = useHeight();
   const [moreOpen, setMoreOpen] = React.useState(false);
   /* "More" lives in the rail and the bottom bar. When the window grows into the side column, neither shows, and a drawer left open would cover the same links. */
@@ -173,8 +174,8 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
         <div ref={headerRef} className="adv:sticky adv:print:static adv:top-0 adv:z-(--adv-layer-shell)">{header}</div>
       ) : (
         <header className={cx("adv:sticky adv:print:static adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-[calc(var(--adv-app-bar-height)+var(--adv-safe-top))] adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:[--adv-side:var(--adv-space-2)] adv:medium:[--adv-side:var(--adv-space-3)] adv:pt-(--adv-safe-top) adv:pr-[max(var(--adv-side),var(--adv-safe-right))] adv:pl-[max(var(--adv-side),var(--adv-safe-left))]",
-          /* It scrolls away by its place, not by turning static: that made browsers jump to the top of the page when a phone was turned. Reached by keyboard, it comes back. */
-          "adv:short:not-focus-within:top-[calc((var(--adv-app-bar-height)+var(--adv-safe-top))*-1)]", hasNav && "adv:side-nav:short:pl-[calc(var(--adv-rail-width)+var(--adv-safe-left)+var(--adv-space-3))] adv:print:pl-(--adv-side)")}>
+          /* It scrolls away by its place, not by turning static: that made browsers jump to the top of the page when a phone was turned. Reached by keyboard, it comes back; a press leaves the focus in it too, but not a visible one. */
+          "adv:short:[&:not(:has(:focus-visible,[aria-expanded=true]))]:top-[calc((var(--adv-app-bar-height)+var(--adv-safe-top))*-1)]", hasNav && "adv:side-nav:short:pl-[calc(var(--adv-rail-width)+var(--adv-safe-left)+var(--adv-space-3))] adv:print:pl-(--adv-side)")}>
           <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}>
             {/* Beside an app name on a phone, the symbol alone: the name keeps the room. */}
             {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}
@@ -203,7 +204,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
             <SideNav sections={sections} label={navLabel} />
           </aside>
         )}
-        <main id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none adv:print:pb-0", hasNav && "adv:side-nav:[--adv-edge-left:0px]", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:short:pb-(--adv-shell-bottom) adv:side-nav:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
+        <main ref={main} id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none adv:print:pb-0", hasNav && "adv:side-nav:[--adv-edge-left:0px]", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:short:pb-(--adv-shell-bottom) adv:side-nav:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
           {primaryAction && (
             <div className={cx("adv:screen-only adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-(--adv-layer-shell) adv:rounded-pill adv:shadow-(--adv-shadow-overlay)",
               /* On a short screen it would cover what there is to read, so it stands above the page instead of floating. */

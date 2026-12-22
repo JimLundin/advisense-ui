@@ -138,15 +138,15 @@ export function ContextMenuContent(props: Locked<BaseContextMenu.Popup.Props>) {
 
 /* ---------- Menubar (application menus: File, Edit, View…) ---------- */
 
-/** Whether the last thing pressed in a menubar or its open menu was a key. */
-const MenubarKeyContext = React.createContext<{ current: boolean }>({ current: false });
+/** The key last pressed in a menubar or its open menu; "" when the pointer was used after it. */
+const MenubarKeyContext = React.createContext<{ current: string }>({ current: "" });
 
 /** Horizontal bar of menus for document-style applications. Each menu is a DropdownMenu with a MenubarTrigger. */
 export function Menubar({ onKeyDownCapture, onPointerDownCapture, ...props }: Locked<React.ComponentProps<typeof BaseMenubar>>) {
-  const byKey = React.useRef(false);
-  return <MenubarKeyContext.Provider value={byKey}><BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)}
-    onKeyDownCapture={(event) => { byKey.current = true; onKeyDownCapture?.(event); }}
-    onPointerDownCapture={(event) => { byKey.current = false; onPointerDownCapture?.(event); }} /></MenubarKeyContext.Provider>;
+  const lastKey = React.useRef("");
+  return <MenubarKeyContext.Provider value={lastKey}><BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)}
+    onKeyDownCapture={(event) => { lastKey.current = event.key; onKeyDownCapture?.(event); }}
+    onPointerDownCapture={(event) => { lastKey.current = ""; onPointerDownCapture?.(event); }} /></MenubarKeyContext.Provider>;
 }
 /**
  * One menu's button. With a menu open, the arrow keys move to the next button and its menu opens when it takes the
@@ -154,13 +154,20 @@ export function Menubar({ onKeyDownCapture, onPointerDownCapture, ...props }: Lo
  * menu then stayed open under the new button. In that case the button opens its menu itself.
  */
 export const MenubarTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseMenu.Trigger.Props>>(function MenubarTrigger({ onFocus, ...props }, ref) {
-  const byKey = React.useContext(MenubarKeyContext);
+  const lastKey = React.useContext(MenubarKeyContext);
   const follow = (event: React.FocusEvent<HTMLButtonElement>) => {
-    const button = event.currentTarget;
     const fromMenu = (event.relatedTarget as Element | null)?.closest?.("[role=menu]");
-    if (!byKey.current || !fromMenu || button.matches(":focus-visible")) return;
-    /* After this event: the old menu is closed by then, and the bar keeps count of its open menus in the right order. */
-    queueMicrotask(() => { if (button.getAttribute("aria-expanded") !== "true") button.click(); });
+    if (!/^Arrow(Left|Right)$/.test(lastKey.current) || !fromMenu || event.currentTarget.matches(":focus-visible")) return;
+    const bar = event.currentTarget.closest("[role=menubar]");
+    /* After this event: the old menu is closed by then, and the bar keeps count of its open menus in the right order. Going
+       back, the focus first passes the button of the old menu, so what counts is the button it ends on. */
+    setTimeout(() => {
+      const button = document.activeElement as HTMLElement | null;
+      if (!bar?.contains(button) || button?.getAttribute("aria-expanded") !== "false") return;
+      /* A button once pressed by mouse takes the next click for the end of that press, until it hears a key. */
+      button.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", bubbles: true }));
+      button.click();
+    });
   };
   return <BaseMenu.Trigger ref={ref} className={cx(text.action, focusRing, motion, touchTarget, "adv:h-(--adv-control-sm) adv:cursor-default adv:px-3 adv:text-ink adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle")} {...own(props)} onFocus={(event) => { onFocus?.(event); follow(event); }} />;
 });

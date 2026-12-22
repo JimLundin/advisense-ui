@@ -348,5 +348,76 @@ for (const [name, code] of Object.entries({
 }
 await page.setViewportSize({ width: 1280, height: 800 });
 
+/* ---- 14. The third interaction test ---- */
+await render(`h('div', {style:{width:400}}, h(A.Field, {label:'Due', disabled:true}, h(A.DatePicker, null)), h(A.Field, {label:'Period', disabled:true}, h(A.DateRangePicker, null)))`);
+check("date pickers: disabled with the field around them", same(await page.$$eval("#root button[aria-haspopup=dialog]", (b) => b.map((e) => e.disabled)), [true, true]));
+
+for (const how of ["Dismiss", "Escape"]) {
+  await render(`h('div', null, h(A.Toaster), h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogBody, null, h(A.Input, {id:'t'})))))`);
+  await page.click("#t");
+  await page.keyboard.type("A note");
+  await page.evaluate(() => window.Advisense.toast.add({ title: "Copied", timeout: 0 }));
+  await wait(300);
+  if (how === "Dismiss") await page.click("[data-adv-toast] button[aria-label=Dismiss]");
+  else { await page.focus("[data-adv-toast]"); await page.keyboard.press("Escape"); }
+  await wait(400);
+  check(`toast: ${how} closes the toast and leaves the dialog under it`, (await page.locator("[data-adv-toast]").count()) === 0 && (await page.locator(modal).count()) === 1 && (await page.inputValue("#t")) === "A note");
+  check(`toast: after ${how} the focus is back in the dialog`, (await page.evaluate(() => document.activeElement?.id)) === "t", await page.evaluate(() => document.activeElement?.tagName));
+}
+
+await render(`h(A.Form, {onSubmit:(e)=>{ e.preventDefault(); log('sent'); }}, h(A.Field, {label:'Country', name:'c'}, h(A.Combobox, {items:['Finland','Sweden'], defaultValue:'Finland'}, h(A.ComboboxInput, null), h(A.ComboboxContent, null, (i) => h(A.ComboboxItem, {key:i, value:i}, i)))), h(A.Button, {type:'submit'}, 'Send'))`);
+await page.click("input[role=combobox]");
+await page.keyboard.press("Control+a");
+await page.keyboard.type("Swedn");
+await page.keyboard.press("Enter");
+await wait(200);
+const early = await log();
+const settled = await page.inputValue("input[role=combobox]");
+await page.keyboard.press("Enter");
+await wait(100);
+check("combobox: Enter on text that matches nothing puts the value back before the form can go", same(early, []) && settled === "Finland" && same(await log(), [["sent"]]), JSON.stringify([early, settled]));
+
+await render(`h(A.Form, {onSubmit:(e)=>{ e.preventDefault(); e.currentTarget.reset(); }}, h(A.Field, {label:'Comment', name:'c'}, h(A.Textarea, null)), h(A.Button, {type:'button'}, 'Attach'), h(A.Button, {type:'submit'}, 'Send'))`);
+await page.fill("textarea", "Hello");
+await page.focus("button[type=submit]");
+await page.keyboard.press("Enter");
+await wait(200);
+check("form: a form that clears itself after sending keeps the focus on its button", (await page.inputValue("textarea")) === "" && (await page.evaluate(() => document.activeElement?.textContent)) === "Send");
+
+await render(`h('div', null, h(A.DropdownMenu, null, h(A.DropdownMenuTrigger, {render:h(A.Button, {loading:true}, 'Export')}), h(A.DropdownMenuContent, null, h(A.DropdownMenuItem, null, 'PDF'))))`);
+await page.click("#root button", { force: true });
+await wait(200);
+await page.focus("#root button");
+for (const key of ["Enter", "Space", "ArrowDown"]) await page.keyboard.press(key);
+await wait(200);
+check("button: a menu does not open from a button that is loading", (await page.locator("[role=menu]").count()) === 0);
+
+await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense, all = Array.from({ length: 30 }, (_, i) => ({ id: `r${i}`, n: `Row ${i}` })); window.Filtered = () => { const [some, setSome] = useState(all); return h("div", { style: { width: 800 } }, h("button", { id: "some", onClick: () => setSome(all.slice(0, 14)) }), h("button", { id: "none", onClick: () => setSome([]) }), h("button", { id: "all", onClick: () => setSome(all) }), h(A.DataTable, { getRowId: (r) => r.id, columns: [{ accessorKey: "n", header: "Name" }], data: some })); }; });
+await render("h(window.Filtered)");
+const onPage = () => page.textContent("nav button[aria-current=page]");
+await page.click("nav button:text-is('3')");
+await page.click("#none", { force: true });
+await page.click("#all", { force: true });
+const waited = await onPage();
+await page.click("#some", { force: true });
+await page.click("#all", { force: true });
+check("data table: rows that come back leave the page where it was shown", waited === "3" && (await onPage()) === "2", `${waited} ${await onPage()}`);
+
+await page.setViewportSize({ width: 850, height: 390 });
+await render(`h(A.AppShell, {title:'App', navigation:[{items:[{label:'Home', href:'#', icon:'home'}]}], actions:h(A.DropdownMenu, null, h(A.DropdownMenuTrigger, {render:h(A.Button, {id:'me', icon:'person', 'aria-label':'Me'})}), h(A.DropdownMenuContent, null, h(A.DropdownMenuItem, null, 'Sign out')))}, h('div', {style:{height:3000}}))`);
+const barTop = () => page.$eval("header", (e) => e.getBoundingClientRect().top);
+await page.click("#me");
+await wait(200);
+await page.click("[role=menuitem]");
+await wait(300);
+await page.evaluate(() => scrollTo(0, 600));
+await wait(100);
+const gone = await barTop();
+await page.keyboard.press("Shift+Tab");
+await page.keyboard.press("Tab");
+await wait(100);
+check("app shell: on a short screen the top bar leaves after a press in it, and comes back for the keyboard", gone < 0 && (await barTop()) === 0, `${gone} ${await barTop()}`);
+await page.setViewportSize({ width: 1280, height: 800 });
+
 await browser.close();
 report.done(`${count} assertions`);

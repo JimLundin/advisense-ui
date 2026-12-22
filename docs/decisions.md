@@ -239,6 +239,16 @@ Fifteen new kinds of screens were built from the published package in an app of 
 - **Left for later, as Jim's choice:** a loading state for DataTable, a place for a message box under a conversation, an AlertDialog action that can wait, and `id` and `data-` attributes on the parts that don't take them.
 - **Not checked:** Firefox, Safari and real devices.
 
+## Third interaction test, of v0.20.0, and the 0.22.0 fixes (2026-12-22)
+The fixes of the first two rounds held. One serious fault was left, date pickers that ignored a disabled Field, and nine smaller ones; Jim chose to fix them all.
+
+- **One key closes one layer, toasts included.** A dialog hears Escape on the document, so a toast over it keeps the key to itself.
+- **Enter settles a Combobox before it submits.** Sending the old value while the box shows other text is a silent mistake; one more Enter is not.
+- **A reset finds the control by what it is called** (kind, name, label), because everything in the form is mounted afresh with new ids. If it is gone, the focus stays at the form.
+- **Tab asks for the scroll itself.** WebKit leaves scroll margins out when Tab moves the focus. AppShell asks the browser to bring the element into view once more, which changes nothing in the others.
+- **The page a DataTable shows is the page it is on**, unless the app owns the page. With no rows at all it waits, because that is usually data on its way.
+- **Not checked:** real Safari, real devices, screen readers.
+
 ## Third check of visuals and resizing, of v0.20.0, and the 0.23.0 fixes (2026-12-22)
 Every demo screen at 16 sizes, in three browser engines, and this time also what the second check left out: print, larger text, zoom and high contrast. The screens themselves held. One serious fault was left: the camera of an iPhone held sideways covered the navigation. Jim chose to fix all 13 findings.
 

@@ -5,7 +5,7 @@ import { Form as BaseForm } from "@base-ui/react/form";
 import {
   cx, type Locked, text, own } from "../recipes";
 import { useStrings } from "../provider";
-import { InFieldContext, OverlayFrameContext, requestReveal } from "../hooks";
+import { InFieldContext, OverlayFrameContext, focusPlace, requestReveal } from "../hooks";
 import { Icon } from "./Icon";
 
 
@@ -27,6 +27,10 @@ function revealInvalid(form: HTMLFormElement | null) {
   });
 }
 
+/** What a control is called, whichever time it was mounted: its generated ids are new after a reset. */
+const nameOf = (el: Element) => [el.tagName, ...["type", "name", "role", "aria-label"].map((a) => el.getAttribute(a)), el.tagName === "BUTTON" ? el.textContent : ""].join("|");
+const namesakes = (form: HTMLElement, name: string) => Array.from(form.querySelectorAll<HTMLElement>("input, textarea, select, button, a, [tabindex]")).filter((el) => nameOf(el) === name);
+
 /**
  * A form that answers only for itself. React passes the events of a dialog on to the place it was declared in, so
  * without this a form in a dialog inside a page's form would submit the page's form as well.
@@ -41,13 +45,13 @@ const OwnEventsForm = React.forwardRef<HTMLFormElement, React.FormHTMLAttributes
  * Around the body and footer of a dialog or sheet it takes the frame's height, so the body scrolls and the footer stays.
  * A reset (a `type="reset"` button, or `form.reset()`) returns every control that keeps its own value to its
  * `defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
- * form's content is mounted afresh instead. Values the app owns (`value` props) are the app's to reset, in `onReset`.
+ * form's content is mounted afresh instead, and the focus stays on the control that had it. Values the app owns (`value` props) are the app's to reset, in `onReset`.
  */
 export function Form({ children, onReset, onSubmitCapture, ...rest }: Locked<React.ComponentProps<typeof BaseForm>>) {
   const inFrame = React.useContext(OverlayFrameContext);
   const form = React.useRef<HTMLFormElement>(null);
   const [round, setRound] = React.useState(0);
-  const refocus = React.useRef(false);
+  const refocus = React.useRef<{ name: string; at: number } | null>(null);
   /* A server's answer comes later than the submit, as `errors` here or as `error` on a Field: look again when it does. */
   const waiting = React.useRef(false);
   React.useEffect(() => {
@@ -61,9 +65,13 @@ export function Form({ children, onReset, onSubmitCapture, ...rest }: Locked<Rea
     return () => clearTimeout(look);
   });
   React.useEffect(() => {
-    /* The reset button was mounted afresh with the rest: hand the focus back to it. */
-    if (refocus.current) form.current?.querySelector<HTMLElement>("[type=reset]")?.focus();
-    refocus.current = false;
+    /* The control that had the focus was mounted afresh with the rest: hand the focus back to it, or keep it at the form. */
+    const had = refocus.current;
+    refocus.current = null;
+    if (!had || !form.current || document.activeElement !== document.body) return;
+    const again = namesakes(form.current, had.name)[had.at];
+    if (again) again.focus({ preventScroll: true });
+    else focusPlace(form.current);
   }, [round]);
   return (
     <BaseForm className={cx("adv:flex adv:flex-col", inFrame ? "adv:min-h-0 adv:flex-1" : "adv:gap-6")} {...own(rest)} ref={form}
@@ -78,7 +86,9 @@ export function Form({ children, onReset, onSubmitCapture, ...rest }: Locked<Rea
         if (event.target !== event.currentTarget) return;
         onReset?.(event);
         if (event.defaultPrevented) return;
-        refocus.current = !!form.current?.contains(document.activeElement);
+        const active = document.activeElement;
+        const name = active && nameOf(active);
+        refocus.current = active && name && form.current?.contains(active) ? { name, at: namesakes(form.current, name).indexOf(active as HTMLElement) } : null;
         setRound((n) => n + 1);
       }}>
       <React.Fragment key={round}>{children}</React.Fragment>

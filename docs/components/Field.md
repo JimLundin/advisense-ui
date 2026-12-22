@@ -116,6 +116,6 @@ If the first field at fault is in a closed tab, accordion section or collapsible
 Around the body and footer of a dialog or sheet it takes the frame's height, so the body scrolls and the footer stays.
 A reset (a `type="reset"` button, or `form.reset()`) returns every control that keeps its own value to its
 `defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
-form's content is mounted afresh instead. Values the app owns (`value` props) are the app's to reset, in `onReset`.
+form's content is mounted afresh instead, and the focus stays on the control that had it. Values the app owns (`value` props) are the app's to reset, in `onReset`.
 
 <!-- /parts -->

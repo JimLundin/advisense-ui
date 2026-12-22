@@ -25,6 +25,21 @@ Fixes the 13 findings of the third check of visuals and resizing. No prop change
 - The filters of a `Toolbar` stopped short of its edge when the actions were on a line of their own.
 - A long word in a `Hero` title broke without a hyphen at 320px.
 
+## 0.22.0 (2026-12-22)
+
+Fixes the 10 findings of the third interaction test. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Fixed
+- **`DatePicker` and `DateRangePicker` are disabled with the `Field` around them.** They looked enabled there, opened and took a new date.
+- Escape in a toast closes the toast only, not the dialog under it as well. Closing a toast with Escape or the mouse gives the focus back.
+- In Safari's engine, a field reached with Tab could be hidden under the bars of `AppShell`.
+- Enter in a `Combobox` on text that matches nothing no longer submits the form with the old value. The box goes back to its value, and the next Enter submits.
+- A `Form` that is reset keeps the focus on the control that had it. Before, only a reset button got it back.
+- On short screens the top bar of `AppShell` scrolls away again after something in it was pressed.
+- `Menubar` in Safari's engine: with a menu opened by mouse, the left arrow opens the previous menu. The right arrow already worked.
+- A `loading` Button does not open a menu.
+- `DataTable` stays on the page it shows when rows come back. It jumped to a later page it had been on before, and it now reports the page with `onPageChange`.
+
 ## 0.21.0 (2026-12-22)
 
 Fixes the 13 findings of the third architecture review. See the last section of [docs/decisions.md](docs/decisions.md).
