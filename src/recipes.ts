@@ -155,7 +155,8 @@ export const text = {
   fieldLabel: "adv:type-label adv:text-ink",
   help: `adv:m-0 adv:type-caption ${muted}`,
   error: "adv:m-0 adv:type-caption adv:text-status-red-text",
-  eyebrow: `adv:m-0 adv:type-eyebrow adv:uppercase ${muted}`,
+  eyebrow: "adv:m-0 adv:type-eyebrow adv:uppercase adv:text-ink",
+  eyebrowMuted: `adv:m-0 adv:type-eyebrow adv:uppercase ${muted}`,
   meta: `adv:type-label ${muted}`,
   muted,
   action: "adv:type-info-lg",
@@ -177,6 +178,8 @@ export const ground: Record<Ground, string> = {
 
 /** The half-strength green of report table rows and selected data rows. */
 export const groundGreenSoft = `${onAccent} adv:bg-light-green-50`;
+/** Marks the selected row of a list or table, on groundGreenSoft: a black bar on its leading edge. */
+export const currentBar = "adv:shadow-[inset_4px_0_0_var(--adv-black)]";
 
 /* ---------- Floating and overlay surfaces (Base UI parts) ---------- */
 
@@ -270,7 +273,7 @@ export const slot = "adv:@container/slot";
  * Side gutter of rows placed straight in a slot (list rows): 16px, 24px from container-medium. A place whose rows
  * should start on another line (the list pane of a SplitView in a Page) publishes it as --adv-row-gutter.
  */
-export const slotGutter = "adv:pr-4 adv:pl-[var(--adv-row-gutter,var(--adv-space-2))] adv:@medium/slot:pr-6 adv:@medium/slot:pl-[var(--adv-row-gutter,var(--adv-space-3))]";
+export const slotGutter = "adv:pr-[var(--adv-row-gutter-end,var(--adv-space-2))] adv:pl-[var(--adv-row-gutter,var(--adv-space-2))] adv:@medium/slot:pr-[var(--adv-row-gutter-end,var(--adv-space-3))] adv:@medium/slot:pl-[var(--adv-row-gutter,var(--adv-space-3))]";
 /**
  * Side gutter of a Page's content column: 16px, 24px from container-medium, 48px from container-large. It is
  * published as --adv-gutter, so a part that reaches the slot's edges (ActionBar) reads it instead of guessing.

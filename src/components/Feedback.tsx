@@ -38,8 +38,8 @@ export interface EmptyProps {
 /** Empty state for lists, tables and search results with nothing to show. */
 export function Empty({ icon, title, description, action }: EmptyProps) {
   return (
-    <div className="adv:flex adv:flex-col adv:items-center adv:gap-3 adv:border adv:border-dashed adv:border-hairline adv:px-6 adv:py-12 adv:text-center">
-      {icon && <span className="adv:grid adv:size-12 adv:place-items-center adv:rounded-full adv:bg-surface-subtle adv:text-ink"><Icon name={icon} size={24} /></span>}
+    <div className="adv:flex adv:flex-col adv:items-center adv:gap-2 adv:px-6 adv:py-12 adv:text-center">
+      {icon && <span className="adv:mb-2 adv:flex adv:text-ink"><Icon name={icon} size={24} /></span>}
       <p className="adv:m-0 adv:type-headline-xs adv:text-ink">{title}</p>
       {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-100 adv:type-body-sm")}>{description}</p>}
       {action && <div className="adv:mt-2">{action}</div>}

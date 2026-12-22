@@ -13,7 +13,7 @@ A titled part of a page that holds anything: form fields, a list, a chart, a tab
 </Section>
 ```
 
-- `surface`: `outline` (default) draws a thin box, padded 16px, or 24px from 600px of its own width. `none` leaves the section open; use it for a table, or for the main content of a page beside boxed sections.
+- `surface`: `outline` (default) draws a thin box with a black top edge, padded 16px, or 24px from 600px of its own width. `none` leaves the section open, with a black line under the title; use it for a table, or for the main content of a page beside boxed sections.
 - `actions` act on the whole section and sit beside the title. Use small Buttons.
 - `headingLevel` is 2 by default. Set 3 for a section inside a section.
 - List rows inside line up with the title. The hover and selected fill of a row that can be pressed reaches 12px past the text on both sides.

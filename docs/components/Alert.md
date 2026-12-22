@@ -2,15 +2,15 @@
 
 **Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
 
-Inline message with a status dot and a bold title, optional body, action and dismiss.
+Inline message on the page's own ground, with a thin outline, an icon and a bold title. A bar in the status colour marks its leading edge. Optional body, action and dismiss.
 
-| tone | ground | dot |
+| tone | bar | icon |
 | --- | --- | --- |
-| info | light-blue | status-blue |
-| success | light-green | status-green |
-| warning | surface-subtle | status-yellow |
-| error | surface with a status-red outline | status-red |
+| info | status-blue | info |
+| success | status-green | check_circle |
+| warning | status-yellow | warning |
+| error | status-red | error |
 
 - The title states what happened; the body says what to do next.
 - Errors and warnings are announced immediately (`role="alert"`); info and success politely (`role="status"`).
-- One action at most, shown as a small secondary Button.
+- One action at most, shown as a small secondary Button beside the text, or under it when there is no room.

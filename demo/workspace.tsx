@@ -7,11 +7,11 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, Page, Section, Columns, Toolbar, Grid, Stack, SplitView, List, ListItem, ActionBar,
-  Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Tag, Avatar, Eyebrow, Meta, Rule, Empty, Text,
+  Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Avatar, Meta, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
-  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, CommandDialog, Toaster, toast,
+  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, CommandDialog, Toaster, toast,
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 
@@ -90,7 +90,7 @@ function Overview() {
         <Stat label="Overdue actions" value="5" delta="−3 vs Q3" trend="down" />
       </Grid>
       <Grid tile="sm" gap="sm">
-        <Tile icon="fact_check" title="Control tests" description="4 due this week" href="#/controls" accent />
+        <Tile icon="fact_check" title="Control tests" description="4 due this week" href="#/controls" />
         <Tile icon="description" title="Board report" description="Draft ready" href="#/reports" />
         <Tile icon="gavel" title="Regulatory change" description="2 new rules" href="#/reports" />
         <Tile icon="group" title="Team" description="5 people" href="#/team" />
@@ -98,7 +98,7 @@ function Overview() {
       <Grid tile="lg">
         <Section title="Open risks by area">
           <Chart type="bar" stacked summary="Open risks by area and rating" xKey="area" height={260}
-            series={[{ key: "high", label: "High" }, { key: "medium", label: "Medium" }, { key: "low", label: "Low" }]} data={byArea} />
+            series={[{ key: "high", label: "High", status: "high" }, { key: "medium", label: "Medium", status: "medium" }, { key: "low", label: "Low", status: "low" }]} data={byArea} />
         </Section>
         <Section title="Due this month">
           <List label="Due this month">
@@ -132,16 +132,11 @@ function RiskDetail({ risk }: { risk: Risk }) {
         <TabsContent value="details">
           <Stack>
             <Text>{risk.summary}</Text>
-            <Grid tile="sm" gap="sm">
-              <Stat label="Likelihood" value={risk.likelihood} />
-              <Stat label="Impact" value={risk.impact} />
-            </Grid>
-            <Rule />
-            <Grid tile="sm" gap="sm">
-              <Stack gap="xs"><Eyebrow>Owner</Eyebrow><Stack direction="row" gap="xs"><Avatar name={risk.owner} size="sm" />{risk.owner}</Stack></Stack>
-              <Stack gap="xs"><Eyebrow>Due</Eyebrow><Meta>{risk.due}</Meta></Stack>
-              <Stack gap="xs"><Eyebrow>Area</Eyebrow><span><Tag>{risk.area}</Tag></span></Stack>
-            </Grid>
+            <Facts items={[
+              { label: "Likelihood", value: risk.likelihood }, { label: "Impact", value: risk.impact },
+              { label: "Owner", value: <Stack direction="row" gap="xs"><Avatar name={risk.owner} size="sm" />{risk.owner}</Stack> },
+              { label: "Due", value: risk.due }, { label: "Area", value: risk.area },
+            ]} />
           </Stack>
         </TabsContent>
         <TabsContent value="controls">
@@ -312,11 +307,7 @@ function Client() {
     <Page eyebrow="Client" title="Nordic Bank AB" actions={<Button icon="edit" onClick={say("Nordic Bank AB is open for editing")}>Edit</Button>}>
       <Columns side={<>
         <Section title="Details">
-          <Stack gap="sm">
-            <Stack gap="xs"><Eyebrow>Risk</Eyebrow><Status level="medium" /></Stack>
-            <Stack gap="xs"><Eyebrow>Country</Eyebrow><span>Sweden</span></Stack>
-            <Stack gap="xs"><Eyebrow>Next review</Eyebrow><Meta>2027 / 03 / 31</Meta></Stack>
-          </Stack>
+          <Facts items={[{ label: "Risk", value: <Status level="medium" /> }, { label: "Country", value: "Sweden" }, { label: "Next review", value: <Meta>2027 / 03 / 31</Meta> }]} />
         </Section>
         <Section title="Team" actions={<Button variant="ghost" size="sm" icon="add" onClick={say("Team member added")}>Add</Button>}>
           <List label="Team">

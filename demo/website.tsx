@@ -28,7 +28,7 @@ function Site() {
         actions: <><Button>Talk to an expert</Button><Button variant="secondary">Our services</Button></>,
       }} />
 
-      <Page>
+      <Page spacing="reading">
         <Grid tile="sm">
           <Stat label="Founded" value="2008" />
           <Stat label="Experts" value="900+" />
@@ -36,6 +36,7 @@ function Site() {
           <Stat label="Clients" value="1,500" />
         </Grid>
 
+        <Stack>
         <Stack gap="sm">
           <Eyebrow>Insights</Eyebrow>
           <Heading size="md">What we are working on</Heading>
@@ -45,10 +46,11 @@ function Site() {
           <Card href="#insights" image={shade("#000000", "#777670")} eyebrow="Report" title="AML in the age of instant payments" tags={["AML"]} meta="2026 / 11 / 18" excerpt="Real-time screening changes where controls must sit and how fast alerts are resolved." />
           <Card href="#insights" image={shade("#777670", "#e9e8e6")} eyebrow="Webinar" title="Model risk after the AI Act" tags={["Model risk", "AI"]} meta="2026 / 10 / 30" excerpt="How validation teams can adapt their frameworks to general-purpose models." />
         </Grid>
+        </Stack>
 
         <Grid tile="lg">
           <InfoPanel ground="green" eyebrow="Advisense | Operational risk" title="Resilience is a capability, not a document"
-            meta="Advisense / Newsletter · 2027 / 01 / 28" actions={<Button variant="secondary">Subscribe</Button>}>
+            meta={["Advisense / Newsletter", "2027 / 01 / 28"]} actions={<Button variant="secondary">Subscribe</Button>}>
             A monthly letter on operational resilience, third-party risk and what regulators expect next.
           </InfoPanel>
           <Stack gap="sm">

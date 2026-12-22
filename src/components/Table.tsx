@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, ground, groundGreenSoft, mutedBefore, text, type Locked, own, touchTarget } from "../recipes";
+import { cx, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, text, type Locked, own, touchTarget } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -31,7 +31,7 @@ const stackHeadControl = cx(stackControl, "adv:@max-regular:top-1/2 adv:@max-reg
 const stackCellControl = cx(stackControl, "adv:@max-regular:top-3");
 /** A row that holds a control cell keeps the right-hand column free for it. */
 const stackControlRoom = "adv:@max-regular:relative adv:@max-regular:has-[>[data-adv-control]]:pr-10";
-const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-2";
+const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-3";
 const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
   "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase", mutedBefore);
 
@@ -69,7 +69,7 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 }
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
-  const cls = header ? cx(stackHeadRow, stackControlRoom, report && "adv:@max-regular:hidden") : cx(stackRow, stackControlRoom, report || selected ? groundGreenSoft : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, stackControlRoom, report && "adv:@max-regular:hidden") : cx(stackRow, stackControlRoom, report ? cx(groundGreenSoft, "adv:even:bg-light-green") : selected ? cx(groundGreenSoft, currentBar) : "adv:hover:bg-surface-subtle");
   return <tr aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
@@ -92,7 +92,7 @@ export function TableHead({ numeric, keyColumn, control, actions, children, ...r
   const report = useVariant() === "report";
   return (
     <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, cellPad, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
-      report ? ground.green : cx("adv:border-b adv:border-ink", text.muted),
+      report ? ground.green : "adv:border-b adv:border-ink adv:text-ink",
       report && keyColumn && "adv:border-r adv:border-black", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
 }
@@ -101,9 +101,10 @@ export function TableCell({ numeric, keyColumn, control, actions, label, childre
   const report = useVariant() === "report";
   return (
     <td data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? stackCellActions : stackCell,
-      report ? cx("adv:border-b-2 adv:border-surface", keyColumn && "adv:border-r adv:border-r-black adv:font-medium") : "adv:border-b adv:border-hairline")} {...own(rest)}>
+      report ? cx("adv:@max-regular:px-4", keyColumn && "adv:border-r adv:border-r-black adv:font-bold") : "adv:border-b adv:border-hairline")} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
-      {control ? children : <div className="adv:min-w-0">{children}</div>}
+      {/* A short value (an id, a date, a name) stays on one line; the longer columns take the wrapping. */}
+      {control ? children : <div className={cx("adv:min-w-0", typeof children === "string" && children.length <= 16 && "adv:whitespace-nowrap")}>{children}</div>}
     </td>
   );
 }

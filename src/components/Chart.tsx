@@ -15,12 +15,16 @@ import { useStrings } from "../provider";
 /** Series colours in order. Alternates blue and green families so neighbours stay distinct. */
 const palette = ["--adv-data-blue", "--adv-data-green", "--adv-data-periwinkle", "--adv-data-lime", "--adv-data-sky", "--adv-data-sage", "--adv-data-aqua", "--adv-data-pale-lime"];
 const colour = (i: number) => `var(${palette[i % palette.length]})`;
+const statusColour = { high: "var(--adv-status-red)", medium: "var(--adv-status-yellow)", low: "var(--adv-status-green)", info: "var(--adv-status-blue)" } as const;
+const seriesColour = (s: ChartSeries, i: number) => (s.status ? statusColour[s.status] : colour(i));
 
 export interface ChartSeries {
   /** Field of each data row. */
   key: string;
   /** Legend and tooltip label. */
   label: string;
+  /** The series is a risk rating or a status: it takes that colour from the status palette. */
+  status?: "high" | "medium" | "low" | "info";
 }
 
 export interface ChartProps {
@@ -46,7 +50,7 @@ export interface ChartProps {
   summary: string;
 }
 
-const axis = { stroke: "var(--adv-hairline)", tick: { fill: "var(--adv-ink-muted)", fontFamily: "var(--adv-font-mono)", fontSize: 12 }, tickLine: false };
+const axis = { stroke: "var(--adv-ink)", tick: { fill: "var(--adv-ink)", fontFamily: "var(--adv-font-mono)", fontSize: 12 }, tickLine: false };
 
 /** Series colour key. The colour arrives as a variable, so the square's look stays in the stylesheet. */
 const swatch = "adv:block adv:size-2.5 adv:bg-(--adv-swatch)";
@@ -67,12 +71,12 @@ function ChartTooltip({ active, payload, label, format }: Partial<TooltipContent
   );
 }
 
-function Legend({ items }: { items: string[] }) {
+function Legend({ items, colours }: { items: string[]; colours: string[] }) {
   return (
     <ul className="adv:m-0 adv:flex adv:list-none adv:flex-wrap adv:gap-x-4 adv:gap-y-1 adv:p-0" aria-hidden>
       {items.map((l, i) => (
         <li key={l} className={cx(text.meta, "adv:flex adv:items-center adv:gap-1.5")}>
-          <span className={swatch} style={{ "--adv-swatch": colour(i) } as React.CSSProperties} />{l}
+          <span className={swatch} style={{ "--adv-swatch": colours[i] } as React.CSSProperties} />{l}
         </li>
       ))}
     </ul>
@@ -129,7 +133,7 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
           ? <><XAxis type="number" {...axis} tickFormatter={format} allowDecimals={!whole} /><YAxis type="category" dataKey={xKey} {...axis} width={120} /></>
           : <><XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={format} width={48} axisLine={false} allowDecimals={!whole} /></>}
         {tooltip}
-        {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={colour(i)} stroke="var(--adv-surface)" strokeWidth={1} stackId={stackId} maxBarSize={48} isAnimationActive={false} />)}
+        {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={seriesColour(s, i)} stroke="var(--adv-surface)" strokeWidth={1} stackId={stackId} maxBarSize={48} isAnimationActive={false} />)}
       </BarChart>
     );
   } else {
@@ -141,19 +145,19 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
         <YAxis {...axis} tickFormatter={format} width={48} axisLine={false} allowDecimals={!whole} />
         {tooltip}
         {series.map((s, i) => type === "line"
-          ? <Line key={s.key} dataKey={s.key} name={s.label} stroke={colour(i)} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--adv-surface)" }} isAnimationActive={false} />
-          : <Area key={s.key} dataKey={s.key} name={s.label} stroke={colour(i)} fill={colour(i)} fillOpacity={0.35} strokeWidth={2} stackId={stackId} isAnimationActive={false} />)}
+          ? <Line key={s.key} dataKey={s.key} name={s.label} stroke={seriesColour(s, i)} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--adv-surface)" }} isAnimationActive={false} />
+          : <Area key={s.key} dataKey={s.key} name={s.label} stroke={seriesColour(s, i)} fill={seriesColour(s, i)} fillOpacity={0.35} strokeWidth={2} stackId={stackId} isAnimationActive={false} />)}
       </Chart>
     );
   }
 
   return (
     <figure className="adv:m-0 adv:flex adv:w-full adv:flex-col adv:gap-3">
-      <Legend items={legend} />
+      <Legend items={legend} colours={legend.map((_, i) => type === "donut" ? colour(i) : seriesColour(series[i], i))} />
       <div ref={box} role={data.length ? "img" : undefined} aria-label={data.length ? summary : undefined} style={{ height }} className="adv:w-full">
         {data.length
           ? <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
-          : <p className={cx(text.muted, "adv:m-0 adv:grid adv:size-full adv:place-items-center adv:border adv:border-dashed adv:border-hairline adv:type-body-sm")}>{t.noData}</p>}
+          : <p className={cx(text.muted, "adv:m-0 adv:grid adv:size-full adv:place-items-center adv:border adv:border-hairline adv:type-body-sm")}>{t.noData}</p>}
       </div>
       {/* The wrapper hides it, not the table: a table is never narrower than its text, so hidden by itself it could widen the page. */}
       <div className="adv:sr-only"><table>

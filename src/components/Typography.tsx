@@ -18,13 +18,15 @@ const headingStyle: Record<HeadingSize, string> = {
 export interface HeadingProps extends Locked<React.HTMLAttributes<HTMLHeadingElement>> {
   /** Visual size, one of the headline type styles. Default "md". */
   size?: HeadingSize;
+  /** Ink rule under the heading: it opens a block of rows, a chart or a table. */
+  ruled?: boolean;
   /** Semantic level. Default h2. */
   as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
 
 /** Playfair Display headline in sentence case. Wrap one word in <em> for the italic emphasis used on the website. */
-export const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(function Heading({ size = "md", as: Tag = "h2", ...rest }, ref) {
-  return <Tag ref={ref} className={cx("adv:m-0 adv:text-ink adv:[&_em]:italic", headingStyle[size])} {...own(rest)} />;
+export const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(function Heading({ size = "md", as: Tag = "h2", ruled, ...rest }, ref) {
+  return <Tag ref={ref} className={cx("adv:m-0 adv:text-ink adv:[&_em]:italic", headingStyle[size], ruled && "adv:border-b adv:border-ink adv:pb-3")} {...own(rest)} />;
 });
 
 /** A paragraph of body copy. It stops at a readable line length (720px) however wide its place is. */

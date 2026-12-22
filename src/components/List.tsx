@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, focusRingInset, motion, text, ground, hoverQuiet, slotGutter, own } from "../recipes";
+import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, own, groundGreenSoft, currentBar } from "../recipes";
 import { Pressable, type PressableProps } from "../provider";
 import { InSectionContext } from "../hooks";
 import { Icon } from "./Icon";
@@ -17,7 +17,7 @@ export interface ListItemProps extends Omit<PressableProps, "className" | "style
   description?: string;
   /** Mono metadata at the top right: an id or a date. */
   meta?: string;
-  /** Material Symbols name, shown in a round subtle well. */
+  /** Material Symbols name, shown before the title, on its line. */
   icon?: string;
   /** Leading content in place of an icon: an Avatar. */
   leading?: React.ReactNode;
@@ -41,13 +41,15 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   const on = pressable && selected;
   /* In a Section the text lines up with the title; the hover and selected fills reach a little past it on both sides. */
   const gutter = !inSection ? slotGutter : pressable ? "adv:px-3" : undefined;
-  const row = cx("adv:flex adv:min-w-0 adv:flex-1 adv:gap-3 adv:py-3 adv:text-left", actions ? "adv:items-center" : "adv:items-start", gutter);
+  /* Straight in a Page the row starts on the title's line, and its hover fill reaches a little past it (--adv-row-bleed). */
+  const hover = inSection ? hoverQuiet : cx(hoverQuiet, "adv:hover:shadow-[-12px_0_0_var(--adv-row-bleed,transparent),12px_0_0_var(--adv-row-bleed,transparent)]");
+  const row = cx("adv:flex adv:min-w-0 adv:flex-1 adv:gap-4 adv:py-3.5 adv:text-left", actions ? "adv:items-center" : "adv:items-start", gutter);
   const body = (
     <>
-      {leading ?? (icon && <span className="adv:grid adv:size-10 adv:flex-none adv:place-items-center adv:rounded-full adv:bg-surface-subtle adv:text-ink"><Icon name={icon} /></span>)}
+      {leading ?? (icon && <span className="adv:flex adv:h-5.5 adv:flex-none adv:items-center"><Icon name={icon} /></span>)}
       <span className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-0.5">
         {/* A target is shortened to keep the rhythm: opening it shows the rest. Plain text has nowhere else to be read. */}
-        <span className={cx("adv:type-body-ui adv:font-medium", pressable && "adv:truncate")}>{title}</span>
+        <span className={cx("adv:type-body-ui adv:font-medium", pressable && "adv:line-clamp-2")}>{title}</span>
         {description && <span className={cx(text.muted, "adv:type-body-sm", pressable && "adv:line-clamp-2")}>{description}</span>}
       </span>
       {(meta || trailing) && (
@@ -60,11 +62,11 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   );
   return (
     <li className={cx("adv:border-0 adv:border-b adv:border-hairline", inSection && "adv:last:border-b-0")}>
-      <div className={cx("adv:flex adv:items-center", inSection && pressable && "adv:-mx-3", on ? cx(ground.green, "adv:fc-current") : "adv:text-ink")}>
+      <div className={cx("adv:flex adv:items-center", inSection && pressable && "adv:-mx-3", on ? cx(groundGreenSoft, currentBar, "adv:fc-current") : "adv:text-ink")}>
         {pressable
-          ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hoverQuiet), motion, "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
+          ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hover), motion, "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
           : <div ref={ref as React.Ref<HTMLDivElement>} className={row} {...own(rest as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>}
-        {actions && <div className={cx("adv:flex adv:flex-none adv:items-center adv:gap-2", inSection ? pressable && "adv:pr-3" : "adv:pr-4 adv:@medium/slot:pr-6")}>{actions}</div>}
+        {actions && <div className={cx("adv:flex adv:flex-none adv:items-center adv:gap-2", inSection ? pressable && "adv:pr-3" : "adv:pr-[var(--adv-row-gutter-end,var(--adv-space-2))] adv:@medium/slot:pr-[var(--adv-row-gutter-end,var(--adv-space-3))]")}>{actions}</div>}
       </div>
     </li>
   );

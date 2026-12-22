@@ -15,8 +15,8 @@ Rows for list panes and simple collections: an optional icon, a title, one or tw
 - `actions` holds the row's own controls: a Button, a Switch, a menu. They are never part of the row's target, so a row can open something and still have a Remove button. Name each after its row (`aria-label="Remove Anna Lindqvist"`).
 - `leading` takes an Avatar in place of the icon. `trailing` is for a Status or Tag and belongs to the row's target.
 - A settings row is a title with a Switch in `actions`; leave out the switch's `label` and give it an `aria-label`.
-- `selected` marks the item open in the detail pane. It sits on light-green, like the current page in navigation.
-- In a row that opens something, the title truncates to one line and the description to two, so rows keep a steady rhythm. Plain rows show their full text.
+- `selected` marks the item open in the detail pane. It sits on the half-strength green with a black bar on its leading edge, so it is quieter than the current page in navigation, which has the full green.
+- In a row that opens something, the title and the description take at most two lines each, so rows keep a steady rhythm. Plain rows show their full text.
 - In a [Section](Section.md), rows line up with the section's title.
 
 ## Shared rules
