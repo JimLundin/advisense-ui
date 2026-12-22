@@ -49,12 +49,20 @@ export function useFits<T extends HTMLElement>(resetKey?: unknown): [ElementRef<
     /* The row's own size says nothing about its content, so watch the children too, and the fonts. */
     const content = new ResizeObserver(() => { if (state.current) check(); });
     for (const child of Array.from(el.children)) content.observe(child);
-    let live = true;
-    document.fonts?.ready.then(() => { if (live) restart(); });
+    const forget = onFontsLoaded(restart);
     check();
-    return () => { live = false; cancelAnimationFrame(frame); observer.disconnect(); content.disconnect(); };
+    return () => { forget(); cancelAnimationFrame(frame); observer.disconnect(); content.disconnect(); };
   }, [resetKey]);
   return [ref, fits];
+}
+
+/**
+ * Calls back each time web fonts arrive. `document.fonts.ready` is not enough: a font is fetched when the first text in it
+ * is laid out, and until then `ready` belongs to the fonts before it.
+ */
+function onFontsLoaded(callback: () => void): () => void {
+  document.fonts?.addEventListener("loadingdone", callback);
+  return () => document.fonts?.removeEventListener("loadingdone", callback);
 }
 
 /** Smallest size useFitText goes to, as a share of the text's own size. Under it the text breaks instead. */
@@ -80,10 +88,9 @@ export function useFitText<T extends HTMLElement>(content: unknown): ElementRef<
     };
     const observer = new ResizeObserver(() => { if ((place.clientWidth || place.getBoundingClientRect().width) !== width) measure(); });
     observer.observe(place);
-    let live = true;
-    document.fonts?.ready.then(() => { if (live) measure(); });
+    const forget = onFontsLoaded(measure);
     measure();
-    return () => { live = false; observer.disconnect(); };
+    return () => { forget(); observer.disconnect(); };
   }, [content]);
   return ref;
 }

@@ -50,9 +50,15 @@ await wide(360, `h(A.DataTable, {selectable:true, getRowId:(r) => r.id, ${cells}
 { const [menu, first, tick] = await page.evaluate(() => { const row = document.querySelector("tbody tr"); return [row.querySelector("button[aria-label=Actions]"), row.querySelectorAll("td")[1], row.querySelector("[role=checkbox]")].map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y + r.height / 2, right: r.right }; }); });
   check("data table: stacked, a row menu is in the corner of the record beside the checkbox", Math.abs(menu.y - first.y) < 8 && menu.right <= tick.x && first.right <= menu.x, JSON.stringify([menu, first, tick])); }
 
+const amountWhole = () => page.evaluate(() => { const v = [...document.querySelectorAll("#place span span")].find((e) => e.textContent.startsWith("SEK")); const r = document.createRange(); const n = v.firstChild; r.setStart(n, 4); r.setEnd(n, n.length); return r.getClientRects().length === 1 && r.getBoundingClientRect().right <= document.querySelector("#place").getBoundingClientRect().right; });
+/* The headline font arrives after the figure is drawn, as on a first visit: take it out of the stylesheet, then put it back. */
+await page.evaluate(() => { window.__faces = []; const walk = (group) => { for (let i = group.cssRules.length - 1; i >= 0; i--) { const rule = group.cssRules[i];
+  if (rule instanceof CSSFontFaceRule) { if (rule.cssText.includes("Playfair")) { window.__faces.push(rule.cssText); group.deleteRule(i); } } else if (rule.cssRules && !(rule instanceof CSSStyleRule)) walk(rule); } }; walk(document.styleSheets[0]); });
 await wide(130, `h(A.Stat, {label:'Exposure', value:'SEK 1,284,500,000'})`);
+check("stat: a long number gets smaller instead of breaking", await amountWhole());
+await page.evaluate(async () => { const style = document.createElement("style"); style.textContent = window.__faces.join("").replace(/url\("?([^")]+)"?\)/g, (_, url) => `url(${new URL(url, document.styleSheets[0].href).href})`); document.head.append(style); await document.fonts.load("44px 'Playfair Display'"); });
 await page.waitForTimeout(100);
-check("stat: a long number gets smaller instead of breaking", await page.evaluate(() => { const v = [...document.querySelectorAll("#place span span")].find((e) => e.textContent.startsWith("SEK")); const r = document.createRange(); const n = v.firstChild; r.setStart(n, 4); r.setEnd(n, n.length); return r.getClientRects().length === 1 && r.getBoundingClientRect().right <= document.querySelector("#place").getBoundingClientRect().right; }));
+check("stat: and again when its font arrives late", await amountWhole());
 await wide(700, `h(A.Stack, {direction:'row'}, h(A.Stat, {label:'Open', value:'1,284'}), h(A.Stat, {label:'New', value:'12'}))`);
 check("stat: in a row it is as wide as its value, at full size", await page.evaluate(() => [...document.querySelectorAll("#place span span")].every((e) => getComputedStyle(e).fontSize === "44px")));
 const four = `h(A.Grid, {tile:'sm'}, ['a','b','c','d'].map((l) => h(A.Stat, {key:l, label:l, value:'1'})))`;
