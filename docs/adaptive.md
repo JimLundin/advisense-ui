@@ -8,7 +8,7 @@ The values live in `tokens/tokens.json` (`breakpoint` and `condition`) and are t
 
 | Class | Width | Typical devices | What changes |
 | --- | --- | --- | --- |
-| **compact** | under 600px | phones in portrait, foldables folded | Bottom navigation bar; floating primary action; dialogs rise as bottom sheets; one pane at a time |
+| **compact** | under 600px | phones in portrait, foldables folded | Bottom navigation bar and floating primary action (a rail if the screen is wide for its height, see `side-nav` below); dialogs rise as bottom sheets; one pane at a time |
 | **medium** | 600–839px | foldables opened, small tablets in portrait | Navigation rail with the primary action on top; centred dialogs |
 | **expanded** | 840–1199px | tablets in landscape, large tablets in portrait, wide foldables opened | Navigation rail; list and detail side by side |
 | **large** | 1200–1599px | laptops | Side column with every navigation section |
@@ -18,8 +18,10 @@ Page gutters, rhythm and title size are not in this table on purpose. They follo
 
 | Condition | Media query | Devices | What changes |
 | --- | --- | --- | --- |
-| **short** | height ≤ 480px, acted on from medium width (600px) up | phones held sideways | The bottom bar would eat the height, so navigation moves to the rail and the top bar scrolls away with the page; tighter page rhythm |
+| **short** | height ≤ 480px, acted on where the navigation is on the side | phones held sideways | The bottom bar would eat the height, so navigation moves to the rail and the top bar scrolls away with the page; tighter page rhythm |
 | **tall** | height > 480px | everything else | (the opposite of short) |
+| **side-nav** | 600px and wider, or 400px and wider with a width of at least 3/5 of the height | everything but ordinary phones in portrait | Navigation on the side (rail or side column) |
+| **bottom-nav** | everything else | ordinary phones in portrait, tall foldables folded | Navigation at the bottom, floating primary action |
 
 In the library's own code these are Tailwind variants: `adv:medium:`, `adv:max-expanded:`, `adv:short:` and so on. The default Tailwind breakpoints (`sm`, `md`, `lg`…) are removed so nobody can reach for a different set.
 
@@ -31,9 +33,9 @@ Content components use a second, smaller scale of **container sizes** (`containe
 
 **Phone (compact).** Navigation sits at the bottom, within thumb reach: up to five destinations with icons and short labels, the current one on a light-green pill. If there are more, the fifth slot becomes *More* and opens every section in a drawer. The view's one primary action floats above the bar at the bottom right as an extended pill ("+ New risk"). Task pages end with an `ActionBar` that sticks above the navigation with full-width buttons. Dialogs are bottom sheets. Touch targets are 48px.
 
-**Phone held sideways (short).** Height is the scarce resource. The top bar stays at the top of the page but is not pinned, so it scrolls away and search, notifications and account are where people expect them. Navigation moves to a rail on the left with the primary action at its top; the rail tightens so every destination is visible without scrolling. Pages use a tighter rhythm with smaller titles. A sideways phone is usually wider than 840px, so list and detail sit side by side. A window that is short *and* narrower than 600px (a small floating window) keeps the phone layout: an 80px rail would cost it a quarter of its width.
+**Phone held sideways (short).** Height is the scarce resource. The top bar stays at the top of the page but is not pinned, so it scrolls away and search, notifications and account are where people expect them. Navigation moves to a rail on the left with the primary action at its top; the rail tightens so every destination is visible without scrolling. Pages use a tighter rhythm with smaller titles. A sideways phone is usually wider than 840px, so list and detail sit side by side. A window under 400px wide keeps the bottom bar however short it is: an 80px rail would leave the content less than 320px.
 
-**Foldable, folded.** A foldable is one continuous screen, so it simply gets the size class of the screen in use. Folded, both shapes are compact, the same as a phone: the tall kind (Galaxy Z Fold cover, about 323 × 792) is the narrowest screen we support, and the passport kind (iPhone Duo cover, about 466 × 678) is wide and short. Grids drop to one column on the narrow one. In the top bar the logo becomes the symbol alone so the app name keeps its room; if it still does not fit, it ends in an ellipsis.
+**Foldable, folded.** A foldable is one continuous screen, so it simply gets the size class of the screen in use. Folded, both shapes are compact: the tall kind (Galaxy Z Fold cover, about 323 × 792) is the narrowest screen we support, and the passport kind (iPhone Duo cover, about 466 × 678) is wide and short. The tall kind has the bottom bar, like a phone. The passport kind has the **rail**, because height is what it lacks and the navigation then stays in the same place when the device opens. Grids drop to one column on the narrow one. In the top bar the logo becomes the symbol alone so the app name keeps its room; if it still does not fit, it ends in an ellipsis.
 
 **Foldable, opened, and small tablets (medium).** Too wide for a bottom bar, too narrow for a side column: the navigation rail (80px) keeps the full width for content. Dialogs float in the centre. A tall foldable opens to about 619 × 720 and lands here. A passport foldable opens wider than it is tall (iPhone Duo, about 890 × 626) and lands in expanded, like a tablet in landscape. Content flows across the fold; nothing is arranged around it.
 

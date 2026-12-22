@@ -127,3 +127,10 @@ The demo apps were swept at 64 widths from 280 to 2560px and two heights, the ga
 - **Left as they are, on purpose.** Report tables tint every row light green, as the brand guide draws them. Roboto 500 and Source Code Pro 400 are in use for emphasis and mono labels. Below 290px (narrower than any supported screen) Card, Pagination and Popover can overflow. Two calendars on one page both expose a landmark named "Navigation bar" (from react-day-picker); not fixed yet.
 - **Not checked:** Safari, Firefox and real devices. Scrollbar looks were checked in Chromium by computed style and by screenshot with classic scrollbars forced on.
 
+## Side navigation on the iPhone Duo (2026-12-22)
+Jim asked for the side rail on the iPhone Duo instead of the buttons along the bottom. The open device already had it; the closed one did not.
+
+- **Shape decides, not a device width.** A phone screen gets the rail when it is at least 400px wide and at least 3:5 in proportion. The closed iPhone Duo is about 466 × 678 (0.69); ordinary phones are 0.46 to 0.58, browser bars included. The iPhone Duo's sizes are still estimates (the open screen is given as 890 × 626 or 951 × 669), so the tests cover a range around them.
+- **400px is the floor** because an 80px rail then leaves the content 320px, the narrowest width the library supports.
+- **It matches the platform.** Apple's [guidance for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo) moves tab bars and toolbars to the side on the closed screen, and on the open screen in landscape, to save height. Two differences: Apple puts them on the trailing edge and returns to horizontal bars when the open device is upright. We keep our rail on the left in both, the same as on every other size.
+- **One condition.** `side-nav` and its opposite `bottom-nav` in `tokens.json` replace the width checks in AppShell, so the bar, the rail, the floating action and the insets switch together. This replaces the 0.10.0 rule that short windows need medium width.

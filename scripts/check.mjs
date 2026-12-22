@@ -19,7 +19,7 @@ const scan = (files, pattern, message, allow = () => false) => {
 //    The screen conditions `short` and `tall` are about the device, like `pointer-coarse`, and are allowed anywhere.
 const mayReadWindow = ["AppShell", "SplitView", "Dialog", "Sheet", "NavigationMenu", "Toast"].map((n) => `src/components/${n}.tsx`);
 scan(sources.filter((f) => !mayReadWindow.includes(f)),
-  /adv:(?:max-)?(?:medium|expanded|large|xlarge):/g, "window width variant outside the frame and surfaces");
+  /adv:(?:max-)?(?:medium|expanded|large|xlarge|side-nav|bottom-nav):/g, "window width variant outside the frame and surfaces");
 
 // 2. The lock. Forwarded props go through own(), which drops className, style and a styled `render` at runtime;
 //    a Base UI part is never re-exported behind a type cast, and only parts that draw nothing (roots, providers,

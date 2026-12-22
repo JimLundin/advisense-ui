@@ -2,6 +2,14 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.11.0 (2026-12-22)
+
+### Changed
+- **`AppShell` shows the rail on phone screens that are wide for their height**, such as a closed iPhone Duo: 400px or wider, and 3:5 or wider in proportion. Before, everything under 600px had the bottom bar. Ordinary phones and tall foldables keep the bottom bar. See "Side navigation on the iPhone Duo" in [docs/decisions.md](docs/decisions.md).
+
+### Added
+- Screen conditions `side-nav` and `bottom-nav` in `tokens.json`, the one place that decides which of the two shows.
+
 ## 0.10.0 (2026-12-22)
 
 Fixes the findings of the resizing and visuals evaluation of 0.7.0, makes the dark theme follow the device, and styles every scrollbar. See "Resizing and visuals evaluation of v0.7.0 and the 0.10.0 fixes" in [docs/decisions.md](docs/decisions.md).
