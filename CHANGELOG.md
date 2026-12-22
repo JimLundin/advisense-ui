@@ -2,6 +2,25 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.17.0 (2026-12-22)
+
+Fixes the 12 findings of the second interaction test. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed
+- **`NumberField` and `Slider` use the provider's `locale`.** Without a provider that is `en-GB`; before, it was the browser's own language. Apps in other languages should set `strings.locale`.
+- Pressing the chosen day again in a `DatePicker` keeps the date. Only Clear empties it.
+- `Popover` and the folded `NavBar` close one layer per press, as `Dialog` and `Sheet` do.
+- `DataTable` leaves rows that are gone from `data` out of its selection, its count and `selectionActions`.
+
+### Fixed
+- A `Form` in a dialog written inside another `Form` also submitted and reset the outer one.
+- Server `errors` on a field in a closed tab or section stayed hidden, and a `RadioGroup` there got no focus.
+- `NumberField` could submit a number other than the one on screen when Enter was pressed.
+- Long names ran out of `Page`, `Section`, `Alert`, `ListItem`, `Tile`, `Empty`, `Tag` and `ComboboxChips`.
+- `NavigationMenu` panels ran below a short screen. They scroll.
+- Keyboard focus was lost when an `Alert` was dismissed, a toast's action was taken or a row was deleted from its own menu.
+- Demo: a notification closes its popover, saving a risk no longer pulls the person back after they left, changing the inbox tab clears the open message, and risk levels sort by severity.
+
 ## 0.16.0 (2026-12-22)
 
 Fixes the composition defects of the second architecture review. See the last section of [docs/decisions.md](docs/decisions.md).

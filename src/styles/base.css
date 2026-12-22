@@ -24,6 +24,9 @@
   letter-spacing: 0;
   text-shadow: none;
   text-indent: 0;
+  /* A word wider than its place (a file name, an id) breaks instead of pushing the page wider. The narrowest width of
+     a column still counts whole words, so tables keep theirs. */
+  overflow-wrap: break-word;
 }
 
 /* Themes. The page follows the device setting (tokens.css switches the tokens under prefers-color-scheme), so apps

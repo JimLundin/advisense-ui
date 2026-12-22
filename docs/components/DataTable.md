@@ -21,6 +21,7 @@ One [Toolbar](Toolbar.md) sits above the table, with whatever you pass:
 
 - `filters` are Select, Combobox, DatePicker or ToggleGroup, each with an `aria-label`. The app filters `data`.
 - `actions` act on the whole table. While rows are selected, `selectionActions` take their place and get the ids of the selected rows.
+- Rows that are no longer in `data` do not count as selected, so a deleted row is not passed to the next action. With `rowCount` (server data) the table can't know what exists on other pages, so the app removes those ids from `selectedIds`.
 
 ## State: the table's or the app's
 Sort, search, selection and page each work two ways. Left alone, the table keeps them (`defaultSort` sets a starting sort). Given a value and a handler, the app owns them, for example to keep them in the URL.

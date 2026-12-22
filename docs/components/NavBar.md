@@ -10,6 +10,7 @@ Website and app header: the logo upper-left (its primary placement), mono links,
 
 - The bar's content lines up with the page: it uses the same gutters and the same centred 1280px content width as Hero and Page.
 - `actions` are drawn once and move between the bar and the menu, so a search box keeps its text when the bar folds.
+- One press closes one layer: a menu opened from `actions` in the sheet closes before the sheet does.
 - The menu sheet closes by itself when the bar grows wide enough for the menu button to disappear.
 
 ## Shared rules

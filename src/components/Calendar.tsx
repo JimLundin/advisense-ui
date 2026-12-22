@@ -227,11 +227,12 @@ export function DatePicker(props: DatePickerProps) {
   const t = useStrings();
   const [value, setValue] = usePickerValue<Date>(props);
   const [open, setOpen] = React.useState(false);
-  const pick = (d: Date | undefined) => { setValue(d); setOpen(false); };
+  /* The chosen day again changes nothing: the picker just closes. Only Clear empties it. */
+  const pick = (d: Date | undefined) => { if (!(d && value && isoDate(d) === isoDate(value))) setValue(d); setOpen(false); };
   return (
     <PickerFrame {...frame} formValue={value ? isoDate(value) : ""} label={value ? formatDate(value) : placeholder ?? t.datePlaceholder}
       icon="calendar_today" open={open} onOpenChange={setOpen} onClear={value && !props.required ? () => pick(undefined) : undefined}>
-      <Calendar mode="single" required={props.required} selected={value} defaultMonth={value} disabled={disabledDays}
+      <Calendar mode="single" required selected={value} defaultMonth={value} disabled={disabledDays}
         onSelect={pick} autoFocus />
     </PickerFrame>
   );

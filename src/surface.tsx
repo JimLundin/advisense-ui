@@ -7,7 +7,7 @@
  *   pinned on that region. The pinned theme is read where the popup was declared and set on the portal.
  */
 import * as React from "react";
-import { InFieldContext, EdgeRowsContext, JoinedContext, OverlayFrameContext, useLayout } from "./hooks";
+import { InFieldContext, EdgeRowsContext, JoinedContext, OverlayFrameContext, useKeepPlace, useLayout } from "./hooks";
 
 /** Elements an app pinned to a theme. The library's own accent grounds (which carry `adv:` classes too) don't count: a menu opened from a green panel follows the page. */
 const PINNED = '[data-adv-theme], :is(.adv-dark, .adv-light):not([class*="adv:"])';
@@ -78,6 +78,9 @@ export function SurfacePortal({ part: Portal, popup, children }: { part: React.E
   useLayout(() => setPlaced(true), []);
   const popups = React.useContext(PopupsContext);
   const [portal, setPortal] = React.useState<HTMLElement | null>(null);
+  const surface = React.useRef<HTMLElement | null>(null);
+  const attach = React.useCallback((el: HTMLElement | null) => { if (el) surface.current = el; setPortal(el); }, []);
+  useKeepPlace(surface, () => place.current);
   React.useEffect(() => {
     if (!popup || !popups || !portal) return;
     popups.add(portal);
@@ -86,7 +89,7 @@ export function SurfacePortal({ part: Portal, popup, children }: { part: React.E
   return (
     <>
       {!placed && <span hidden ref={marker} />}
-      <Portal ref={setPortal} className={theme}><Boundary place={place} onTheme={setTheme}>{children}</Boundary></Portal>
+      <Portal ref={attach} className={theme}><Boundary place={place} onTheme={setTheme}>{children}</Boundary></Portal>
     </>
   );
 }

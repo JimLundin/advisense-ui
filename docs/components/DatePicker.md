@@ -23,7 +23,7 @@
 ## The pickers are form controls
 - Inside a **Field** the picker takes the Field's label (clicking the label opens it), its help text and its error. A screen reader hears the label and the date: "Review by, 2026 / 12 / 21".
 - `name` (on the picker or on the Field) submits the value with the form: a date as `2026-12-21`, a range as `2026-12-21/2027-01-31` (an ISO 8601 interval). An empty picker submits an empty string.
-- `required` blocks the submit while the picker is empty, shows the message under it and gives the trigger the invalid look. A required date cannot be cleared.
+- `required` blocks the submit while the picker is empty, shows the message under it and gives the trigger the invalid look. A required date cannot be cleared. Pressing the chosen day again keeps it and closes the calendar, required or not; only **Clear** empties a picker.
 - Give `value` and `onValueChange` to own the date, or leave `value` out and the picker keeps it, starting from `defaultValue`. A Form's reset returns to `defaultValue`. `value={undefined}` means "no date", so a picker is controlled whenever the `value` prop is passed.
 - A picker that is not required shows **Clear** under the calendar once it has a value.
 
