@@ -29,6 +29,7 @@
   --adv-status-red-text: #c02223 !important;
   --adv-surface-subtle: var(--adv-warm-grey-30) !important;
   --adv-track: var(--adv-warm-grey-30) !important;
+  --adv-scrollbar: var(--adv-mid-grey) !important;
   --adv-control-border: var(--adv-mid-grey) !important;
   --adv-focus-ring: var(--adv-black) !important;
   --adv-scrim: rgba(0, 0, 0, 0.48) !important;
@@ -45,6 +46,7 @@
   --adv-status-red-text: #ff7a75 !important;
   --adv-surface-subtle: #2a2a27 !important;
   --adv-track: #5c5b56 !important;
+  --adv-scrollbar: var(--adv-track) !important;
   --adv-control-border: var(--adv-warm-grey) !important;
   --adv-focus-ring: var(--adv-white) !important;
   --adv-scrim: rgba(0, 0, 0, 0.64) !important;
@@ -81,6 +83,7 @@
   --adv-status-red-text: #c02223 !important;
   --adv-surface-subtle: var(--adv-warm-grey-30) !important;
   --adv-track: var(--adv-warm-grey-30) !important;
+  --adv-scrollbar: var(--adv-mid-grey) !important;
   --adv-control-border: var(--adv-mid-grey) !important;
   --adv-focus-ring: var(--adv-black) !important;
   --adv-scrim: rgba(0, 0, 0, 0.48) !important;
@@ -96,6 +99,7 @@
   --adv-status-red-text: #ff7a75 !important;
   --adv-surface-subtle: #2a2a27 !important;
   --adv-track: #5c5b56 !important;
+  --adv-scrollbar: var(--adv-track) !important;
   --adv-control-border: var(--adv-warm-grey) !important;
   --adv-focus-ring: var(--adv-white) !important;
   --adv-scrim: rgba(0, 0, 0, 0.64) !important;

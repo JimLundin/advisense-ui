@@ -10,7 +10,7 @@ export interface ScrollAreaProps extends Locked<BaseScrollArea.Root.Props> {
   maxHeight?: number;
 }
 
-/** Scroll container with a thin ink scrollbar that appears on hover and while scrolling. */
+/** Scroll container with a thin scrollbar that appears on hover and while scrolling. */
 export function ScrollArea({ maxHeight, children, ...rest }: ScrollAreaProps) {
   return (
     <BaseScrollArea.Root className="adv:relative adv:flex adv:min-h-0 adv:w-full adv:flex-col" {...own(rest)}>
@@ -20,7 +20,7 @@ export function ScrollArea({ maxHeight, children, ...rest }: ScrollAreaProps) {
       {(["vertical", "horizontal"] as const).map((o) => (
         <BaseScrollArea.Scrollbar key={o} orientation={o}
           className="adv:flex adv:p-0.5 adv:opacity-0 adv:transition-opacity adv:duration-(--adv-duration-fast) adv:data-hovering:opacity-100 adv:data-scrolling:opacity-100 adv:data-[orientation=vertical]:w-2 adv:data-[orientation=horizontal]:h-2 adv:motion-reduce:transition-none">
-          <BaseScrollArea.Thumb className="adv:w-full adv:rounded-pill adv:bg-ink-muted adv:fc-mark" />
+          <BaseScrollArea.Thumb className="adv:w-full adv:rounded-pill adv:bg-scrollbar adv:fc-mark" />
         </BaseScrollArea.Scrollbar>
       ))}
     </BaseScrollArea.Root>

@@ -12,7 +12,7 @@
 
 ### ScrollArea
 
-Scroll container with a thin ink scrollbar that appears on hover and while scrolling.
+Scroll container with a thin scrollbar that appears on hover and while scrolling.
 
 | Prop | Type | |
 | --- | --- | --- |

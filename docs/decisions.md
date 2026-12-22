@@ -116,7 +116,7 @@ Every component was used the way a person would (mouse, keyboard, touch), and th
 The demo apps were swept at 64 widths from 280 to 2560px and two heights, the gallery at 12 widths, overlays were held open through resizes and rotation, and computed styles were compared with the brand tokens. The findings were fixed in 0.10.0. What was decided in fixing them:
 
 - **The theme follows the device, and there is no switch.** Jim's call: apps should defer to the device setting. `tokens.css` holds the light values on `:root`, the dark values under `prefers-color-scheme: dark`, and after both the pinned themes (`data-adv-theme`, `adv-light`, `adv-dark`). All are `!important` with equal weight, so order decides and a pinned element wins over the device. Nothing is set by script, so there is no flash of the wrong theme.
-- **Scrollbars are part of the look.** One thin bar in muted ink everywhere, set in the base stylesheet on the page root and on every library element. `scrollbar-color` inherits and is set where a theme starts; `scrollbar-width` does not inherit and is set on each element. The ScrollArea component keeps its own thumb, which looks the same.
+- **Scrollbars are part of the look.** One thin bar in muted ink (since 0.23.1 in its own colour, `scrollbar`) everywhere, set in the base stylesheet on the page root and on every library element. `scrollbar-color` inherits and is set where a theme starts; `scrollbar-width` does not inherit and is set on each element. The ScrollArea component keeps its own thumb, which looks the same.
 - **Chrome lines up with content.** NavBar and Footer use the same band gutter recipe as Hero (`bandGutter`), so one definition decides where content starts at every width.
 - **A SplitView pane grows a little, text stops.** The list pane is `clamp(360px, 28%, 480px)` (`pane-width`, `pane-width-max`). The detail pane's Page is not centred (`--adv-page-margin`), which keeps its left edge steady. Lines of running text are capped by the new `Text` (720px) rather than by narrowing the whole pane, because tables and charts in the same pane do use the width.
 - **`short` needs room.** The sideways-phone layout applies from medium width up. Below that a rail takes too much of the width, and the phone layout already works at any height.
@@ -260,3 +260,11 @@ Every demo screen at 16 sizes, in three browser engines, and this time also what
 - **On a low screen things stop sticking.** Bars that stay in place help on a tall screen and leave nothing to read on a low one. The bottom navigation is the only one that stays.
 - **The highlight of a selected row in a SplitView still reaches into the page's gutter,** so that the row's text lines up with the title.
 - **Not checked:** real iPhones and foldables, and Safari itself. The covered parts were simulated in Chromium.
+
+## Scrollbars in the dark theme, 0.23.1 (2026-12-22)
+Jim saw that the scrollbar in dark looked the same as in light and stuck out. There were two causes.
+
+- **The page's bar has a track in the page's ground.** It had none, and behind that one bar is the browser's canvas, not the page: a white strip beside a black page inside a frame, and #121212 in a window. Bars inside the page still have no track, because what they lie on shows through.
+- **A scrollbar is not text, so it has its own colour.** Muted ink is light on black to be read (10:1). A bar only has to be found: 3.1:1, the value `track` already had. Light is unchanged.
+- **A page is pinned on `<html>`.** The page's bar belongs to that element. A theme set on an element further in leaves the page's bar on the device's setting, by design: a dark panel says nothing about the page around it.
+- **The device lab follows its own Dark theme switch**, on the library's tokens. It was light, with the browser's scrollbars, around dark frames.

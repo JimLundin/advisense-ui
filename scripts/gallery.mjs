@@ -35,7 +35,7 @@ ${src}</body></html>`;
 const order = ["Foundations", "Actions", "Content", "Forms", "Overlays", "Navigation", "Brand layouts", "Layout", "Feedback", "Data"];
 const groups = [...new Set([...order, ...cards.map((c) => c.group)])].filter((g) => cards.some((c) => c.group === g));
 const index = `<!doctype html><html><head><meta charset="utf-8"><title>Advisense UI gallery</title>
-<style>body{font:14px system-ui,sans-serif;margin:0;padding:24px 32px;background:#f4f4f2}h1{font-weight:500}h2{margin:40px 0 8px}
+<style>:root{scrollbar-width:thin;scrollbar-color:#777670 #f4f4f2}body{font:14px system-ui,sans-serif;margin:0;padding:24px 32px;background:#f4f4f2}h1{font-weight:500}h2{margin:40px 0 8px}
 .c{margin:16px 0 28px}.c h3{margin:0 0 8px;font:600 13px monospace}.c a{font-weight:400;color:#555;margin-left:8px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}iframe{width:100%;border:1px solid #ddd;background:#fff}
 @media(max-width:900px){.row{grid-template-columns:1fr}}</style></head><body><h1>Advisense UI gallery</h1>

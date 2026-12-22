@@ -2,6 +2,12 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.23.1 (2026-12-22)
+
+### Fixed
+- **The scrollbar in the dark theme.** The page's own scrollbar lay on a white strip when the page was in a frame, and on dark grey instead of black in a window. It now lies on the page's ground.
+- The bar itself is a darker grey in the dark theme, in the new `scrollbar` token, so it no longer stands out more than in the light one. Light is unchanged.
+
 ## 0.23.0 (2026-12-22)
 
 Fixes the 13 findings of the third check of visuals and resizing. No prop changes. See the last section of [docs/decisions.md](docs/decisions.md).
