@@ -11,7 +11,8 @@ import {
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Checkbox, CheckboxGroup, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
-  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, CommandDialog, Toaster, toast,
+  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, MessageBar, CommandDialog, Toaster, toast,
+  AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, DialogHeader, DialogFooter,
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 
@@ -72,6 +73,9 @@ const go = (path: string) => { window.location.hash = `/${path}`; };
 
 /** What the demo's actions do instead of a real back end: say what would have happened. */
 const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
+
+/** Stands in for the time a server takes. */
+const server = () => new Promise<void>((done) => setTimeout(done, 1200));
 
 /* ---------- Views ---------- */
 
@@ -279,11 +283,23 @@ function Controls() {
 }
 
 function RowMenu({ label }: { label: string }) {
+  const [asking, setAsking] = React.useState(false);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="sm" icon="more_vert" aria-label={label} />} />
-      <DropdownMenuContent><DropdownMenuItem onClick={say("Opened")}>Open</DropdownMenuItem><DropdownMenuItem onClick={say("Removed")}>Remove</DropdownMenuItem></DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="sm" icon="more_vert" aria-label={label} />} />
+        <DropdownMenuContent><DropdownMenuItem onClick={say("Opened")}>Open</DropdownMenuItem><DropdownMenuItem onClick={() => setAsking(true)}>Remove</DropdownMenuItem></DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={asking} onOpenChange={setAsking}>
+        <AlertDialogContent>
+          <DialogHeader>
+            <AlertDialogTitle>Remove it from Nordic Bank AB?</AlertDialogTitle>
+            <AlertDialogDescription>Everyone in the workspace loses access. This can’t be undone.</AlertDialogDescription>
+          </DialogHeader>
+          <DialogFooter><AlertDialogCancel /><AlertDialogAction onClick={() => server().then(say("Removed"))}>Remove</AlertDialogAction></DialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 
@@ -307,6 +323,8 @@ const levels = { all: "All risks", high: "High", medium: "Medium", low: "Low" };
 function Client() {
   const [level, setLevel] = React.useState("all");
   const [owner, setOwner] = React.useState("all");
+  const [loading, setLoading] = React.useState(false);
+  const refresh = () => { setLoading(true); void server().then(() => setLoading(false)); };
   const owners = { all: "All owners", ...Object.fromEntries(docs.map((d) => [d.owner, d.owner])) };
   const shown = docs.filter((d) => (level === "all" || d.level === level) && (owner === "all" || d.owner === owner));
   return (
@@ -322,8 +340,8 @@ function Client() {
         </Section>
       </>}>
         <Section surface="none" title="Documents" actions={<Button variant="secondary" size="sm" icon="upload" onClick={say("Document uploaded")}>Upload</Button>}>
-          <DataTable columns={docColumns} data={shown} getRowId={(d) => d.id} searchPlaceholder="Search documents" selectable
-            actions={<Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button>}
+          <DataTable columns={docColumns} data={shown} loading={loading} getRowId={(d) => d.id} searchPlaceholder="Search documents" selectable
+            actions={<><Button variant="ghost" icon="refresh" aria-label="Refresh" onClick={refresh} /><Button variant="ghost" icon="download" onClick={say("List exported", "The file is in your downloads.")}>Export</Button></>}
             selectionActions={(ids) => <Button variant="secondary" icon="archive" onClick={say(ids.length === 1 ? "1 document archived" : `${ids.length} documents archived`)}>Archive</Button>}
             filters={<>
               <Select items={owners} value={owner} onValueChange={(v) => setOwner(v as string)}>
@@ -353,16 +371,27 @@ const messages = [
   { id: "3", title: "Interview notes are ready", from: "Fjord Invest", date: "12 / 18" }, { id: "4", title: "New owner registered", from: "Baltic Lending", date: "12 / 17" },
   { id: "5", title: "Quarterly review is due", from: "Fjord Invest", date: "12 / 15" }, { id: "6", title: "Client replied", from: "Baltic Lending", date: "12 / 11" },
 ];
+const conversation = [
+  ["Anna Lindqvist", "12 / 18, 09:12", "The latest resolution on file is from 2024. Could you send the current one before the review on 2027 / 03 / 31?"],
+  ["Lars Holm", "12 / 18, 11:40", "Of course. The board met in November, so there should be a newer one. I will ask our secretary."],
+  ["Lars Holm", "12 / 19, 15:05", "The secretary has found it. Two signatures are missing, and both people are travelling until Monday."],
+  ["Anna Lindqvist", "12 / 19, 15:20", "That is fine, there is time. Can the two of them sign electronically?"],
+  ["Lars Holm", "12 / 20, 08:47", "Yes, they can. I will forward it here as soon as it is complete."],
+];
 /** List and detail inside a page: under its title, a banner and tabs, it fills what is left of the window. */
 function Inbox({ selected }: { selected?: string }) {
   const [overdue, setOverdue] = React.useState(true);
+  const [sent, setSent] = React.useState<{ to: string; text: string }[]>([]);
   const message = messages.find((m) => m.id === selected);
   const split = (rows: typeof messages) => (
     <SplitView listLabel="Messages" onBack={() => go("inbox")} backLabel="All messages"
       list={<List label="Messages">{rows.map((m) => <ListItem key={m.id} title={m.title} description={m.from} meta={m.date} href={`#/inbox/${m.id}`} selected={m.id === selected} />)}</List>}
       detail={message && (
-        <Page key={message.id} titleAs="h2" eyebrow={message.from} title={message.title} actions={<Button size="sm" onClick={say("Reply sent")}>Reply</Button>}>
-          <Text>The latest resolution on file is from 2024. Ask the client for the current one before the review on 2027 / 03 / 31.</Text>
+        <Page key={message.id} titleAs="h2" eyebrow={message.from} title={message.title}>
+          {conversation.map(([name, date, text]) => <Entry key={date} leading={<Avatar name={name} />} title={name} meta={date}>{text}</Entry>)}
+          {sent.filter((m) => m.to === message.id).map((m, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{m.text}</Entry>)}
+          <MessageBar label={`Reply to ${message.from}`} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" onClick={say("File attached")} />}
+            onSend={(text) => server().then(() => setSent((all) => [...all, { to: message.id, text }]))} />
         </Page>
       )}
       placeholder={<Empty icon="mail" title="Select a message" />} />
@@ -454,8 +483,8 @@ function App() {
     at("inbox") ? <Inbox selected={sub} /> :
     at("team") ? <Team /> :
     at("settings") ? <Settings /> : <Overview />;
-  // A task page (the form) has its own ActionBar, so the floating action steps aside there.
-  const primaryAction = at("new") || at("settings") ? undefined : { label: "New risk", icon: "add", href: "#/new" };
+  // A task page (the form) has its own ActionBar and a conversation its MessageBar, so the floating action steps aside there.
+  const primaryAction = at("new") || at("settings") || (at("inbox") && sub) ? undefined : { label: "New risk", icon: "add", href: "#/new" };
   return (
     <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
       actions={<>

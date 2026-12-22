@@ -26,4 +26,6 @@ follows its own width, and its content lines up with a Page of the same width.
 | `cities` | `string[]` | Office cities, joined as AARHUS / BERGEN / … |
 | `tagline` | `string` | The line beside the logo. Default: the brand tagline from the provider. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, slot } from "../recipes";
+import { cx, slot, own, type PartProps } from "../recipes";
 import { EdgeRowsContext, scrollerOf, useFillHeight, useLayout, useMergedRef } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
@@ -7,7 +7,7 @@ import { Button } from "./Button";
 
 /* ---------- Split view (list and detail) ---------- */
 
-export interface SplitViewProps {
+export interface SplitViewProps extends PartProps {
   /** The list pane, usually a List. */
   list: React.ReactNode;
   /** The selected item. Leave empty when nothing is selected. */
@@ -73,7 +73,7 @@ function usePanePlaces(open: boolean, detailKey: React.Key | null) {
  * With one pane at a time the detail opens at its top and Back returns to the same place in the list. Give the detail
  * element a `key` (the item's id) so that another item starts afresh at its top when both panes show.
  */
-export function SplitView({ list, detail, placeholder, onBack, backLabel, listLabel }: SplitViewProps) {
+export function SplitView({ list, detail, placeholder, onBack, backLabel, listLabel, ...rest }: SplitViewProps) {
   const t = useStrings();
   const open = detail !== undefined && detail !== null && detail !== false;
   const [fill, height] = useFillHeight<HTMLDivElement>();
@@ -81,13 +81,13 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel, listLa
   const root = useMergedRef<HTMLDivElement>(fill, panes.root);
   const pane = "adv:min-w-0 adv:@panes/split:overflow-y-auto adv:@panes/split:overscroll-contain adv:print:overflow-visible";
   return (
-    <div className="adv:@container/split adv:ml-[calc(var(--adv-gutter-left,0px)*-1)] adv:mr-[calc(var(--adv-gutter-right,0px)*-1)] adv:w-[calc(100%+var(--adv-gutter-left,0px)+var(--adv-gutter-right,0px))] adv:flex-none">
+    <div className="adv:@container/split adv:ml-[calc(var(--adv-gutter-left,0px)*-1)] adv:mr-[calc(var(--adv-gutter-right,0px)*-1)] adv:w-[calc(100%+var(--adv-gutter-left,0px)+var(--adv-gutter-right,0px))] adv:flex-none" {...own(rest)}>
       <div ref={root} style={height ? ({ "--adv-split-height": height } as React.CSSProperties) : undefined}
         className="adv:scroll-mt-[var(--adv-shell-top,0px)] adv:grid adv:min-w-0 adv:@panes/split:h-[max(var(--adv-pane-height-min),var(--adv-split-height,calc(100dvh-var(--adv-shell-top,0px))))] adv:@panes/split:grid-cols-[clamp(var(--adv-pane-width),28%,var(--adv-pane-width-max))_minmax(0,1fr)] adv:@panes/split:grid-rows-[minmax(0,1fr)] adv:print:h-auto adv:print:grid-rows-[auto]">
         <section ref={panes.list} aria-label={listLabel} className={cx(slot, pane, "adv:[--adv-row-gutter:var(--adv-gutter-left)] adv:@max-panes/split:[--adv-end-gutter:var(--adv-gutter-right)] adv:@panes/split:[--adv-edge-right:0px] adv:@panes/split:border-r adv:@panes/split:border-hairline", open && "adv:@max-panes/split:hidden")}>
           <EdgeRowsContext.Provider value={true}>{list}</EdgeRowsContext.Provider>
         </section>
-        <section ref={panes.detail} className={cx(slot, pane, "adv:[--adv-page-margin:0px] adv:[--adv-end-gutter:var(--adv-gutter-right)] adv:@panes/split:[--adv-edge-left:0px]", !open && "adv:@max-panes/split:hidden")}>
+        <section ref={panes.detail} className={cx(slot, pane, "adv:@panes/split:[--adv-fill:max(var(--adv-pane-height-min),var(--adv-split-height,0px))] adv:[--adv-back-height:calc(var(--adv-control-md)+var(--adv-space-1)+1px)] adv:pointer-coarse:[--adv-back-height:calc(var(--adv-control-lg)+var(--adv-space-1)+1px)] adv:@max-panes/split:[--adv-fill:calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px)-var(--adv-back-height))] adv:@max-panes/split:has-[[data-adv-message-bar]]:mb-[calc(var(--adv-gutter-block,0px)*-1)] adv:[--adv-page-margin:0px] adv:[--adv-end-gutter:var(--adv-gutter-right)] adv:@panes/split:[--adv-edge-left:0px]", !open && "adv:@max-panes/split:hidden")}>
           {open ? (
             <>
               <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-hairline adv:bg-surface adv:pr-2 adv:pl-[max(var(--adv-space-1),var(--adv-edge-left))] adv:py-1 adv:screen-only adv:@panes/split:hidden">

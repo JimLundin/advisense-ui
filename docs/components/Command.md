@@ -31,6 +31,8 @@ Search box over grouped actions. Arrow keys move, Enter runs. Inline: use Comman
 | `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
 | `onDone` | `() => void` | Called after an item runs (CommandDialog uses it to close). |
 
+Also takes `id` and `data-` attributes.
+
 ### CommandDialog
 
 The command palette: Command in a dialog near the top of the screen. Bind ⌘K / Ctrl+K in the app.
@@ -42,6 +44,8 @@ The command palette: Command in a dialog near the top of the screen. Bind ⌘K /
 | `placeholder` | `string` | Text in the empty search box, and its accessible name. Default: the provider's "Search". |
 | `groups` (required) | `CommandGroup[]` | The actions, in groups. |
 | `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
+
+Also takes `id` and `data-` attributes.
 
 ### Type CommandGroup
 

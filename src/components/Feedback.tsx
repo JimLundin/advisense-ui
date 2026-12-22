@@ -1,11 +1,11 @@
 import * as React from "react";
-import { cx, text } from "../recipes";
+import { cx, text, own, type PartProps } from "../recipes";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 
 /* ---------- Small pieces ---------- */
 
-export interface SkeletonProps {
+export interface SkeletonProps extends PartProps {
   /** The outline of what is loading. Default "line". */
   shape?: "line" | "block" | "circle";
   /** Width, as a number of px or a CSS length. A line or block fills its place without it. */
@@ -13,12 +13,12 @@ export interface SkeletonProps {
 }
 
 /** Loading placeholder in the shape of the content it stands for. */
-export function Skeleton({ shape = "line", width }: SkeletonProps) {
+export function Skeleton({ shape = "line", width, ...rest }: SkeletonProps) {
   const s = { line: "adv:h-4", block: "adv:h-24", circle: "adv:size-10 adv:rounded-full" }[shape];
-  return <span aria-hidden className={cx("adv:block adv:animate-pulse adv:bg-surface-subtle adv:motion-reduce:animate-none", s, shape !== "circle" && width == null && "adv:w-full")} style={width != null ? { width } : undefined} />;
+  return <span aria-hidden className={cx("adv:block adv:animate-pulse adv:bg-surface-subtle adv:motion-reduce:animate-none", s, shape !== "circle" && width == null && "adv:w-full")} style={width != null ? { width } : undefined} {...own(rest)} />;
 }
 
-export interface SpinnerProps {
+export interface SpinnerProps extends PartProps {
   /** Accessible name. Default: the provider's "Loading". */
   label?: string;
   /** Size in px. Default 20. */
@@ -26,21 +26,21 @@ export interface SpinnerProps {
 }
 
 /** Busy indicator for work that has no measurable progress. */
-export function Spinner({ label, size = 20 }: SpinnerProps) {
+export function Spinner({ label, size = 20, ...rest }: SpinnerProps) {
   const t = useStrings();
   return (
-    <span role="status" aria-label={label ?? t.loading} className="adv:inline-flex adv:w-fit adv:animate-spin adv:text-current adv:motion-reduce:animate-none">
+    <span role="status" aria-label={label ?? t.loading} className="adv:inline-flex adv:w-fit adv:animate-spin adv:text-current adv:motion-reduce:animate-none" {...own(rest)}>
       <Icon name="progress_activity" size={size} />
     </span>
   );
 }
 
 /** A key or shortcut, set in mono on a hairline box. */
-export function Kbd({ children }: { children: string }) {
-  return <kbd className="adv:inline-flex adv:h-5 adv:w-fit adv:min-w-5 adv:items-center adv:justify-center adv:border adv:border-hairline adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink">{children}</kbd>;
+export function Kbd({ children, ...rest }: PartProps & { children: string }) {
+  return <kbd className="adv:inline-flex adv:h-5 adv:w-fit adv:min-w-5 adv:items-center adv:justify-center adv:border adv:border-hairline adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink" {...own(rest)}>{children}</kbd>;
 }
 
-export interface EmptyProps {
+export interface EmptyProps extends PartProps {
   /** Material Symbol name shown above the title. */
   icon?: string;
   /** What is missing: "No findings yet". */
@@ -52,9 +52,9 @@ export interface EmptyProps {
 }
 
 /** Empty state for lists, tables and search results with nothing to show. */
-export function Empty({ icon, title, description, actions }: EmptyProps) {
+export function Empty({ icon, title, description, actions, ...rest }: EmptyProps) {
   return (
-    <div className="adv:flex adv:flex-col adv:items-center adv:gap-2 adv:px-6 adv:py-12 adv:text-center">
+    <div className="adv:flex adv:flex-col adv:items-center adv:gap-2 adv:px-6 adv:py-12 adv:text-center" {...own(rest)}>
       {icon && <span className="adv:mb-2 adv:flex adv:text-ink"><Icon name={icon} size={24} /></span>}
       <p className="adv:m-0 adv:max-w-full adv:type-headline-xs adv:text-ink">{title}</p>
       {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-[min(100%,25rem)] adv:type-body-sm")}>{description}</p>}

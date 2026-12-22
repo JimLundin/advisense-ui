@@ -79,6 +79,8 @@ A foldable is one continuous screen: it gets the size class of whichever screen 
 | `actions` | `React.ReactNode` | Top-bar actions: search, notifications, account. Use icon-only ghost Buttons and Avatars. |
 | `header` | `React.ReactNode` | Replaces the built-in top bar, usually with a website NavBar. |
 
+Also takes `id` and `data-` attributes.
+
 ### Type SideNavSection
 
 | Prop | Type | |

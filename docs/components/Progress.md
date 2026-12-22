@@ -49,6 +49,8 @@ Busy indicator for work that has no measurable progress.
 | `label` | `string` | Accessible name. Default: the provider's "Loading". |
 | `size` | `16 \| 20 \| 24` | Size in px. Default 20. |
 
+Also takes `id` and `data-` attributes.
+
 ### Skeleton
 
 Loading placeholder in the shape of the content it stands for.
@@ -58,8 +60,12 @@ Loading placeholder in the shape of the content it stands for.
 | `shape` | `"line" \| "block" \| "circle"` | The outline of what is loading. Default "line". |
 | `width` | `number \| string` | Width, as a number of px or a CSS length. A line or block fills its place without it. |
 
+Also takes `id` and `data-` attributes.
+
 ### Kbd
 
 A key or shortcut, set in mono on a hairline box.
+
+Also takes `id` and `data-` attributes.
 
 <!-- /parts -->

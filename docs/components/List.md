@@ -38,6 +38,8 @@ A list of rows, for list panes and simple collections. Rows are ListItems.
 | --- | --- | --- |
 | `label` | `string` | Accessible name, when no heading names the list. |
 
+Also takes `id` and `data-` attributes.
+
 ### ListItem
 
 One row: optional icon or avatar, title, a line of description, meta and a status, and controls of its own.

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, motion, pillShape, disabled, controlSquare, text, ownWidth, type ControlSize, type Locked, own } from "../recipes";
+import { cx, focusRing, motion, pillShape, disabled, controlSquare, text, ownWidth, type ControlSize, type Locked, own, type PartProps } from "../recipes";
 import { Pressable, useLink, useStrings, type PressableProps } from "../provider";
 import { JoinedContext } from "../hooks";
 import { Icon } from "./Icon";
@@ -77,7 +77,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   return <Pressable ref={ref} className={className} {...own(rest as PressableProps)} {...busy}>{content}</Pressable>;
 });
 
-export interface ButtonGroupProps {
+export interface ButtonGroupProps extends PartProps {
   /** Accessible name of the group, e.g. "Text alignment". */
   label: string;
   /** Buttons, or triggers rendered as Buttons. Use the secondary variant: the shared borders draw the joins. */
@@ -85,9 +85,9 @@ export interface ButtonGroupProps {
 }
 
 /** Related actions joined into one pill: "Previous / Next", "Save / ▾ more options". */
-export function ButtonGroup({ label, children }: ButtonGroupProps) {
+export function ButtonGroup({ label, children, ...rest }: ButtonGroupProps) {
   return (
-    <div role="group" aria-label={label} className="adv:inline-flex adv:w-fit adv:max-w-full adv:min-w-0 adv:items-stretch">
+    <div role="group" aria-label={label} className="adv:inline-flex adv:w-fit adv:max-w-full adv:min-w-0 adv:items-stretch" {...own(rest)}>
       <JoinedContext.Provider value>{children}</JoinedContext.Provider>
     </div>
   );

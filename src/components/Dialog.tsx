@@ -1,27 +1,33 @@
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
-import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, own, locked, blocks, innerRhythm } from "../recipes";
+import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, own, locked, blocks, innerRhythm, type PartProps } from "../recipes";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 import { useStrings } from "../provider";
-import { OverlayFrameContext } from "../hooks";
+import { OverlayFrameContext, promised } from "../hooks";
 import { Button } from "./Button";
+import { Alert } from "./Alert";
 
 /* ---------- Dialog layout parts, shared by Dialog, AlertDialog and Sheet ---------- */
 
 /** Title row of a dialog or sheet: title and description stacked. */
-export function DialogHeader({ children }: { children: React.ReactNode }) {
-  return <div className="adv:flex adv:flex-col adv:gap-2 adv:px-6 adv:pt-6 adv:pr-14">{children}</div>;
+export function DialogHeader({ children, ...rest }: PartProps & { children: React.ReactNode }) {
+  return <div className="adv:flex adv:flex-col adv:gap-2 adv:px-6 adv:pt-6 adv:pr-14" {...own(rest)}>{children}</div>;
 }
 /** Scrollable body of a dialog or sheet. Blocks in it are spaced as in a Section. */
-export function DialogBody({ children }: { children: React.ReactNode }) {
-  return <div data-adv-dialog-body className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui"><div className={blocks(children, innerRhythm)}><OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider></div></div>;
+export function DialogBody({ children, ...rest }: PartProps & { children: React.ReactNode }) {
+  return <div data-adv-dialog-body className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui" {...own(rest)}><div className={blocks(children, innerRhythm)}><OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider></div></div>;
 }
 /** Action row: buttons right-aligned, primary last. It keeps 24px above itself, whether a body or only the header comes before it. */
-export function DialogFooter({ children }: { children: React.ReactNode }) {
-  return <div className="adv:flex adv:flex-col-reverse adv:gap-2 adv:px-6 adv:pt-6 adv:pb-6 adv:[[data-adv-dialog-body]+&]:pt-2 adv:*:w-full adv:medium:flex-row adv:medium:flex-wrap adv:medium:justify-end adv:medium:*:w-auto">{children}</div>;
+export function DialogFooter({ children, ...rest }: PartProps & { children: React.ReactNode }) {
+  const failed = React.useContext(AnswerContext)?.failed;
+  return (
+    <>
+      {failed && <div className="adv:px-6 adv:pt-5"><Alert tone="error" title={failed} /></div>}
+      <div className="adv:flex adv:flex-col-reverse adv:gap-2 adv:px-6 adv:pt-6 adv:pb-6 adv:[[data-adv-dialog-body]+&]:pt-2 adv:*:w-full adv:medium:flex-row adv:medium:flex-wrap adv:medium:justify-end adv:medium:*:w-auto" {...own(rest)}>{children}</div>
+    </>
+  );
 }
-
 
 /* ---------- Dialog ---------- */
 
@@ -77,8 +83,50 @@ export function DialogDescription(props: Locked<BaseDialog.Description.Props>) {
 
 /* ---------- Alert dialog ---------- */
 
-/** Root of a dialog that must be answered. A press outside does not close it. */
-export const AlertDialog = BaseAlertDialog.Root;
+/** The root's side of an answer that takes time: whether the dialog has to stay open, and how to close it afterwards. */
+interface AlertRoot { waiting: React.MutableRefObject<boolean>; close: () => void }
+const AlertRootContext = React.createContext<AlertRoot | null>(null);
+/** The answer itself lives with the open dialog, so the next time it opens it starts afresh. */
+interface Answer { waiting: boolean; failed?: string; run: (work: PromiseLike<unknown>, failedText: string) => void }
+const AnswerContext = React.createContext<Answer | null>(null);
+
+/** Root of a dialog that must be answered. A press outside does not close it, and nothing a person does closes it while its action is at work. */
+export function AlertDialog<Payload>({ onOpenChange, actionsRef, ...rest }: BaseAlertDialog.Root.Props<Payload>) {
+  const inner = React.useRef<BaseAlertDialog.Root.Actions | null>(null);
+  const actions = actionsRef ?? inner;
+  const waiting = React.useRef(false);
+  const root = React.useMemo<AlertRoot>(() => ({ waiting, close: () => actions.current?.close() }), [actions]);
+  return (
+    <AlertRootContext.Provider value={root}>
+      <BaseAlertDialog.Root {...own(rest)} actionsRef={actions} onOpenChange={(open, details) => {
+        if (!open && waiting.current && details.reason !== "imperative-action") details.cancel();
+        else onOpenChange?.(open, details);
+      }} />
+    </AlertRootContext.Provider>
+  );
+}
+/** Mounted with the open dialog. If the app closes it before the work is done, the result has nothing left to close. */
+function AnswerFrame({ children }: { children: React.ReactNode }) {
+  const root = React.useContext(AlertRootContext);
+  const [state, setState] = React.useState<{ waiting: boolean; failed?: string }>({ waiting: false });
+  const here = React.useRef(false);
+  React.useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; if (root) root.waiting.current = false; };
+  }, [root]);
+  const run = (work: PromiseLike<unknown>, failedText: string) => {
+    const settle = (failed?: string) => {
+      if (!here.current || !root) return;
+      root.waiting.current = false;
+      setState({ waiting: false, failed });
+      if (failed === undefined) root.close();
+    };
+    if (root) root.waiting.current = true;
+    setState({ waiting: true });
+    work.then(() => settle(), () => settle(failedText));
+  };
+  return <AnswerContext.Provider value={{ ...state, run }}>{children}</AnswerContext.Provider>;
+}
 /** Opens the dialog. Pass `render={<Button …/>}`. */
 export const AlertDialogTrigger = locked<BaseAlertDialog.Trigger.Props>(BaseAlertDialog.Trigger, "AlertDialogTrigger");
 
@@ -89,7 +137,7 @@ export function AlertDialogContent({ children, ...rest }: Locked<BaseAlertDialog
       <BaseAlertDialog.Backdrop className={backdrop} />
       <BaseAlertDialog.Viewport className={centered}>
         <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...own(rest)}>
-          <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
+          <OverlayFrameContext.Provider value><AnswerFrame>{children}</AnswerFrame></OverlayFrameContext.Provider>
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Viewport>
     </SurfacePortal>
@@ -103,19 +151,28 @@ export function AlertDialogTitle(props: Locked<BaseAlertDialog.Title.Props>) {
 export function AlertDialogDescription(props: Locked<BaseAlertDialog.Description.Props>) {
   return <BaseAlertDialog.Description className={overlayDescription} {...own(props)} />;
 }
-/** Secondary button that closes the alert dialog. */
-export function AlertDialogCancel({ children }: { children?: string }) {
+/** Secondary button that closes the alert dialog. Off while the action is at work. */
+export function AlertDialogCancel({ children, ...rest }: PartProps & { children?: string }) {
   const t = useStrings();
-  return <BaseAlertDialog.Close render={<Button variant="secondary" />}>{children ?? t.cancel}</BaseAlertDialog.Close>;
+  return <BaseAlertDialog.Close disabled={React.useContext(AnswerContext)?.waiting} render={<Button variant="secondary" />} {...own(rest)}>{children ?? t.cancel}</BaseAlertDialog.Close>;
 }
-export interface AlertDialogActionProps {
+export interface AlertDialogActionProps extends PartProps {
   children: string;
-  /** Runs the action. The dialog closes by itself. */
-  onClick?: () => void;
+  /** Runs the action, then the dialog closes. Return a promise and the dialog stays open, with the button busy, until the work is done. */
+  onClick?: (() => void) | (() => PromiseLike<unknown>);
+  /** What the person reads when that promise fails: what did not happen, and what they can do. Default: the provider's "That did not work. Try again." */
+  errorText?: string;
 }
 
-/** Primary button that runs the action, then closes. */
-export function AlertDialogAction({ children, onClick }: AlertDialogActionProps) {
-  return <BaseAlertDialog.Close render={<Button variant="primary" />} onClick={onClick}>{children}</BaseAlertDialog.Close>;
+/** Primary button that runs the action, then closes. If the action fails, the dialog stays open and says so, and the person can try again or cancel. */
+export function AlertDialogAction({ children, onClick, errorText, ...rest }: AlertDialogActionProps) {
+  const t = useStrings();
+  const answer = React.useContext(AnswerContext);
+  return (
+    <BaseAlertDialog.Close render={<Button variant="primary" loading={answer?.waiting} />} {...own(rest)} onClick={(event) => {
+      const work = answer?.waiting ? undefined : promised(onClick?.());
+      if (work || answer?.waiting) event.preventBaseUIHandler();
+      if (work) answer?.run(work, errorText ?? t.failed);
+    }}>{children}</BaseAlertDialog.Close>
+  );
 }
-

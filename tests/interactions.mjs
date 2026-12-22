@@ -419,5 +419,54 @@ await wait(100);
 check("app shell: on a short screen the top bar leaves after a press in it, and comes back for the keyboard", gone < 0 && (await barTop()) === 0, `${gone} ${await barTop()}`);
 await page.setViewportSize({ width: 1280, height: 800 });
 
+/* ---- 15. MessageBar: nothing written is lost, and the conversation stays where the person is ---- */
+await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense; window.Talk = ({ start, send }) => { const [all, set] = useState(Array.from({ length: start }, (_, i) => `Message ${i}`)); window.__add = (t) => set((a) => [...a, t]); return h(A.AppShell, { title: "App", navigation: [{ items: [{ label: "Home", href: "#", icon: "home" }] }] }, h(A.Page, { title: "Talk" }, all.map((t, i) => h(A.Entry, { key: i, title: "Anna" }, t)), h(A.MessageBar, { label: "Reply", onSend: (t) => { window.__log.push([t]); return send ? send(t) : window.__add(t); } }))); }; });
+const talk = async (width, height, props = "{start:30}") => { await page.setViewportSize({ width, height }); await render(`h(window.Talk, ${props})`); };
+const reply = "textarea[aria-label=Reply]";
+const foot = () => page.evaluate(() => { const bar = document.querySelector("[data-adv-message-bar]").getBoundingClientRect(), last = [...document.querySelectorAll("article")].pop()?.getBoundingClientRect(); const nav = [...document.querySelectorAll("nav")].find((n) => getComputedStyle(n).position === "fixed" && n.offsetHeight); return { under: Math.round((nav ? nav.getBoundingClientRect().top : innerHeight) - bar.bottom), clear: last ? Math.round(bar.top - last.bottom) : 0, y: scrollY }; });
+for (const [width, height] of [[390, 844], [844, 390], [1280, 800]]) {
+  await talk(width, height);
+  let f = await foot();
+  check(`message bar at ${width}px: opens at the newest message, above the navigation`, f.under === 0 && f.clear >= 0 && f.y > 0, JSON.stringify(f));
+  await page.fill(reply, "One\nTwo\nThree\nFour");
+  await wait(150);
+  f = await foot();
+  check(`message bar at ${width}px: grows without covering the newest message`, f.under === 0 && f.clear >= 0 && (await page.$eval(reply, (e) => e.offsetHeight)) > 60, JSON.stringify(f));
+  await talk(width, height, "{start:1}");
+  /* On a short screen the top bar always scrolls away; otherwise there is nothing to scroll. */
+  const spare = height < 480 ? await page.$eval("header", (e) => e.offsetHeight) : 0;
+  check(`message bar at ${width}px: at the foot with one message too, and nothing scrolls`, same(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), spare) && (await foot()).under === 0, JSON.stringify(await foot()));
+}
+await talk(1280, 800);
+await page.click(reply);
+await page.keyboard.type("Hello");
+await page.keyboard.press("Shift+Enter");
+await page.keyboard.type("there ");
+await page.keyboard.press("Enter");
+await wait(150);
+check("message bar: Enter sends once, Shift+Enter is a new line, and the box is ready for the next", same(await log(), [["Hello\nthere"]]) && (await page.inputValue(reply)) === "" && (await foot()).clear >= 0 && await page.evaluate(() => document.activeElement.tagName === "TEXTAREA"));
+await page.keyboard.press("Enter");
+check("message bar: nothing written, nothing sent", same(await log(), []) && (await page.inputValue(reply)) === "");
+await page.evaluate(() => scrollTo(0, 200));
+await wait(100);
+await page.evaluate(() => window.__add("New"));
+await wait(150);
+check("message bar: someone who reads further up stays there", (await page.evaluate(() => scrollY)) === 200, String(await page.evaluate(() => scrollY)));
+await talk(1280, 800, "{start:3, send:() => new Promise((yes, no) => { window.__no = no; })}");
+await page.fill(reply, "Keep me");
+await page.click("button[aria-label=Send]");
+await page.keyboard.press("Enter");
+await page.evaluate(() => window.__no(new Error()));
+await wait(100);
+check("message bar: a message that could not be sent is still in the box", (await page.inputValue(reply)) === "Keep me" && same(await log(), [["Keep me"]]) && !(await page.$eval(reply, (e) => e.readOnly)));
+const supports = await page.evaluateHandle(() => CSS.supports);
+await page.evaluate(() => { CSS.supports = () => false; });
+await talk(1280, 800);
+const line = await page.$eval(reply, (e) => parseFloat(e.style.height));
+await page.fill(reply, "One\nTwo\nThree");
+const lines = await page.$eval(reply, (e) => parseFloat(e.style.height));
+await page.evaluate((was) => { CSS.supports = was; }, supports);
+check("message bar: a browser that can't size it to its text gets the height measured", line >= 38 && line <= 41 && lines > line + 30, `${line} ${lines}`);
+
 await browser.close();
 report.done(`${count} assertions`);

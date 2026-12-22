@@ -1,0 +1,8 @@
+<!-- @dsCard group="Data" height=560 -->
+<div id="root" style="padding:24px;background:var(--adv-surface);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const columns = [{accessorKey:'t',header:'Risk'},{accessorKey:'o',header:'Owner'},{accessorKey:'s',header:'Score',meta:{numeric:true}}];
+const data = [{t:'Third-party outage',o:'IT operations',s:18},{t:'Sanctions screening gaps',o:'Compliance',s:12},{t:'Model drift',o:'Risk analytics',s:6}];
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack,null,h(A.DataTable,{caption:'First load',loading:true,pageSize:3,columns,data:[]}),h(A.DataTable,{caption:'New rows on their way',loading:true,pageSize:3,columns,data})));
+</script>

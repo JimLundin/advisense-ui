@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, firstLine, titleLines, own, groundGreenSoft, currentBar } from "../recipes";
+import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, firstLine, titleLines, own, groundGreenSoft, currentBar, type PartProps } from "../recipes";
 import { Pressable, type PressableProps } from "../provider";
 import { EdgeRowsContext } from "../hooks";
 import { Icon } from "./Icon";
@@ -7,15 +7,15 @@ import { Icon } from "./Icon";
 
 /* ---------- List ---------- */
 
-export interface ListProps {
+export interface ListProps extends PartProps {
   /** Accessible name, when no heading names the list. */
   label?: string;
   children: React.ReactNode;
 }
 
 /** A list of rows, for list panes and simple collections. Rows are ListItems. */
-export function List({ label, children }: ListProps) {
-  return <ul aria-label={label} className="adv:m-0 adv:list-none adv:p-0">{children}</ul>;
+export function List({ label, children, ...rest }: ListProps) {
+  return <ul aria-label={label} className="adv:m-0 adv:list-none adv:p-0" {...own(rest)}>{children}</ul>;
 }
 
 export interface ListItemProps extends Omit<PressableProps, "className" | "style" | "title" | "children" | "href" | "onClick"> {

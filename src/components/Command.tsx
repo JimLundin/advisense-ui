@@ -2,7 +2,7 @@ import * as React from "react";
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { emptyState,
-  cx, listItem, listLabel, backdrop, overlaySurface, popMotion, shortcut, own } from "../recipes";
+  cx, listItem, listLabel, backdrop, overlaySurface, popMotion, shortcut, own, type PartProps } from "../recipes";
 import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
@@ -30,7 +30,7 @@ export interface CommandGroup {
   items: CommandItem[];
 }
 
-export interface CommandProps {
+export interface CommandProps extends PartProps {
   /** The actions, in groups. */
   groups: CommandGroup[];
   /** Text in the empty search box, and its accessible name. Default: the provider's "Search". */
@@ -45,13 +45,14 @@ export interface CommandProps {
 const searchRowRing = "adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:-outline-offset-2 adv:has-[input:focus-visible]:outline-focus-ring";
 
 /** Search box over grouped actions. Arrow keys move, Enter runs. Inline: use CommandDialog for the ⌘K palette. */
-export function Command({ groups, placeholder: placeholderProp, emptyText, onDone }: CommandProps) {
+export function Command({ groups, placeholder: placeholderProp, emptyText, onDone, ...rest }: CommandProps) {
   const t = useStrings();
   const placeholder = placeholderProp ?? t.search;
   const hintId = React.useId();
   return (
     <BaseAutocomplete.Root open inline items={groups} autoHighlight="always" keepHighlight
       itemToStringValue={(i: CommandItem) => i.label}>
+      <div {...own(rest)}>
       <div className={cx("adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing)}>
         <Icon name="search" />
         <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
@@ -78,6 +79,7 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
       </div>
       <div id={hintId} className="adv:flex adv:items-center adv:gap-1.5 adv:border-t adv:border-hairline adv:px-3.5 adv:py-2 adv:type-label adv:text-ink-muted">
         <Kbd>↑↓</Kbd> {t.toMove} <Kbd>Enter</Kbd> {t.toRun}{onDone && <> <Kbd>Esc</Kbd> {t.toClose}</>}
+      </div>
       </div>
     </BaseAutocomplete.Root>
   );

@@ -43,6 +43,8 @@ export interface Strings {
   toClose: string;
   working: string;
   loading: string;
+  send: string;
+  failed: string;
   tableTools: string;
   selectAllRows: string;
   selectRow: string;
@@ -93,6 +95,8 @@ export const defaultStrings: Strings = {
   toClose: "to close",
   working: "Working",
   loading: "Loading",
+  send: "Send",
+  failed: "That did not work. Try again.",
   tableTools: "Table tools",
   selectAllRows: "Select all rows",
   selectRow: "Select row",

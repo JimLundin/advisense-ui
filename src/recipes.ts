@@ -17,6 +17,15 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
  */
 export type Locked<T> = Omit<T, "className" | "style" | "render"> & (T extends { render?: unknown } ? { render?: React.ReactElement } : unknown);
 
+/**
+ * What an app may say about any part besides its own props: an id and `data-` attributes, for tests, analytics and links.
+ * Parts that forward more than this take their element's attributes through Locked, which has both.
+ */
+export interface PartProps {
+  id?: string;
+  [data: `data-${string}`]: unknown;
+}
+
 /** Removes class and style from an element passed as `render`, so it can only choose the tag or the component. */
 function bare(render: unknown): unknown {
   if (!React.isValidElement(render)) return undefined;
@@ -344,7 +353,7 @@ export const pageGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/sl
   "adv:[--adv-gutter-left:max(var(--adv-side),var(--adv-edge-left))] adv:[--adv-gutter-right:max(var(--adv-side),var(--adv-edge-right),var(--adv-end-gutter,0px))] adv:pl-(--adv-gutter-left) adv:pr-(--adv-gutter-right)",
   "adv:*:[--adv-edge-left:0px] adv:*:[--adv-edge-right:0px]");
 /** A box in a page (a column, an outlined Section): its sides are not the page's, so what reaches the gutter stops at them. */
-export const noGutter = "adv:[--adv-gutter-left:0px] adv:[--adv-gutter-right:0px]";
+export const noGutter = "adv:[--adv-gutter-left:0px] adv:[--adv-gutter-right:0px] adv:[--adv-gutter-block:0px]";
 /**
  * The same gutter for a full-width band (a Hero): its content lines up with the Page column, including when the
  * column stops at content-max and centres on wide screens.
@@ -361,3 +370,9 @@ export const overlayDescription = cx(text.muted, "adv:m-0 adv:type-body-sm");
 export const closeCorner = "adv:absolute adv:top-4 adv:right-4";
 /** "Nothing matches" line of a filtered list (Combobox, Command). */
 export const emptyState = cx(text.muted, "adv:px-3 adv:py-6 adv:text-center adv:type-body-sm adv:empty:hidden");
+
+/** Track and bar of everything that shows progress: square, ink on subtle. */
+export const barTrack = "adv:w-full adv:overflow-hidden adv:bg-track";
+export const barFill = "adv:block adv:h-full adv:bg-ink adv:fc-mark adv:transition-[width] adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none";
+/** A bar with no value to show: a third of the track, moving; under reduced motion the whole track pulses. */
+export const barMoving = "adv:w-1/3 adv:animate-[adv-indeterminate_1.2s_ease-in-out_infinite] adv:motion-reduce:w-full adv:motion-reduce:animate-pulse";

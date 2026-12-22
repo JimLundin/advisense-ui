@@ -29,6 +29,8 @@ can sit in a column, and in a Sheet it becomes a drawer.
 | `label` | `string` | Accessible name. Default: the provider's "Sections". |
 | `onNavigate` | `(event: React.MouseEvent<HTMLElement>, item: SideNavItem) => void` | Called when a link is chosen, with the click event; a Sheet around the list uses it to close. |
 
+Also takes `id` and `data-` attributes.
+
 ### Type SideNavSection
 
 | Prop | Type | |

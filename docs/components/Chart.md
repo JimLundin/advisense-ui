@@ -43,6 +43,8 @@ A chart in the Advisense data palette, with a legend above it.
 | `format` | `(v: number) => string` | Formats values on the axis and in the tooltip, e.g. (v) => `${v}%`. |
 | `summary` (required) | `string` | Accessible summary of what the chart shows: the point of it, in a sentence. Required. The drawing is exposed as one image with this name, and the values follow it as a table that only screen readers see. |
 
+Also takes `id` and `data-` attributes.
+
 ### Type ChartSeries
 
 | Prop | Type | |

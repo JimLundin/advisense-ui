@@ -40,4 +40,6 @@ dialog included, and expand on hover or focus. On phones they sit above the shel
 | `limit` | `number` | How many toasts show at once. Default 3. |
 | `timeout` | `number` | Milliseconds before a toast leaves. Default 5000. |
 
+Also takes `id` and `data-` attributes.
+
 <!-- /parts -->

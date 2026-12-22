@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, focusRingInset, hoverQuiet, text, ground } from "../recipes";
+import { cx, focusRing, focusRingInset, hoverQuiet, text, ground, own, type PartProps } from "../recipes";
 import { Anchor, useStrings } from "../provider";
 import { Icon } from "./Icon";
 import type { NavItem } from "./NavBar";
@@ -20,7 +20,7 @@ export interface SideNavSection {
   items: SideNavItem[];
 }
 
-export interface SideNavProps {
+export interface SideNavProps extends PartProps {
   /** The links, in groups. */
   sections: SideNavSection[];
   /** Accessible name. Default: the provider's "Sections". */
@@ -34,10 +34,10 @@ export interface SideNavProps {
  * own: it fills whatever holds it. AppShell places it in the side column and in the "More" drawer; inside a page it
  * can sit in a column, and in a Sheet it becomes a drawer.
  */
-export function SideNav({ sections, label, onNavigate }: SideNavProps) {
+export function SideNav({ sections, label, onNavigate, ...rest }: SideNavProps) {
   const t = useStrings();
   return (
-    <nav aria-label={label ?? t.sections} className="adv:flex adv:flex-col adv:gap-0.5 adv:text-ink">
+    <nav aria-label={label ?? t.sections} className="adv:flex adv:flex-col adv:gap-0.5 adv:text-ink" {...own(rest)}>
       {sections.map((s, si) => (
         <div key={si} className="adv:flex adv:flex-col adv:gap-0.5">
           {s.label && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.label}</p>}

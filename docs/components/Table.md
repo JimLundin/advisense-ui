@@ -55,13 +55,23 @@ Also takes its element's HTML attributes.
 
 Caption above the table, also read by screen readers.
 
+Also takes `id` and `data-` attributes.
+
 ### TableHeader
 
 The header part: holds one TableRow with `header`.
 
+Also takes `id` and `data-` attributes.
+
 ### TableBody
 
 The body part: holds the rows.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `faded` | `boolean` | The rows are faded while new ones that replace them are on their way. DataTable does this by itself. |
+
+Also takes `id` and `data-` attributes.
 
 ### TableRow
 
@@ -109,6 +119,8 @@ Header button that cycles sorting; the icon shows the current direction. Put ins
 | --- | --- | --- |
 | `direction` (required) | `SortDirection` | How the column is sorted now; undefined when it is not. |
 | `onClick` (required) | `() => void` | Called on a press. The app decides the next direction. |
+
+Also takes `id` and `data-` attributes.
 
 ### Type TableColumn
 

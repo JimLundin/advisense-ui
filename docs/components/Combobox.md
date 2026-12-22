@@ -68,6 +68,8 @@ The filtered list under the input.
 | `emptyText` | `string` | Shown when nothing matches. |
 | `children` (required) | `React.ReactNode \| ((item: any, index: number) => React.ReactNode)` | Render function for each item (or group), as Base UI's List expects; or static children. |
 
+Also takes `id` and `data-` attributes.
+
 ### ComboboxItem
 
 One choice in the list, with a check mark when it is chosen. Give it the item as `value`.

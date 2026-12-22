@@ -2,7 +2,7 @@ import * as React from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { emptyState,
   cx, type Locked, controlHeight, controlSquare,
-  positioner, listPopup, listLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagText, tagRemove, ground, own , locked } from "../recipes";
+  positioner, listPopup, listLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagText, tagRemove, ground, own , locked, type PartProps } from "../recipes";
 import type { ElementRef } from "../hooks";
 import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
@@ -105,7 +105,7 @@ export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: Com
   );
 }
 
-export interface ComboboxContentProps {
+export interface ComboboxContentProps extends PartProps {
   /** Shown when nothing matches. */
   emptyText?: string;
   /** Render function for each item (or group), as Base UI's List expects; or static children. */
@@ -123,13 +123,13 @@ function KeepFieldInView({ field }: { field: ElementRef<HTMLDivElement> | null }
   return null;
 }
 /** The filtered list under the input. */
-export function ComboboxContent({ emptyText, children }: ComboboxContentProps) {
+export function ComboboxContent({ emptyText, children, ...rest }: ComboboxContentProps) {
   const t = useStrings();
   const anchor = React.useContext(AnchorContext);
   return (
     <SurfacePortal popup part={BaseCombobox.Portal}>
       <BaseCombobox.Positioner className={positioner} sideOffset={4} anchor={anchor ?? undefined}>
-        <BaseCombobox.Popup className={cx(listPopup, "adv:max-w-(--available-width)")}>
+        <BaseCombobox.Popup className={cx(listPopup, "adv:max-w-(--available-width)")} {...own(rest)}>
           <KeepFieldInView field={anchor} />
           <BaseCombobox.Empty className={emptyState}>{emptyText ?? t.noResults}</BaseCombobox.Empty>
           <BaseCombobox.List className="adv:data-empty:p-0">{children}</BaseCombobox.List>

@@ -77,6 +77,8 @@ A text box with parts attached: icons, units, prefixes and buttons inside one fr
 invalid state from its input, and a press on an icon or a unit goes to the input. Compose InputGroupAddon (start or
 end) and one InputGroupInput.
 
+Also takes `id` and `data-` attributes.
+
 ### InputGroupInput
 
 The input inside an InputGroup. Takes every Input prop.
@@ -91,6 +93,8 @@ Content at the start or end of an InputGroup. Text and icons are muted; Buttons 
 | --- | --- | --- |
 | `align` | `"start" \| "end"` | Side of the input. Default "start". |
 | `children` (required) | `React.ReactNode` | An Icon, a short text ("https://", "SEK", "kg"), or ghost Buttons at size sm. |
+
+Also takes `id` and `data-` attributes.
 
 ### Fieldset
 

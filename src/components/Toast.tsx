@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { cx, overlaySurface, focusRingEdge, text, own } from "../recipes";
+import { cx, overlaySurface, focusRingEdge, text, own, type PartProps } from "../recipes";
 import { useLayout, useShell } from "../hooks";
 import { SurfacePortal, pinnedTheme } from "../surface";
 import { useStrings } from "../provider";
@@ -73,7 +73,7 @@ const ToastPortal = React.forwardRef<HTMLDivElement, BaseToast.Portal.Props>(fun
   return <BaseToast.Portal ref={ref} {...own(props)} className={pinnedTheme(shell) ?? props.className} />;
 });
 
-export interface ToasterProps {
+export interface ToasterProps extends PartProps {
   /** How many toasts show at once. Default 3. */
   limit?: number;
   /** Milliseconds before a toast leaves. Default 5000. */
@@ -84,7 +84,7 @@ export interface ToasterProps {
  * Render once, anywhere in the app: in AppShell or beside it. Toasts stack bottom-right, above everything, an open
  * dialog included, and expand on hover or focus. On phones they sit above the shell's bottom bar and floating action.
  */
-export function Toaster({ limit = 3, timeout = 5000 }: ToasterProps) {
+export function Toaster({ limit = 3, timeout = 5000, ...rest }: ToasterProps) {
   const [probe, clear] = useShellClearance(useShell());
   /* Where the focus was before it came to a toast. An action closes its toast, so the focus goes back there. */
   const from = React.useRef<HTMLElement | null>(null);
@@ -93,7 +93,7 @@ export function Toaster({ limit = 3, timeout = 5000 }: ToasterProps) {
     <BaseToast.Provider toastManager={toast} limit={limit} timeout={timeout}>
       {probe}
       <SurfacePortal part={ToastPortal}>
-        <BaseToast.Viewport onFocus={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) from.current = e.relatedTarget as HTMLElement; }} style={{ "--adv-toast-clear": `${clear}px` } as React.CSSProperties}
+        <BaseToast.Viewport {...own(rest)} onFocus={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) from.current = e.relatedTarget as HTMLElement; }} style={{ "--adv-toast-clear": `${clear}px` } as React.CSSProperties}
           className="adv:screen-only adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-toast-clear)+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-[max(var(--adv-space-1)*4,var(--adv-safe-right))] adv:medium:bottom-8 adv:medium:w-95">
           <ToastList back={back} />
         </BaseToast.Viewport>
