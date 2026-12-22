@@ -213,7 +213,7 @@
   :root { color-scheme: light; }
   [class*="adv:"]:not(#adv):not(#adv) { print-color-adjust: exact; }
   [class*="adv:"]:not(#adv):is(figure, tr, li, article, [role="alert"], [role="status"], header, section:has(> * > figure)) { break-inside: avoid; }
-  [class*="adv:"]:not(#adv):is(h1, h2, h3, h4, header) { break-after: avoid; }
+  [class*="adv:"]:not(#adv):is(h1, h2, h3, h4, header, p:has(+ :is(h1, h2, h3, h4))) { break-after: avoid; }
   /* A chart keeps the size it was drawn in; it is scaled down when the paper is narrower. */
   figure[class*="adv:"] .recharts-responsive-container > div { width: 100% !important; height: 100% !important; }
   figure[class*="adv:"] :is(.recharts-wrapper, .recharts-surface) { max-width: 100% !important; }
