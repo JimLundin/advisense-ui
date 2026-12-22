@@ -2,7 +2,7 @@ import * as React from "react";
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { emptyState,
-  cx, focusRing, listItem, listLabel, backdrop, overlaySurface, popMotion, shortcut, own } from "../recipes";
+  cx, listItem, listLabel, backdrop, overlaySurface, popMotion, shortcut, own } from "../recipes";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 import { Kbd } from "./Feedback";
@@ -29,6 +29,9 @@ export interface CommandProps {
   onDone?: () => void;
 }
 
+/* The focus ring is drawn inside the whole search row, icon included, not as a box around the bare input. */
+const searchRowRing = "adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:-outline-offset-2 adv:has-[input:focus-visible]:outline-focus-ring";
+
 /** Search box over grouped actions. Arrow keys move, Enter runs. Inline: use CommandDialog for the ⌘K palette. */
 export function Command({ groups, placeholder: placeholderProp, emptyText, onDone }: CommandProps) {
   const t = useStrings();
@@ -37,10 +40,10 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
   return (
     <BaseAutocomplete.Root open inline items={groups} autoHighlight="always" keepHighlight
       itemToStringValue={(i: CommandItem) => i.label}>
-      <div className="adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted">
+      <div className={cx("adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing)}>
         <Icon name="search" />
         <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
-          className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[16px]", focusRing)} />
+          className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[16px] adv:outline-none")} />
       </div>
       <div className="adv:max-h-[min(60dvh,24rem)] adv:overflow-y-auto adv:overscroll-contain adv:py-1">
         <BaseAutocomplete.Empty className={emptyState}>{emptyText ?? t.noResults}</BaseAutocomplete.Empty>

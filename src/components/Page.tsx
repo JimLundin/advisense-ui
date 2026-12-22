@@ -19,11 +19,12 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
 /**
  * The content column of a view: gutters and vertical rhythm, and the page title. A Page is a slot: it and everything
  * in it respond to the width the Page was given (the window, a SplitView pane, a narrow column), not to the window.
+ * It centres in its place unless that place publishes --adv-page-margin (a SplitView pane sets 0, to start at its edge).
  */
 export function Page({ eyebrow, title, description, actions, width = "default", children, ...rest }: PageProps) {
   return (
     <div data-adv-page className={slot}>
-      <div className={cx(pageGutter, "adv:mx-auto adv:flex adv:w-full adv:flex-col adv:gap-6 adv:py-6 adv:type-body-ui adv:text-ink adv:@medium/slot:gap-8 adv:@medium/slot:py-8 adv:@large/slot:py-12 adv:short:gap-4 adv:short:py-4",
+      <div className={cx(pageGutter, "adv:mx-(--adv-page-margin,auto) adv:flex adv:w-full adv:flex-col adv:gap-6 adv:py-6 adv:type-body-ui adv:text-ink adv:@medium/slot:gap-8 adv:@medium/slot:py-8 adv:@large/slot:py-12 adv:short:gap-4 adv:short:py-4",
         width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
         {(title || eyebrow || actions) && (
           <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">

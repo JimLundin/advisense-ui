@@ -6,6 +6,8 @@ A round portrait for experts and authors, in black and white. Initials show on l
 
 - **AvatarGroup** overlaps avatars for teams and co-authors.
 
+- The initials sit on the quiet neutral fill, not on an accent, so an avatar never brings a second accent colour into a view.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

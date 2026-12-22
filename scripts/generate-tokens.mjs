@@ -36,8 +36,14 @@ const plain = ["spacing", "size", "radius", "container", "layer", "motion"].flat
 const fonts = Object.entries(t.type.families).map(([k, v]) => `  --${P}font-${k}: ${v}${I};`);
 
 let css = header;
-css += `:root, [data-adv-theme="${first}"], .${P}${first} {\n${[...colors[first], ...shadows[first]].join("\n")}\n}\n`;
-for (const id of others) css += `[data-adv-theme="${id}"], .${P}${id} {\n${[...colors[id], ...shadows[id]].join("\n")}\n}\n`;
+// The page follows the device: the first theme by default, and a theme whose id is a value of prefers-color-scheme
+// ("dark") when the device asks for it. An element can still be pinned with data-adv-theme or the adv-<id> class
+// (accent grounds, the black footer); those rules come last, so at equal weight they win over the device.
+const block = (id) => [...colors[id], ...shadows[id]].join("\n");
+css += `:root {\n${block(first)}\n}\n`;
+for (const id of others) if (["dark", "light"].includes(id)) css += `@media (prefers-color-scheme: ${id}) {\n:root {\n${block(id)}\n}\n}\n`;
+css += `[data-adv-theme="${first}"], .${P}${first} {\n${block(first)}\n}\n`;
+for (const id of others) css += `[data-adv-theme="${id}"], .${P}${id} {\n${block(id)}\n}\n`;
 css += `:root {\n${[...plain, ...fonts].join("\n")}\n}\n`;
 writeFileSync(resolve(outDir, "tokens.css"), css);
 

@@ -38,6 +38,8 @@ Set `rowCount` to the total number of rows on the server. `data` then holds one 
 - Each row's checkbox is named after its row: "Select row: Acme AB". The name is the first column's value; pass `getRowLabel={(row) => row.name}` for another.
 - The header checkbox selects the rows of the current page; the count beside the search box is of all rows.
 
+- Stacked (narrower than 576px), the checkboxes sit in one column at the right: "select all" beside the sort row, each row's own at the top of its card.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

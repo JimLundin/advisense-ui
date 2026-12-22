@@ -37,13 +37,13 @@ function ToastList() {
   ));
 }
 
-/** Render once near the app root. Toasts stack bottom-right and expand on hover or focus. */
+/** Render once near the app root. Toasts stack bottom-right and expand on hover or focus. On phones they sit above the floating primary action. */
 export function Toaster({ limit = 3, timeout = 5000 }: { limit?: number; timeout?: number }) {
   const shell = React.useContext(ShellRootContext);
   return (
     <BaseToast.Provider toastManager={toast} limit={limit} timeout={timeout}>
       <BaseToast.Portal container={shell ?? undefined}>
-        <BaseToast.Viewport className="adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-8 adv:medium:bottom-8 adv:medium:w-95">
+        <BaseToast.Viewport className="adv:fixed adv:right-4 adv:bottom-[calc(var(--adv-shell-clear,var(--adv-shell-bottom,0px))+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-8 adv:medium:bottom-8 adv:medium:w-95">
           <ToastList />
         </BaseToast.Viewport>
       </BaseToast.Portal>

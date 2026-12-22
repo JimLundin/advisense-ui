@@ -132,3 +132,21 @@ export function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>): React
 
 /** True inside a Field. Parts that behave differently there (a checkbox with its own label) read it. */
 export const InFieldContext = React.createContext(false);
+
+/**
+ * Calls `onHidden` when none of the elements is displayed any more while `active`. A drawer opened from a button
+ * that only some layouts show (the menu button, "More") uses it to close when the window grows and the button leaves.
+ */
+export function useWhenHidden(elements: Array<HTMLElement | null>, active: boolean, onHidden: () => void): void {
+  const callback = React.useRef(onHidden);
+  callback.current = onHidden;
+  React.useEffect(() => {
+    const shown = elements.filter((el): el is HTMLElement => el !== null);
+    if (!active || shown.length === 0) return;
+    const check = () => { if (shown.every((el) => el.getClientRects().length === 0)) callback.current(); };
+    const observer = new ResizeObserver(check);
+    for (const el of shown) observer.observe(el);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the elements are listed one by one
+  }, [active, ...elements]);
+}

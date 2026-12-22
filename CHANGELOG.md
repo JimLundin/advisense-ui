@@ -2,6 +2,34 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.10.0 (2026-12-22)
+
+Fixes the findings of the resizing and visuals evaluation of 0.7.0, makes the dark theme follow the device, and styles every scrollbar. See "Resizing and visuals evaluation of v0.7.0 and the 0.10.0 fixes" in [docs/decisions.md](docs/decisions.md).
+
+### Breaking
+- **The theme follows the device.** With `prefers-color-scheme: dark` the library is dark without any attribute. An app that must stay light sets `data-adv-theme="light"` on `<html>`. `data-adv-theme` and the `adv-light` / `adv-dark` classes still pin an element.
+- **The `short` layout of AppShell** (rail, unpinned top bar) now needs medium width (600px) as well as a short height.
+- **`Avatar`** initials sit on the neutral subtle fill instead of light blue.
+- **`NavBar` and `Footer`** centre their content on the shared content width (1280px) and use the page gutters. Before, they kept a fixed 48px inset on wide screens.
+- **`SplitView`**: the list pane grows from 360px to 480px (28% of the view); a `Page` in the detail pane is no longer centred.
+
+### Added
+- `Text`: a paragraph of running text that stops at 720px.
+- Token `pane-width-max` (480px).
+- Scrollbar styling for the page and every scrolling library element.
+- Behaviour tests for the theme, scrollbars, the drawer on resize, 320px screens and dialog spacing.
+
+### Fixed
+- `DatePicker`, `DateRangePicker`, `Calendar` and `InputOTP` overflowed 320px and 323px touch screens. They now narrow to fit.
+- A window both narrow and short (for example 320 × 400) scrolled sideways.
+- The navigation drawer and the NavBar menu sheet stayed open as a modal after the window grew past the control that opened them.
+- `Dialog`: a description touched the footer buttons when there was no body.
+- `DataTable` stacked: the "select all" box and each row's box took a line of their own.
+- `Toast` covered the floating primary action on phones.
+- `Command`: the focus ring was drawn around the bare input instead of the search row.
+- `Chart`: whole-number data got half-step axis ticks.
+- The device lab's theme switch starts on the device's setting.
+
 ## 0.9.0 (2026-12-22)
 
 Fixes the findings of the component usability evaluation of 0.7.0. See "Usability evaluation of v0.7.0 and the 0.9.0 fixes" in [docs/decisions.md](docs/decisions.md).

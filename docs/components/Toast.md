@@ -17,6 +17,8 @@ toast.add({ title: "Risk deleted", actionProps: { children: "Undo", onClick: und
 
 - A toast closes when its action is taken: "Undo" does not stay on screen after undoing.
 
+- In an AppShell, toasts sit above the bottom bar and above the floating primary action, so they never cover it.
+
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.

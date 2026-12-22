@@ -1,7 +1,7 @@
 import * as React from "react";
-import { cx, focusRing, text, type Locked, own, touchTarget } from "../recipes";
+import { cx, focusRing, text, type Locked, own, touchTarget, slot, bandGutter } from "../recipes";
 import { Anchor, useStrings } from "../provider";
-import { useFits } from "../hooks";
+import { useFits, useWhenHidden } from "../hooks";
 import { Logo } from "./Logo";
 import { Button } from "./Button";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "./Sheet";
@@ -25,17 +25,21 @@ const navLink = cx(text.action, focusRing, touchTarget, "adv:whitespace-nowrap a
  * Website and app header: logo upper-left (its primary placement), mono links, actions on the right.
  * Responds to its own width and its own content: when the links and actions no longer fit on one line (and always
  * under container-wide, 768px) they move into a sheet behind a menu button. One component; nothing for the app to
- * switch, and no limit on the number of links to remember.
+ * switch, and no limit on the number of links to remember. Its gutters are the band gutters, so the logo and the
+ * actions line up with a Hero and a Page of the same width, and stop at content-max on wide screens.
  */
 export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps) {
   const t = useStrings();
   const [open, setOpen] = React.useState(false);
   const [row, fits] = useFits<HTMLElement>(items.map((it) => it.label).join("|"));
+  /* The menu closes when its button leaves because the links fit again. */
+  const [menuButton, setMenuButton] = React.useState<HTMLElement | null>(null);
+  useWhenHidden([menuButton], open, () => setOpen(false));
   /* Shown from container-wide up while the row fits; otherwise the menu button takes over. */
   const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
   return (
-    <div className="adv:@container">
-      <header ref={row} className="adv:flex adv:h-(--adv-nav-height) adv:short:h-(--adv-app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...own(rest)}>
+    <div className={slot}>
+      <header ref={row} className={cx("adv:flex adv:h-(--adv-nav-height) adv:short:h-(--adv-app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:text-ink", bandGutter)} {...own(rest)}>
         <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={22} /></Anchor>
         <nav aria-label={t.mainNavigation} className={cx("adv:mx-auto", inline("adv:@wide:block"))}>
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
@@ -45,7 +49,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
           </ul>
         </nav>
         {actions && <div className={cx("adv:items-center adv:gap-2", inline("adv:@wide:flex"))}>{actions}</div>}
-        <div className={cx("adv:ml-auto adv:flex-none", fits && "adv:@wide:hidden")}>
+        <div ref={setMenuButton} className={cx("adv:ml-auto adv:flex-none", fits && "adv:@wide:hidden")}>
           <Sheet side="right" open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label={t.menu} />} />
             <SheetContent>

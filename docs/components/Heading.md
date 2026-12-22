@@ -9,3 +9,4 @@ Playfair Display headline in sentence case. It comes with the text helpers Eyebr
 - **Eyebrow**: the information label in capitals (`OUR VISION`, `ADVISENSE | OPERATIONAL RISK`).
 - **Meta**: mono metadata such as dates (`2026 / 10 / 28`), sources and authors.
 - **Rule**: a hairline divider, or `strong` for the black rule under panel headlines.
+- **Text**: a paragraph of running text in the body style. Lines stop at 720px however wide the place is.

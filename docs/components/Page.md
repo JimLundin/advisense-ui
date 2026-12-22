@@ -28,3 +28,5 @@ A Page is a *slot*: a named container (`adv:@container/slot`) that it and everyt
 - A Page publishes its gutter as `--adv-gutter`. ActionBar reads it to reach the edges; nothing else needs to know the number.
 - Rows placed straight in a slot (ListItem) use the slot's row gutter, so a list under a Page title lines up with it.
 - Screen height is the one thing a slot can't tell: on short screens (phones held sideways) the rhythm tightens through the `short` condition.
+- Running text goes in `Text` (see Heading), which stops lines at a readable 720px however wide the page is.
+- `short` applies from medium width up. A window that is both narrow and short keeps the phone layout.

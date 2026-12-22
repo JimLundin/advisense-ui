@@ -48,7 +48,8 @@ const DEVICES = [
   { name: "Desktop", note: "27 inch, 1080p scaled", w: 1920, h: 1080, screen: true },
 ];
 const sizeClass = (w, h) => (h <= 480 ? "short · " : "") + (w < 600 ? "compact" : w < 840 ? "medium" : w < 1200 ? "expanded" : w < 1600 ? "large" : "xlarge");
-const state = { demo: DEMOS[0].name, route: DEMOS[0].routes[0][1], scale: 0.5, dark: false };
+const state = { demo: DEMOS[0].name, route: DEMOS[0].routes[0][1], scale: 0.5, dark: matchMedia("(prefers-color-scheme: dark)").matches };
+$("dark").checked = state.dark;
 const $ = (id) => document.getElementById(id);
 function seg(el, items, current, onPick) {
   el.replaceChildren(...items.map(([label, value]) => {
@@ -75,7 +76,8 @@ function render() {
     const f = document.createElement("iframe");
     f.title = `${demo.title} at ${d.name}`; f.width = d.w; f.height = d.h; f.style.transform = `scale(${s})`;
     f.src = src;
-    if (state.dark) f.addEventListener("load", () => f.contentDocument.documentElement.setAttribute("data-adv-theme", "dark"));
+    // The apps follow the device. The switch here starts on the device's setting and pins the frames either way.
+    f.addEventListener("load", () => f.contentDocument.documentElement.setAttribute("data-adv-theme", state.dark ? "dark" : "light"));
     dev.append(f);
     fig.append(cap, dev);
     return fig;

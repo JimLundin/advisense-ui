@@ -7,7 +7,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, Page, Grid, Stack, SplitView, List, ListItem, ActionBar,
-  Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Tag, Avatar, Heading, Eyebrow, Meta, Rule, Empty,
+  Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Tag, Avatar, Heading, Eyebrow, Meta, Rule, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Fieldset,
   CommandDialog, Toaster, toast,
@@ -127,7 +127,7 @@ function RiskDetail({ risk }: { risk: Risk }) {
         </TabsList>
         <TabsContent value="details">
           <Stack>
-            <div>{risk.summary}</div>
+            <Text>{risk.summary}</Text>
             <Grid tile="sm" gap="sm">
               <Stat label="Likelihood" value={risk.likelihood} />
               <Stat label="Impact" value={risk.impact} />

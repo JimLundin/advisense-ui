@@ -23,7 +23,7 @@ export function Contact() {
 
 - No Tailwind is needed in the app. The stylesheet is precompiled, every class is prefixed `adv:` and every CSS variable `--adv-`, so the app's own CSS or Tailwind can't collide with it or restyle it.
 - Components take no `className` or `style`, in the types and at runtime, including through Base UI's `render` prop. Lay out with `Page`, `Grid` and `Stack`. What the lock covers and where it ends: [docs/engineering.md](docs/engineering.md#where-the-lock-ends).
-- Dark theme: `data-adv-theme="dark"` (or class `adv-dark`) on any element. Accent grounds stay light by themselves.
+- Dark theme: follows the device setting by itself. `data-adv-theme="dark"` or `"light"` (or class `adv-dark` / `adv-light`) pins any element to one theme. Accent grounds stay light by themselves.
 - Fonts and Material Symbols ship in the package (`dist/fonts`, loaded by the stylesheet). Nothing is fetched from a third party.
 - Wrap the app in `AdvisenseProvider` to give the library your router's link component (so navigation does not reload the page) and translations: [docs/components/AdvisenseProvider.md](docs/components/AdvisenseProvider.md).
 - Only what you import ends up in your bundle: the package is one module per component.

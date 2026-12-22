@@ -103,6 +103,8 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
   const format = formatProp ?? ((v: number) => v.toLocaleString(t.locale));
   const [box, narrow] = useNarrow<HTMLDivElement>();
   const horizontal = horizontalProp ?? narrow;
+  /* Counts get whole ticks: "1.5 risks" is not a value the data can have. */
+  const whole = data.every((row) => series.every((s) => typeof row[s.key] !== "number" || Number.isInteger(row[s.key])));
   const tooltip = <RTooltip cursor={{ fill: "var(--adv-surface-subtle)", stroke: "var(--adv-hairline)" }} content={(p) => <ChartTooltip {...(p as Partial<TooltipContentProps<number, string>>)} format={format} />} />;
   const grid = <CartesianGrid stroke="var(--adv-hairline)" vertical={false} horizontal={!horizontal} />;
   const stackId = stacked ? "s" : undefined;
@@ -124,8 +126,8 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
       <BarChart accessibilityLayer={false} data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
         {grid}
         {horizontal
-          ? <><XAxis type="number" {...axis} tickFormatter={format} /><YAxis type="category" dataKey={xKey} {...axis} width={120} /></>
-          : <><XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={format} width={48} axisLine={false} /></>}
+          ? <><XAxis type="number" {...axis} tickFormatter={format} allowDecimals={!whole} /><YAxis type="category" dataKey={xKey} {...axis} width={120} /></>
+          : <><XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={format} width={48} axisLine={false} allowDecimals={!whole} /></>}
         {tooltip}
         {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={colour(i)} stroke="var(--adv-surface)" strokeWidth={1} stackId={stackId} maxBarSize={48} isAnimationActive={false} />)}
       </BarChart>
@@ -136,7 +138,7 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
       <Chart accessibilityLayer={false} data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
         {grid}
         <XAxis dataKey={xKey} {...axis} />
-        <YAxis {...axis} tickFormatter={format} width={48} axisLine={false} />
+        <YAxis {...axis} tickFormatter={format} width={48} axisLine={false} allowDecimals={!whole} />
         {tooltip}
         {series.map((s, i) => type === "line"
           ? <Line key={s.key} dataKey={s.key} name={s.label} stroke={colour(i)} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--adv-surface)" }} isAnimationActive={false} />

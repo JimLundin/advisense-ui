@@ -30,10 +30,22 @@ is built in, what an app still has to do, what is checked automatically and what
 - Translate the built-in English strings where the app is not in English: `skipLabel`, `sidebarLabel`, `navLabel`.
 - Do not rely on a chart's colours alone to tell series apart on white: see the limit below.
 
+## Scrollbars
+
+Nothing is left with the browser's default scrollbar. The page root and every library element that scrolls get a thin
+bar with the thumb in muted ink and no track (`scrollbar-width` and `scrollbar-color`, with `::-webkit-scrollbar` for
+browsers without them), in both themes. Tabs hide theirs on purpose. The rules are in `src/styles/base.css`, and
+`tests/behaviour.mjs` fails if a scrolling element computes to the default.
+
 ## Dark theme
 
-Set `data-adv-theme="dark"` on `<html>` (or any element). The element is painted with the dark surface and ink, and
-`color-scheme` switches the browser's own scrollbars and pickers. Accent grounds (green, blue, white panels, report
+The library follows the device. When the device asks for dark (`prefers-color-scheme: dark`), every token switches,
+and `color-scheme: light dark` on the page root makes the browser's own canvas and pickers follow. An app needs no
+theme switch and the demo apps have none (decided by Jim on 2026-12-22).
+
+`data-adv-theme="dark"` or `"light"` on `<html>` (or any element) pins that element and everything in it to one theme,
+whatever the device says. The library uses this itself: the footer is always dark. An app can use it for a deliberate
+override, but should not need to. The element is painted with that theme's surface and ink. Accent grounds (green, blue, white panels, report
 tables) stay light inside a dark page on purpose, and everything on them stays black-on-colour.
 
 Values that exist only for the dark theme, all added in v0.6.0 and approved by Jim on 2026-12-22. The brand guide defines no dark theme, so they are ours, not official brand codes:

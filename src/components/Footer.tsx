@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, text, touchTarget } from "../recipes";
+import { cx, focusRing, text, touchTarget, slot, bandGutter } from "../recipes";
 import { Anchor, useStrings } from "../provider";
 import { Logo } from "./Logo";
 
@@ -16,13 +16,13 @@ export interface FooterProps {
 
 /**
  * Black site footer: tagline, logo lower-right (its primary placement), links and the office list. Its padding
- * follows its own width.
+ * follows its own width, and its content lines up with a Page of the same width.
  */
 export function Footer({ links, cities = [], tagline }: FooterProps) {
   const t = useStrings();
   return (
-    <footer data-adv-theme="dark" className="adv:@container adv:bg-black adv:text-white">
-      <div className="adv:grid adv:gap-6 adv:p-6 adv:@wide:p-12">
+    <footer data-adv-theme="dark" className={cx(slot, "adv:bg-black adv:text-white")}>
+      <div className={cx(bandGutter, "adv:grid adv:gap-6 adv:py-6 adv:@large/slot:py-12")}>
         <div className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-6">
           <p className="adv:m-0 adv:type-headline-sm">{tagline ?? t.tagline}</p>
           <Logo height={24} />

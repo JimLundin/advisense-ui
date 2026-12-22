@@ -26,12 +26,27 @@
   text-indent: 0;
 }
 
-/* An element that carries the theme attribute is painted in that theme: page ground, default text colour, and the
-   browser's own parts (scrollbars, native pickers) through color-scheme. Text and icons that set no colour of their
-   own inherit ink from here. The adv-light / adv-dark classes only switch the tokens: grounds set their own colours. */
+/* Themes. The page follows the device setting (tokens.css switches the tokens under prefers-color-scheme), so apps
+   need no theme switch. color-scheme on the root tells the browser the page supports both: its own canvas and native
+   pickers then follow the device too, and the page behind the app is never a white flash in the dark theme.
+   An element that carries the theme attribute is pinned to that theme and painted in it: page ground and default text
+   colour. Text and icons that set no colour of their own inherit ink from there. The adv-light / adv-dark classes
+   only switch the tokens: grounds set their own colours. */
+:root { color-scheme: light dark; }
 [data-adv-theme] { background-color: var(--adv-surface); color: var(--adv-ink); }
 [data-adv-theme="light"], .adv-light { color-scheme: light; }
 [data-adv-theme="dark"], .adv-dark { color-scheme: dark; }
+
+/* Scrollbars. One look everywhere something scrolls: thin, the thumb in the muted ink of the theme, no track. The
+   page's own scrollbar is included (the root), and every library element that scrolls: panes, the rail, dialog and
+   sheet bodies, lists, tables, text areas. scrollbar-color inherits; scrollbar-width does not, so it is set on each.
+   Browsers without the standard properties (Safari before 18.2) get the same bar from the -webkit- parts. */
+:root, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-ink-muted) transparent; }
+:root, [class*="adv:"]:not(#adv):not(#adv) { scrollbar-width: thin; }
+@supports not (scrollbar-width: thin) {
+  :root::-webkit-scrollbar, [class*="adv:"]::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+  :root::-webkit-scrollbar-thumb, [class*="adv:"]::-webkit-scrollbar-thumb { background: var(--adv-ink-muted); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+}
 
 /* Forced colours (Windows contrast themes) remove background colours, so a state drawn only as a fill would vanish.
    These utilities redraw it in the system's own colours. Components add them next to the fill they protect.
