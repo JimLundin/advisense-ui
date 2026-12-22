@@ -2,6 +2,14 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.18.0 (2026-12-22)
+
+Adds the two layout options the second architecture review found missing. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- `Columns` takes `sidePosition="start"` with `sideLabel` and `sideNote`: a 240px side column that comes first, for filters or the contents of an article. When narrow it folds to one line and unfolds in place.
+- **`Entry`**: a person beside what they wrote, for comments, notes and logs.
+
 ## 0.17.0 (2026-12-22)
 
 Fixes the 12 findings of the second interaction test. See the last section of [docs/decisions.md](docs/decisions.md).

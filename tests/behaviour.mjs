@@ -511,6 +511,25 @@ await columnsAt(800);
 { const [m, s] = [await box(page, "#main"), await box(page, "#side")]; check("columns: the side goes below when there is no room", s.y >= m.bottom && s.w === 800, JSON.stringify([m, s])); }
 
 const split = `h(A.SplitView, {listLabel:'Messages', onBack(){}, list:h(A.List, null, Array.from({length:40}, (_, i) => h(A.ListItem, {key:i, title:'Row '+i, href:'#'+i}))), detail:h(A.Page, {title:'Detail', titleAs:'h2'}, 'text')})`;
+/* ---- 24. A side column that comes first, and Entry ---- */
+const sided = (width) => `h('div', {style:{width:${width}}}, h(A.Form, {onFormSubmit:(v)=>log(v)}, h(A.Columns, {sidePosition:'start', sideLabel:'Filters', sideNote:'2 chosen', side:h(A.Field, {label:'Area', name:'area'}, h(A.Input, {id:'area', required:true}))}, h('p', {id:'main'}, 'Results'), h(A.Button, {id:'go', type:'submit'}, 'Go'))))`;
+await render(sided(1000));
+{ const [s, m] = [await box(page, "#area"), await box(page, "#main")]; check("columns: a side at the start stands before the main column", s.right < m.x && (await page.getByRole("button", { name: /Filters/ }).count()) === 0, JSON.stringify([s, m])); }
+await page.fill("#area", "AML");
+await page.$eval("#root > div", (e) => { e.style.width = "500px"; });
+await page.waitForTimeout(100);
+const filters = page.getByRole("button", { name: /Filters/ });
+check("columns: when narrow it folds above the main column", !(await page.isVisible("#area")) && (await filters.getAttribute("aria-expanded")) === "false" && (await filters.boundingBox()).y < (await box(page, "#main")).y);
+await filters.click();
+check("columns: it unfolds in place and keeps what was typed", (await page.isVisible("#area")) && (await page.inputValue("#area")) === "AML" && (await box(page, "#area")).bottom < (await box(page, "#main")).y);
+await render(sided(500));
+await page.click("#go");
+await page.waitForTimeout(250);
+check("form: a failed submit unfolds the side column with the field at fault", (await page.isVisible("#area")) && (await page.evaluate(() => document.activeElement?.id)) === "area" && same(await log(), []));
+await render(`h('div', {style:{width:300}}, h(A.Entry, {id:'e', leading:h(A.Avatar, {id:'a', name:'Anna Lindqvist'}), title:'Anna Lindqvist', meta:'15:02', actions:h(A.Button, {id:'m', size:'sm', variant:'ghost', icon:'more_vert', 'aria-label':'Actions'})}, h('span', {id:'t'}, 'Root cause is the certificate that expired on the gateway of the vendor.')))`);
+check("entry: the text stays beside the picture when narrow", (await box(page, "#t")).x >= (await box(page, "#a")).right + 16 && (await box(page, "#e")).right <= 300);
+check("entry: it is named by its title", (await page.getByRole("article", { name: "Anna Lindqvist" }).count()) === 1);
+
 const scrolls = () => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 const list = "section[aria-label=Messages]";
 const listBottom = async () => Math.round((await box(page, list)).bottom);

@@ -160,14 +160,19 @@ export function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>): React
  */
 const REVEAL = "adv-reveal";
 export const requestReveal = (el: HTMLElement) => { el.dispatchEvent(new CustomEvent(REVEAL, { bubbles: true })); };
-/** For a panel that can be closed with its content mounted: `open` is called when something in it asks to be shown while it is hidden. */
-export function useReveal<T extends HTMLElement>(open: (panel: T) => void): React.RefCallback<T> {
+/**
+ * For a panel that can be closed with its content mounted: `open` is called when something in it asks to be shown while
+ * it is hidden. A panel that closes in another way than by the `hidden` attribute says itself when it is `closed`.
+ */
+export function useReveal<T extends HTMLElement>(open: (panel: T) => void, closed: (panel: T) => boolean = (panel) => panel.hasAttribute("hidden")): React.RefCallback<T> {
   const [panel, setPanel] = React.useState<T | null>(null);
   const latest = React.useRef(open);
   latest.current = open;
+  const isClosed = React.useRef(closed);
+  isClosed.current = closed;
   React.useEffect(() => {
     if (!panel) return;
-    const show = () => { if (panel.hasAttribute("hidden")) latest.current(panel); };
+    const show = () => { if (isClosed.current(panel)) latest.current(panel); };
     panel.addEventListener(REVEAL, show);
     return () => panel.removeEventListener(REVEAL, show);
   }, [panel]);
