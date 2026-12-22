@@ -3,6 +3,7 @@ import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { emptyState,
   cx, listItem, listLabel, backdrop, overlaySurface, popMotion, shortcut, own } from "../recipes";
+import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 import { Kbd } from "./Feedback";
@@ -80,7 +81,7 @@ export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProp
   const t = useStrings();
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
-      <BaseDialog.Portal>
+      <SurfacePortal part={BaseDialog.Portal}>
         <BaseDialog.Backdrop className={backdrop} />
         <BaseDialog.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:flex adv:items-start adv:justify-center adv:px-3 adv:pt-[12vh]">
           <BaseDialog.Popup aria-label={t.commandPalette}
@@ -88,7 +89,7 @@ export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProp
             <Command {...own(rest)} onDone={() => onOpenChange(false)} />
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
-      </BaseDialog.Portal>
+      </SurfacePortal>
     </BaseDialog.Root>
   );
 }

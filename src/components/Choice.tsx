@@ -42,10 +42,10 @@ function ChoiceText({ label, description }: ChoiceText) {
 
 export interface CheckboxProps extends ChoiceText, Locked<BaseCheckbox.Root.Props> {}
 /** Square checkbox, black when checked; supports the indeterminate state. */
-export function Checkbox({ label, description, ...rest }: CheckboxProps) {
+export const Checkbox = React.forwardRef<HTMLElement, CheckboxProps>(function Checkbox({ label, description, ...rest }, ref) {
   return (
     <ChoiceLabel own={!!label}>
-      <BaseCheckbox.Root className={choiceBox} {...own(rest)}>
+      <BaseCheckbox.Root ref={ref} className={choiceBox} {...own(rest)}>
         <BaseCheckbox.Indicator className="adv:flex">
           {rest.indeterminate ? <Icon name="remove" size={16} /> : <Icon name="check" size={16} />}
         </BaseCheckbox.Indicator>
@@ -53,7 +53,7 @@ export function Checkbox({ label, description, ...rest }: CheckboxProps) {
       <ChoiceText label={label} description={description} />
     </ChoiceLabel>
   );
-}
+});
 /** Holds several checkboxes that share one array value (pass `value` on each Checkbox). */
 export function CheckboxGroup(props: Locked<React.ComponentProps<typeof BaseCheckboxGroup>>) {
   return <BaseCheckboxGroup className="adv:flex adv:flex-col adv:gap-2" {...own(props)} />;
@@ -61,16 +61,16 @@ export function CheckboxGroup(props: Locked<React.ComponentProps<typeof BaseChec
 
 /** One of a set of choices. Use inside RadioGroup. */
 export interface RadioProps extends ChoiceText, Locked<BaseRadio.Root.Props> {}
-export function Radio({ label, description, ...rest }: RadioProps) {
+export const Radio = React.forwardRef<HTMLElement, RadioProps>(function Radio({ label, description, ...rest }, ref) {
   return (
     <ChoiceLabel own={!!label}>
-      <BaseRadio.Root className={cx(choiceBox, "adv:rounded-full")} {...own(rest)}>
+      <BaseRadio.Root ref={ref} className={cx(choiceBox, "adv:rounded-full")} {...own(rest)}>
         <BaseRadio.Indicator className="adv:block adv:size-2 adv:rounded-full adv:bg-surface adv:data-unchecked:hidden" />
       </BaseRadio.Root>
       <ChoiceText label={label} description={description} />
     </ChoiceLabel>
   );
-}
+});
 /** Exactly one choice of a few. Arrow keys move between options. */
 export function RadioGroup(props: Locked<React.ComponentProps<typeof BaseRadioGroup>>) {
   return <BaseRadioGroup className="adv:flex adv:flex-col adv:gap-2" {...own(props)} />;
@@ -80,15 +80,15 @@ export function RadioGroup(props: Locked<React.ComponentProps<typeof BaseRadioGr
 export interface SwitchProps extends Locked<BaseSwitch.Root.Props> { label: string }
 /** On/off toggle for settings that apply at once. On = black track, light-green knob, in both themes: on the dark
  *  theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it. */
-export function Switch({ label, ...rest }: SwitchProps) {
+export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch({ label, ...rest }, ref) {
   return (
     <label className={cx(choiceLabel, "adv:items-center")}>
-      <BaseSwitch.Root className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-surface adv:p-0.75", motion,
+      <BaseSwitch.Root ref={ref} className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-surface adv:p-0.75", motion,
         "adv:data-checked:border-ink adv:data-checked:bg-black adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
         <BaseSwitch.Thumb className="adv:size-4 adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:transition-transform adv:duration-(--adv-duration-fast) adv:data-checked:translate-x-4 adv:data-checked:bg-light-green adv:data-checked:fc-mark-selected adv:motion-reduce:transition-none" />
       </BaseSwitch.Root>
       {label}
     </label>
   );
-}
+});
 

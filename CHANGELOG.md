@@ -2,6 +2,26 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.12.0 (2026-12-22)
+
+Fixes the defects found by the architecture and composability review of 0.11.0. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed
+- **Toasts are drawn at the end of `<body>`, above open dialogs**, no longer inside the shell's element. `Toaster` can be placed anywhere in the app and finds the shell itself.
+- Popups take the theme pinned around the place they were declared. Before, they always followed the page.
+
+### Added
+- Table `actions` columns (`meta: { actions: true }` in DataTable) for row menus and links.
+- `Tile`, `ListItem` and `Avatar` accept the props of a trigger. These and `Link`, `Toggle`, `ToggleGroupItem`, `Tag`, `Status`, `Stat`, `Card`, `Icon`, `Checkbox`, `Radio`, `Switch`, `SelectTrigger`, `MenubarTrigger`, `AccordionTrigger`, `CollapsibleTrigger` and the typography parts forward their ref.
+- Every built module is marked `"use client"`, so Next.js server components can import the library.
+
+### Fixed
+- A `Form` around the body and footer of a `Dialog`, `AlertDialog` or `Sheet` stopped the body from scrolling and pushed the submit button out of reach.
+- A table cell with several elements split over the label and value columns when the table stacked.
+- Buttons in a popup opened from a `ButtonGroup` took the group's corners and borders, and the group's last button lost its round end while its popover was open.
+- With React 18, a popover or menu opened from a `Link`, `Toggle`, `Tag`, `Status`, `Stat` or `Card` appeared in the corner of the screen.
+- `CollapsibleTrigger` let the class and style of its `render` element through.
+
 ## 0.11.0 (2026-12-22)
 
 ### Changed

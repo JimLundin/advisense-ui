@@ -6,6 +6,7 @@ import {
   cx, controlHeight, controlSquare, text, focusRing,
   positioner, popup,
   pickerTrigger, iconButton, own, focusRingWithin } from "../recipes";
+import { SurfacePortal } from "../surface";
 import { useStrings, type Strings } from "../provider";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -184,7 +185,7 @@ function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, scro
             );
           }} />
       </span>
-      <BasePopover.Portal>
+      <SurfacePortal part={BasePopover.Portal}>
         <BasePopover.Positioner className={positioner} side="bottom" align="start" sideOffset={4} collisionPadding={8}>
           <BasePopover.Popup className={cx(popup, "adv:min-w-0", scrolls && "adv:max-w-(--available-width) adv:max-h-(--available-height) adv:overflow-y-auto")}>
             {children}
@@ -195,7 +196,7 @@ function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, scro
             )}
           </BasePopover.Popup>
         </BasePopover.Positioner>
-      </BasePopover.Portal>
+      </SurfacePortal>
     </BasePopover.Root>
   );
 }

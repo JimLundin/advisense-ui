@@ -7,7 +7,7 @@ import * as React from "react";
 /** A ref to an element, written so that it is the same type under React 18 and React 19. */
 export type ElementRef<T> = { current: T | null };
 
-const useLayout = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+export const useLayout = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 /**
  * Whether a row's content fits on one line. Attach the ref to a non-wrapping flex row whose children don't shrink.
@@ -84,9 +84,31 @@ export function useScrollEdges<T extends HTMLElement>(): [ElementRef<T>, ScrollE
 
 /**
  * The element of the AppShell a component is inside, if any. Parts that leave the page through a portal but still
- * belong to the frame (toasts) portal into it, so they inherit the shell's insets and theme instead of guessing them.
+ * belong to the frame (toasts) read the shell's insets and theme from it instead of guessing them.
  */
 export const ShellRootContext = React.createContext<HTMLElement | null>(null);
+
+/* The shells on the page, so that a part of the frame placed beside AppShell instead of in it still finds one. */
+let shells: readonly HTMLElement[] = [];
+const shellListeners = new Set<() => void>();
+const setShells = (next: readonly HTMLElement[]) => { shells = next; for (const notify of shellListeners) notify(); };
+const subscribeShells = (notify: () => void) => { shellListeners.add(notify); return () => { shellListeners.delete(notify); }; };
+
+/** Announces a shell's element while it is mounted. AppShell calls it. */
+export function useRegisterShell(root: HTMLElement | null): void {
+  useLayout(() => {
+    if (!root) return;
+    setShells([...shells, root]);
+    return () => setShells(shells.filter((s) => s !== root));
+  }, [root]);
+}
+
+/** The shell a component is in, or else the first one on the page. */
+export function useShell(): HTMLElement | null {
+  const around = React.useContext(ShellRootContext);
+  const first = React.useSyncExternalStore(subscribeShells, () => shells[0] ?? null, () => null);
+  return around ?? first;
+}
 
 /** The height of an element, kept up to date. For content the library did not size itself (a custom header). */
 export function useHeight<T extends HTMLElement>(): [ElementRef<T>, number | undefined] {
@@ -132,6 +154,15 @@ export function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>): React
 
 /** True inside a Field. Parts that behave differently there (a checkbox with its own label) read it. */
 export const InFieldContext = React.createContext(false);
+
+/** True inside a ButtonGroup: each Button joins its neighbours. */
+export const JoinedContext = React.createContext(false);
+
+/**
+ * True directly inside the frame of a dialog or sheet (beside its header, body and footer), false again in the body.
+ * A Form there wraps the body and the footer, so it has to pass the frame's height on to them.
+ */
+export const OverlayFrameContext = React.createContext(false);
 
 /**
  * Calls `onHidden` when none of the elements is displayed any more while `active`. A drawer opened from a button

@@ -2,7 +2,9 @@ import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, own , locked } from "../recipes";
+import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
+import { OverlayFrameContext } from "../hooks";
 import { Button } from "./Button";
 
 /* ---------- Dialog layout parts, shared by Dialog, AlertDialog and Sheet ---------- */
@@ -13,7 +15,7 @@ export function DialogHeader({ children }: { children: React.ReactNode }) {
 }
 /** Scrollable body of a dialog or sheet. */
 export function DialogBody({ children }: { children: React.ReactNode }) {
-  return <div data-adv-dialog-body className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui">{children}</div>;
+  return <div data-adv-dialog-body className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui"><OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider></div>;
 }
 /** Action row: buttons right-aligned, primary last. It keeps 24px above itself, whether a body or only the header comes before it. */
 export function DialogFooter({ children }: { children: React.ReactNode }) {
@@ -45,11 +47,11 @@ const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border
 export function DialogContent({ size = "md", hideClose, children, ...rest }: DialogContentProps) {
   const t = useStrings();
   return (
-    <BaseDialog.Portal>
+    <SurfacePortal part={BaseDialog.Portal}>
       <BaseDialog.Backdrop className={backdrop} />
       <BaseDialog.Viewport className={centered}>
         <BaseDialog.Popup className={cx(dialogShape, dialogWidth[size])} {...own(rest)}>
-          {children}
+          <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
           {!hideClose && (
             <span className={closeCorner}>
               <BaseDialog.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.close} />} />
@@ -57,7 +59,7 @@ export function DialogContent({ size = "md", hideClose, children, ...rest }: Dia
           )}
         </BaseDialog.Popup>
       </BaseDialog.Viewport>
-    </BaseDialog.Portal>
+    </SurfacePortal>
   );
 }
 export function DialogTitle(props: Locked<BaseDialog.Title.Props>) {
@@ -75,14 +77,14 @@ export const AlertDialogTrigger = locked<BaseAlertDialog.Trigger.Props>(BaseAler
 /** A dialog that interrupts to confirm a consequential action. No corner close: the person must choose. */
 export function AlertDialogContent({ children, ...rest }: Locked<BaseAlertDialog.Popup.Props>) {
   return (
-    <BaseAlertDialog.Portal>
+    <SurfacePortal part={BaseAlertDialog.Portal}>
       <BaseAlertDialog.Backdrop className={backdrop} />
       <BaseAlertDialog.Viewport className={centered}>
         <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...own(rest)}>
-          {children}
+          <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Viewport>
-    </BaseAlertDialog.Portal>
+    </SurfacePortal>
   );
 }
 export function AlertDialogTitle(props: Locked<BaseAlertDialog.Title.Props>) {

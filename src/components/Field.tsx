@@ -5,7 +5,7 @@ import { Form as BaseForm } from "@base-ui/react/form";
 import {
   cx, type Locked, text, own } from "../recipes";
 import { useStrings } from "../provider";
-import { InFieldContext } from "../hooks";
+import { InFieldContext, OverlayFrameContext } from "../hooks";
 import { Icon } from "./Icon";
 
 
@@ -13,11 +13,13 @@ import { Icon } from "./Icon";
 
 /**
  * Form with Base UI validation: fields validate on submit, then live; `errors` shows server errors by field name.
+ * Around the body and footer of a dialog or sheet it takes the frame's height, so the body scrolls and the footer stays.
  * A reset (a `type="reset"` button, or `form.reset()`) returns every control that keeps its own value to its
  * `defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
  * form's content is mounted afresh instead. Values the app owns (`value` props) are the app's to reset, in `onReset`.
  */
 export function Form({ children, onReset, ...rest }: Locked<React.ComponentProps<typeof BaseForm>>) {
+  const inFrame = React.useContext(OverlayFrameContext);
   const form = React.useRef<HTMLFormElement>(null);
   const [round, setRound] = React.useState(0);
   const refocus = React.useRef(false);
@@ -27,7 +29,7 @@ export function Form({ children, onReset, ...rest }: Locked<React.ComponentProps
     refocus.current = false;
   }, [round]);
   return (
-    <BaseForm className="adv:flex adv:flex-col adv:gap-6" {...own(rest)} ref={form}
+    <BaseForm className={cx("adv:flex adv:flex-col", inFrame ? "adv:min-h-0 adv:flex-1" : "adv:gap-6")} {...own(rest)} ref={form}
       onReset={(event) => {
         onReset?.(event);
         if (event.defaultPrevented) return;

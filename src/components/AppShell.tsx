@@ -10,7 +10,7 @@
  */
 import * as React from "react";
 import { cx, focusRing, motion, text, ground, selected as selectedFill, touchTarget } from "../recipes";
-import { ShellRootContext, useHeight, useWhenHidden } from "../hooks";
+import { ShellRootContext, useRegisterShell, useHeight, useWhenHidden } from "../hooks";
 import { Anchor, Pressable, useStrings } from "../provider";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
@@ -130,6 +130,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
   const t = useStrings();
   const navLabel = navLabelProp ?? t.mainNavigation;
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
+  useRegisterShell(root);
   const [headerRef, headerHeight] = useHeight<HTMLDivElement>();
   const [moreOpen, setMoreOpen] = React.useState(false);
   /* "More" lives in the rail and the bottom bar. When the window grows into the side column, neither shows, and a drawer left open would cover the same links. */

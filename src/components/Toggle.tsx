@@ -16,15 +16,15 @@ export interface ToggleProps extends Locked<BaseToggle.Props> {
   icon?: string;
 }
 /** A pill that stays pressed: filter chips, "Show archived". Pressed = black. */
-export function Toggle({ icon, children, ...rest }: ToggleProps) {
+export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({ icon, children, ...rest }, ref) {
   return (
-    <BaseToggle className={cx(pill, text.fieldLabel, focusRing, motion, touchTarget, "adv:h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
+    <BaseToggle ref={ref} className={cx(pill, text.fieldLabel, focusRing, motion, touchTarget, "adv:h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
       "adv:data-pressed:border-ink adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-pressed:fc-selected", disabled)} {...own(rest)}>
       {icon && <Icon name={icon} size={16} />}
       {children}
     </BaseToggle>
   );
-}
+});
 /**
  * Segmented control: one (or with `multiple`, several) of a few options. Items are ToggleGroupItem. A group of one
  * choice keeps a choice: pressing the selected option again leaves it selected, as a radio group would.
@@ -40,11 +40,11 @@ export function ToggleGroup({ value: valueProp, defaultValue, onValueChange, ...
       }} />
   );
 }
-export function ToggleGroupItem({ icon, children, ...rest }: ToggleProps) {
+export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleProps>(function ToggleGroupItem({ icon, children, ...rest }, ref) {
   return (
-    <BaseToggle className={cx(segmentedItem, segmentedOn, "adv:gap-1.5")} {...own(rest)}>
+    <BaseToggle ref={ref} className={cx(segmentedItem, segmentedOn, "adv:gap-1.5")} {...own(rest)}>
       {icon && <Icon name={icon} size={16} />}
       {children}
     </BaseToggle>
   );
-}
+});
