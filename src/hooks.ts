@@ -82,9 +82,15 @@ export function useFitText<T extends HTMLElement>(content: unknown): ElementRef<
       width = place.clientWidth || place.getBoundingClientRect().width;
       el.style.removeProperty("--adv-fit");
       el.style.setProperty("overflow-wrap", "normal", "important");
-      const fit = el.scrollWidth > el.clientWidth ? el.clientWidth / el.scrollWidth : 1;
+      const over = () => el.scrollWidth > el.clientWidth;
+      const set = (share: number) => el.style.setProperty("--adv-fit", String(share));
+      if (over()) {
+        let fit = Math.floor((el.clientWidth / el.scrollWidth) * 98) / 100;
+        set(Math.max(SMALLEST_FIT, fit));
+        /* Where letters are rounded to whole pixels (font hinting), small text is wider than its share. Go on until it fits. */
+        while (over() && fit > SMALLEST_FIT) set(Math.max(SMALLEST_FIT, (fit = Math.round((fit - 0.02) * 100) / 100)));
+      }
       el.style.removeProperty("overflow-wrap");
-      if (fit < 1) el.style.setProperty("--adv-fit", String(Math.max(SMALLEST_FIT, Math.floor(fit * 98) / 100)));
     };
     const observer = new ResizeObserver(() => { if ((place.clientWidth || place.getBoundingClientRect().width) !== width) measure(); });
     observer.observe(place);

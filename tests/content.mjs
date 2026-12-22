@@ -4,7 +4,8 @@
 import { launch, reporter, harness, fileUrl } from "./lib.mjs";
 
 const report = reporter("content");
-const browser = await launch();
+/* Letters rounded to whole pixels, as on many Linux and Windows machines: the widest that text gets. */
+const browser = await launch(["--font-render-hinting=full"]);
 const { page, render } = await harness(browser);
 page.on("pageerror", (e) => report.fail(`page error: ${String(e).slice(0, 200)}`));
 let count = 0;
