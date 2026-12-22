@@ -1,6 +1,6 @@
 {
   "name": "@advisense/ui",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Advisense interface components: React, precompiled CSS, look owned by the Advisense design system.",
   "type": "module",
   "main": "./dist/index.js",

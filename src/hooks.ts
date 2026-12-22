@@ -129,3 +129,6 @@ export function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>): React
     }
   }, []);
 }
+
+/** True inside a Field. Parts that behave differently there (a checkbox with its own label) read it. */
+export const InFieldContext = React.createContext(false);

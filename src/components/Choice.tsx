@@ -4,9 +4,11 @@ import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-grou
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
+import { Field as BaseField } from "@base-ui/react/field";
 import {
   cx, type Locked, focusRing, motion, text,
   choiceBox, choiceLabel, own } from "../recipes";
+import { InFieldContext } from "../hooks";
 import { Icon } from "./Icon";
 
 
@@ -17,6 +19,16 @@ interface ChoiceText {
   label?: string;
   /** Quiet second line under the label. */
   description?: string;
+}
+/**
+ * The label that wraps a checkbox or radio. With its own text it is a Field item: the control is named by that text
+ * ("I accept the terms"), and the label of a Field around it names the group or stays a heading, instead of
+ * replacing the name of every option in it.
+ */
+function ChoiceLabel({ own: hasText, children }: { own: boolean; children: React.ReactNode }) {
+  const inField = React.useContext(InFieldContext);
+  if (!hasText || !inField) return <label className={choiceLabel}>{children}</label>;
+  return <BaseField.Item className={choiceLabel} render={<label />}>{children}</BaseField.Item>;
 }
 function ChoiceText({ label, description }: ChoiceText) {
   if (!label) return null;
@@ -32,14 +44,14 @@ export interface CheckboxProps extends ChoiceText, Locked<BaseCheckbox.Root.Prop
 /** Square checkbox, black when checked; supports the indeterminate state. */
 export function Checkbox({ label, description, ...rest }: CheckboxProps) {
   return (
-    <label className={choiceLabel}>
+    <ChoiceLabel own={!!label}>
       <BaseCheckbox.Root className={choiceBox} {...own(rest)}>
         <BaseCheckbox.Indicator className="adv:flex">
           {rest.indeterminate ? <Icon name="remove" size={16} /> : <Icon name="check" size={16} />}
         </BaseCheckbox.Indicator>
       </BaseCheckbox.Root>
       <ChoiceText label={label} description={description} />
-    </label>
+    </ChoiceLabel>
   );
 }
 /** Holds several checkboxes that share one array value (pass `value` on each Checkbox). */
@@ -51,12 +63,12 @@ export function CheckboxGroup(props: Locked<React.ComponentProps<typeof BaseChec
 export interface RadioProps extends ChoiceText, Locked<BaseRadio.Root.Props> {}
 export function Radio({ label, description, ...rest }: RadioProps) {
   return (
-    <label className={choiceLabel}>
+    <ChoiceLabel own={!!label}>
       <BaseRadio.Root className={cx(choiceBox, "adv:rounded-full")} {...own(rest)}>
         <BaseRadio.Indicator className="adv:block adv:size-2 adv:rounded-full adv:bg-surface adv:data-unchecked:hidden" />
       </BaseRadio.Root>
       <ChoiceText label={label} description={description} />
-    </label>
+    </ChoiceLabel>
   );
 }
 /** Exactly one choice of a few. Arrow keys move between options. */

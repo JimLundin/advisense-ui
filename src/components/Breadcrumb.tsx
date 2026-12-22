@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, text } from "../recipes";
+import { cx, focusRing, text, touchTarget } from "../recipes";
 import { Anchor, useStrings } from "../provider";
 
 
@@ -17,7 +17,7 @@ export function Breadcrumb({ items }: { items: Array<{ label: string; href?: str
             <li key={i} className="adv:flex adv:gap-2">
               {i > 0 && <span aria-hidden>/</span>}
               {last || !it.href ? <span aria-current={last ? "page" : undefined} className={last ? "adv:text-ink" : undefined}>{it.label}</span>
-                : <Anchor href={it.href} className={cx("adv:text-current adv:no-underline adv:hover:text-ink adv:hover:underline", focusRing)}>{it.label}</Anchor>}
+                : <Anchor href={it.href} className={cx("adv:text-current adv:no-underline adv:hover:text-ink adv:hover:underline", focusRing, touchTarget)}>{it.label}</Anchor>}
             </li>
           );
         })}

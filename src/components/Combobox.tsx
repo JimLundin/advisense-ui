@@ -15,11 +15,11 @@ const AnchorContext = React.createContext<ElementRef<HTMLDivElement> | null>(nul
 
 /**
  * Root. Pass `items` (strings or {value,label}) and render ComboboxInput (one value) or ComboboxChips
- * (`multiple`), then ComboboxContent.
+ * (`multiple`), then ComboboxContent. The first match is highlighted while typing, so Enter picks it.
  */
 export function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(props: BaseCombobox.Root.Props<Value, Multiple, Item>) {
   const anchor = React.useRef<HTMLDivElement>(null);
-  return <AnchorContext.Provider value={anchor}><BaseCombobox.Root {...own(props)} /></AnchorContext.Provider>;
+  return <AnchorContext.Provider value={anchor}><BaseCombobox.Root autoHighlight {...own(props)} /></AnchorContext.Provider>;
 }
 
 const comboTrigger = cx(iconButton, controlSquare.sm, "adv:rounded-full");
@@ -70,10 +70,10 @@ export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: Com
       <BaseCombobox.Value>
         {(value: unknown[]) => (
           <>
-            {value.map((item) => {
+            {value.map((item, index) => {
               const label = chipLabel(item);
               return (
-                <BaseCombobox.Chip key={label} className={cx(tagShape, ground.subtle)} aria-label={label}>
+                <BaseCombobox.Chip key={`${index}:${label}`} className={cx(tagShape, ground.subtle)} aria-label={label}>
                   {label}
                   <BaseCombobox.ChipRemove className={tagRemove} aria-label={t.remove(label)}><span aria-hidden>×</span></BaseCombobox.ChipRemove>
                 </BaseCombobox.Chip>

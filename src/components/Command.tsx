@@ -62,7 +62,7 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
         </BaseAutocomplete.List>
       </div>
       <div id={hintId} className="adv:flex adv:items-center adv:gap-1.5 adv:border-t adv:border-hairline adv:px-3.5 adv:py-2 adv:type-label adv:text-ink-muted">
-        <Kbd>↑↓</Kbd> {t.toMove} <Kbd>Enter</Kbd> {t.toRun} <Kbd>Esc</Kbd> {t.toClose}
+        <Kbd>↑↓</Kbd> {t.toMove} <Kbd>Enter</Kbd> {t.toRun}{onDone && <> <Kbd>Esc</Kbd> {t.toClose}</>}
       </div>
     </BaseAutocomplete.Root>
   );

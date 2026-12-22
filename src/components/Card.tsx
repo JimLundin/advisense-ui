@@ -38,7 +38,7 @@ export function Card({ variant = "article", href, image, imageAlt = "", eyebrow,
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Heading as={`h${headingLevel}`} size="xs">{titleNode}</Heading>
       {tags && tags.length > 0 && (
-        <div className="adv:relative adv:z-(--adv-layer-raised) adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
+        <div className="adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
       )}
       {excerpt && <p className={cx("adv:m-0 adv:line-clamp-2 adv:type-body-sm", text.muted)}>{excerpt}</p>}
       {meta && <span className={text.meta}>{meta}</span>}

@@ -29,7 +29,8 @@ function ToastList() {
           <BaseToast.Title className="adv:m-0 adv:type-body-ui adv:font-medium adv:text-ink" />
           <BaseToast.Description className={cx(text.muted, "adv:m-0 adv:type-body-sm")} />
         </div>
-        <BaseToast.Action render={<Button variant="secondary" size="sm" />} />
+        {/* Taking the action answers the toast, so it leaves: "Undo" should not stay on screen after undoing. */}
+        <BaseToast.Action render={<Button variant="secondary" size="sm" />} onClick={() => toast.close(item.id)} />
         <BaseToast.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.dismiss} />} />
       </BaseToast.Content>
     </BaseToast.Root>

@@ -35,6 +35,7 @@ export interface Strings {
   openList: string;
   remove: (label: string) => string;
   noResults: string;
+  noData: string;
   search: string;
   commandPalette: string;
   toMove: string;
@@ -46,6 +47,10 @@ export interface Strings {
   selectRow: string;
   selectedOf: (selected: number, total: number) => string;
   today: string;
+  month: string;
+  year: string;
+  previousMonth: string;
+  nextMonth: string;
   selected: string;
   datePlaceholder: string;
   dateRangePlaceholder: string;
@@ -79,6 +84,7 @@ export const defaultStrings: Strings = {
   openList: "Open list",
   remove: (label) => `Remove ${label}`,
   noResults: "No results.",
+  noData: "No data.",
   search: "Search…",
   commandPalette: "Command palette",
   toMove: "to move",
@@ -90,6 +96,10 @@ export const defaultStrings: Strings = {
   selectRow: "Select row",
   selectedOf: (selected, total) => `${selected} of ${total} selected`,
   today: "today",
+  month: "Month",
+  year: "Year",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
   selected: "selected",
   datePlaceholder: "YYYY / MM / DD",
   dateRangePlaceholder: "Start – end",

@@ -220,7 +220,7 @@ export const shortcut = `adv:ml-auto adv:pl-4 adv:type-label ${muted}`;
 
 /* ---------- Segmented control (ToggleGroup, Tabs "segmented") ---------- */
 export const segmentedTrack = "adv:inline-flex adv:w-fit adv:gap-0.5 adv:rounded-pill adv:border adv:border-control-border adv:p-0.75";
-export const segmentedItem = cx(pill, text.action, focusRing, motion, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
+export const segmentedItem = cx(pill, text.action, focusRing, motion, touchTarget, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
 /** Pressed / selected segment. Base UI marks it with data-pressed (toggles) or data-active (tabs). */
 export const segmentedOn = "adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-pressed:fc-selected adv:data-active:bg-ink adv:data-active:text-surface adv:data-active:fc-selected";
 

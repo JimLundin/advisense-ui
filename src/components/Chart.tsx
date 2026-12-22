@@ -148,8 +148,10 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
   return (
     <figure className="adv:m-0 adv:flex adv:w-full adv:flex-col adv:gap-3">
       <Legend items={legend} />
-      <div ref={box} role="img" aria-label={summary} style={{ height }} className="adv:w-full">
-        <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
+      <div ref={box} role={data.length ? "img" : undefined} aria-label={data.length ? summary : undefined} style={{ height }} className="adv:w-full">
+        {data.length
+          ? <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
+          : <p className={cx(text.muted, "adv:m-0 adv:grid adv:size-full adv:place-items-center adv:border adv:border-dashed adv:border-hairline adv:type-body-sm")}>{t.noData}</p>}
       </div>
       <table className="adv:sr-only">
         <caption>{summary}</caption>

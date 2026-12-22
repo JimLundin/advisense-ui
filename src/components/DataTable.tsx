@@ -17,6 +17,11 @@ declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Right-aligned, tabular figures. */
     numeric?: boolean;
+    /**
+     * The text the search box matches for this column, when the cell shows something other than the raw value
+     * (a status "high" shown as "High risk", an id shown as a name).
+     */
+    searchText?: (row: TData) => string;
   }
 }
 
@@ -41,6 +46,8 @@ export interface DataTableProps<Row> {
   selectable?: boolean;
   /** Rows per page; 0 shows all. Default 10. */
   pageSize?: number;
+  /** Names a row for its checkbox ("Select row: Acme AB"). Default: the value of the first column. */
+  getRowLabel?: (row: Row) => string;
   /** Shown when nothing matches. Default: the provider's "No results." */
   emptyText?: string;
   /*
@@ -71,7 +78,7 @@ const none: string[] = [];
 
 /** Application data grid: sortable headers, search, row selection and paging. Always the "data" look. */
 export function DataTable<Row>({
-  columns, data, getRowId, caption, searchPlaceholder, selectable, pageSize = 10, emptyText,
+  columns, data, getRowId, getRowLabel, caption, searchPlaceholder, selectable, pageSize = 10, emptyText,
   sort: sortProp, defaultSort = null, onSortChange, search: searchProp, onSearchChange,
   selectedIds: selectedProp, onSelectionChange, page: pageProp, onPageChange, rowCount,
 }: DataTableProps<Row>) {
@@ -96,6 +103,13 @@ export function DataTable<Row>({
     onRowSelectionChange: (u) => { const sel = next(u, rowSelection); setSelectedIds(Object.keys(sel).filter((id) => sel[id])); },
     onPaginationChange: (u) => { const p = next(u, pagination).pageIndex + 1; if (p !== page) setPage(p); },
     enableRowSelection: !!selectable,
+    /* Every column sorts ascending first; TanStack's default starts numbers descending, so columns disagreed. */
+    sortDescFirst: false,
+    getColumnCanGlobalFilter: () => true,
+    globalFilterFn: (row, columnId, query) => {
+      const shown = row.getAllCells().find((c) => c.column.id === columnId)?.column.columnDef.meta?.searchText?.(row.original);
+      return String(shown ?? row.getValue(columnId) ?? "").toLowerCase().includes(String(query).trim().toLowerCase());
+    },
     autoResetPageIndex: false,
     getCoreRowModel: getCoreRowModel(),
     ...(server
@@ -149,7 +163,7 @@ export function DataTable<Row>({
             <TableRow key={r.id} selected={r.getIsSelected()}>
               {selectable && (
                 <TableCell control>
-                  <Checkbox aria-label={t.selectRow} checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} />
+                  <Checkbox aria-label={`${t.selectRow}: ${getRowLabel ? getRowLabel(r.original) : String(r.getVisibleCells()[0]?.getValue() ?? r.id)}`} checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} />
                 </TableCell>
               )}
               {r.getVisibleCells().map((c) => (
