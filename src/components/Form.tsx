@@ -183,7 +183,7 @@ export function Checkbox({ label, description, ...rest }: CheckboxProps) {
   return (
     <label className={choiceLabel}>
       <BaseCheckbox.Root className={choiceBox} {...own(rest)}>
-        <BaseCheckbox.Indicator className="adv:flex adv:data-unchecked:hidden">
+        <BaseCheckbox.Indicator className="adv:flex">
           {rest.indeterminate ? <Icon name="remove" size={16} /> : <Icon name="check" size={16} />}
         </BaseCheckbox.Indicator>
       </BaseCheckbox.Root>
@@ -229,12 +229,13 @@ export function Fieldset({ legend, description, children, ...rest }: FieldsetPro
 }
 
 export interface SwitchProps extends Locked<BaseSwitch.Root.Props> { label: string }
-/** On/off toggle for settings that apply at once. On = black track, light-green knob. */
+/** On/off toggle for settings that apply at once. On = black track, light-green knob, in both themes: on the dark
+ *  theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it. */
 export function Switch({ label, ...rest }: SwitchProps) {
   return (
     <label className={cx(choiceLabel, "adv:items-center")}>
       <BaseSwitch.Root className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-surface adv:p-0.75", motion,
-        "adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
+        "adv:data-checked:border-ink adv:data-checked:bg-black adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
         <BaseSwitch.Thumb className="adv:size-4 adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:transition-transform adv:duration-150 adv:data-checked:translate-x-4 adv:data-checked:bg-light-green adv:data-checked:fc-mark-selected adv:motion-reduce:transition-none" />
       </BaseSwitch.Root>
       {label}

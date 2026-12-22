@@ -32,10 +32,11 @@ export const focusRing =
 /**
  * The same outline drawn inside the edge. For a focusable element that is itself an accent ground (the current
  * navigation link, a selected row, an accent tile): its ring takes the ground's black, so it must sit on the ground,
- * not on the page around it, which is black in the dark theme.
+ * not on the page around it, which is black in the dark theme. It sits 2px in from the edge, not on it: a black ring
+ * touching a black page reads as the ground shrinking, not as a ring.
  */
 export const focusRingInset =
-  "adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:-outline-offset-2 adv:focus-visible:outline-focus-ring";
+  "adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:-outline-offset-4 adv:focus-visible:outline-focus-ring";
 
 /** Colour transitions, switched off under reduced motion. */
 export const motion = "adv:transition-colors adv:duration-150 adv:motion-reduce:transition-none";
@@ -185,7 +186,7 @@ export const segmentedOn = "adv:data-pressed:bg-ink adv:data-pressed:text-surfac
 /** The 18px box shared by checkbox and radio. Checked = ink. */
 export const choiceBox = cx(
   "adv:m-0 adv:mt-0.5 adv:grid adv:size-4.5 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border adv:border-control-border adv:bg-surface adv:text-surface",
-  "adv:hover:border-ink adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-checked:fc-selected adv:data-indeterminate:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
+  "adv:hover:border-ink adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-checked:fc-selected adv:data-indeterminate:border-ink adv:data-indeterminate:bg-ink adv:data-indeterminate:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
   focusRing,
 );
 /** Label beside a checkbox, radio or switch. The whole label is the target: on touch screens it is padded to 48px. */

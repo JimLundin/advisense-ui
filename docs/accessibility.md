@@ -8,7 +8,7 @@ is built in, what an app still has to do, what is checked automatically and what
 | Need | How the library meets it |
 | --- | --- |
 | Keyboard use | Behaviour comes from Base UI: focus moves into dialogs and sheets, stays there, Escape closes and focus returns; arrow keys work in menus, tabs, radios and the calendar. |
-| Visible focus | One recipe (`focusRing` in `src/recipes.ts`): a 2px `focus-ring` outline, 2px outside the element. `focusRingInset` draws it inside for elements that are themselves an accent ground. |
+| Visible focus | One recipe (`focusRing` in `src/recipes.ts`): a 2px `focus-ring` outline, 2px outside the element. `focusRingInset` draws it inside for elements that are themselves an accent ground, 2px in from the edge so the ground shows on both sides of it: a black ring on the very edge of a green tile disappears into a black page. |
 | Skip link | AppShell's first Tab stop is "Skip to content". It shows only on keyboard focus and moves focus to `<main>`. Change the text with `skipLabel`. |
 | Focus never hidden | The page root has scroll padding for the shell's sticky bars, the floating action and a sticky ActionBar, so a focused field scrolls clear of them. |
 | Names and roles | Every control has a name. Icons are hidden from screen readers. Icon-only buttons need `aria-label` from the app. |
@@ -17,7 +17,7 @@ is built in, what an app still has to do, what is checked automatically and what
 | Colour is never the only sign | Status pairs the dot with a label. Selected, pressed and checked states have `aria-*` state as well as a fill. |
 | Touch targets | 48px on touch screens (calendar days 44px). |
 | Reduced motion | Every transition and animation stops; the indeterminate progress bar becomes a slow pulse. |
-| Forced colours | In Windows contrast themes, fills disappear. The `fc-*` utilities in `src/styles/base.css` redraw selected, pressed, checked and current states and solid marks in system colours. |
+| Forced colours | In Windows contrast themes, fills disappear. The `fc-*` utilities in `src/styles/base.css` redraw selected, pressed, checked and current states and solid marks in system colours. Underline tabs mark the current tab with a thicker underline in the highlight colour and hide the underline the other tabs reserve. |
 | Charts | The drawing is one image named by `summary`, followed by a table of the values that only screen readers see. The drawing is not a Tab stop. |
 | Landmarks | AppShell renders banner, navigation, complementary (the side column) and main. |
 
@@ -55,6 +55,7 @@ Values that exist only for the dark theme, all proposed in v0.6.0 and pending br
 - A Tab walk through every preview and demo route: each stop must have a name, a focus outline at least 2px wide and
   3:1 against its ground, and must not be covered by a sticky bar.
 - Forced colours: a pressed Toggle must differ from an unpressed one.
+- An inset focus outline that touches the element's edge must also stand out from the page around the element.
 
 ## Known limits
 
@@ -77,3 +78,10 @@ errors above all), needs a person. Safari and Firefox, real phones, voice contro
   drawn at all. In Tailwind 4, `outline-none` sets `--tw-outline-style: none`, and `focus-visible:outline-2` reads that
   variable, so the width applied but the style stayed `none`. Every focus rule now also sets `focus-visible:outline-solid`.
   The same release added everything in "What is built in" from the skip link down, the dark-theme values above, and the test.
+- **2026-12-22, v0.6.0, second pass.** A visual pass over every preview in both themes, after the before and after
+  examples looked identical in places. Found and fixed: the inset focus ring sat on the very edge of accent grounds, so
+  in the dark theme it merged with the page (now 2px in, and the test checks it); in forced colours every underline tab
+  showed an underline and the current one was a clipped block (now a thicker highlight underline); a half-checked
+  Checkbox drew an empty box in both themes; the Switch knob was light green on white when on in the dark theme (the on
+  track is now black in both themes). The Stat preview squeezed three stats into a hand-made grid and broke a number
+  in two; it now uses Grid, which is how stats are meant to be laid out.

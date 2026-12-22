@@ -53,6 +53,18 @@
     &:not(#adv) { border-inline-start: 4px solid Highlight; }
   }
 }
+/* Underline tabs. Forced colours paint the transparent underline every tab reserves, so all tabs look current:
+   fc-underline-off hides it, fc-underline draws the current one thicker in the system's highlight. */
+@utility fc-underline-off {
+  @media (forced-colors: active) {
+    &:not(#adv) { border-bottom-color: Canvas; }
+  }
+}
+@utility fc-underline {
+  @media (forced-colors: active) {
+    &:not(#adv) { border-bottom: 4px solid Highlight; }
+  }
+}
 /* A solid mark on the page ground: progress fill, slider range, switch knob, status dot. */
 @utility fc-mark {
   @media (forced-colors: active) {

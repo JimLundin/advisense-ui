@@ -58,6 +58,13 @@ const probe = () => {
       // A ring drawn inside the edge sits on the element's own ground; one drawn outside sits on what is around it.
       const a = lum(cs.outlineColor), b = lum(ground(parseFloat(cs.outlineOffset) < 0 ? p : p.parentElement ?? p));
       ring = { contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+      // An inset ring that touches the edge also has to stand out from what is around the element, or it reads as
+      // the element shrinking (a black ring on a green tile, on a black page).
+      const off = parseFloat(cs.outlineOffset), w = parseFloat(cs.outlineWidth);
+      if (off < 0 && -off < w * 2) {
+        const c = lum(ground(p.parentElement ?? p));
+        ring.edge = (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
+      }
     }
   }
   const r = el.getBoundingClientRect();
@@ -87,6 +94,7 @@ async function walk(page, where, max) {
     if (s.container) continue;
     if (!s.ring) report.fail(`${where}: ${s.what} shows no focus outline`);
     else if (s.ring.contrast < 3) report.fail(`${where}: focus outline of ${s.what} is ${s.ring.contrast.toFixed(1)}:1 against its ground`);
+    if (s.ring && s.ring.edge < 3) report.fail(`${where}: inset focus outline of ${s.what} touches the edge and is ${s.ring.edge.toFixed(1)}:1 against the page around it`);
     if (s.covered) report.fail(`${where}: ${s.what} is focused but covered or off screen`);
   }
   return seen.size;
