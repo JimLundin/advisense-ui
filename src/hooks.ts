@@ -27,10 +27,16 @@ export function useFits<T extends HTMLElement>(resetKey?: unknown): [ElementRef<
     needed.current = 0;
     state.current = true;
     setFits(true);
+    /* How far the content runs past the row, or under the part of the screen the device covers (base.css, --adv-edge-right). */
+    const over = () => {
+      const end = el.getBoundingClientRect().right - (parseFloat(getComputedStyle(el).getPropertyValue("--adv-edge-right")) || 0);
+      return Math.max(el.scrollWidth - el.clientWidth, ...Array.from(el.children, (c) => (c.getClientRects().length ? c.getBoundingClientRect().right - end : 0)));
+    };
     const check = () => {
       if (state.current) {
-        if (el.scrollWidth > el.clientWidth + 1) {
-          needed.current = el.scrollWidth;
+        const extra = over();
+        if (extra > 1) {
+          needed.current = el.clientWidth + Math.ceil(extra);
           state.current = false;
           setFits(false);
         }

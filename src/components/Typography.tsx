@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, longWords, keepDates, type Locked, own } from "../recipes";
+import { cx, text, longWords, datesIn, keepDates, type Locked, own } from "../recipes";
 
 /** Information label in capitals: "OUR VISION", "ADVISENSE | OPERATIONAL RISK". */
 export const Eyebrow = React.forwardRef<HTMLParagraphElement, Locked<React.HTMLAttributes<HTMLParagraphElement>>>(function Eyebrow(props, ref) {
@@ -30,8 +30,8 @@ export const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(functi
 });
 
 /** A paragraph of body copy. It stops at a readable line length (720px) however wide its place is. */
-export const Text = React.forwardRef<HTMLParagraphElement, Locked<React.HTMLAttributes<HTMLParagraphElement>>>(function Text(props, ref) {
-  return <p ref={ref} className={text.body} {...own(props)} />;
+export const Text = React.forwardRef<HTMLParagraphElement, Locked<React.HTMLAttributes<HTMLParagraphElement>>>(function Text({ children, ...rest }, ref) {
+  return <p ref={ref} className={text.body} {...own(rest)}>{datesIn(children)}</p>;
 });
 
 /** Monospace metadata: dates (2026 / 10 / 28), sources, authors. */

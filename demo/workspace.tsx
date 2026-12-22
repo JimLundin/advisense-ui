@@ -205,7 +205,7 @@ function NewRisk() {
       <Form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <Stack>
           <Field label="Title"><Input required placeholder="What could go wrong?" /></Field>
-          <Grid tile="md" gap="sm">
+          <Grid tile="md">
             <Field label="Area">
               <Select items={{ aml: "AML", op: "Operational risk", cy: "Cyber security", mo: "Model risk" }}>
                 <SelectTrigger placeholder="Choose an area" />
@@ -224,7 +224,7 @@ function NewRisk() {
               <ComboboxContent>{(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}</ComboboxContent>
             </Combobox>
           </Field>
-          <Grid tile="md" gap="sm">
+          <Grid tile="md">
             <Field label="Estimated loss" optional>
               <InputGroup>
                 <InputGroupInput inputMode="numeric" placeholder="0" />

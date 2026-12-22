@@ -18,7 +18,7 @@ Page gutters, rhythm and title size are not in this table on purpose. They follo
 
 | Condition | Media query | Devices | What changes |
 | --- | --- | --- | --- |
-| **short** | height ≤ 480px, acted on where the navigation is on the side | phones held sideways | The bottom bar would eat the height, so navigation moves to the rail and the top bar scrolls away with the page; tighter page rhythm |
+| **short** | height ≤ 480px | phones held sideways, pages zoomed in far | The top bar scrolls away with the page, ActionBar stays at the end of the page and the primary action stops floating; where there is width for it, navigation moves to the rail; tighter page rhythm |
 | **tall** | height > 480px | everything else | (the opposite of short) |
 | **side-nav** | 600px and wider, or 400px and wider with a width of at least 3/5 of the height | everything but ordinary phones in portrait | Navigation on the side (rail or side column) |
 | **bottom-nav** | everything else | ordinary phones in portrait, tall foldables folded | Navigation at the bottom, floating primary action |
@@ -33,7 +33,7 @@ Content components use a second, smaller scale of **container sizes** (`containe
 
 **Phone (compact).** Navigation sits at the bottom, within thumb reach: up to five destinations with icons and short labels, the current one on a light-green pill. If there are more, the fifth slot becomes *More* and opens every section in a drawer. The view's one primary action floats above the bar at the bottom right as an extended pill ("+ New risk"). Task pages end with an `ActionBar` that sticks above the navigation with full-width buttons. Dialogs are bottom sheets. Touch targets are 48px.
 
-**Phone held sideways (short).** Height is the scarce resource. The top bar is at the top of the page and scrolls away and search, notifications and account are where people expect them. Navigation moves to a rail on the left with the primary action at its top; the rail tightens so every destination is visible without scrolling. Pages use a tighter rhythm with smaller titles. A sideways phone is usually wider than 840px, so list and detail sit side by side. A window under 400px wide keeps the bottom bar however short it is: an 80px rail would leave the content less than 320px.
+**Phone held sideways (short).** Height is the scarce resource. The top bar is at the top of the page and scrolls away and search, notifications and account are where people expect them. Navigation moves to a rail on the left with the primary action at its top; the rail tightens so every destination is visible without scrolling. Pages use a tighter rhythm with smaller titles. List and detail sit side by side on the largest phones; on others the camera takes the width that would need, and they take turns. A window under 400px wide keeps the bottom bar however short it is: an 80px rail would leave the content less than 320px. That is also what a laptop zoomed in to 400% looks like (320 × 256).
 
 **Foldable, folded.** A foldable is one continuous screen, so it simply gets the size class of the screen in use. Folded, both shapes are compact: the tall kind (Galaxy Z Fold cover, about 323 × 792) is the narrowest screen we support, and the passport kind (iPhone Duo cover, about 466 × 678) is wide and short. The tall kind has the bottom bar, like a phone. The passport kind has the **rail**, because height is what it lacks and the navigation then stays in the same place when the device opens. Grids drop to one column on the narrow one. In the top bar the logo becomes the symbol alone so the app name keeps its room; if it still does not fit, it ends in an ellipsis.
 
@@ -53,7 +53,7 @@ Content components use a second, smaller scale of **container sizes** (`containe
 2. **Name 3 to 5 main destinations** in the first navigation section, each with an icon and a label of one or two short words. Everything else goes in later sections.
 3. **One primary action per view.** It goes in `primaryAction`, not in the page. Task pages (forms) drop it and end with an `ActionBar` instead.
 4. **No breakpoints in apps.** Lay out with `Grid` (tiles reflow by themselves) and `Stack`. If a layout needs a breakpoint, it belongs in the library: ask for it here.
-5. **Respect the safe areas.** Use `viewport-fit=cover` in the page's viewport meta; the shell pads for the home indicator and notches itself.
+5. **Respect the safe areas.** Use `viewport-fit=cover` in the page's viewport meta; the library then keeps clear of what the device covers: the camera of a phone held sideways, the status bar over an app installed on the home screen, and the home indicator. Grounds and photographs still reach the edges; text and controls do not. This holds for AppShell, NavBar, Hero, Page, List, Footer, dialogs, sheets and toasts. Something you place against the edge yourself has to do it itself.
 
 ## Trying it
 
@@ -69,6 +69,16 @@ Content does not stretch without limit. Page, Hero, NavBar and Footer share one 
 ## Narrow screens
 
 320px is the narrowest supported width. The calendar's days and the code input's boxes narrow evenly to fit it. `tests/behaviour.mjs` opens a date picker at 320px and fails on sideways scroll.
+
+## Paper
+
+Every page can be printed as it is. Paper always gets the light theme, also from a device in dark mode. Navigation, the primary action, ActionBar and toasts are left out. The list and the detail of a SplitView are printed whole, and rows, cards and charts are not cut by the end of a page unless they are longer than one. Colours are printed even if the browser's *Background graphics* is off, because ratings and legends depend on them.
+
+## Larger text
+
+- **Page zoom** works like a smaller screen, down to 320 × 256 (400% on a laptop).
+- **The text size set in Chrome or Edge** makes the library's text and icons larger, up to twice the normal size. Labels in the bottom bar grow by at most a quarter, because five of them share a phone's width, and the labels on a Chart's axes keep their size. An app's own `html { font-size }` changes nothing.
+- **Text-only zoom in Firefox and Safari** enlarges text and icons together.
 
 ## Overlays and resizing
 

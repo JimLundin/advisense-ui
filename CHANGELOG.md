@@ -2,6 +2,29 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.23.0 (2026-12-22)
+
+Fixes the 13 findings of the third check of visuals and resizing. No prop changes. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- **Printing.** Paper gets the light theme from every device, without navigation, floating actions or `ActionBar`; the panes of a `SplitView` are printed whole, rows and charts are not cut between pages, and ratings and legends keep their colours.
+- **Larger text.** The text size a reader sets in Chrome or Edge now makes text and icons larger. It had no effect before.
+
+### Changed
+- On short screens the top bar also scrolls away when the navigation is at the bottom, `ActionBar` stays at the end of the page and the primary action no longer floats. A page zoomed in to 400% has 192 of its 256px for content, where it had about 70.
+- Labels in a `ButtonGroup` that is wider than its place go on a second line instead of being shortened.
+- `Footer` has a hairline above it, which shows on a dark page.
+
+### Fixed
+- With a phone held sideways, its camera covered the rail, menus, the website header and the edge of the hero. On an installed app the status bar covered the top bar. Everything to read or press now keeps clear of both.
+- Text-only zoom cut every icon down to a corner.
+- The legend of a `Chart` lost its colours in high contrast.
+- "More" was cut off in the rail on screens lower than about 350px.
+- Dates broke over two lines in `Text`, `Alert` and the description of a `Page`.
+- The detail of a `SplitView` in a `Page` ended to the right of the page's content.
+- The filters of a `Toolbar` stopped short of its edge when the actions were on a line of their own.
+- A long word in a `Hero` title broke without a hyphen at 320px.
+
 ## 0.22.0 (2026-12-22)
 
 Fixes the 10 findings of the third interaction test. See the last section of [docs/decisions.md](docs/decisions.md).

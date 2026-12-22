@@ -55,7 +55,7 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
       <div className={cx("adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing)}>
         <Icon name="search" />
         <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
-          className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[16px] adv:outline-none")} />
+          className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:outline-none")} />
       </div>
       <div className="adv:max-h-[min(60dvh,24rem)] adv:overflow-y-auto adv:overscroll-contain adv:py-1">
         <BaseAutocomplete.Empty className={emptyState}>{emptyText ?? t.noResults}</BaseAutocomplete.Empty>

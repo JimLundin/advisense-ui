@@ -22,9 +22,9 @@ export interface InfoPanelProps extends Locked<Omit<React.HTMLAttributes<HTMLEle
   children?: React.ReactNode;
 }
 
-/** The headline of a hero panel grows with the slot: 33px on phones, 44px, then 64px. */
+/** The headline of a hero panel grows with the slot: 33px on phones, 44px, then 64px. On the narrowest ones it is a little smaller, so that a long word stays whole. */
 function HeroTitle({ as: Tag, children }: { as: "h1" | "h2" | "h3"; children: React.ReactNode }) {
-  return <Tag className={cx(longWords, "adv:m-0 adv:type-headline adv:text-ink adv:@medium/slot:type-headline-lg adv:@large/slot:type-display adv:short:type-headline adv:[&_em]:italic")}>{children}</Tag>;
+  return <Tag className={cx(longWords, "adv:m-0 adv:type-headline adv:@max-narrow/slot:text-[length:calc(min(33.33px,9.7cqi)*var(--adv-text-scale))] adv:text-ink adv:@medium/slot:type-headline-lg adv:@large/slot:type-display adv:short:type-headline adv:[&_em]:italic")}>{children}</Tag>;
 }
 
 /** The signature layout device: a solid, square panel holding headline, text and information, placed on photography. */

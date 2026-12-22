@@ -9,11 +9,12 @@ import { Button } from "./Button";
 /* ---------- Sheet (side panel / bottom drawer, swipe to dismiss) ---------- */
 
 export type SheetSide = "right" | "left" | "bottom" | "top";
+/* Against the edges of the screen, so the panel keeps its content clear of the camera, the status bar and the home indicator. */
 const sheetPlace: Record<SheetSide, string> = {
-  right: "adv:border-l adv:border-hairline adv:top-0 adv:right-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:data-starting-style:translate-x-full adv:data-ending-style:translate-x-full",
-  left: "adv:border-r adv:border-hairline adv:top-0 adv:left-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:data-starting-style:-translate-x-full adv:data-ending-style:-translate-x-full",
-  bottom: "adv:border-t adv:border-hairline adv:bottom-0 adv:inset-x-0 adv:max-h-[85dvh] adv:data-starting-style:translate-y-full adv:data-ending-style:translate-y-full",
-  top: "adv:border-b adv:border-hairline adv:top-0 adv:inset-x-0 adv:max-h-[85dvh] adv:data-starting-style:-translate-y-full adv:data-ending-style:-translate-y-full",
+  right: "adv:border-l adv:border-hairline adv:top-0 adv:right-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:data-starting-style:translate-x-full adv:data-ending-style:translate-x-full adv:pt-(--adv-safe-top) adv:pr-(--adv-safe-right) adv:pb-(--adv-safe-bottom)",
+  left: "adv:border-r adv:border-hairline adv:top-0 adv:left-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:data-starting-style:-translate-x-full adv:data-ending-style:-translate-x-full adv:pt-(--adv-safe-top) adv:pl-(--adv-safe-left) adv:pb-(--adv-safe-bottom)",
+  bottom: "adv:border-t adv:border-hairline adv:bottom-0 adv:inset-x-0 adv:max-h-[85dvh] adv:data-starting-style:translate-y-full adv:data-ending-style:translate-y-full adv:pr-(--adv-safe-right) adv:pl-(--adv-safe-left) adv:pb-(--adv-safe-bottom)",
+  top: "adv:border-b adv:border-hairline adv:top-0 adv:inset-x-0 adv:max-h-[85dvh] adv:data-starting-style:-translate-y-full adv:data-ending-style:-translate-y-full adv:pt-(--adv-safe-top) adv:pr-(--adv-safe-right) adv:pl-(--adv-safe-left)",
 };
 const swipe: Record<SheetSide, "right" | "left" | "down" | "up"> = { right: "right", left: "left", bottom: "down", top: "up" };
 const SheetSideContext = React.createContext<SheetSide>("right");

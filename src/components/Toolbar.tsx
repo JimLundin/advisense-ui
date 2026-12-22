@@ -23,7 +23,7 @@ export function Toolbar({ label, search, actions, children, ...rest }: ToolbarPr
   return (
     <div role="group" aria-label={label} className="adv:@container adv:w-full adv:min-w-0" {...own(rest)}>
       <div className={actionRow}>
-        {search && <div className="adv:max-w-(--adv-pane-width) adv:min-w-0 adv:flex-[1_1_12rem] adv:@max-regular:max-w-none adv:@max-regular:basis-full">{search}</div>}
+        {search && <div className="adv:max-w-(--adv-pane-width) adv:min-w-0 adv:flex-[1_1_12rem] adv:@max-columns:max-w-none adv:@max-regular:basis-full">{search}</div>}
         {/* Never narrower than what is in it, so a ToggleGroup keeps its width where a Select takes the standard one. */}
         {flatChildren(children).map(({ key, node }) => (
           <div key={key} className="adv:max-w-full adv:min-w-min adv:has-[[data-adv-segmented]]:min-w-fit adv:flex-[0_0_10rem] adv:@max-regular:flex-[1_1_40%]">{node}</div>

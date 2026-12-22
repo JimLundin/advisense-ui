@@ -69,120 +69,120 @@
 /* Headlines: Covers, exhibition walls, hero areas. Sentence case. Screen size, derived from the guide's ratios. */
 @utility type-display {
   font-family: var(--adv-font-serif);
-  font-size: 64px;
-  line-height: 68px;
+  font-size: calc(64px * var(--adv-text-scale));
+  line-height: calc(68px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Headlines: Page and slide titles. Sentence case. */
 @utility type-headline-lg {
   font-family: var(--adv-font-serif);
-  font-size: 44px;
-  line-height: 48px;
+  font-size: calc(44px * var(--adv-text-scale));
+  line-height: calc(48px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Headlines: The guide's document headline: Playfair Display Regular 25 pt / 28 pt leading / 0 tracking. */
 @utility type-headline {
   font-family: var(--adv-font-serif);
-  font-size: 33.33px;
-  line-height: 37.33px;
+  font-size: calc(33.33px * var(--adv-text-scale));
+  line-height: calc(37.33px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Headlines: Section headings inside reports and slides. */
 @utility type-headline-sm {
   font-family: var(--adv-font-serif);
-  font-size: 28px;
-  line-height: 32px;
+  font-size: calc(28px * var(--adv-text-scale));
+  line-height: calc(32px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Headlines: Card and dialog titles, small panel headlines. */
 @utility type-headline-xs {
   font-family: var(--adv-font-serif);
-  font-size: 20px;
-  line-height: 24px;
+  font-size: calc(20px * var(--adv-text-scale));
+  line-height: calc(24px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Body: Lead paragraphs and web body copy. */
 @utility type-body-lg {
   font-family: var(--adv-font-sans);
-  font-size: 18px;
-  line-height: 27px;
+  font-size: calc(18px * var(--adv-text-scale));
+  line-height: calc(27px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Body: Default text in applications: form values, dialog text, alerts, menus. */
 @utility type-body-ui {
   font-family: var(--adv-font-sans);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: calc(15px * var(--adv-text-scale));
+  line-height: calc(22px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Body: Dense app text: table cells, card excerpts, panel copy, side navigation. */
 @utility type-body-sm {
   font-family: var(--adv-font-sans);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: calc(14px * var(--adv-text-scale));
+  line-height: calc(20px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Body: Help and error text under fields, notes under figures. */
 @utility type-caption {
   font-family: var(--adv-font-sans);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: calc(13px * var(--adv-text-scale));
+  line-height: calc(18px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Body: The guide's body text: Roboto Regular 10 pt / 13 pt leading / 0 tracking. */
 @utility type-body {
   font-family: var(--adv-font-sans);
-  font-size: 13.33px;
-  line-height: 17.33px;
+  font-size: calc(13.33px * var(--adv-text-scale));
+  line-height: calc(17.33px * var(--adv-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
 /* Body: Highlighted words inside body text: Roboto Bold 10 pt / 13 pt. */
 @utility type-body-strong {
   font-family: var(--adv-font-sans);
-  font-size: 13.33px;
-  line-height: 17.33px;
+  font-size: calc(13.33px * var(--adv-text-scale));
+  line-height: calc(17.33px * var(--adv-text-scale));
   font-weight: 700;
   letter-spacing: 0;
 }
 /* Information: Labels, dates, names and data: Source Code Pro Semibold 8 pt / 0 tracking. Capitals allowed here (ADVISENSE). */
 @utility type-info {
   font-family: var(--adv-font-mono);
-  font-size: 10.67px;
-  line-height: 14.67px;
+  font-size: calc(10.67px * var(--adv-text-scale));
+  line-height: calc(14.67px * var(--adv-text-scale));
   font-weight: 600;
   letter-spacing: 0;
 }
 /* Information: Information text on screen and in panels (dates are written YYYY / MM / DD). Also the label style of buttons, links, tabs and navigation. */
 @utility type-info-lg {
   font-family: var(--adv-font-mono);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: calc(13px * var(--adv-text-scale));
+  line-height: calc(18px * var(--adv-text-scale));
   font-weight: 600;
   letter-spacing: 0;
 }
 /* Information: Field labels, tags, status labels, dates and metadata, tooltips. */
 @utility type-label {
   font-family: var(--adv-font-mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: calc(12px * var(--adv-text-scale));
+  line-height: calc(16px * var(--adv-text-scale));
   font-weight: 600;
   letter-spacing: 0;
 }
 /* Information: Upper-case information labels above headlines and on table headers: OUR VISION, ARTICLE, ADVISENSE | OPERATIONAL RISK. Set in capitals. */
 @utility type-eyebrow {
   font-family: var(--adv-font-mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: calc(12px * var(--adv-text-scale));
+  line-height: calc(16px * var(--adv-text-scale));
   font-weight: 600;
   letter-spacing: 0;
 }

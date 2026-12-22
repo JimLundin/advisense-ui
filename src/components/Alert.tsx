@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, longWords, firstLine, actionRow, type Locked, own } from "../recipes";
+import { cx, longWords, datesIn, firstLine, actionRow, type Locked, own } from "../recipes";
 import { useKeepPlace } from "../hooks";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
@@ -38,7 +38,7 @@ export function Alert({ tone = "info", title, children, onDismiss, actions, ...r
       <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-wrap adv:items-center adv:gap-x-6 adv:gap-y-3">
         <div className="adv:flex adv:min-w-0 adv:flex-[1_1_240px] adv:flex-col adv:gap-1">
           <p className={cx(longWords, "adv:m-0 adv:type-body-ui adv:font-bold")}>{title}</p>
-          {children && <div className="adv:type-body-sm">{children}</div>}
+          {children && <div className="adv:type-body-sm">{datesIn(children)}</div>}
         </div>
         {actions && <div className={actionRow}>{actions}</div>}
       </div>

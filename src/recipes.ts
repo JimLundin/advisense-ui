@@ -87,7 +87,7 @@ export const touchTarget =
   "adv:pointer-coarse:relative adv:pointer-coarse:after:absolute adv:pointer-coarse:after:top-1/2 adv:pointer-coarse:after:left-1/2 adv:pointer-coarse:after:h-(--adv-control-lg) adv:pointer-coarse:after:w-full adv:pointer-coarse:after:min-w-(--adv-control-lg) adv:pointer-coarse:after:-translate-1/2 adv:pointer-coarse:after:content-['']";
 
 /** Tag shape: small pill with a mono label. Tags and the chips of a multi-select. */
-export const tagShape = cx(pill, "adv:type-label adv:h-6.5 adv:max-w-full adv:gap-1 adv:px-3");
+export const tagShape = cx(pill, "adv:type-label adv:min-h-6.5 adv:max-w-full adv:gap-1 adv:px-3");
 /** The words in a tag or chip: one line, shortened when the pill is wider than its place. */
 export const tagText = "adv:min-w-0 adv:truncate";
 /** The remove button inside a tag or chip. */
@@ -120,7 +120,7 @@ export const controlSquare: Record<ControlSize, string> = {
 };
 
 /** The surface every text-entry control shares: square, control-border, ink text, 16px text on touch screens (no iOS zoom). */
-const controlSurface = "adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[16px] adv:hover:border-ink";
+const controlSurface = "adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:hover:border-ink";
 
 /** The box of a single text-entry control (Input, Textarea, pickers). Width is set by each control. */
 export const controlBox = cx(controlSurface,
@@ -207,7 +207,7 @@ export const popupFits = "adv:max-h-(--available-height) adv:overflow-y-auto adv
 export const positioner = "adv:z-(--adv-layer-overlay) adv:outline-none";
 
 /** Dialog-level surfaces: dialogs, alert dialogs, sheets, the command palette. */
-export const overlaySurface = "adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none";
+export const overlaySurface = "adv:[--adv-edge-left:0px] adv:[--adv-edge-right:0px] adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none";
 
 /** Scrim behind modal surfaces. */
 export const backdrop = cx("adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:bg-scrim", popMotion);
@@ -280,7 +280,7 @@ export const ownWidth = "adv:w-fit adv:max-w-full";
 /** A row of buttons and other small controls: page and section actions, a toolbar. */
 export const actionRow = "adv:flex adv:max-w-full adv:flex-wrap adv:items-center adv:gap-2";
 /** Holds an icon on the first line of the text beside it. */
-export const firstLine = "adv:flex adv:h-5.5 adv:flex-none adv:items-center";
+export const firstLine = "adv:flex adv:h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))] adv:flex-none adv:items-center";
 /** A name with its text under it, beside a picture or an icon. */
 export const titleLines = "adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-0.5";
 /** Table parts and what stands in for rows leave the table layout when the table stacks. */
@@ -300,6 +300,11 @@ export const longWords = "adv:long-words";
 /** Keeps a date in the house style (2026 / 10 / 28) on one line, wherever it stands in a text. */
 export function keepDates<T>(node: T): T | string {
   return typeof node === "string" ? node.replace(/(\d{2,4}) \/ (\d{2}) \/ (\d{2,4})/g, "$1\u00a0/\u00a0$2\u00a0/\u00a0$3") : node;
+}
+
+/** The same for the text a part is given as children: every piece of plain text in it. */
+export function datesIn(children: React.ReactNode): React.ReactNode {
+  return Array.isArray(children) ? React.Children.map(children, keepDates) : keepDates(children);
 }
 
 /** Children one by one, also those inside fragments, each with a stable key. */
@@ -328,17 +333,24 @@ export const slot = "adv:@container/slot adv:[--adv-box-gap:initial]";
  * Side gutter of rows that reach the edges of their slot (EdgeRowsContext): 16px, 24px from container-medium. A place whose rows
  * should start on another line (the list pane of a SplitView in a Page) publishes it as --adv-row-gutter.
  */
-export const slotGutter = "adv:pr-4 adv:pl-[var(--adv-row-gutter,var(--adv-space-2))] adv:@medium/slot:pr-6 adv:@medium/slot:pl-[var(--adv-row-gutter,var(--adv-space-3))]";
+export const slotGutter = "adv:[--adv-row-side:var(--adv-space-2)] adv:@medium/slot:[--adv-row-side:var(--adv-space-3)] adv:pl-[var(--adv-row-gutter,max(var(--adv-row-side),var(--adv-edge-left)))] adv:pr-[max(var(--adv-row-side),var(--adv-edge-right),var(--adv-end-gutter,0px))]";
 /**
  * Side gutter of a Page's content column: 16px, 24px from container-medium, 48px from container-large. It is
- * published as --adv-gutter, so a part that reaches the slot's edges (ActionBar) reads it instead of guessing.
+ * published as --adv-gutter-left and --adv-gutter-right, so a part that reaches the slot's edges (ActionBar) reads it
+ * instead of guessing. They differ where the device covers one side (a phone's camera): content keeps clear of it.
+ * --adv-end-gutter comes from a SplitView in a Page, whose detail ends where the outer Page's content ends.
  */
-export const pageGutter = "adv:[--adv-gutter:var(--adv-space-2)] adv:@medium/slot:[--adv-gutter:var(--adv-space-3)] adv:@large/slot:[--adv-gutter:var(--adv-space-4)] adv:px-(--adv-gutter)";
+export const pageGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/slot:[--adv-side:var(--adv-space-3)] adv:@large/slot:[--adv-side:var(--adv-space-4)]",
+  "adv:[--adv-gutter-left:max(var(--adv-side),var(--adv-edge-left))] adv:[--adv-gutter-right:max(var(--adv-side),var(--adv-edge-right),var(--adv-end-gutter,0px))] adv:pl-(--adv-gutter-left) adv:pr-(--adv-gutter-right)",
+  "adv:*:[--adv-edge-left:0px] adv:*:[--adv-edge-right:0px]");
+/** A box in a page (a column, an outlined Section): its sides are not the page's, so what reaches the gutter stops at them. */
+export const noGutter = "adv:[--adv-gutter-left:0px] adv:[--adv-gutter-right:0px]";
 /**
  * The same gutter for a full-width band (a Hero): its content lines up with the Page column, including when the
  * column stops at content-max and centres on wide screens.
  */
-export const bandGutter = "adv:px-4 adv:@medium/slot:px-6 adv:@large/slot:px-[max(var(--adv-space-4),calc((100%-var(--adv-content-max))/2+var(--adv-space-4)))]";
+export const bandGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/slot:[--adv-side:var(--adv-space-3)] adv:@large/slot:[--adv-side:max(var(--adv-space-4),calc((100%-var(--adv-content-max))/2+var(--adv-space-4)))]",
+  "adv:pl-[max(var(--adv-side),var(--adv-edge-left))] adv:pr-[max(var(--adv-side),var(--adv-edge-right))]");
 
 /* ---------- Shared overlay parts ---------- */
 

@@ -248,3 +248,15 @@ The fixes of the first two rounds held. One serious fault was left, date pickers
 - **Tab asks for the scroll itself.** WebKit leaves scroll margins out when Tab moves the focus. AppShell asks the browser to bring the element into view once more, which changes nothing in the others.
 - **The page a DataTable shows is the page it is on**, unless the app owns the page. With no rows at all it waits, because that is usually data on its way.
 - **Not checked:** real Safari, real devices, screen readers.
+
+## Third check of visuals and resizing, of v0.20.0, and the 0.23.0 fixes (2026-12-22)
+Every demo screen at 16 sizes, in three browser engines, and this time also what the second check left out: print, larger text, zoom and high contrast. The screens themselves held. One serious fault was left: the camera of an iPhone held sideways covered the navigation. Jim chose to fix all 13 findings.
+
+- **What the device covers is inherited, and used up on the way in.** The root says how much is covered at each side. The first part that makes room for it (the rail, a Page, a dialog) sets it to 0 for its content, so the room is never made twice. Grounds and photographs still reach the edges.
+- **Content keeps clear by the larger of its gutter and the covered part,** not by both: 59px is already more air than a phone's 16px gutter. The price is that some phones now show one pane of a SplitView sideways where they showed two, partly under the camera.
+- **No `rem`.** It would follow the reader's text size, but also an app's `html { font-size: 62.5% }`, and shrink the whole library. In a media query `1em` is the reader's setting alone, so the text scale is set there in steps (18, 20, 22, 24, 28 and 32px).
+- **Only Chrome and Edge get the scale.** Firefox and Safari have text zoom, which reaches sizes in px. Firefox's text zoom also enlarges `1em` in media queries, so both together made text four times as large.
+- **Print is a condition, not a mode.** Parts leave themselves out with one utility (`screen-only`), and one block in `base.css` holds the rest. Colours are printed regardless of the browser's setting: a rating without its colour is wrong, not just plain. The cost is ink for a black footer.
+- **On a low screen things stop sticking.** Bars that stay in place help on a tall screen and leave nothing to read on a low one. The bottom navigation is the only one that stays.
+- **The highlight of a selected row in a SplitView still reaches into the page's gutter,** so that the row's text lines up with the title.
+- **Not checked:** real iPhones and foldables, and Safari itself. The covered parts were simulated in Chromium.
