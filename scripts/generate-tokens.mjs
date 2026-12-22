@@ -56,7 +56,7 @@ const cMap = t.container.tokens.map((x) => `  --${x.name}: ${x.value};`);
 // Radii, fonts and container sizes are written as values: with the prefix, Tailwind emits them under the same names as
 // the token variables (--adv-radius-pill …), so a var() reference here would point at itself.
 theme += `@theme {\n  --radius-*: initial;\n${radiusMap.join("\n")}\n  --font-*: initial;\n${fontMap.join("\n")}\n  --breakpoint-*: initial;\n${bpMap.join("\n")}\n  --container-*: initial;\n${cMap.join("\n")}\n}\n\n`;
-// Screen conditions that are not a width: adv:short:, adv:tall:, adv:dual:.
+// Screen conditions that are not a width: adv:short:, adv:tall:.
 for (const c of t.condition.tokens) theme += `/* ${c.usage} */\n@custom-variant ${c.name} (@media ${c.value});\n`;
 theme += "\n";
 for (const g of t.type.groups) {

@@ -8,7 +8,6 @@ List and detail, the most common app layout (a register and one risk, an inbox a
 | --- | --- |
 | compact, medium | one pane at a time. Choosing an item shows the detail with a back button; back returns to the list |
 | expanded and up (including phones held sideways) | side by side: the list 360px (`pane-width`), the detail fills the rest; each pane scrolls on its own |
-| dual screen | the list on the left screen, the detail on the right, with the hinge in between |
 
 ```tsx
 <SplitView

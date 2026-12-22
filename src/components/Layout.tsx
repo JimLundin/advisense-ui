@@ -2,11 +2,11 @@
  * Adaptive layout: the app frame and the few layout parts that change shape between screen sizes.
  * Window size classes (tokens/tokens.json → breakpoint, condition):
  *   compact  < 600px     phones in portrait, folded foldables      bottom bar, floating action
- *   medium   600–839px   opened foldables, small tablets           navigation rail
- *   expanded 840px+      tablets in landscape, dual screens        side column, list and detail side by side
- *   large    1200px+     laptops                                   wider gutters
+ *   medium   600–839px   tall foldables opened, small tablets       navigation rail
+ *   expanded 840px+      tablets in landscape, wide foldables open  navigation rail, list and detail side by side
+ *   large    1200px+     laptops                                   side column, wider gutters
  *   xlarge   1600px+     desktops                                  content stops at content-max
- *   short    height ≤ 480px (phones held sideways)                 rail instead of bars, no top bar
+ *   short    height ≤ 480px (phones held sideways)                 rail instead of the bottom bar; the top bar scrolls away
  */
 import * as React from "react";
 import { cx, focusRing, focusRingInset, motion, text, ground, hoverQuiet, selected as selectedFill, pageGutter, paneGutter, touchTarget, type Locked, own } from "../recipes";
@@ -66,7 +66,7 @@ function PrimaryActionButton({ action, extended }: { action: PrimaryAction; exte
 
 /** One destination in the bottom bar or the rail: icon over a short label; the current one on a light-green pill. */
 function Destination({ label, icon, href, current, count, onClick }: { label: string; icon: string; href?: string; current?: boolean; count?: number; onClick?: () => void }) {
-  const cls = cx(focusRing, "adv:group adv:flex adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:bg-transparent adv:px-1 adv:py-0 adv:text-ink adv:no-underline");
+  const cls = cx(focusRing, "adv:group adv:flex adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:bg-transparent adv:px-0 adv:py-0 adv:text-ink adv:no-underline");
   const body = (
     <>
       <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:w-14 adv:place-items-center adv:rounded-pill", current ? cx(ground.green, "adv:fc-current") : "adv:group-hover:bg-surface-subtle")}>
@@ -88,9 +88,11 @@ function Destination({ label, icon, href, current, count, onClick }: { label: st
  * layout of their own:
  * - compact (phones): top bar, bottom navigation bar within thumb reach, primary action floating above it.
  * - medium (opened foldables, small tablets), and short screens (phones held sideways): a navigation rail with the
- *   primary action on top. On short screens the top bar folds away to save height.
- * - expanded and up (tablets in landscape, laptops, desktops): a side column with every section.
- * - dual screens spanned across a hinge: the rail, so the left screen keeps room for a list.
+ *   primary action on top. On short screens the top bar is not pinned: it scrolls away with the page to save height,
+ *   and the rail runs the full height beside it, tightened so every destination fits without scrolling.
+ * - expanded (tablets, wide foldables opened): still the rail, so list and detail have room side by side.
+ * - large and up (laptops, desktops): a side column with every section.
+ * A foldable is one continuous screen: it gets the size class of whichever screen is in use, folded or open.
  */
 export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main", skipLabel = "Skip to content", sidebarLabel = "Sidebar", primaryAction, actions, header, children }: AppShellProps) {
   const [moreOpen, setMoreOpen] = React.useState(false);
@@ -119,23 +121,25 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
       {header ? (
         <div data-adv-header className="adv:sticky adv:top-0 adv:z-30">{header}</div>
       ) : (
-        <header data-adv-app-bar className="adv:sticky adv:top-0 adv:z-30 adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:short:hidden">
-          <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={20} /></a>
+        <header data-adv-app-bar className={cx("adv:sticky adv:top-0 adv:z-30 adv:flex adv:h-(--adv-app-bar-height) adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:px-4 adv:medium:px-6 adv:short:static", hasNav && "adv:short:pl-[calc(var(--adv-rail-width)+var(--adv-space-3))]")}>
+          <a href={homeHref} aria-label="Advisense home" className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}>
+            {/* Beside an app name on a phone, the symbol alone: the name keeps the room. */}
+            {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}
+          </a>
           {title && <span className={cx(text.action, "adv:min-w-0 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>}
-          {actions && <div className="adv:ml-auto adv:flex adv:items-center adv:gap-1">{actions}</div>}
+          {actions && <div className="adv:ml-auto adv:flex adv:flex-none adv:items-center adv:gap-1">{actions}</div>}
         </header>
       )}
 
       <div className="adv:flex adv:flex-1">
         {hasNav && (
-          <nav aria-label={navLabel} className={cx(edge, "adv:hidden adv:w-(--adv-rail-width) adv:items-center adv:gap-2 adv:py-3 adv:medium:max-expanded:flex adv:short:flex adv:dual:flex")}>
-            {primaryAction && <div className="adv:mb-2 adv:flex-none"><PrimaryActionButton action={primaryAction} extended={false} /></div>}
+          <nav aria-label={navLabel} className={cx(edge, "adv:hidden adv:w-(--adv-rail-width) adv:items-center adv:gap-2 adv:py-3 adv:medium:max-large:flex adv:short:flex adv:short:gap-1 adv:short:py-2", !header && "adv:short:z-40 adv:short:-mt-(--adv-app-bar-height)")}>
+            {primaryAction && <div className="adv:mb-2 adv:flex-none adv:short:mb-0"><PrimaryActionButton action={primaryAction} extended={false} /></div>}
             {destinations}
-            {actions && <div className="adv:mt-auto adv:hidden adv:flex-col adv:items-center adv:gap-1 adv:pt-2 adv:short:flex">{actions}</div>}
           </nav>
         )}
         {hasNav && (
-          <aside aria-label={sidebarLabel} className={cx(edge, "adv:hidden adv:w-(--adv-sidenav-width) adv:p-4 adv:expanded:tall:flex adv:dual:hidden")}>
+          <aside aria-label={sidebarLabel} className={cx(edge, "adv:hidden adv:w-(--adv-sidenav-width) adv:p-4 adv:large:tall:flex")}>
             {primaryAction && (
               <div className="adv:mb-4 adv:flex">
                 {primaryAction.href !== undefined
@@ -258,14 +262,13 @@ export interface SplitViewProps {
 
 /**
  * List and detail. One pane at a time on phones and opened foldables (the detail gets a back button); side by side
- * from expanded up, the list 360px wide; on dual-screen devices each pane takes one screen, either side of the hinge.
+ * from expanded up, the list 360px wide.
  * Place it directly in AppShell, not inside a Page: from expanded up it fills the window and each pane scrolls alone.
  */
 export function SplitView({ list, detail, placeholder, onBack, backLabel = "Back", listLabel }: SplitViewProps) {
   const open = detail !== undefined && detail !== null && detail !== false;
   return (
-    <div className={cx("adv:grid adv:min-w-0 adv:expanded:h-[calc(100dvh-var(--adv-shell-top))] adv:expanded:grid-cols-[var(--adv-pane-width)_minmax(0,1fr)]",
-      "adv:dual:grid-cols-[calc(env(viewport-segment-right_0_0)-var(--adv-shell-left))_minmax(0,1fr)] adv:dual:gap-x-[calc(env(viewport-segment-left_1_0)-env(viewport-segment-right_0_0))]")}>
+    <div className={cx("adv:grid adv:min-w-0 adv:expanded:h-[calc(100dvh-var(--adv-shell-top))] adv:expanded:grid-cols-[var(--adv-pane-width)_minmax(0,1fr)]")}>
       <section aria-label={listLabel} className={cx("adv:min-w-0 adv:expanded:overflow-y-auto adv:expanded:overscroll-contain adv:expanded:border-r adv:expanded:border-hairline", open && "adv:max-expanded:hidden")}>
         <PaneContext.Provider value>{list}</PaneContext.Provider>
       </section>

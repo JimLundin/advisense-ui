@@ -178,8 +178,7 @@
     }
   }
 }
-/* Medium, short or dual-screen: the rail. Expanded and tall: the side column. */
+/* Medium, expanded or short: the rail. Large and tall: the side column. */
 @variant medium { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-rail-width); } }
-@variant expanded { @variant tall { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-sidenav-width); } } }
+@variant large { @variant tall { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-sidenav-width); } } }
 @variant short { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-rail-width); } }
-@variant dual { :root:has([data-adv-shell-nav]) { --adv-shell-left: var(--adv-rail-width); } }

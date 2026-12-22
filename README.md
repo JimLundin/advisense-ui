@@ -26,7 +26,7 @@ export function Contact() {
 - Dark theme: `data-adv-theme="dark"` (or class `adv-dark`) on any element. Accent grounds stay light by themselves.
 - Fonts and Material Symbols load from Google Fonts via the stylesheet.
 - Behaviour (focus, keyboard, ARIA, positioning, swipe) comes from [Base UI](https://base-ui.com), the primitive layer shadcn/ui uses by default. APIs follow shadcn's compound shapes (`Dialog`, `DialogTrigger`, `DialogContent`…).
-- Every screen from one set of components: phones, foldables, sideways phones, dual screens, tablets, laptops and desktops. `AppShell` puts navigation in a bottom bar, a rail or a side column; `SplitView` shows list and detail one at a time, side by side, or one per screen; Dialog becomes a bottom sheet on phones; tables stack into cards. Apps write no breakpoints. See [How components compose](docs/composition.md) and [Screens and form factors](docs/adaptive.md); `npm run demo` builds demo apps and a device lab.
+- Every screen from one set of components: phones, foldables, sideways phones, tablets, laptops and desktops. `AppShell` puts navigation in a bottom bar, a rail or a side column; `SplitView` shows list and detail one at a time, side by side, or one per screen; Dialog becomes a bottom sheet on phones; tables stack into cards. Apps write no breakpoints. See [How components compose](docs/composition.md) and [Screens and form factors](docs/adaptive.md); `npm run demo` builds demo apps and a device lab.
 - Give the app root `isolation: isolate` so portalled popups sit above app content.
 
 ## Components
