@@ -12,3 +12,4 @@
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
 - Touch screens get 48px targets automatically; text inputs use 16px text on phones, so iOS does not zoom in.
+- Each day is named with its number first ("21 December 2026, Monday"), so voice control can target what is on screen.

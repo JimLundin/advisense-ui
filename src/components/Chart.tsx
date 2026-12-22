@@ -37,7 +37,10 @@ export interface ChartProps {
   height?: number;
   /** Formats values on the axis and in the tooltip, e.g. (v) => `${v}%`. */
   format?: (v: number) => string;
-  /** Accessible summary of what the chart shows. Required: the chart image itself is hidden from screen readers. */
+  /**
+   * Accessible summary of what the chart shows: the point of it, in a sentence. Required. The drawing is exposed as
+   * one image with this name, and the values follow it as a table that only screen readers see.
+   */
   summary: string;
 }
 
@@ -99,33 +102,34 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
   const tooltip = <RTooltip cursor={{ fill: "var(--adv-surface-subtle)", stroke: "var(--adv-hairline)" }} content={(p) => <ChartTooltip {...(p as any)} format={format} />} />;
   const grid = <CartesianGrid stroke="var(--adv-hairline)" vertical={false} horizontal={!horizontal} />;
   const stackId = stacked ? "s" : undefined;
+  const shownSeries = type === "donut" ? series.slice(0, 1) : series;
   const legend = type === "donut" ? data.map((d) => String(d[xKey])) : series.map((s) => s.label);
 
   let chart: React.ReactElement;
   if (type === "donut") {
     chart = (
-      <PieChart>
+      <PieChart accessibilityLayer={false}>
         {tooltip}
-        <Pie data={data} dataKey={series[0].key} nameKey={xKey} innerRadius="58%" outerRadius="90%" stroke="var(--adv-surface)" strokeWidth={2} isAnimationActive={false}>
+        <Pie rootTabIndex={-1} data={data} dataKey={series[0].key} nameKey={xKey} innerRadius="58%" outerRadius="90%" stroke="var(--adv-surface)" strokeWidth={2} isAnimationActive={false}>
           {data.map((_, i) => <Cell key={i} fill={colour(i)} />)}
         </Pie>
       </PieChart>
     );
   } else if (type === "bar") {
     chart = (
-      <BarChart data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+      <BarChart accessibilityLayer={false} data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
         {grid}
         {horizontal
           ? <><XAxis type="number" {...axis} tickFormatter={format} /><YAxis type="category" dataKey={xKey} {...axis} width={120} /></>
           : <><XAxis dataKey={xKey} {...axis} /><YAxis {...axis} tickFormatter={format} width={48} axisLine={false} /></>}
         {tooltip}
-        {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={colour(i)} stackId={stackId} maxBarSize={48} isAnimationActive={false} />)}
+        {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={colour(i)} stroke="var(--adv-surface)" strokeWidth={1} stackId={stackId} maxBarSize={48} isAnimationActive={false} />)}
       </BarChart>
     );
   } else {
     const Chart = type === "line" ? LineChart : AreaChart;
     chart = (
-      <Chart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+      <Chart accessibilityLayer={false} data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
         {grid}
         <XAxis dataKey={xKey} {...axis} />
         <YAxis {...axis} tickFormatter={format} width={48} axisLine={false} />
@@ -143,6 +147,18 @@ export function Chart({ type, data, xKey, series, stacked, horizontal: horizonta
       <div ref={box} role="img" aria-label={summary} style={{ height }} className="adv:w-full">
         <ResponsiveContainer width="100%" height="100%">{chart}</ResponsiveContainer>
       </div>
+      <table className="adv:sr-only">
+        <caption>{summary}</caption>
+        <thead><tr><th scope="col">{xKey}</th>{shownSeries.map((s) => <th key={s.key} scope="col">{s.label}</th>)}</tr></thead>
+        <tbody>
+          {data.map((row, i) => (
+            <tr key={i}>
+              <th scope="row">{String(row[xKey])}</th>
+              {shownSeries.map((s) => <td key={s.key}>{typeof row[s.key] === "number" ? format(row[s.key] as number) : String(row[s.key] ?? "")}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </figure>
   );
 }

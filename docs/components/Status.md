@@ -16,3 +16,4 @@ Risk and status indicator from the guide's status reporting & risk assessment pa
 - `pill` adds a quiet ground, for busy tables and cards.
 - `StatusDot` is the dot alone, used inside Alert.
 - The four status colours were sampled from the PDF, which prints no codes for them. They are provisional until brand confirms them.
+- In the dark theme the green and blue dots use lighter values so they show on black.

@@ -44,6 +44,8 @@ Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts)
 
 Helpers: `formatDate` prints the brand date format `YYYY / MM / DD`.
 
+Accessibility (WCAG 2.2 AA target, keyboard, forced colours, dark theme) is built in and tested on every pull request; what is covered and what has never been verified is in [docs/accessibility.md](docs/accessibility.md).
+
 Guidelines for each are in [docs/components](docs/components/README.md); see [docs/](docs/README.md) for brand foundations, engineering and decisions. `npm run gallery` builds a local preview page.
 
 ## Structure: one definition for everything

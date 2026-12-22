@@ -26,6 +26,64 @@
   text-indent: 0;
 }
 
+/* An element that carries the theme attribute is painted in that theme: page ground, default text colour, and the
+   browser's own parts (scrollbars, native pickers) through color-scheme. Text and icons that set no colour of their
+   own inherit ink from here. The adv-light / adv-dark classes only switch the tokens: grounds set their own colours. */
+[data-adv-theme] { background-color: var(--adv-surface); color: var(--adv-ink); }
+[data-adv-theme="light"], .adv-light { color-scheme: light; }
+[data-adv-theme="dark"], .adv-dark { color-scheme: dark; }
+
+/* Forced colours (Windows contrast themes) remove background colours, so a state drawn only as a fill would vanish.
+   These utilities redraw it in the system's own colours. Components add them next to the fill they protect.
+   The :not(#adv) only adds weight, so they win over the colour utilities on the same element. */
+/* Selected, pressed, checked, current. */
+@utility fc-selected {
+  @media (forced-colors: active) {
+    &:not(#adv) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+  }
+}
+/* The current row of a navigation or list, which holds more than one line of text: a bar on its leading edge. */
+@utility fc-current {
+  @media (forced-colors: active) {
+    &:not(#adv) { border-inline-start: 4px solid Highlight; }
+  }
+}
+/* Underline tabs. Forced colours paint the transparent underline every tab reserves, so all tabs look current:
+   fc-underline-off hides it, fc-underline draws the current one thicker in the system's highlight. */
+@utility fc-underline-off {
+  @media (forced-colors: active) {
+    &:not(#adv) { border-bottom-color: Canvas; }
+  }
+}
+@utility fc-underline {
+  @media (forced-colors: active) {
+    &:not(#adv) { border-bottom: 4px solid Highlight; }
+  }
+}
+/* A solid mark on the page ground: progress fill, slider range, switch knob, status dot. */
+@utility fc-mark {
+  @media (forced-colors: active) {
+    &:not(#adv) {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}
+/* The same mark on a selected ground. */
+@utility fc-mark-selected {
+  @media (forced-colors: active) {
+    &:not(#adv) {
+      forced-color-adjust: none;
+      background-color: HighlightText;
+    }
+  }
+}
+
 /* Material Symbols, the only icon family. */
 @utility material-symbol {
   font-family: "Material Symbols Outlined";
@@ -93,6 +151,17 @@
   --adv-shell-left: 0px;
   --adv-shell-bottom: 0px;
   --adv-shell-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* Keyboard focus and in-page links never land under the shell's sticky bars: the page scrolls a focused element
+   clear of the top bar, the bottom navigation and, where a page has one, its sticky action bar. */
+:root {
+  scroll-padding-top: calc(var(--adv-shell-top) + var(--adv-space-1));
+  scroll-padding-bottom: calc(var(--adv-shell-bottom) + var(--adv-space-1));
+}
+:root:has([data-adv-fab]) { scroll-padding-bottom: calc(var(--adv-shell-bottom) + var(--adv-fab-size) + var(--adv-space-3)); }
+:root:has([data-adv-action-bar]) { scroll-padding-bottom: calc(var(--adv-shell-bottom) + var(--adv-control-lg) + var(--adv-space-4)); }
+@variant medium {
+  :root:has([data-adv-fab]), :root:has([data-adv-action-bar]) { scroll-padding-bottom: var(--adv-space-1); }
 }
 :root:has([data-adv-app-bar]) { --adv-shell-top: var(--adv-app-bar-height); }
 :root:has([data-adv-header]) { --adv-shell-top: var(--adv-nav-height); }

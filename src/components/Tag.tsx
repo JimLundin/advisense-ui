@@ -57,5 +57,5 @@ export function Status({ level, pill: asPill, children, ...rest }: StatusProps) 
 
 /** The status dot alone, for alerts and dense views. Decorative: pair it with text. */
 export function StatusDot({ level }: { level: StatusLevel }) {
-  return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:rounded-full adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)]", dot[level])} />;
+  return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:rounded-full adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] adv:fc-mark", dot[level])} />;
 }

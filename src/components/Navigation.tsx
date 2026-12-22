@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
-import { cx, focusRing, motion, pill, selected, hoverQuiet, text, ground, type Locked, segmentedTrack, segmentedItem, segmentedOn, positioner, overlaySurface, popMotion, own, touchTarget, scrollFade, controlHeight } from "../recipes";
+import { cx, focusRing, focusRingInset, motion, pill, selected, hoverQuiet, text, ground, type Locked, segmentedTrack, segmentedItem, segmentedOn, positioner, overlaySurface, popMotion, own, touchTarget, scrollFade, controlHeight } from "../recipes";
 import { useFits, useScrollEdges } from "../hooks";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
@@ -33,8 +33,8 @@ const tabsList: Record<TabsVariant, string> = {
 };
 const tabsTrigger: Record<TabsVariant, string> = {
   underline: cx(text.action, focusRing, motion,
-    "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:pointer-coarse:min-h-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
-    "adv:data-active:border-ink adv:data-active:text-ink adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted"),
+    "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:pointer-coarse:min-h-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:fc-underline-off adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
+    "adv:data-active:border-ink adv:data-active:text-ink adv:data-active:fc-underline adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted"),
   segmented: cx(segmentedItem, segmentedOn),
 };
 
@@ -219,8 +219,8 @@ export function SideNav({ sections, label = "Sections", onNavigate }: SideNavPro
           {s.title && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.title}</p>}
           {s.items.map((it) => (
             <a key={it.href} href={it.href} onClick={onNavigate} aria-current={it.current ? "page" : undefined}
-              className={cx("adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", focusRing,
-                it.current ? cx(ground.green, "adv:font-medium") : cx("adv:text-ink", hoverQuiet))}>
+              className={cx("adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", it.current ? focusRingInset : focusRing,
+                it.current ? cx(ground.green, "adv:font-medium adv:fc-current") : cx("adv:text-ink", hoverQuiet))}>
               {it.icon && <Icon name={it.icon} />}
               {it.label}
               {it.count !== undefined && <span className={cx("adv:ml-auto", text.meta)}>{it.count}</span>}
@@ -255,7 +255,13 @@ export function Breadcrumb({ items }: { items: Array<{ label: string; href?: str
 
 /* ---------- Pagination ---------- */
 
-export interface PaginationProps { page: number; pageCount: number; onChange: (page: number) => void }
+export interface PaginationProps {
+  page: number;
+  pageCount: number;
+  onChange: (page: number) => void;
+  /** Accessible name of the navigation. Default "Pagination"; give each one its own when a page has two. */
+  label?: string;
+}
 
 function pagesToShow(page: number, count: number): Array<number | "gap"> {
   const set = new Set([1, count, page - 1, page, page + 1].filter((p) => p >= 1 && p <= count));
@@ -274,12 +280,12 @@ function pagesToShow(page: number, count: number): Array<number | "gap"> {
  * Page through long lists: previous, numbered pages with gaps, next. Current page is the black pill.
  * Responds to its own width: under 24rem the numbers give way to "3 of 12".
  */
-export function Pagination({ page, pageCount, onChange }: PaginationProps) {
+export function Pagination({ page, pageCount, onChange, label = "Pagination" }: PaginationProps) {
   const shape = cx(pill, text.action, focusRing, controlHeight.sm, "adv:min-w-(--adv-control-sm) adv:pointer-coarse:min-w-(--adv-control-lg) adv:cursor-pointer adv:px-2");
   const btn = cx(shape, hoverQuiet, "adv:text-ink adv:disabled:cursor-not-allowed adv:disabled:bg-transparent adv:disabled:text-hairline");
   return (
     <div className="adv:@container adv:min-w-0 adv:flex-1">
-      <nav aria-label="Pagination" className="adv:flex adv:items-center adv:justify-end adv:gap-1">
+      <nav aria-label={label} className="adv:flex adv:items-center adv:justify-end adv:gap-1">
         <button type="button" className={btn} disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Previous page"><Icon name="chevron_left" /></button>
         <span className={cx(text.meta, "adv:whitespace-nowrap adv:px-2 adv:tabular-nums adv:@narrow:hidden")} aria-current="page">{page} of {pageCount}</span>
         <span className="adv:hidden adv:@narrow:contents">

@@ -19,7 +19,7 @@ function ToastList() {
   const { toasts } = BaseToast.useToastManager();
   return toasts.map((t) => (
     <BaseToast.Root key={t.id} toast={t} data-adv-toast=""
-      className={cx(overlaySurface, "adv:border adv:border-hairline adv:focus-visible:outline-2 adv:focus-visible:-outline-offset-1 adv:focus-visible:outline-focus-ring")}>
+      className={cx(overlaySurface, "adv:border adv:border-hairline adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:-outline-offset-1 adv:focus-visible:outline-focus-ring")}>
       <BaseToast.Content className="adv:flex adv:items-start adv:gap-3 adv:overflow-hidden adv:p-4 adv:transition-opacity adv:duration-250 adv:data-behind:opacity-0 adv:data-expanded:opacity-100">
         {t.type && t.type in level && <span className="adv:pt-1.5"><StatusDot level={level[t.type as ToastType]} /></span>}
         <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-1">

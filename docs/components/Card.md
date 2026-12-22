@@ -19,3 +19,4 @@ A shortcut to a place or a tool: a large icon with a title and a short descripti
   <Tile icon="description" title="Board report" description="Draft ready" href="/reports" />
 </Grid>
 ```
+- `headingLevel` (2, 3 or 4; default 3) sets the title's heading level so the page outline stays in order. The look does not change.

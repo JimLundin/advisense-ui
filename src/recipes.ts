@@ -27,7 +27,16 @@ export function own<T extends object>(props: T, also: readonly string[] = []): T
 
 /** Keyboard focus: 2px focus-ring outline, offset 2px. On every interactive element. */
 export const focusRing =
-  "adv:outline-none adv:focus-visible:outline-2 adv:focus-visible:outline-offset-2 adv:focus-visible:outline-focus-ring";
+  "adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:outline-offset-2 adv:focus-visible:outline-focus-ring";
+
+/**
+ * The same outline drawn inside the edge. For a focusable element that is itself an accent ground (the current
+ * navigation link, a selected row, an accent tile): its ring takes the ground's black, so it must sit on the ground,
+ * not on the page around it, which is black in the dark theme. It sits 2px in from the edge, not on it: a black ring
+ * touching a black page reads as the ground shrinking, not as a ring.
+ */
+export const focusRingInset =
+  "adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:-outline-offset-4 adv:focus-visible:outline-focus-ring";
 
 /** Colour transitions, switched off under reduced motion. */
 export const motion = "adv:transition-colors adv:duration-150 adv:motion-reduce:transition-none";
@@ -48,10 +57,13 @@ export const tagShape = cx(pill, "adv:type-label adv:h-6.5 adv:gap-1 adv:px-3");
 export const tagRemove = cx("adv:-mr-1 adv:grid adv:size-4 adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing, touchTarget);
 
 /** Selected / current state: black ground, surface text. Tags, segmented tabs, pagination. */
-export const selected = "adv:bg-ink adv:text-surface";
+export const selected = "adv:bg-ink adv:text-surface adv:fc-selected";
 
-/** Quiet hover for low-emphasis items: ghost buttons, pagination, side navigation. */
-export const hoverQuiet = "adv:hover:bg-surface-subtle";
+/**
+ * Quiet hover for low-emphasis items: ghost buttons, pagination, side navigation. Muted text inside turns to ink,
+ * because mid-grey on the subtle fill is only 3.7:1.
+ */
+export const hoverQuiet = "adv:hover:bg-surface-subtle adv:hover:[--adv-muted:var(--adv-ink)]";
 
 /** Disabled look for every control. */
 export const disabled =
@@ -76,7 +88,7 @@ const controlSurface = "adv:rounded-none adv:border adv:border-control-border ad
 /** The box of a single text-entry control (Input, Textarea, pickers). Width is set by each control. */
 export const controlBox = cx(controlSurface,
   "adv:px-3.5 adv:placeholder:text-ink-muted",
-  "adv:focus-visible:border-ink adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring",
+  "adv:focus-visible:border-ink adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring",
   /* Invalid: red border plus a 1px inner line, so it does not rely on colour alone. */
   "adv:aria-[invalid=true]:border-status-red adv:aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:data-invalid:border-status-red adv:data-invalid:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
@@ -88,7 +100,7 @@ export const controlBox = cx(controlSurface,
  * input inside it. The input itself is groupInput.
  */
 export const controlGroup = cx(controlSurface,
-  "adv:flex adv:w-full adv:items-center adv:focus-within:border-ink adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:outline-offset-0 adv:has-[input:focus-visible]:outline-focus-ring",
+  "adv:flex adv:w-full adv:items-center adv:focus-within:border-ink adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:outline-offset-0 adv:has-[input:focus-visible]:outline-focus-ring",
   "adv:has-aria-[invalid=true]:border-status-red adv:has-aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:has-data-invalid:border-status-red adv:has-data-invalid:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:has-disabled:cursor-not-allowed adv:has-disabled:border-hairline adv:has-disabled:bg-surface-subtle adv:has-disabled:text-ink-muted",
@@ -106,7 +118,7 @@ const muted = "adv:text-[var(--adv-muted,var(--adv-ink-muted))]";
 export const text = {
   fieldLabel: "adv:type-label adv:text-ink",
   help: `adv:m-0 adv:type-caption ${muted}`,
-  error: "adv:m-0 adv:type-caption adv:text-status-red",
+  error: "adv:m-0 adv:type-caption adv:text-status-red-text",
   eyebrow: `adv:m-0 adv:type-eyebrow adv:uppercase ${muted}`,
   meta: `adv:type-label ${muted}`,
   muted,
@@ -122,7 +134,7 @@ export const ground: Record<Ground, string> = {
   green: "adv-light adv:bg-light-green adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
   blue: "adv-light adv:bg-light-blue adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
   white: "adv-light adv:bg-white adv:text-on-accent adv:[--adv-muted:var(--adv-on-accent)]",
-  subtle: "adv:bg-surface-subtle adv:text-ink",
+  subtle: "adv:bg-surface-subtle adv:text-ink adv:[--adv-muted:var(--adv-ink)]",
 };
 
 /* ---------- Floating and overlay surfaces (Base UI parts) ---------- */
@@ -150,7 +162,7 @@ export const backdrop = cx("adv:fixed adv:inset-0 adv:z-50 adv:bg-scrim", popMot
 /** A row in any list of choices: menu items, select options, combobox and command items, navigation links. */
 export const listItem = cx(
   "adv:relative adv:flex adv:min-h-(--adv-control-sm) adv:pointer-coarse:min-h-(--adv-control-lg) adv:cursor-default adv:select-none adv:items-center adv:gap-2 adv:px-3 adv:py-1.5 adv:type-body-sm adv:text-ink adv:outline-none",
-  "adv:data-highlighted:bg-surface-subtle adv:data-disabled:pointer-events-none adv:data-disabled:text-ink-muted",
+  "adv:data-highlighted:bg-surface-subtle adv:data-highlighted:[--adv-muted:var(--adv-ink)] adv:data-disabled:pointer-events-none adv:data-disabled:text-ink-muted",
 );
 
 /** Group label inside lists. */
@@ -163,18 +175,18 @@ export const listSeparator = "adv:my-1 adv:h-px adv:bg-hairline";
 export const listPadding = "adv:py-1";
 
 /** Trailing keyboard shortcut / meta text in a list row. */
-export const shortcut = "adv:ml-auto adv:pl-4 adv:type-label adv:text-ink-muted";
+export const shortcut = `adv:ml-auto adv:pl-4 adv:type-label ${muted}`;
 
 /* ---------- Segmented control (ToggleGroup, Tabs "segmented") ---------- */
 export const segmentedTrack = "adv:inline-flex adv:w-fit adv:gap-0.5 adv:rounded-pill adv:border adv:border-control-border adv:p-0.75";
 export const segmentedItem = cx(pill, text.action, focusRing, motion, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
 /** Pressed / selected segment. Base UI marks it with data-pressed (toggles) or data-active (tabs). */
-export const segmentedOn = "adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-active:bg-ink adv:data-active:text-surface";
+export const segmentedOn = "adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-pressed:fc-selected adv:data-active:bg-ink adv:data-active:text-surface adv:data-active:fc-selected";
 
 /** The 18px box shared by checkbox and radio. Checked = ink. */
 export const choiceBox = cx(
   "adv:m-0 adv:mt-0.5 adv:grid adv:size-4.5 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border adv:border-control-border adv:bg-surface adv:text-surface",
-  "adv:hover:border-ink adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
+  "adv:hover:border-ink adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-checked:fc-selected adv:data-indeterminate:border-ink adv:data-indeterminate:bg-ink adv:data-indeterminate:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
   focusRing,
 );
 /** Label beside a checkbox, radio or switch. The whole label is the target: on touch screens it is padded to 48px. */

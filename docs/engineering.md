@@ -45,7 +45,7 @@ import { AppShell, Page, ActionBar, Button, Field, Input, Toaster } from "@advis
 </AppShell>
 ```
 
-- **Themes:** light by default. Set `data-adv-theme="dark"` (or the class `adv-dark`) on any element to switch it and everything inside it. Accent grounds stay light automatically.
+- **Themes:** light by default. Set `data-adv-theme="dark"` (or the class `adv-dark`) on any element to switch it and everything inside it. Accent grounds stay light automatically. The element that carries `data-adv-theme` is painted with the theme's surface and ink. See [Accessibility and themes](accessibility.md).
 - **Fonts and icons:** the stylesheet loads Playfair Display, Roboto, Source Code Pro and Material Symbols from Google Fonts. Self-host them later by replacing `src/styles/fonts.css`.
 - **React 18+** is a peer dependency.
 - **Portals:** menus, dialogs and toasts render at the end of `<body>`. Give the app root `isolation: isolate` so they always sit above app content.
@@ -70,6 +70,7 @@ None of these happens by accident. Closing them fully would need Shadow DOM, whi
 | `npm run typecheck` | The library and the demos compile |
 | `npm run test:isolation` (`tests/isolation.mjs`) | In a real browser: a class or style passed at runtime never reaches the DOM; hostile app CSS (element, class, id, universal, layered, variable overrides) changes nothing; content components fit slots of 240 to 600px; NavBar with seven links folds into its menu instead of overflowing |
 | `npm run test:adaptive` (`tests/adaptive.mjs`) | Every demo view at 15 window sizes, including each size-class boundary: no sideways scroll, nothing outside the window, no console errors, no touch target under 44px |
+| `npm run test:a11y` (`tests/a11y.mjs`) | axe-core (WCAG 2.2 A and AA) on every preview and demo route in light and dark; a Tab walk that fails on a missing or low-contrast focus outline, an unnamed control or a focused element under a sticky bar; pressed state survives forced colours. See [Accessibility and themes](accessibility.md) |
 
 The browser checks need Chromium once: `npx playwright install chromium`. When you add a component, add it to the narrow-slot scene in `tests/isolation.mjs`; when you add a demo view, add it to `tests/adaptive.mjs`.
 

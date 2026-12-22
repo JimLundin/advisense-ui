@@ -161,7 +161,7 @@ export function Command({ groups, placeholder = "Search…", emptyText = "No res
       <div className="adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted">
         <Icon name="search" />
         <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
-          className="adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:outline-none adv:placeholder:text-ink-muted adv:pointer-coarse:text-[16px]" />
+          className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[16px]", focusRing)} />
       </div>
       <div className="adv:max-h-[min(60dvh,24rem)] adv:overflow-y-auto adv:overscroll-contain adv:py-1">
         <BaseAutocomplete.Empty className={emptyClass}>{emptyText}</BaseAutocomplete.Empty>
@@ -229,8 +229,8 @@ const calendarClasses = {
   day: cx(dayCell, "adv:p-0 adv:text-center"),
   day_button: cx(dayCell, focusRing, "adv:cursor-pointer adv:rounded-full adv:type-body-sm adv:tabular-nums adv:text-ink adv:hover:bg-surface-subtle"),
   today: "adv:[&>button]:shadow-[inset_0_0_0_1px_var(--adv-ink)]",
-  selected: cx("adv:[&>button]:bg-ink adv:[&>button]:text-surface adv:[&>button]:hover:bg-ink"),
-  range_middle: "adv:[&>button]:rounded-none adv:[&>button]:bg-surface-subtle adv:[&>button]:text-ink adv:[&>button]:hover:bg-surface-subtle",
+  selected: cx("adv:[&>button]:bg-ink adv:[&>button]:text-surface adv:[&>button]:hover:bg-ink adv:[&>button]:fc-selected"),
+  range_middle: "adv:[&>button]:rounded-none adv:[&>button]:bg-surface-subtle adv:[&>button]:text-ink adv:[&>button]:hover:bg-surface-subtle adv:[&>button]:fc-selected",
   range_start: "", range_end: "",
   outside: "adv:[&>button]:text-ink-muted",
   disabled: "adv:[&>button]:cursor-not-allowed adv:[&>button]:text-ink-muted adv:[&>button]:opacity-50 adv:[&>button]:hover:bg-transparent",
@@ -250,12 +250,23 @@ const calendarLocked = ["classNames", "styles", "components", "modifiersClassNam
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 export type CalendarProps = DistOmit<DayPickerProps, "className" | "style" | "classNames" | "styles" | "components" | "modifiersClassNames" | "modifiersStyles" | "unstyled">;
 
+/**
+ * Accessible name of a day button. It starts with the number the button shows ("21 December 2026, Monday"), so
+ * voice control can target a day by what is on screen, and a screen reader still hears the full date.
+ */
+function dayLabel(date: Date, modifiers: { today?: boolean; selected?: boolean }) {
+  const part = (o: Intl.DateTimeFormatOptions) => date.toLocaleDateString("en-GB", o);
+  const label = `${date.getDate()} ${part({ month: "long" })} ${date.getFullYear()}, ${part({ weekday: "long" })}`;
+  return `${label}${modifiers.today ? ", today" : ""}${modifiers.selected ? ", selected" : ""}`;
+}
+
 /** Month grid with mono weekday and caption labels. Selected day = black circle; today = ink ring. Weeks start on Monday. */
 export function Calendar(props: CalendarProps) {
   return (
     <DayPicker weekStartsOn={1} showOutsideDays classNames={calendarClasses} components={{ Chevron }}
       formatters={{ formatWeekdayName: (d) => d.toLocaleDateString("en-GB", { weekday: "narrow" }) }}
-      {...own(props as DayPickerProps, calendarLocked)} />
+      {...own(props as DayPickerProps, calendarLocked)}
+      labels={{ labelDayButton: dayLabel, ...props.labels }} />
   );
 }
 
