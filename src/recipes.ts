@@ -219,6 +219,8 @@ export const scrollFade = {
 
 /** Side padding of a page's content column per size class: 16px phones, 24px from medium, 48px from large. */
 export const pageGutter = "adv:px-4 adv:medium:px-6 adv:large:px-12";
+/** Side gutters inside a pane (SplitView). A pane is narrower than the window, so the gutter stops growing at medium. List rows use it too, so a pane's title and its rows line up. */
+export const paneGutter = "adv:px-4 adv:medium:px-6";
 /**
  * The same gutter for a full-width band (a Hero): its content lines up with the Page column, including when the
  * column stops at content-max and centres on wide screens.

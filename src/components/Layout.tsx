@@ -9,7 +9,7 @@
  *   short    height ≤ 480px (phones held sideways)                 rail instead of bars, no top bar
  */
 import * as React from "react";
-import { cx, focusRing, focusRingInset, motion, text, ground, hoverQuiet, selected as selectedFill, pageGutter, touchTarget, type Locked, own } from "../recipes";
+import { cx, focusRing, focusRingInset, motion, text, ground, hoverQuiet, selected as selectedFill, pageGutter, paneGutter, touchTarget, type Locked, own } from "../recipes";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
@@ -178,6 +178,9 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel = "Main",
 
 /* ---------- Page ---------- */
 
+/** True inside a SplitView pane. A pane is not the window, so a Page in it keeps the pane gutter instead of the wide-window one. */
+const PaneContext = React.createContext(false);
+
 /** ActionBar bleeds through the compact page gutter (pageGutter: 16px) to reach the screen edges. */
 const compactBleed = "adv:-mx-4 adv:px-4";
 
@@ -195,8 +198,9 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
 
 /** The content column of a view: gutters and vertical rhythm that grow with the screen, and the page title. */
 export function Page({ eyebrow, title, description, actions, width = "default", children, ...rest }: PageProps) {
+  const inPane = React.useContext(PaneContext);
   return (
-    <div className={cx(pageGutter, "adv:mx-auto adv:flex adv:w-full adv:flex-col adv:gap-6 adv:py-6 adv:type-body-ui adv:text-ink adv:medium:gap-8 adv:medium:py-8 adv:large:py-12 adv:short:gap-4 adv:short:py-4",
+    <div className={cx(inPane ? paneGutter : cx(pageGutter, "adv:large:py-12"), "adv:mx-auto adv:flex adv:w-full adv:flex-col adv:gap-6 adv:py-6 adv:type-body-ui adv:text-ink adv:medium:gap-8 adv:medium:py-8 adv:short:gap-4 adv:short:py-4",
       width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
       {(title || eyebrow || actions) && (
         <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
@@ -263,7 +267,7 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel = "Back
     <div className={cx("adv:grid adv:min-w-0 adv:expanded:h-[calc(100dvh-var(--adv-shell-top))] adv:expanded:grid-cols-[var(--adv-pane-width)_minmax(0,1fr)]",
       "adv:dual:grid-cols-[calc(env(viewport-segment-right_0_0)-var(--adv-shell-left))_minmax(0,1fr)] adv:dual:gap-x-[calc(env(viewport-segment-left_1_0)-env(viewport-segment-right_0_0))]")}>
       <section aria-label={listLabel} className={cx("adv:min-w-0 adv:expanded:overflow-y-auto adv:expanded:overscroll-contain adv:expanded:border-r adv:expanded:border-hairline", open && "adv:max-expanded:hidden")}>
-        {list}
+        <PaneContext.Provider value>{list}</PaneContext.Provider>
       </section>
       <section className={cx("adv:min-w-0 adv:expanded:overflow-y-auto adv:expanded:overscroll-contain", !open && "adv:max-expanded:hidden")}>
         {open ? (
@@ -271,7 +275,7 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel = "Back
             <div className="adv:sticky adv:top-(--adv-shell-top) adv:z-10 adv:border-b adv:border-hairline adv:bg-surface adv:px-2 adv:py-1 adv:expanded:hidden">
               <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel}</Button>
             </div>
-            {detail}
+            <PaneContext.Provider value>{detail}</PaneContext.Provider>
           </>
         ) : placeholder && <div className="adv:p-6">{placeholder}</div>}
       </section>
@@ -303,7 +307,7 @@ export interface ListItemProps {
 
 /** One row: optional icon, title, one line of description, meta and a status. The whole row is the target. */
 export function ListItem({ title, description, meta, icon, trailing, href, onClick, selected }: ListItemProps) {
-  const cls = cx(selected ? focusRingInset : focusRing, motion, "adv:flex adv:w-full adv:cursor-pointer adv:items-start adv:gap-3 adv:border-0 adv:border-b adv:border-hairline adv:px-4 adv:py-3 adv:text-left adv:no-underline adv:medium:px-6",
+  const cls = cx(selected ? focusRingInset : focusRing, motion, "adv:flex adv:w-full adv:cursor-pointer adv:items-start adv:gap-3 adv:border-0 adv:border-b adv:border-hairline adv:py-3 adv:text-left adv:no-underline", paneGutter,
     selected ? cx(ground.green, "adv:fc-current") : cx("adv:text-ink", hoverQuiet));
   const body = (
     <>

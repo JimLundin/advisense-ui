@@ -57,6 +57,10 @@ Why the library is built the way it is. Record new decisions here, newest last, 
 - Changed behaviour: an element with `data-adv-theme` now gets the theme's background and text colour; charts are no longer a Tab stop (the values are in a screen-reader table instead); calendar day names start with the day number ("21 December 2026, Monday").
 - Not done on purpose: chart colours on white stay as the brand guide has them (see Known limits).
 
+## Device size review (2026-12-22, v0.6.1)
+- Every demo view was captured at the nine device sizes and looked at one by one. One fault found and fixed: on laptops and desktops a Page inside a SplitView pane took the wide-window gutter (48px), so its title sat 24px to the right of the List rows. SplitView now tells its panes they are panes (context), and Page and ListItem share one `paneGutter` recipe.
+- Known limits, not changed: on a dual-screen device only SplitView places content either side of the hinge, so a plain Page still runs under it; in the sideways-phone rail the top-bar actions sit below the destinations and are reached by scrolling the rail; the app title in the top bar truncates on the narrowest phones.
+
 ## Brand interpretations (not stated in the brand guide)
 - **Shapes:** buttons, tags, toggles, segmented controls and pagination are pills with Source Code Pro labels, following the website example (guide p. 25). Panels, cards, inputs, tables and dialogs are square.
 - **Status colours:** `status-red`, `status-yellow`, `status-green` and `status-blue` were sampled from the PDF, which prints no codes. They are **provisional** until brand confirms the values.
