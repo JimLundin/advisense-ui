@@ -3,6 +3,7 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "noEmit": true,
+    "noUnusedLocals": false,
     "emitDeclarationOnly": false,
     "declaration": false,
     "paths": { "@advisense/ui": ["../src/index.ts"] }

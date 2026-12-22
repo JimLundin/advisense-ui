@@ -32,7 +32,7 @@ const perTheme = (family) => {
 };
 const colors = perTheme(t.color);
 const shadows = perTheme(t.shadow);
-const plain = ["spacing", "size", "radius", "container"].flatMap((f) => (t[f]?.tokens ?? []).map((x) => `  --${P}${x.name}: ${x.value}${I};`));
+const plain = ["spacing", "size", "radius", "container", "layer", "motion"].flatMap((f) => (t[f]?.tokens ?? []).map((x) => `  --${P}${x.name}: ${x.value}${I};`));
 const fonts = Object.entries(t.type.families).map(([k, v]) => `  --${P}font-${k}: ${v}${I};`);
 
 let css = header;

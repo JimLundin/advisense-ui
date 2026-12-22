@@ -3,24 +3,34 @@ import {
   useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender,
   type ColumnDef, type SortingState, type RowSelectionState, type RowData,
 } from "@tanstack/react-table";
-import { cx, text } from "../recipes";
+import { text } from "../recipes";
+import { useControlled } from "../hooks";
+import { useStrings } from "../provider";
 import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton } from "./Table";
-import { Checkbox, Input } from "./Form";
-import { Pagination } from "./Navigation";
-import { Empty } from "./Structure";
+import { Checkbox } from "./Choice";
+import { Input } from "./Input";
+import { Pagination } from "./Pagination";
+import { Empty } from "./Feedback";
 
 declare module "@tanstack/react-table" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the augmentation must repeat TanStack's type parameters.
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Right-aligned, tabular figures. */
     numeric?: boolean;
   }
 }
 
+/** A column of a DataTable. This is TanStack Table's column definition: see docs/decisions.md on third-party types. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TanStack's own signature: the value type differs per column.
+export type DataTableColumn<Row> = ColumnDef<Row, any>;
 export type { ColumnDef } from "@tanstack/react-table";
 
+export interface DataTableSort { key: string; direction: "ascending" | "descending" }
+
 export interface DataTableProps<Row> {
-  /** TanStack column definitions. Set `meta: { numeric: true }` for figures; `enableSorting: false` to lock a column. */
-  columns: ColumnDef<Row, any>[];
+  /** Column definitions. Set `meta: { numeric: true }` for figures (right-aligned, tabular); `enableSorting: false` to lock a column. */
+  columns: DataTableColumn<Row>[];
+  /** The rows. With `rowCount` set, only the rows of the current page. */
   data: Row[];
   /** Stable row id (needed for selection). */
   getRowId?: (row: Row) => string;
@@ -29,39 +39,72 @@ export interface DataTableProps<Row> {
   searchPlaceholder?: string;
   /** Adds a checkbox column. */
   selectable?: boolean;
-  onSelectionChange?: (ids: string[]) => void;
   /** Rows per page; 0 shows all. Default 10. */
   pageSize?: number;
-  /** Shown when nothing matches. */
+  /** Shown when nothing matches. Default: the provider's "No results." */
   emptyText?: string;
+  /*
+   * Each piece of state below can be left to the table (optionally with a default) or owned by the app: give the
+   * value and its handler to control it, for example to keep it in the URL or to fetch from a server.
+   */
+  /** Current sort, or null for none. */
+  sort?: DataTableSort | null;
+  defaultSort?: DataTableSort | null;
+  onSortChange?: (sort: DataTableSort | null) => void;
+  /** Text in the search box. */
+  search?: string;
+  onSearchChange?: (search: string) => void;
+  /** Ids of the selected rows. */
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  /** Current page, from 1. */
+  page?: number;
+  onPageChange?: (page: number) => void;
+  /**
+   * Total number of rows on the server. Setting it switches the table to server data: `data` holds one page, and
+   * the table no longer sorts, filters or pages by itself. It reports sort, search and page; the app fetches.
+   */
+  rowCount?: number;
 }
+
+const none: string[] = [];
 
 /** Application data grid: sortable headers, search, row selection and paging. Always the "data" look. */
 export function DataTable<Row>({
-  columns, data, getRowId, caption, searchPlaceholder, selectable, onSelectionChange, pageSize = 10, emptyText = "No results.",
+  columns, data, getRowId, caption, searchPlaceholder, selectable, pageSize = 10, emptyText,
+  sort: sortProp, defaultSort = null, onSortChange, search: searchProp, onSearchChange,
+  selectedIds: selectedProp, onSelectionChange, page: pageProp, onPageChange, rowCount,
 }: DataTableProps<Row>) {
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [globalFilter, setGlobalFilter] = React.useState("");
-  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const t = useStrings();
+  const [sort, setSort] = useControlled<DataTableSort | null>(sortProp, defaultSort, onSortChange);
+  const [search, setSearch] = useControlled(searchProp, "", onSearchChange);
+  const [selectedIds, setSelectedIds] = useControlled(selectedProp, none, onSelectionChange);
+  const [page, setPage] = useControlled(pageProp, 1, onPageChange);
+  const server = rowCount !== undefined;
+
+  /* The table's state in TanStack's shapes, derived from ours. Its change handlers hand back a value or an updater. */
+  const sorting: SortingState = sort ? [{ id: sort.key, desc: sort.direction === "descending" }] : [];
+  const rowSelection: RowSelectionState = Object.fromEntries(selectedIds.map((id) => [id, true]));
+  const pagination = { pageIndex: page - 1, pageSize: pageSize || Math.max(data.length, 1) };
+  const next = <S,>(updater: S | ((old: S) => S), old: S): S => (typeof updater === "function" ? (updater as (old: S) => S)(old) : updater);
 
   const table = useReactTable({
     data, columns, getRowId,
-    state: { sorting, globalFilter, rowSelection },
-    onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
-    onRowSelectionChange: setRowSelection,
+    state: { sorting, globalFilter: search, rowSelection, pagination },
+    onSortingChange: (u) => { const [first] = next(u, sorting); setSort(first ? { key: first.id, direction: first.desc ? "descending" : "ascending" } : null); },
+    onGlobalFilterChange: (u) => setSearch(next(u, search)),
+    onRowSelectionChange: (u) => { const sel = next(u, rowSelection); setSelectedIds(Object.keys(sel).filter((id) => sel[id])); },
+    onPaginationChange: (u) => { const p = next(u, pagination).pageIndex + 1; if (p !== page) setPage(p); },
     enableRowSelection: !!selectable,
+    autoResetPageIndex: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    ...(pageSize ? { getPaginationRowModel: getPaginationRowModel(), initialState: { pagination: { pageIndex: 0, pageSize } } } : {}),
+    ...(server
+      ? { manualSorting: true, manualFiltering: true, manualPagination: true, rowCount }
+      : { getSortedRowModel: getSortedRowModel(), getFilteredRowModel: getFilteredRowModel(), ...(pageSize ? { getPaginationRowModel: getPaginationRowModel() } : {}) }),
   });
 
-  React.useEffect(() => { onSelectionChange?.(Object.keys(rowSelection).filter((k) => rowSelection[k])); }, [rowSelection]);
-
   const rows = table.getRowModel().rows;
-  const selectedCount = table.getFilteredSelectedRowModel().rows.length;
-  const total = table.getFilteredRowModel().rows.length;
+  const total = rowCount ?? table.getFilteredRowModel().rows.length;
   const colCount = table.getVisibleLeafColumns().length + (selectable ? 1 : 0);
 
   return (
@@ -71,10 +114,10 @@ export function DataTable<Row>({
           {searchPlaceholder && (
             <div className="adv:w-full adv:max-w-80">
               <Input icon="search" type="search" placeholder={searchPlaceholder} aria-label={searchPlaceholder}
-                value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} />
+                value={search} onChange={(e) => { setSearch(e.target.value); if (page !== 1) setPage(1); }} />
             </div>
           )}
-          {selectable && <span className={text.meta} aria-live="polite">{selectedCount} of {total} selected</span>}
+          {selectable && <span className={text.meta} aria-live="polite">{t.selectedOf(selectedIds.length, total)}</span>}
         </div>
       )}
       <TableRoot variant="data">
@@ -84,7 +127,7 @@ export function DataTable<Row>({
             <TableRow header key={hg.id}>
               {selectable && (
                 <TableHead control>
-                  <Checkbox aria-label="Select all rows" checked={table.getIsAllPageRowsSelected()}
+                  <Checkbox aria-label={t.selectAllRows} checked={table.getIsAllPageRowsSelected()}
                     indeterminate={table.getIsSomePageRowsSelected()} onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)} />
                 </TableHead>
               )}
@@ -106,7 +149,7 @@ export function DataTable<Row>({
             <TableRow key={r.id} selected={r.getIsSelected()}>
               {selectable && (
                 <TableCell control>
-                  <Checkbox aria-label="Select row" checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} />
+                  <Checkbox aria-label={t.selectRow} checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} />
                 </TableCell>
               )}
               {r.getVisibleCells().map((c) => (
@@ -114,12 +157,12 @@ export function DataTable<Row>({
               ))}
             </TableRow>
           )) : (
-            <tr><td colSpan={colCount} className="adv:pt-3"><Empty icon="search_off" title={emptyText} /></td></tr>
+            <tr><td colSpan={colCount} className="adv:pt-3"><Empty icon="search_off" title={emptyText ?? t.noResults} /></td></tr>
           )}
         </TableBody>
       </TableRoot>
       {pageSize > 0 && table.getPageCount() > 1 && (
-        <Pagination page={table.getState().pagination.pageIndex + 1} pageCount={table.getPageCount()} onChange={(p) => table.setPageIndex(p - 1)} />
+        <Pagination page={page} pageCount={table.getPageCount()} onChange={setPage} />
       )}
     </div>
   );

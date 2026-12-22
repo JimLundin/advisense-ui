@@ -1,6 +1,6 @@
 // Builds dist/gallery/index.html: every preview in docs/previews, rendered with the built package, light and dark.
 // Run `npm run build` first. Open the file in a browser; no server needed.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, cpSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 const require = createRequire(import.meta.url);
@@ -8,6 +8,7 @@ const out = "dist/gallery";
 mkdirSync(out, { recursive: true });
 copyFileSync("dist/advisense-ui.iife.js", `${out}/advisense-ui.iife.js`);
 copyFileSync("dist/advisense-ui.css", `${out}/advisense-ui.css`);
+cpSync("dist/fonts", `${out}/fonts`, { recursive: true });
 const pkgDir = (name) => dirname(require.resolve(`${name}/package.json`));
 copyFileSync(`${pkgDir("react")}/umd/react.production.min.js`, `${out}/react.js`);
 copyFileSync(`${pkgDir("react-dom")}/umd/react-dom.production.min.js`, `${out}/react-dom.js`);

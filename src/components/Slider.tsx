@@ -1,0 +1,36 @@
+import * as React from "react";
+import { Slider as BaseSlider } from "@base-ui/react/slider";
+import {
+  cx, type Locked, text, own, focusRingWithin } from "../recipes";
+
+
+/* ---------- Slider, number field, one-time code ---------- */
+
+export interface SliderProps extends Locked<BaseSlider.Root.Props> {
+  /** Accessible name; shown above the track with the current value. */
+  label: string;
+  /** Shows the value on the right of the label. Default true. */
+  showValue?: boolean;
+}
+/** Pick a value or a range on a scale. Black track fill, square-cornered thumb in ink. */
+export function Slider({ label, showValue = true, ...rest }: SliderProps) {
+  const values = Array.isArray(rest.value ?? rest.defaultValue) ? (rest.value ?? rest.defaultValue) as number[] : [0];
+  return (
+    <BaseSlider.Root className="adv:flex adv:w-full adv:flex-col adv:gap-2" {...own(rest)}>
+      <div className="adv:flex adv:justify-between">
+        <BaseSlider.Label className={text.fieldLabel}>{label}</BaseSlider.Label>
+        {showValue && <BaseSlider.Value className={text.fieldLabel} />}
+      </div>
+      <BaseSlider.Control className="adv:flex adv:h-5 adv:w-full adv:touch-none adv:items-center">
+        <BaseSlider.Track className="adv:relative adv:h-1 adv:w-full adv:bg-track">
+          <BaseSlider.Indicator className="adv:bg-ink adv:fc-mark" />
+          {values.map((_, i) => (
+            <BaseSlider.Thumb key={i} index={values.length > 1 ? i : undefined}
+              className={cx("adv:size-4 adv:rounded-full adv:border-2 adv:border-ink adv:bg-surface", focusRingWithin)} />
+          ))}
+        </BaseSlider.Track>
+      </BaseSlider.Control>
+    </BaseSlider.Root>
+  );
+}
+

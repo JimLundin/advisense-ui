@@ -1,0 +1,61 @@
+import * as React from "react";
+import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
+import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, own , locked } from "../recipes";
+import { useStrings } from "../provider";
+import { Button } from "./Button";
+
+/* ---------- Sheet (side panel / bottom drawer, swipe to dismiss) ---------- */
+
+export type SheetSide = "right" | "left" | "bottom" | "top";
+const sheetPlace: Record<SheetSide, string> = {
+  right: "adv:border-l adv:border-hairline adv:top-0 adv:right-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:data-starting-style:translate-x-full adv:data-ending-style:translate-x-full",
+  left: "adv:border-r adv:border-hairline adv:top-0 adv:left-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:data-starting-style:-translate-x-full adv:data-ending-style:-translate-x-full",
+  bottom: "adv:border-t adv:border-hairline adv:bottom-0 adv:inset-x-0 adv:max-h-[85dvh] adv:data-starting-style:translate-y-full adv:data-ending-style:translate-y-full",
+  top: "adv:border-b adv:border-hairline adv:top-0 adv:inset-x-0 adv:max-h-[85dvh] adv:data-starting-style:-translate-y-full adv:data-ending-style:-translate-y-full",
+};
+const swipe: Record<SheetSide, "right" | "left" | "down" | "up"> = { right: "right", left: "left", bottom: "down", top: "up" };
+const SheetSideContext = React.createContext<SheetSide>("right");
+
+export interface SheetProps extends Omit<BaseDrawer.Root.Props, "swipeDirection"> {
+  /** Edge the sheet slides from. Default "right"; "bottom" is the mobile drawer. */
+  side?: SheetSide;
+}
+/** Root of a sheet. Swipe toward its edge to dismiss. */
+export function Sheet({ side = "right", ...rest }: SheetProps) {
+  return (
+    <SheetSideContext.Provider value={side}>
+      <BaseDrawer.Root swipeDirection={swipe[side]} {...own(rest)} />
+    </SheetSideContext.Provider>
+  );
+}
+export const SheetTrigger = locked<BaseDrawer.Trigger.Props>(BaseDrawer.Trigger, "SheetTrigger");
+export const SheetClose = locked<BaseDrawer.Close.Props>(BaseDrawer.Close, "SheetClose");
+
+/** The panel: full height at the side, or up to 85% of the screen at the top or bottom. */
+export function SheetContent({ children, ...rest }: Locked<BaseDrawer.Popup.Props>) {
+  const t = useStrings();
+  const side = React.useContext(SheetSideContext);
+  return (
+    <BaseDrawer.Portal>
+      <BaseDrawer.Backdrop className={backdrop} />
+      <BaseDrawer.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:pointer-events-none">
+        <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:transition-transform adv:duration-(--adv-duration-slow) adv:ease-out adv:motion-reduce:transition-none", overlaySurface, sheetPlace[side])} {...own(rest)}>
+          {side === "bottom" && <span aria-hidden className="adv:mx-auto adv:mt-3 adv:h-1 adv:w-10 adv:flex-none adv:rounded-pill adv:bg-hairline" />}
+          <BaseDrawer.Content className="adv:relative adv:flex adv:min-h-0 adv:flex-1 adv:flex-col">
+            {children}
+            <span className={closeCorner}>
+              <BaseDrawer.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.close} />} />
+            </span>
+          </BaseDrawer.Content>
+        </BaseDrawer.Popup>
+      </BaseDrawer.Viewport>
+    </BaseDrawer.Portal>
+  );
+}
+export function SheetTitle(props: Locked<BaseDrawer.Title.Props>) {
+  return <BaseDrawer.Title className={overlayTitle} {...own(props)} />;
+}
+export function SheetDescription(props: Locked<BaseDrawer.Description.Props>) {
+  return <BaseDrawer.Description className={overlayDescription} {...own(props)} />;
+}
+

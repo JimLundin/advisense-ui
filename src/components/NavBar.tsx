@@ -1,0 +1,75 @@
+import * as React from "react";
+import { cx, focusRing, text, type Locked, own, touchTarget } from "../recipes";
+import { Anchor, useStrings } from "../provider";
+import { useFits } from "../hooks";
+import { Logo } from "./Logo";
+import { Button } from "./Button";
+import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "./Sheet";
+import { DialogHeader, DialogBody } from "./Dialog";
+
+
+/* ---------- Top navigation ---------- */
+
+export interface NavItem { label: string; href: string; current?: boolean }
+
+export interface NavBarProps extends Locked<React.HTMLAttributes<HTMLElement>> {
+  items: NavItem[];
+  homeHref?: string;
+  /** Right-hand actions: search, language, the Contact button. */
+  actions?: React.ReactNode;
+}
+
+const navLink = cx(text.action, focusRing, touchTarget, "adv:whitespace-nowrap adv:border-b adv:border-transparent adv:py-1.5 adv:text-ink adv:no-underline adv:hover:border-ink adv:aria-[current=page]:border-ink");
+
+/**
+ * Website and app header: logo upper-left (its primary placement), mono links, actions on the right.
+ * Responds to its own width and its own content: when the links and actions no longer fit on one line (and always
+ * under container-wide, 768px) they move into a sheet behind a menu button. One component; nothing for the app to
+ * switch, and no limit on the number of links to remember.
+ */
+export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps) {
+  const t = useStrings();
+  const [open, setOpen] = React.useState(false);
+  const [row, fits] = useFits<HTMLElement>(items.map((it) => it.label).join("|"));
+  /* Shown from container-wide up while the row fits; otherwise the menu button takes over. */
+  const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
+  return (
+    <div className="adv:@container">
+      <header ref={row} className="adv:flex adv:h-(--adv-nav-height) adv:short:h-(--adv-app-bar-height) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:px-6 adv:text-ink adv:@wide:px-12" {...own(rest)}>
+        <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={22} /></Anchor>
+        <nav aria-label={t.mainNavigation} className={cx("adv:mx-auto", inline("adv:@wide:block"))}>
+          <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">
+            {items.map((it) => (
+              <li key={it.href}><Anchor href={it.href} aria-current={it.current ? "page" : undefined} className={navLink}>{it.label}</Anchor></li>
+            ))}
+          </ul>
+        </nav>
+        {actions && <div className={cx("adv:items-center adv:gap-2", inline("adv:@wide:flex"))}>{actions}</div>}
+        <div className={cx("adv:ml-auto adv:flex-none", fits && "adv:@wide:hidden")}>
+          <Sheet side="right" open={open} onOpenChange={setOpen}>
+            <SheetTrigger render={<Button variant="ghost" icon="menu" aria-label={t.menu} />} />
+            <SheetContent>
+              <DialogHeader><SheetTitle>{t.menu}</SheetTitle></DialogHeader>
+              <DialogBody>
+                <nav aria-label={t.mainNavigation}>
+                  <ul className="adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0">
+                    {items.map((it) => (
+                      <li key={it.href}>
+                        <Anchor href={it.href} onClick={() => setOpen(false)} aria-current={it.current ? "page" : undefined}
+                          className={cx(focusRing, "adv:flex adv:min-h-(--adv-control-lg) adv:items-center adv:border-b adv:border-hairline adv:type-headline-xs adv:text-ink adv:no-underline adv:aria-[current=page]:font-medium")}>
+                          {it.label}
+                        </Anchor>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                {actions && <div className="adv:mt-6 adv:flex adv:flex-wrap adv:items-center adv:gap-2">{actions}</div>}
+              </DialogBody>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </header>
+    </div>
+  );
+}
+

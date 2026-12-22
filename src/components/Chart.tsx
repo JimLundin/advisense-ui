@@ -4,6 +4,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, type TooltipContentProps,
 } from "recharts";
 import { cx, text } from "../recipes";
+import { useStrings } from "../provider";
 
 /**
  * Charts on Recharts, with every visual decision fixed here: the data palette (tokens: data-*), mono axis labels,
@@ -96,10 +97,12 @@ function useNarrow<T extends HTMLElement>(): [React.RefObject<T>, boolean] {
   return [ref, narrow];
 }
 
-export function Chart({ type, data, xKey, series, stacked, horizontal: horizontalProp, height = 280, format = (v) => v.toLocaleString("en-GB"), summary }: ChartProps) {
+export function Chart({ type, data, xKey, series, stacked, horizontal: horizontalProp, height = 280, format: formatProp, summary }: ChartProps) {
+  const t = useStrings();
+  const format = formatProp ?? ((v: number) => v.toLocaleString(t.locale));
   const [box, narrow] = useNarrow<HTMLDivElement>();
   const horizontal = horizontalProp ?? narrow;
-  const tooltip = <RTooltip cursor={{ fill: "var(--adv-surface-subtle)", stroke: "var(--adv-hairline)" }} content={(p) => <ChartTooltip {...(p as any)} format={format} />} />;
+  const tooltip = <RTooltip cursor={{ fill: "var(--adv-surface-subtle)", stroke: "var(--adv-hairline)" }} content={(p) => <ChartTooltip {...(p as Partial<TooltipContentProps<number, string>>)} format={format} />} />;
   const grid = <CartesianGrid stroke="var(--adv-hairline)" vertical={false} horizontal={!horizontal} />;
   const stackId = stacked ? "s" : undefined;
   const shownSeries = type === "donut" ? series.slice(0, 1) : series;

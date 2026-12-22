@@ -1,0 +1,130 @@
+import * as React from "react";
+import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
+import { emptyState,
+  cx, type Locked, controlHeight, controlSquare,
+  positioner, listPopup, listLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagRemove, ground, own , locked } from "../recipes";
+import { useStrings } from "../provider";
+import { Icon } from "./Icon";
+
+
+/* ---------- Combobox: pick from a long list by typing ---------- */
+
+/** The frame the list opens under: the input row, or the chips box of a multi-select. */
+const AnchorContext = React.createContext<React.RefObject<HTMLDivElement> | null>(null);
+
+/**
+ * Root. Pass `items` (strings or {value,label}) and render ComboboxInput (one value) or ComboboxChips
+ * (`multiple`), then ComboboxContent.
+ */
+export function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(props: BaseCombobox.Root.Props<Value, Multiple, Item>) {
+  const anchor = React.useRef<HTMLDivElement>(null);
+  return <AnchorContext.Provider value={anchor}><BaseCombobox.Root {...own(props)} /></AnchorContext.Provider>;
+}
+
+const comboTrigger = cx(iconButton, controlSquare.sm, "adv:rounded-full");
+
+export interface ComboboxInputProps extends Locked<BaseCombobox.Input.Props> {
+  /** Shows a clear button when there is a value. */
+  showClear?: boolean;
+}
+/** Text box that filters the list; the chevron opens it. Put it inside Field for a label. */
+export function ComboboxInput({ showClear = true, ...rest }: ComboboxInputProps) {
+  const t = useStrings();
+  const anchor = React.useContext(AnchorContext);
+  return (
+    <BaseCombobox.InputGroup ref={anchor ?? undefined} className={cx(controlGroup, controlHeight.md, "adv:gap-1 adv:pr-1")}>
+      <BaseCombobox.Input className={groupInput} {...own(rest)} />
+      {showClear && (
+        <BaseCombobox.Clear className={comboTrigger} aria-label={t.clear}>
+          <Icon name="close" size={16} />
+        </BaseCombobox.Clear>
+      )}
+      <BaseCombobox.Trigger className={comboTrigger} aria-label={t.openList}>
+        <Icon name="expand_more" />
+      </BaseCombobox.Trigger>
+    </BaseCombobox.InputGroup>
+  );
+}
+
+export interface ComboboxChipsProps extends Locked<BaseCombobox.Input.Props> {
+  /** Text for a chip's value. Default: the item itself, or its `label`. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- items have the app's own type; `any` lets a typed callback be passed.
+  chipLabel?: (item: any) => string;
+}
+const labelOf = (item: unknown): string => {
+  if (typeof item !== "object" || item === null) return String(item);
+  const { label, value } = item as { label?: unknown; value?: unknown };
+  return String(label ?? value);
+};
+
+/**
+ * The box of a multi-select (`<Combobox multiple>`): each chosen value is a chip with a remove button, followed by
+ * the text box that filters the list. Backspace removes the last chip. The box grows in height as chips wrap.
+ */
+export function ComboboxChips({ chipLabel = labelOf, placeholder, ...rest }: ComboboxChipsProps) {
+  const t = useStrings();
+  const anchor = React.useContext(AnchorContext);
+  return (
+    <BaseCombobox.Chips ref={anchor ?? undefined} className={cx(controlGroup, "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:flex-wrap adv:gap-1 adv:py-1 adv:pr-1 adv:pl-1.5")}>
+      <BaseCombobox.Value>
+        {(value: unknown[]) => (
+          <>
+            {value.map((item) => {
+              const label = chipLabel(item);
+              return (
+                <BaseCombobox.Chip key={label} className={cx(tagShape, ground.subtle)} aria-label={label}>
+                  {label}
+                  <BaseCombobox.ChipRemove className={tagRemove} aria-label={t.remove(label)}><span aria-hidden>×</span></BaseCombobox.ChipRemove>
+                </BaseCombobox.Chip>
+              );
+            })}
+            <BaseCombobox.Input className={cx(groupInput, "adv:h-7 adv:min-w-24 adv:px-1.5")} placeholder={value.length ? undefined : placeholder} {...own(rest)} />
+          </>
+        )}
+      </BaseCombobox.Value>
+      <BaseCombobox.Trigger className={cx(comboTrigger, "adv:ml-auto")} aria-label={t.openList}>
+        <Icon name="expand_more" />
+      </BaseCombobox.Trigger>
+    </BaseCombobox.Chips>
+  );
+}
+
+export interface ComboboxContentProps {
+  /** Shown when nothing matches. */
+  emptyText?: string;
+  /** Render function for each item (or group), as Base UI's List expects; or static children. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- as above: the item type is the app's.
+  children: React.ReactNode | ((item: any, index: number) => React.ReactNode);
+}
+/** The filtered list under the input. */
+export function ComboboxContent({ emptyText, children }: ComboboxContentProps) {
+  const t = useStrings();
+  const anchor = React.useContext(AnchorContext);
+  return (
+    <BaseCombobox.Portal>
+      <BaseCombobox.Positioner className={positioner} sideOffset={4} anchor={anchor ?? undefined}>
+        <BaseCombobox.Popup className={cx(listPopup, "adv:max-w-(--available-width)")}>
+          <BaseCombobox.Empty className={emptyState}>{emptyText ?? t.noResults}</BaseCombobox.Empty>
+          <BaseCombobox.List className="adv:data-empty:p-0">{children}</BaseCombobox.List>
+        </BaseCombobox.Popup>
+      </BaseCombobox.Positioner>
+    </BaseCombobox.Portal>
+  );
+}
+export function ComboboxItem({ children, ...rest }: Locked<BaseCombobox.Item.Props>) {
+  return (
+    <BaseCombobox.Item className={optionItem} {...own(rest)}>
+      {children}
+      <BaseCombobox.ItemIndicator className={optionIndicator}><Icon name="check" size={16} /></BaseCombobox.ItemIndicator>
+    </BaseCombobox.Item>
+  );
+}
+export const ComboboxGroup = locked<BaseCombobox.Group.Props>(BaseCombobox.Group, "ComboboxGroup");
+export const ComboboxCollection = BaseCombobox.Collection;
+export function ComboboxLabel(props: Locked<BaseCombobox.GroupLabel.Props>) {
+  return <BaseCombobox.GroupLabel className={listLabel} {...own(props)} />;
+}
+export function ComboboxSeparator(props: Locked<BaseCombobox.Separator.Props>) {
+  return <BaseCombobox.Separator className={listSeparator} {...own(props)} />;
+}
+
