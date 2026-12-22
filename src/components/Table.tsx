@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useScrollEdges, useLayout } from "../hooks";
+import { useKeepPlace, useScrollEdges, useLayout } from "../hooks";
 import { cx, scrollFade, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, type PartProps } from "../recipes";
 import { Icon } from "./Icon";
 
@@ -84,8 +84,11 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 /** One row. In a narrow table it becomes a card. */
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
+  /* A row can go some time after the dialog that deleted it closed and gave the focus back to the row's menu. */
+  const row = React.useRef<HTMLTableRowElement>(null);
+  useKeepPlace(row, () => row.current?.parentElement, true);
   const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, stackControlRoom, report ? cx(groundGreenSoft, "adv:even:bg-light-green") : selected ? cx(groundGreenSoft, currentBar) : "adv:hover:bg-surface-subtle");
-  return <tr aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
+  return <tr ref={row} aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
 interface CellOwn {

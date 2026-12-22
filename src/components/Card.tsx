@@ -46,7 +46,7 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ acc
       {tags && tags.length > 0 && (
         <div className="adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t, i) => <Tag key={i}>{t}</Tag>)}</div>
       )}
-      {description && <p className={cx("adv:m-0 adv:line-clamp-2 adv:type-body-sm", text.muted)}>{description}</p>}
+      {description && <p className={cx("adv:m-0 adv:line-clamp-2 adv:type-body-sm", text.muted)}>{keepDates(description)}</p>}
       {meta && <span className={text.meta}>{keepDates(meta)}</span>}
     </article>
   );
@@ -80,7 +80,7 @@ export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ 
           {delta}
         </span>
       )}
-      {description && <p className={text.help}>{description}</p>}
+      {description && <p className={text.help}>{keepDates(description)}</p>}
     </div>
   );
 });
@@ -116,7 +116,7 @@ export const Tile = React.forwardRef<HTMLElement, TileProps>(function Tile({ ico
       <span className="adv:flex adv:flex-none"><Icon name={icon} size={24} /></span>
       <span className="adv:flex adv:max-w-full adv:min-w-0 adv:flex-col adv:gap-1">
         <span className={cx(longWords, "adv:type-headline-xs")}>{title}</span>
-        {description && <span className={cx(text.muted, "adv:type-body-sm")}>{description}</span>}
+        {description && <span className={cx(text.muted, "adv:type-body-sm")}>{keepDates(description)}</span>}
       </span>
     </>
   );

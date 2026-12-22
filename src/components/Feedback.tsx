@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, own, type PartProps } from "../recipes";
+import { cx, text, keepDates, own, type PartProps } from "../recipes";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 
@@ -15,7 +15,7 @@ export interface SkeletonProps extends PartProps {
 /** Loading placeholder in the shape of the content it stands for. */
 export function Skeleton({ shape = "line", width, ...rest }: SkeletonProps) {
   const s = { line: "adv:h-4", block: "adv:h-24", circle: "adv:size-10 adv:rounded-full" }[shape];
-  return <span aria-hidden className={cx("adv:block adv:animate-pulse adv:bg-surface-subtle adv:motion-reduce:animate-none", s, shape !== "circle" && width == null && "adv:w-full")} style={width != null ? { width } : undefined} {...own(rest)} />;
+  return <span aria-hidden className={cx("adv:block adv:animate-pulse adv:bg-surface-subtle adv:fc-quiet adv:motion-reduce:animate-none", s, shape !== "circle" && width == null && "adv:w-full")} style={width != null ? { width } : undefined} {...own(rest)} />;
 }
 
 export interface SpinnerProps extends PartProps {
@@ -57,7 +57,7 @@ export function Empty({ icon, title, description, actions, ...rest }: EmptyProps
     <div className="adv:flex adv:flex-col adv:items-center adv:gap-2 adv:px-6 adv:py-12 adv:text-center" {...own(rest)}>
       {icon && <span className="adv:mb-2 adv:flex adv:text-ink"><Icon name={icon} size={24} /></span>}
       <p className="adv:m-0 adv:max-w-full adv:type-headline-xs adv:text-ink">{title}</p>
-      {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-[min(100%,25rem)] adv:type-body-sm")}>{description}</p>}
+      {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-[min(100%,25rem)] adv:type-body-sm")}>{keepDates(description)}</p>}
       {actions && <div className="adv:mt-2 adv:flex adv:flex-wrap adv:justify-center adv:gap-2">{actions}</div>}
     </div>
   );

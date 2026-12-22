@@ -57,6 +57,7 @@ Set `loading` for as long as the rows are on their way.
 
 ## Columns
 - Columns are TanStack `ColumnDef`s (`DataTableColumn<Row>`). `meta: { numeric: true }` right-aligns figures, and `enableSorting: false` locks a column.
+- Columns can be written straight in the component or kept outside it: an open menu, a dialog or the text being typed in a cell stays as it is when the app renders again.
 - It stacks into cards on narrow widths, like Table, and its pagination turns compact.
 
 ## Search, sorting and row names
@@ -64,7 +65,7 @@ Set `loading` for as long as the rows are on their way.
 - Every column sorts ascending on the first press, numbers included.
 - Each row's checkbox is named after its row: "Select row: Acme AB". The name is the first column's value; pass `getRowLabel={(row) => row.name}` for another.
 - A new sort or search starts from the first page. With an app-owned page, `onPageChange(1)` follows `onSortChange`.
-- When rows are removed while someone is on a later page, the table shows the last page there is. It does not call `onPageChange`, because nobody changed the page.
+- When rows are removed while someone is on a later page, the table shows the last page there is. It reports that page with `onPageChange`. A page the app owns stays as the app set it.
 - The header checkbox selects the rows of the current page; the count in the toolbar ("2 of 40 selected") is of all rows, also while a search hides some of them.
 
 - Stacked (narrower than 576px), the checkboxes sit in one column at the right: "select all" beside the sort row, each row's own at the top of its card.

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, blocks, innerRhythm, titleLines, keepDates, type Locked, own } from "../recipes";
+import { cx, text, blocks, innerRhythm, titleLines, keepDates, datesIn, type Locked, own } from "../recipes";
 
 
 /* ---------- Entry ---------- */
@@ -32,7 +32,7 @@ export const Entry = React.forwardRef<HTMLElement, EntryProps>(function Entry({ 
           {/* Centred on the first line without making it taller. */}
           {actions && <div className="adv:-my-1.5 adv:flex adv:flex-none adv:items-center adv:gap-2 adv:pointer-coarse:-my-3">{actions}</div>}
         </div>
-        <div className={cx("adv:min-w-0 adv:wrap-anywhere", blocks(children, innerRhythm))}>{children}</div>
+        <div className={cx("adv:min-w-0 adv:wrap-anywhere", blocks(children, innerRhythm))}>{datesIn(children)}</div>
       </div>
     </article>
   );

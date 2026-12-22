@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
-import { cx, type Locked, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, own, locked, blocks, innerRhythm, type PartProps } from "../recipes";
+import { cx, type Locked, overlayTitle, overlayDescription, datesIn, closeCorner, backdrop, overlaySurface, popMotion, own, locked, blocks, innerRhythm, type PartProps } from "../recipes";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 import { useStrings } from "../provider";
 import { OverlayFrameContext, promised } from "../hooks";
@@ -78,7 +78,7 @@ export function DialogTitle(props: Locked<BaseDialog.Title.Props>) {
 }
 /** One or two lines under the title; screen readers read it when the dialog opens. */
 export function DialogDescription(props: Locked<BaseDialog.Description.Props>) {
-  return <BaseDialog.Description className={overlayDescription} {...own(props)} />;
+  return <BaseDialog.Description className={overlayDescription} {...own(props)}>{datesIn(props.children)}</BaseDialog.Description>;
 }
 
 /* ---------- Alert dialog ---------- */
@@ -149,7 +149,7 @@ export function AlertDialogTitle(props: Locked<BaseAlertDialog.Title.Props>) {
 }
 /** What happens if the person goes on. */
 export function AlertDialogDescription(props: Locked<BaseAlertDialog.Description.Props>) {
-  return <BaseAlertDialog.Description className={overlayDescription} {...own(props)} />;
+  return <BaseAlertDialog.Description className={overlayDescription} {...own(props)}>{datesIn(props.children)}</BaseAlertDialog.Description>;
 }
 /** Secondary button that closes the alert dialog. Off while the action is at work. */
 export function AlertDialogCancel({ children, ...rest }: PartProps & { children?: string }) {

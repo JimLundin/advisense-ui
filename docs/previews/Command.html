@@ -3,5 +3,5 @@
 <script>
 const h = React.createElement, A = window.Advisense;
 const row = (...kids) => h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', marginBottom: 16 } }, ...kids);
-ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{maxWidth:520,border:'1px solid var(--adv-hairline)'}},h(A.Command,{placeholder:'Search commands…',groups:[{label:'Navigate',items:[{value:'d',label:'Dashboard',icon:'dashboard',shortcut:'G D',onSelect(){}},{value:'r',label:'Risk register',icon:'warning',onSelect(){}}]},{label:'Actions',items:[{value:'n',label:'New assessment',icon:'add',shortcut:'⌘N',onSelect(){}},{value:'e',label:'Export register',icon:'download',onSelect(){}}]}]}))));
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div',{style:{maxWidth:520,border:'1px solid var(--adv-hairline)'}},h(A.Command,{placeholder:'Search commands…',groups:[{label:'Navigate',items:[{value:'d',label:'Dashboard',icon:'dashboard',shortcut:'G D',onClick(){}},{value:'r',label:'Risk register',icon:'warning',onClick(){}}]},{label:'Actions',items:[{value:'n',label:'New assessment',icon:'add',shortcut:'⌘N',onClick(){}},{value:'e',label:'Export register',icon:'download',onClick(){}}]}]}))));
 </script>

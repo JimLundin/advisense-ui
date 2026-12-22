@@ -23,7 +23,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
       { label: "Controls", href: "#/controls", icon: "verified_user" },
       { label: "Reports", href: "#/reports", icon: "description" },
     ] },
-    { title: "Workspace", items: [{ label: "Settings", href: "#/settings", icon: "settings" }] },
+    { label: "Workspace", items: [{ label: "Settings", href: "#/settings", icon: "settings" }] },
   ]}
   primaryAction={{ label: "New risk", icon: "add", href: "#/new" }}
   actions={<><Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}

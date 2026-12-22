@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, innerRhythm, actionRow, type Locked, own } from "../recipes";
+import { cx, text, datesIn, innerRhythm, actionRow, type Locked, own } from "../recipes";
 import { EdgeRowsContext } from "../hooks";
 import { Heading } from "./Typography";
 
@@ -32,7 +32,7 @@ export function Section({ title, description, actions, titleAs = "h2", surface =
         <header className={cx("adv:flex adv:flex-wrap adv:items-center adv:justify-between adv:gap-x-4 adv:gap-y-3", surface === "none" && "adv:border-b adv:border-ink adv:pb-3")}>
           <div className="adv:flex adv:min-w-0 adv:flex-[1_1_8rem] adv:flex-col adv:gap-1">
             <Heading as={titleAs} size="xs">{title}</Heading>
-            {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-180 adv:type-body-sm")}>{description}</p>}
+            {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-180 adv:type-body-sm")}>{datesIn(description)}</p>}
           </div>
           {actions && <div className={actionRow}>{actions}</div>}
         </header>

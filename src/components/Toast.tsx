@@ -2,7 +2,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { cx, overlaySurface, focusRingEdge, text, own, type PartProps } from "../recipes";
-import { useLayout, useShell } from "../hooks";
+import { useBars, useLayout, useShell } from "../hooks";
 import { SurfacePortal, pinnedTheme } from "../surface";
 import { useStrings } from "../provider";
 import { StatusDot, type StatusLevel } from "./Tag";
@@ -67,6 +67,46 @@ function useShellClearance(shell: HTMLElement | null): [React.ReactNode, number]
   return [node, clear];
 }
 
+/**
+ * The room taken by a bar that a page keeps at the foot of the screen (MessageBar, ActionBar), in px. `count` is the number
+ * of toasts: a bar that a scroll has moved is measured again when a toast comes or goes, not while one is being read.
+ */
+function useBarClearance(count: number): number {
+  const bars = useBars();
+  const [clear, setClear] = React.useState(0);
+  useLayout(() => {
+    if (!count || !bars.length) return;
+    const measure = () => setClear(Math.max(0, ...bars.map((bar) => {
+      const { top, bottom, height } = bar.getBoundingClientRect();
+      /* Only where a toast would stand: a short page has its bar further up, with room for the toast under it. */
+      const under = window.innerHeight - bottom;
+      return height && getComputedStyle(bar).position === "sticky" && under >= -1 && under < TOAST_ROOM ? window.innerHeight - top : 0;
+    })));
+    const observer = new ResizeObserver(measure);
+    for (const bar of bars) observer.observe(bar);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+  }, [bars, count]);
+  return bars.length ? clear : 0;
+}
+/** What a toast of a few lines takes at the foot of the screen, with the navigation bar under it. */
+const TOAST_ROOM = 160;
+
+/** Where the toasts are drawn: at the foot of the screen, above whatever bar is there. */
+function ToastPlace({ shellClear, ...rest }: PartProps & { shellClear: number }) {
+  const clear = Math.max(shellClear, useBarClearance(BaseToast.useToastManager().toasts.length));
+  /* Where the focus was before it came to a toast. An action closes its toast, so the focus goes back there. */
+  const from = React.useRef<HTMLElement | null>(null);
+  const back = () => { if (from.current?.isConnected) from.current.focus({ preventScroll: true }); };
+  return (
+    <BaseToast.Viewport {...own(rest)} onFocus={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) from.current = e.relatedTarget as HTMLElement; }} style={{ "--adv-toast-clear": `${clear}px` } as React.CSSProperties}
+      className="adv:screen-only adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-toast-clear)+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-[max(var(--adv-space-1)*4,var(--adv-safe-right))] adv:medium:bottom-[max(var(--adv-space-1)*4,calc(var(--adv-toast-clear)+var(--adv-space-2)))] adv:medium:w-95">
+      <ToastList back={back} />
+    </BaseToast.Viewport>
+  );
+}
+
 /** A toast portal that takes the shell's pinned theme, or else that of the place the Toaster is in. */
 const ToastPortal = React.forwardRef<HTMLDivElement, BaseToast.Portal.Props>(function ToastPortal(props, ref) {
   const shell = useShell();
@@ -82,21 +122,16 @@ export interface ToasterProps extends PartProps {
 
 /**
  * Render once, anywhere in the app: in AppShell or beside it. Toasts stack bottom-right, above everything, an open
- * dialog included, and expand on hover or focus. On phones they sit above the shell's bottom bar and floating action.
+ * dialog included, and expand on hover or focus. They sit above what the foot of the screen holds: the shell's bottom bar
+ * and floating action, a MessageBar, an ActionBar.
  */
 export function Toaster({ limit = 3, timeout = 5000, ...rest }: ToasterProps) {
   const [probe, clear] = useShellClearance(useShell());
-  /* Where the focus was before it came to a toast. An action closes its toast, so the focus goes back there. */
-  const from = React.useRef<HTMLElement | null>(null);
-  const back = () => { if (from.current?.isConnected) from.current.focus({ preventScroll: true }); };
   return (
     <BaseToast.Provider toastManager={toast} limit={limit} timeout={timeout}>
       {probe}
       <SurfacePortal part={ToastPortal}>
-        <BaseToast.Viewport {...own(rest)} onFocus={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) from.current = e.relatedTarget as HTMLElement; }} style={{ "--adv-toast-clear": `${clear}px` } as React.CSSProperties}
-          className="adv:screen-only adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-toast-clear)+var(--adv-space-2))] adv:z-(--adv-layer-toast) adv:w-[calc(100vw-2rem)] adv:medium:right-[max(var(--adv-space-1)*4,var(--adv-safe-right))] adv:medium:bottom-8 adv:medium:w-95">
-          <ToastList back={back} />
-        </BaseToast.Viewport>
+        <ToastPlace {...own(rest)} shellClear={clear} />
       </SurfacePortal>
     </BaseToast.Provider>
   );

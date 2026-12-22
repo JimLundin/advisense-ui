@@ -283,3 +283,15 @@ The third architecture review found four things that no part could do. Jim saw t
 - **The library says that it failed, the app says why.** The rejected promise is not shown or logged, because its text is for developers.
 - **`id` and `data-`, and nothing else.** Parts that forward all attributes of their element keep doing so. The others take these two (`PartProps`), which can't change the look, and `npm run check` finds a part without them. Options of a Select or Combobox take `data-` only: Base UI ties their ids to the screen reader's highlight.
 - **Checked** in Chromium, Firefox and WebKitGTK, and on React 19 in strict mode. **Not checked:** real Safari, a phone's on-screen keyboard over the MessageBar, screen readers.
+
+## The last check of 0.24.0, and the 0.24.1 fixes (2026-12-22)
+Interactions, architecture and visuals once more, now with the four new pieces in it. One serious fault was left, in DataTable. Jim chose to fix all 9 findings, and that your own message comes into view when you send it.
+
+- **A column's function is called, not made into a component.** TanStack's `flexRender` makes a component of it, so a function written in the app's component is a new component on every render. Asking apps to keep columns outside would leave the trap in place, with the guide's first example in it. Hooks in a `cell` function still work.
+- **What scrolls is looked up each time.** The same conversation scrolls in its pane or with the page, depending on the width. A part that asks once is wrong after the first fold.
+- **The place of a reader is kept from the foot.** It is the last message above the bar and how far it is from it. The top of the view differs between the two layouts (a header, a back button); the bar is there in both.
+- **Bars announce themselves to the toasts,** as AppShell does. A toast is drawn at the end of the page and can't inherit where a bar is. It is measured when a toast comes or goes and when a bar or the window changes size, not while scrolling: a toast that moves can't be read.
+- **Only a bar that stays at the foot counts.** On a wide page an ActionBar is a row in the content, and a toast is not moved for it.
+- **A row hands the focus to its table or list, and no further.** When the whole view was replaced, the new view decides.
+- **On paper a conversation is as tall as its text.** It was as tall as the window, and the browser moved it whole to the next page.
+- **Checked** in Chromium, Firefox and WebKitGTK, and on React 19 in strict mode. **Not checked:** real Safari, real devices, a phone's on-screen keyboard, screen readers.

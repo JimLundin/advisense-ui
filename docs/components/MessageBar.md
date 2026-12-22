@@ -13,7 +13,7 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 ```
 
 - **It stays at the foot of its place** at every size: above the navigation bar on a phone, at the bottom of a SplitView pane on a desktop. With few messages it is at the foot too. The conversation scrolls behind it.
-- **A conversation opens at its newest message** and follows new ones as long as the person is at the end. Someone who has scrolled up to read stays there. Give the Page a `key` for each conversation.
+- **A conversation opens at its newest message** and follows new ones as long as the person is at the end. Someone who has scrolled up to read stays there, also when a phone is turned or a foldable opened, until they send a message of their own: then the conversation goes to it. Give the Page a `key` for each conversation.
 - **It grows with the text,** from one line to 160px (80px on a short screen), and then scrolls.
 - **Enter sends** where there is a mouse, and Shift+Enter starts a new line. On touch screens Enter is a new line and the button sends.
 - **Return a promise from `onSend`** to show that the message is being sent. The text leaves the box when the promise is done. If it fails, the text stays and nothing is lost: say why in a [toast](Toast.md).

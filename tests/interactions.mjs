@@ -468,5 +468,90 @@ const lines = await page.$eval(reply, (e) => parseFloat(e.style.height));
 await page.evaluate((was) => { CSS.supports = was; }, supports);
 check("message bar: a browser that can't size it to its text gets the height measured", line >= 38 && line <= 41 && lines > line + 30, `${line} ${lines}`);
 
+/* A conversation beside its list: the pane scrolls when both show, the page when one does. */
+await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense; window.Mail = () => { const [all, set] = useState(Array.from({ length: 30 }, (_, i) => `Message ${i}`)); window.__add = (t) => set((a) => [...a, t]); return h(A.AppShell, { title: "App", navigation: [{ items: [{ label: "Home", href: "#", icon: "home" }] }] }, h(A.Toaster), h(A.SplitView, { onBack() {}, list: h(A.List, null, h(A.ListItem, { title: "Talk", href: "#" })), detail: h(A.Page, { title: "Talk" }, all.map((t, i) => h(A.Entry, { key: i, title: "Anna" }, t)), h(A.MessageBar, { label: "Reply", onSend: (t) => window.__add(t) })) })); }; });
+const resize = async (width, height) => { await page.setViewportSize({ width, height }); await wait(200); };
+/** How far the message is above the bar. */
+const above = (text) => page.evaluate((t) => Math.round(document.querySelector("[data-adv-message-bar]").getBoundingClientRect().top - [...document.querySelectorAll("article")].find((e) => e.textContent.endsWith(t)).getBoundingClientRect().bottom), text);
+const wheel = async (by) => { await page.mouse.move(600, 300); await page.mouse.wheel(0, by); await wait(200); };
+await page.setViewportSize({ width: 1280, height: 800 });
+await render("h(window.Mail)");
+for (const [width, height, how] of [[600, 850, "folded"], [1280, 800, "opened again"]]) {
+  await resize(width, height);
+  const kept = (await foot()).clear;
+  await page.evaluate((t) => window.__add(t), how);
+  await wait(150);
+  const next = (await foot()).clear;
+  check(`message bar, ${how}: still at the newest message, and follows the next`, kept >= 0 && kept < 80 && next >= 0 && next < 80, `${kept} ${next}`);
+}
+await wheel(-700);
+const middle = await page.evaluate(() => { const top = document.querySelector("[data-adv-message-bar]").getBoundingClientRect().top; return [...document.querySelectorAll("article")].filter((e) => e.getBoundingClientRect().bottom <= top).pop().textContent.match(/Message \d+/)[0]; });
+await resize(600, 850);
+const folded = await above(middle);
+await resize(1280, 800);
+const opened = await above(middle);
+check("message bar: someone who reads further up keeps their place when the screen folds and opens", [folded, opened].every((gap) => gap > -60 && gap < 120), `${middle}: ${folded} ${opened}`);
+await page.fill(reply, "Mine");
+await page.keyboard.press("Enter");
+await wait(200);
+check("message bar: your own message comes into view, also from further up", (await foot()).clear >= 0 && (await foot()).clear < 80, JSON.stringify(await foot()));
+
+/* ---- 16. Toasts leave the bar at the foot of the screen free ---- */
+const overBar = (sel) => page.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top - document.querySelector("[data-adv-toast]").getBoundingClientRect().bottom), sel);
+for (const [width, height] of [[390, 844], [844, 390], [1280, 800]]) {
+  await page.setViewportSize({ width, height });
+  await render("h(window.Mail)");
+  await page.evaluate(() => window.Advisense.toast.add({ title: "Not sent", description: "Try again.", timeout: 0 }));
+  await wait(500);
+  const gap = await overBar("[data-adv-message-bar]");
+  check(`toast at ${width}px: above the message bar`, gap >= 8 && gap < 40, String(gap));
+  await page.fill(reply, "One\nTwo\nThree\nFour");
+  await wait(400);
+  const grown = await overBar("[data-adv-message-bar]");
+  check(`toast at ${width}px: goes up with a message bar that grows`, grown >= 8 && grown < 40, String(grown));
+  await page.click("[data-adv-toast] button[aria-label=Dismiss]");
+  await wait(300);
+}
+await page.setViewportSize({ width: 390, height: 844 });
+await render("h(A.AppShell, {title:'App', navigation:[{items:[{label:'Home', href:'#', icon:'home'}]}]}, h(A.Toaster), h(A.Page, {title:'New'}, h('div', {style:{height:1500}}), h(A.ActionBar, null, h(A.Button, null, 'Save'))))");
+await page.evaluate(() => window.Advisense.toast.add({ title: "Saved", timeout: 0 }));
+await wait(500);
+{ const gap = await overBar("[data-adv-action-bar]"); check("toast: above an action bar that stays at the foot of a phone", gap >= 8 && gap < 40, String(gap)); }
+await page.click("[data-adv-toast] button[aria-label=Dismiss]");
+await page.setViewportSize({ width: 1280, height: 800 });
+
+/* ---- 17. What is open or being typed in a table outlives a render of the app ---- */
+await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense; window.Rows = () => { const [rows, set] = useState(["a", "b", "c"].map((id) => ({ id }))); const [n, tick] = useState(0); window.__tick = () => tick((x) => x + 1); window.__drop = (id) => set((all) => all.filter((r) => r.id !== id));
+  /* Written in the component, as in the guide: new functions on every render. */
+  const columns = [{ accessorKey: "id", header: () => h("b", null, `ID ${n}`) }, { id: "note", header: "Note", cell: ({ row }) => h(A.Input, { id: `note-${row.id}`, "aria-label": "Note", onChange: () => window.__tick() }) },
+    { id: "menu", header: "", meta: { actions: true }, cell: ({ row }) => h(A.AlertDialog, null, h(A.DropdownMenu, null, h(A.DropdownMenuTrigger, { render: h(A.Button, { id: `menu-${row.id}`, variant: "ghost", icon: "more_vert", "aria-label": "Actions" }) }), h(A.DropdownMenuContent, null, h(A.DropdownMenuItem, null, "Open"))), h(A.AlertDialogTrigger, { render: h(A.Button, { id: `ask-${row.id}` }, "Delete") }), h(A.AlertDialogContent, null, h(A.AlertDialogTitle, null, `Delete ${row.id}?`), h(A.DialogFooter, null, h(A.AlertDialogCancel, null, "Cancel"), h(A.AlertDialogAction, { onClick() {} }, "Delete")))) }];
+  return h("div", null, h(A.DataTable, { getRowId: (r) => r.id, columns, data: rows }), h(A.List, null, rows.map((r) => h(A.ListItem, { key: r.id, title: r.id, actions: h(A.Button, { id: `item-${r.id}` }, "Remove") })))); }; });
+await render("h(window.Rows)");
+await page.click("#note-a");
+await page.keyboard.type("Hello");
+check("data table: a field in a cell keeps the focus while the app follows the typing", (await page.inputValue("#note-a")) === "Hello" && (await page.textContent("thead b")) === "ID 5", await page.inputValue("#note-a"));
+await page.click("#menu-a");
+await wait(200);
+await page.evaluate(() => window.__tick());
+await wait(200);
+check("data table: an open row menu stays open when the app renders", (await page.locator("[role=menu]").count()) === 1);
+await page.keyboard.press("Escape");
+await wait(200);
+await page.click("#ask-a");
+await wait(200);
+await page.evaluate(() => window.__tick());
+await wait(200);
+check("data table: a question asked in a row stays open when the app renders", (await page.locator("[role=alertdialog]").count()) === 1);
+await page.locator("[role=alertdialog]").getByRole("button", { name: "Delete" }).click();
+await wait(400);
+const asked = await page.evaluate(() => document.activeElement?.id);
+await page.evaluate(() => window.__drop("a"));
+await wait(150);
+check("data table: a row that goes after its question closed leaves the focus in the table", asked === "ask-a" && await page.evaluate(() => !!document.activeElement.closest("table") || !!document.activeElement.querySelector(":scope table")), `${asked} ${await page.evaluate(() => document.activeElement.tagName)}`);
+await page.focus("#item-b");
+await page.evaluate(() => window.__drop("b"));
+await wait(150);
+check("list: a row that goes leaves the focus in the list", await page.evaluate(() => document.activeElement !== document.body && !!document.activeElement.querySelector("#item-c")), await page.evaluate(() => document.activeElement.tagName));
+
 await browser.close();
 report.done(`${count} assertions`);

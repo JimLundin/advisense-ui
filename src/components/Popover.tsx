@@ -2,7 +2,7 @@ import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { cx, type Locked, overlayTitle, overlayDescription, popup, popupFits, positioner, popMotion, selected, own , locked } from "../recipes";
+import { cx, type Locked, overlayTitle, overlayDescription, datesIn, popup, popupFits, positioner, popMotion, selected, own , locked } from "../recipes";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 
 /* Shared positioning props for every anchored popup (popover, hover card, tooltip, menus, select). */
@@ -49,7 +49,7 @@ export function PopoverTitle(props: Locked<BasePopover.Title.Props>) {
 }
 /** Text under the title. */
 export function PopoverDescription(props: Locked<BasePopover.Description.Props>) {
-  return <BasePopover.Description className={overlayDescription} {...own(props)} />;
+  return <BasePopover.Description className={overlayDescription} {...own(props)}>{datesIn(props.children)}</BasePopover.Description>;
 }
 
 /* ---------- Hover card ---------- */

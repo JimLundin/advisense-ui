@@ -143,26 +143,45 @@ export function useScrollEdges<T extends HTMLElement>(): [ElementRef<T>, ScrollE
  */
 export const ShellRootContext = React.createContext<HTMLElement | null>(null);
 
-/* The shells on the page, so that a part of the frame placed beside AppShell instead of in it still finds one. */
-let shells: readonly HTMLElement[] = [];
-const shellListeners = new Set<() => void>();
-const setShells = (next: readonly HTMLElement[]) => { shells = next; for (const notify of shellListeners) notify(); };
-const subscribeShells = (notify: () => void) => { shellListeners.add(notify); return () => { shellListeners.delete(notify); }; };
+/** The elements of one kind that are on the page now, for a part that is drawn away from them and has to know where they are. */
+function presence() {
+  let all: readonly HTMLElement[] = [];
+  const listeners = new Set<() => void>();
+  const set = (next: readonly HTMLElement[]) => { all = next; for (const notify of listeners) notify(); };
+  return {
+    add: (el: HTMLElement) => { set([...all, el]); return () => set(all.filter((other) => other !== el)); },
+    subscribe: (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; },
+    all: () => all,
+  };
+}
+const none: readonly HTMLElement[] = [];
+
+/* So that a part of the frame placed beside AppShell instead of in it still finds one. */
+const shells = presence();
 
 /** Announces a shell's element while it is mounted. AppShell calls it. */
 export function useRegisterShell(root: HTMLElement | null): void {
-  useLayout(() => {
-    if (!root) return;
-    setShells([...shells, root]);
-    return () => setShells(shells.filter((s) => s !== root));
-  }, [root]);
+  useLayout(() => (root ? shells.add(root) : undefined), [root]);
 }
 
 /** The shell a component is in, or else the first one on the page. */
 export function useShell(): HTMLElement | null {
   const around = React.useContext(ShellRootContext);
-  const first = React.useSyncExternalStore(subscribeShells, () => shells[0] ?? null, () => null);
+  const first = React.useSyncExternalStore(shells.subscribe, () => shells.all()[0] ?? null, () => null);
   return around ?? first;
+}
+
+/* The bars that content keeps at the foot of the screen, which toasts stay clear of. */
+const bars = presence();
+
+/** Announces a bar at the foot of the screen while it is mounted. ActionBar and MessageBar call it. */
+export function useRegisterBar(bar: ElementRef<HTMLElement>): void {
+  useLayout(() => (bar.current ? bars.add(bar.current) : undefined), [bar]);
+}
+
+/** The bars at the foot of the screen that are on the page now, shown or not. */
+export function useBars(): readonly HTMLElement[] {
+  return React.useSyncExternalStore(bars.subscribe, bars.all, () => none);
 }
 
 /** The height of an element, kept up to date, also when it appears later. For content the library did not size itself (a custom header). */
@@ -289,13 +308,14 @@ export function focusPlace(el: HTMLElement): void {
 /**
  * When a part leaves the page with the focus in it (a dismissed alert, the menu of a deleted row), the browser drops
  * the focus and a keyboard or screen reader starts again from the top. This hands it to the nearest element around
- * `place` that is still there. `inside` is what may hold the focus.
+ * `place` that is still there. `inside` is what may hold the focus. With `only`, it goes to `place` itself or nowhere: a row
+ * hands the focus to its table, but when the whole view was replaced the browser decides.
  */
-export function useKeepPlace(inside: ElementRef<Element>, place: () => Element | null | undefined): void {
+export function useKeepPlace(inside: ElementRef<Element>, place: () => Element | null | undefined, only = false): void {
   useLayout(() => () => {
     if (!inside.current?.contains(document.activeElement)) return;
     const around: HTMLElement[] = [];
-    for (let p = place() as HTMLElement | null | undefined; p && p !== document.body; p = p.parentElement) around.push(p);
+    for (let p = place() as HTMLElement | null | undefined; p && p !== document.body; p = only ? null : p.parentElement) around.push(p);
     /* Straight after the elements are gone, so that anything that opens in their place can still take the focus. */
     queueMicrotask(() => {
       if (document.activeElement && document.activeElement !== document.body) return;

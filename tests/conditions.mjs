@@ -108,6 +108,15 @@ for (const colorScheme of ["light", "dark"]) {
   await page.context().close();
 }
 
+{
+  /* A conversation is as tall as the window on a screen. On paper it starts right under its heading, on the first page. */
+  const page = await open(`${APP}inbox/2`, 1280, 1400);
+  await page.emulateMedia({ media: "print" });
+  const tall = await page.evaluate(() => { const talk = document.querySelector("article").closest("section"), list = document.querySelector("section li").closest("section"); return Math.round(talk.getBoundingClientRect().bottom - Math.max(...[...talk.querySelectorAll("article"), ...list.querySelectorAll("li")].map((e) => e.getBoundingClientRect().bottom))); });
+  if (tall > 100) report.fail(`print of a conversation: ${tall}px of nothing under it, so the browser moves it to a page of its own`);
+  await page.context().close();
+}
+
 /* ---- 5. Larger text: the reader's own text size counts, the app's html font size does not ---- */
 {
   const large = await launch(["--blink-settings=defaultFontSize=24"]);
@@ -138,6 +147,13 @@ for (const colorScheme of ["light", "dark"]) {
   const colours = await page.evaluate(() => [...document.querySelectorAll("figure li span")].map((e) => getComputedStyle(e).backgroundColor));
   if (new Set(colours).size < 3) report.fail(`legend in high contrast: ${colours.join(", ")}`);
   await page.context().close();
+}
+
+{
+  const { page, render } = await harness(browser, { forcedColors: "active" });
+  await render(`h("div", {id:"v"}, h(A.Skeleton, null))`);
+  const [mark, ground] = await page.evaluate(() => [document.querySelector("#v > span"), document.body].map((e) => getComputedStyle(e).backgroundColor));
+  if (mark === ground || mark === "rgba(0, 0, 0, 0)") report.fail(`skeleton in high contrast: ${mark} on ${ground}`);
 }
 
 await browser.close();

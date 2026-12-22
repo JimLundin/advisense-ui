@@ -114,6 +114,15 @@ body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrol
     }
   }
 }
+/* A grey that holds a place: the placeholder of something loading. */
+@utility fc-quiet {
+  @media (forced-colors: active) {
+    &:not(#adv) {
+      forced-color-adjust: none;
+      background-color: GrayText;
+    }
+  }
+}
 /* The same mark on a selected ground. */
 @utility fc-mark-selected {
   @media (forced-colors: active) {
