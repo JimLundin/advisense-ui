@@ -8,6 +8,8 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
   eyebrow?: string;
   /** The page's h1. */
   title?: React.ReactNode;
+  /** "h2" when the screen already has its h1: a Page in a SplitView pane under a page title or beside a titled list. */
+  titleAs?: "h1" | "h2";
   description?: React.ReactNode;
   /** Page-level actions beside the title. They wrap under it on narrow screens. */
   actions?: React.ReactNode;
@@ -21,7 +23,7 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
  * in it respond to the width the Page was given (the window, a SplitView pane, a narrow column), not to the window.
  * It centres in its place unless that place publishes --adv-page-margin (a SplitView pane sets 0, to start at its edge).
  */
-export function Page({ eyebrow, title, description, actions, width = "default", children, ...rest }: PageProps) {
+export function Page({ eyebrow, title, titleAs: Title = "h1", description, actions, width = "default", children, ...rest }: PageProps) {
   return (
     <div data-adv-page className={slot}>
       <div className={cx(pageGutter, "adv:mx-(--adv-page-margin,auto) adv:flex adv:w-full adv:flex-col adv:gap-6 adv:py-6 adv:type-body-ui adv:text-ink adv:@medium/slot:gap-8 adv:@medium/slot:py-8 adv:@large/slot:py-12 adv:short:gap-4 adv:short:py-4",
@@ -30,7 +32,7 @@ export function Page({ eyebrow, title, description, actions, width = "default", 
           <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
             <div className="adv:flex adv:min-w-0 adv:flex-col adv:gap-2">
               {eyebrow && <p className={text.eyebrow}>{eyebrow}</p>}
-              {title && <h1 className="adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:short:type-headline-sm adv:[&_em]:italic">{title}</h1>}
+              {title && <Title className="adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:short:type-headline-sm adv:[&_em]:italic">{title}</Title>}
               {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-180 adv:type-body-ui")}>{description}</p>}
             </div>
             {actions && <div className="adv:flex adv:flex-wrap adv:gap-2">{actions}</div>}
@@ -65,6 +67,31 @@ export function Grid({ tile = "md", gap = "md", ...rest }: GridProps) {
   return <div className={cx("adv:grid adv:min-w-0", tileCols[tile], gridGap[gap])} {...own(rest)} />;
 }
 
+/* ---------- Columns ---------- */
+
+export interface ColumnsProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
+  /** The side column: details, people, related items. Usually Sections. */
+  side: React.ReactNode;
+  /** The main column. It takes the rest of the width. */
+  children: React.ReactNode;
+}
+/** A column's edges are not the page's, so nothing in it reaches out through the Page gutter. */
+const column = "adv:[--adv-gutter:0px] adv:flex adv:min-w-0 adv:flex-col adv:gap-6 adv:@medium/slot:gap-8 adv:short:gap-4";
+
+/**
+ * A main column with a 320px side column beside it, or below it when there is no room for both (under 840px of its
+ * own width). Both columns space their content as a Page does. Main comes first for keyboards and screen readers.
+ */
+export function Columns({ side, children, ...rest }: ColumnsProps) {
+  return (
+    <div className="adv:@container/columns adv:min-w-0" {...own(rest)}>
+      <div className="adv:grid adv:grid-cols-[minmax(0,1fr)] adv:gap-6 adv:@medium/slot:gap-8 adv:short:gap-4 adv:@columns/columns:grid-cols-[minmax(0,1fr)_var(--adv-side-width)]">
+        <div className={column}>{children}</div>
+        <div className={column}>{side}</div>
+      </div>
+    </div>
+  );
+}
 
 /* ---------- Action bar ---------- */
 

@@ -12,7 +12,8 @@ const sizes = [
 ];
 const views = [
   ["workspace", "#/overview"], ["workspace", "#/risks"], ["workspace", "#/risks/R-104"], ["workspace", "#/new"],
-  ["workspace", "#/controls"], ["workspace", "#/reports"], ["website", "#"],
+  ["workspace", "#/controls"], ["workspace", "#/reports"],
+  ["workspace", "#/client"], ["workspace", "#/inbox"], ["workspace", "#/inbox/2"], ["workspace", "#/team"], ["workspace", "#/settings"], ["website", "#"],
 ];
 const MIN_TARGET = 44;
 
@@ -63,6 +64,18 @@ for (const [label, width, height, touch] of sizes) {
     count++;
   }
   await context.close();
+}
+
+// The device lab itself: a frame for every device, with the app drawn inside it.
+{
+  const page = await browser.newPage();
+  page.on("pageerror", (e) => report.fail(`device lab: ${String(e).slice(0, 160)}`));
+  await page.goto(fileUrl("dist/demo/index.html"));
+  await page.waitForTimeout(1500);
+  const frames = page.frames().filter((f) => f !== page.mainFrame());
+  if (frames.length < 10) report.fail(`device lab: shows ${frames.length} device frames`);
+  for (const f of frames) if (!(await f.evaluate(() => document.getElementById("root")?.childElementCount))) report.fail(`device lab: an empty frame (${f.url()})`);
+  await page.close();
 }
 await browser.close();
 report.done(`${count} views × sizes`);

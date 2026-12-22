@@ -1,0 +1,6 @@
+<!-- @dsCard group="Layout" height=300 -->
+<div id="root" style="padding:24px;background:var(--adv-surface)"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Columns,{side:h(A.Section,{title:'Details'},h(A.Status,{level:'medium'}))},h(A.Section,{title:'Summary'},h(A.Text,null,'The main column takes the rest of the width. The side column is 320px, and moves below when there is no room for both.'))));
+</script>

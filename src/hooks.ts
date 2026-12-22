@@ -155,6 +155,9 @@ export function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>): React
 /** True inside a Field. Parts that behave differently there (a checkbox with its own label) read it. */
 export const InFieldContext = React.createContext(false);
 
+/** True inside a Section. List rows there line up with the section's title instead of adding a gutter of their own. */
+export const InSectionContext = React.createContext(false);
+
 /** True inside a ButtonGroup: each Button joins its neighbours. */
 export const JoinedContext = React.createContext(false);
 
@@ -180,4 +183,48 @@ export function useWhenHidden(elements: Array<HTMLElement | null>, active: boole
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the elements are listed one by one
   }, [active, ...elements]);
+}
+
+/** The element that scrolls `el`: the nearest scrolling ancestor, or the page. */
+function scrollerOf(el: HTMLElement): HTMLElement {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
+  return document.documentElement;
+}
+
+/**
+ * The height that makes an element fill what its place has left: the window (or the scrolling panel it is in) less
+ * everything above and below it there, whatever the app put around it (a banner, tabs, page padding). Undefined until
+ * measured. The answer is a CSS length, so in the page it follows the window without measuring again.
+ */
+export function useFillHeight<T extends HTMLElement>(): [ElementRef<T>, string | undefined] {
+  const ref = React.useRef<T>(null);
+  const [height, setHeight] = React.useState<string>();
+  useLayout(() => {
+    const el = ref.current;
+    if (!el) return;
+    const scroller = scrollerOf(el);
+    const inPage = scroller === document.documentElement;
+    const observer = new ResizeObserver(() => measure());
+    const measure = () => {
+      const view = scroller.clientHeight;
+      if (!view) return;
+      /* As tall as the view, the element is sure to overflow it, and the overflow is what the rest takes up. */
+      const inner = Array.from(el.children, (c) => [c, c.scrollTop] as const);
+      const outer = scroller.scrollTop;
+      el.style.setProperty("height", `${view}px`, "important");
+      const rest = scroller.scrollHeight - view;
+      el.style.removeProperty("height");
+      for (const [c, top] of inner) if (c.scrollTop !== top) c.scrollTop = top;
+      if (scroller.scrollTop !== outer) scroller.scrollTop = outer;
+      setHeight(inPage ? `calc(100dvh - ${rest}px)` : `${view - rest}px`);
+      /* What is around it can change size, come or go: watch it at every level up to the scroller. */
+      for (let p: HTMLElement = el; p !== scroller && p.parentElement; p = p.parentElement) {
+        observer.observe(p.parentElement);
+        for (const s of Array.from(p.parentElement.children)) if (s !== p) observer.observe(s);
+      }
+    };
+    measure();
+    return () => observer.disconnect();
+  }, []);
+  return [ref, height];
 }

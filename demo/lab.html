@@ -49,8 +49,8 @@ const DEVICES = [
 ];
 const sizeClass = (w, h) => (h <= 480 ? "short · " : "") + (w < 600 ? "compact" : w < 840 ? "medium" : w < 1200 ? "expanded" : w < 1600 ? "large" : "xlarge");
 const state = { demo: DEMOS[0].name, route: DEMOS[0].routes[0][1], scale: 0.5, dark: matchMedia("(prefers-color-scheme: dark)").matches };
-$("dark").checked = state.dark;
 const $ = (id) => document.getElementById(id);
+$("dark").checked = state.dark;
 function seg(el, items, current, onPick) {
   el.replaceChildren(...items.map(([label, value]) => {
     const b = document.createElement("button");

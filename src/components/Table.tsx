@@ -11,7 +11,10 @@ export type TableVariant = "report" | "data";
 const TableVariantContext = React.createContext<TableVariant>("report");
 const useVariant = () => React.useContext(TableVariantContext);
 
-const cellBase = "adv:px-3.5 adv:py-2.5 adv:text-left adv:align-top";
+const cellBase = "adv:px-3.5 adv:text-left";
+const cellPad = "adv:py-2.5 adv:align-top";
+/** Row actions are taller than a line of text: with less padding and centred, they sit on the text's line and leave the row its height. */
+const actionsPad = "adv:py-1 adv:pointer-coarse:py-0 adv:align-middle";
 
 /*
  * Stacked layout. A table responds to its own width: under 36rem every row becomes a card of label/value pairs,
@@ -88,7 +91,7 @@ export interface TableHeadProps extends CellOwn, Locked<React.ThHTMLAttributes<H
 export function TableHead({ numeric, keyColumn, control, actions, children, ...rest }: TableHeadProps) {
   const report = useVariant() === "report";
   return (
-    <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
+    <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, cellPad, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
       report ? ground.green : cx("adv:border-b adv:border-ink", text.muted),
       report && keyColumn && "adv:border-r adv:border-black", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
@@ -97,7 +100,7 @@ export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLA
 export function TableCell({ numeric, keyColumn, control, actions, label, children, ...rest }: TableCellProps) {
   const report = useVariant() === "report";
   return (
-    <td data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? stackCellActions : stackCell,
+    <td data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? stackCellActions : stackCell,
       report ? cx("adv:border-b-2 adv:border-surface", keyColumn && "adv:border-r adv:border-r-black adv:font-medium") : "adv:border-b adv:border-hairline")} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
       {control ? children : <div className="adv:min-w-0">{children}</div>}

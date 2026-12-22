@@ -12,7 +12,8 @@ export async function launch() {
     if (!existsSync(resolve(root, f))) throw new Error(`${f} is missing: run "npm run build && npm run demo" first`);
   }
   // PLAYWRIGHT_CHROMIUM lets a machine with its own Chromium skip "npx playwright install chromium".
-  return chromium.launch(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {});
+  // The device lab reaches into its frames, which a browser only allows between files with this switch.
+  return chromium.launch({ args: ["--allow-file-access-from-files"], ...(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {}) });
 }
 
 /** Collects failures and sets the exit code. */

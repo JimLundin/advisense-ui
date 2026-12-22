@@ -1,0 +1,8 @@
+<!-- @dsCard group="Layout" height=120 -->
+<div id="root" style="padding:24px;background:var(--adv-surface)"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Toolbar,{label:'Filter documents',search:h(A.Input,{icon:'search',placeholder:'Search documents','aria-label':'Search documents'}),actions:h(A.Button,{variant:'ghost',icon:'download'},'Export')},
+ h(A.Select,null,h(A.SelectTrigger,{placeholder:'Owner','aria-label':'Owner'}),h(A.SelectContent,null,h(A.SelectItem,{value:'a'},'Anna Lindqvist'))),
+ h(A.Select,null,h(A.SelectTrigger,{placeholder:'Risk','aria-label':'Risk'}),h(A.SelectContent,null,h(A.SelectItem,{value:'h'},'High')))));
+</script>

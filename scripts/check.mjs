@@ -17,7 +17,7 @@ const scan = (files, pattern, message, allow = () => false) => {
 // 1. Only the frame and surfaces read the window's width. Everything else responds to its own width or its slot's
 //    (container queries). One file per component family, so the list names components, not grab-bag files.
 //    The screen conditions `short` and `tall` are about the device, like `pointer-coarse`, and are allowed anywhere.
-const mayReadWindow = ["AppShell", "SplitView", "Dialog", "Sheet", "NavigationMenu", "Toast"].map((n) => `src/components/${n}.tsx`);
+const mayReadWindow = ["AppShell", "Dialog", "Sheet", "NavigationMenu", "Toast"].map((n) => `src/components/${n}.tsx`);
 scan(sources.filter((f) => !mayReadWindow.includes(f)),
   /adv:(?:max-)?(?:medium|expanded|large|xlarge|side-nav|bottom-nav):/g, "window width variant outside the frame and surfaces");
 

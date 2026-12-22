@@ -2,6 +2,28 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.13.0 (2026-12-22)
+
+Adds the layout parts the architecture review found missing. See "Layout parts" in [docs/decisions.md](docs/decisions.md).
+
+### Added
+- **`Section`**: a titled part of a page for any content, with a description and actions, outlined or open.
+- **`Toolbar`**: search, filters and actions on one line, wrapping in pairs when narrow.
+- **`Columns`**: a main column with a 320px side column, which moves below when there is no room.
+- `ListItem` takes `actions` (its own buttons, switches and menus, beside the row's target) and `leading` (an Avatar).
+- `Page` takes `titleAs="h2"`, for a Page in a pane of a screen that already has its h1.
+- `Switch` works without a `label`, for rows that show the text themselves. Give it an `aria-label`.
+
+### Changed
+- **`SplitView` follows its own width and fits where it is put**: under a banner, in a tab, in a `Page` or in a scrolling panel. Before, it was always as tall as the window and read the window's width. It shows both panes from 760px of its own width, which is the same as before beside the navigation rail.
+- **A `ListItem` without `href` or `onClick` is plain text**, not a button that does nothing. Its title and description are shown in full.
+
+### Fixed
+- A row menu in a table's `actions` column sat below the row's text and made the row taller.
+- The hidden data table of a `Chart` in a narrow place could make the page scroll sideways.
+- On touch screens, a tab with a short label was narrower than a finger needs, and a dismissible `Alert` had a gap between its title and its text.
+- The device lab of the demo was blank.
+
 ## 0.12.0 (2026-12-22)
 
 Fixes the defects found by the architecture and composability review of 0.11.0. See the last section of [docs/decisions.md](docs/decisions.md).
