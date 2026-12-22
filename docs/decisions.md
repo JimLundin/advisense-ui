@@ -225,3 +225,28 @@ The last two findings of the second architecture review. Someone who built scree
 - **`titleAs` instead of a number**, because Page and InfoPanel had it and it says what comes out.
 - **Lists come from the comments in the source**, not from a second text. So a prop is described once, the editor shows the same words, and a missing comment fails the check.
 - **Left as they are, on purpose:** names from the web and from the libraries underneath (`legend`, `src`, `onChange` with an event, TanStack's column definitions), and `sidePosition`, `sideLabel` and `sideNote` on Columns, which belong to `side`.
+
+## Third architecture review, of v0.20.0, and the 0.21.0 fixes (2026-12-22)
+Fifteen new kinds of screens were built from the published package in an app of its own. One serious fault, the calendar, and twelve smaller ones; Jim chose to fix them all.
+
+- **A month has a width, its days share it.** Seven days of a fixed size can't fit a narrower place, and the window says nothing about the place. A month is now as wide as seven full days and never wider than its place. In a 240px side column a day is about 30px on touch, under our own 44px: a smaller target beats one that lies under the next column.
+- **`npm run check` looks for `vw` too.** The rule that content never reads the window was only checked by variant names.
+- **The box around it decides the spacing.** Tabs and Columns asked how wide the slot was, also inside a Section. A box now publishes its space (`--adv-box-gap`) and a slot clears it, so neither asks where it is.
+- **Fieldset looks at what it holds.** Fields need room for their labels and options belong close together. Fields get the space of a Section (20px) and not of a Form (24px), so a group in a Section is not looser than what is around it.
+- **Tabs scroll only when they have to.** A scroller cuts off the focus ring. A margin around it would make a page without gutters scroll sideways, so tabs that fit are in no scroller at all.
+- **Repeated classes fail the check.** Five runs were written in two files each; they are recipes now, and four or more equal classes in a row in two files are reported.
+- **The package is tested as a package.** `npm run test:types` compiles an app against what is built. The library's own typecheck reads `src` and could not see that the published types failed under one of TypeScript's two module settings.
+- **Left for later, as Jim's choice:** a loading state for DataTable, a place for a message box under a conversation, an AlertDialog action that can wait, and `id` and `data-` attributes on the parts that don't take them.
+- **Not checked:** Firefox, Safari and real devices.
+
+## Third check of visuals and resizing, of v0.20.0, and the 0.22.0 fixes (2026-12-22)
+Every demo screen at 16 sizes, in three browser engines, and this time also what the second check left out: print, larger text, zoom and high contrast. The screens themselves held. One serious fault was left: the camera of an iPhone held sideways covered the navigation. Jim chose to fix all 13 findings.
+
+- **What the device covers is inherited, and used up on the way in.** The root says how much is covered at each side. The first part that makes room for it (the rail, a Page, a dialog) sets it to 0 for its content, so the room is never made twice. Grounds and photographs still reach the edges.
+- **Content keeps clear by the larger of its gutter and the covered part,** not by both: 59px is already more air than a phone's 16px gutter. The price is that some phones now show one pane of a SplitView sideways where they showed two, partly under the camera.
+- **No `rem`.** It would follow the reader's text size, but also an app's `html { font-size: 62.5% }`, and shrink the whole library. In a media query `1em` is the reader's setting alone, so the text scale is set there in steps (18, 20, 22, 24, 28 and 32px).
+- **Only Chrome and Edge get the scale.** Firefox and Safari have text zoom, which reaches sizes in px. Firefox's text zoom also enlarges `1em` in media queries, so both together made text four times as large.
+- **Print is a condition, not a mode.** Parts leave themselves out with one utility (`screen-only`), and one block in `base.css` holds the rest. Colours are printed regardless of the browser's setting: a rating without its colour is wrong, not just plain. The cost is ink for a black footer.
+- **On a low screen things stop sticking.** Bars that stay in place help on a tall screen and leave nothing to read on a low one. The bottom navigation is the only one that stays.
+- **The highlight of a selected row in a SplitView still reaches into the page's gutter,** so that the row's text lines up with the title.
+- **Not checked:** real iPhones and foldables, and Safari itself. The covered parts were simulated in Chromium.

@@ -29,7 +29,7 @@ export function Footer({ links, cities = [], tagline }: FooterProps) {
           <Logo height={24} />
         </div>
         <ul className="adv:m-0 adv:flex adv:list-none adv:flex-wrap adv:gap-6 adv:p-0">
-          {links.map((l) => <li key={l.href}><Anchor href={l.href} className={cx(text.action, focusRing, touchTarget, "adv:text-white adv:no-underline adv:hover:underline")}>{l.label}</Anchor></li>)}
+          {links.map((l, i) => <li key={i}><Anchor href={l.href} className={cx(text.action, focusRing, touchTarget, "adv:text-white adv:no-underline adv:hover:underline")}>{l.label}</Anchor></li>)}
         </ul>
         {cities.length > 0 && <p className={text.eyebrow}>{cities.join(" / ")}</p>}
       </div>

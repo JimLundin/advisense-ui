@@ -22,6 +22,8 @@ const mayReadWindow = ["AppShell", "Dialog", "Sheet", "NavigationMenu", "Toast"]
 scan(sources.filter((f) => !mayReadWindow.includes(f)),
   /adv:(?:max-)?(?:medium|expanded|large|xlarge|side-nav|bottom-nav):/g, "window width variant outside the frame and surfaces");
 
+scan(sources.filter((f) => !mayReadWindow.includes(f)), /\d(?:d|s|l)?v(?:w|i|min|max)\b/g, "window width unit outside the frame and surfaces: use the width of the place");
+
 // 2. The lock. Forwarded props go through own(), which drops className, style and a styled `render` at runtime;
 //    a Base UI part is never re-exported behind a type cast, and only parts that draw nothing (roots, providers,
 //    collections) are re-exported as they are.
@@ -42,7 +44,7 @@ scan(sources, /adv:(?:[\w-]+:)*duration-\d+/g, "raw duration: use a motion token
 // 3. Every custom property is the package's (--adv-*) or one Base UI sets.
 const baseUi = /^--(?:anchor-width|available-(?:width|height)|transform-origin|accordion-panel-height|collapsible-panel-height|popup-(?:width|height)|positioner-(?:width|height)|toast-[a-z-]*)$/;
 scan([...sources, "src/styles/base.css"], /--[a-z][a-z0-9-]*/g, "custom property without the adv- prefix",
-  (m) => m[0].startsWith("--adv-") || baseUi.test(m[0]));
+  (m) => m[0].startsWith("--adv-") || baseUi.test(m[0]) || m.input.startsWith("--spacing(", m.index)); // Tailwind's function for a step of the space scale
 
 // 4. No raw colours: they come from tokens.
 // Known exception: the status dot's outline (Tag.tsx) is a fixed 25% black so the yellow dot shows on white in both themes.
@@ -60,6 +62,14 @@ if (before.join() !== after.join()) problems.push("src/styles/generated is out o
 // 7. One name for one thing (docs/composition.md, "Names"). These are the second names the library once had.
 const secondNames = { onChange: "on…Change after the value it reports", onSelect: "onClick", headingLevel: "titleAs", excerpt: "description", note: "description", rowKey: "getRowId", selectedKeys: "selectedIds", action: "actions" };
 scan(components, /^ {2}(\w+)\??: /g, "a second name for something that has one, see \"Names\" in docs/composition.md", (m) => !(Object.hasOwn(secondNames, m[1])));
+
+// 7b. One definition per pattern: the same run of classes in two files belongs in src/recipes.ts.
+const runs = new Map();
+for (const file of sources) for (const [, run] of readFileSync(file, "utf8").matchAll(/"((?:adv:[^"\s]+ ?){4,})"/g)) {
+  const where = runs.get(run) ?? runs.set(run, new Set()).get(run);
+  where.add(file);
+}
+for (const [run, files] of runs) if (files.size > 1) problems.push(`${[...files].join(" and ")}  the same classes, make them a recipe: ${run}`);
 
 // 8. The guides list every exported part and its props, as the source has them.
 const guides = reference();

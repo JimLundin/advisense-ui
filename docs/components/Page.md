@@ -52,7 +52,7 @@ A side column can also come first, for what people use before the content: filte
 ## Slots
 A Page is a *slot*: a named container (`adv:@container/slot`) that it and everything inside it measure. Full width in the window, in a 360px SplitView pane or in a narrow column of the app's own, the same Page picks its gutters, rhythm and title size from that width. Nothing tells it where it is.
 
-- A Page publishes its gutter as `--adv-gutter`. ActionBar reads it to reach the edges; nothing else needs to know the number.
+- A Page publishes its gutters as `--adv-gutter-left` and `--adv-gutter-right`. ActionBar and SplitView read them to reach the edges; nothing else needs to know the numbers. They differ when a phone is held sideways: the side with the camera needs more room.
 - List rows line up with the page title wherever they are in the Page. Only straight in AppShell or in the list pane of a SplitView do rows reach the edges and bring a gutter of their own.
 - The same rhythm spaces both sides of Columns and the blocks of a TabsContent.
 - Screen height is the one thing a slot can't tell: on short screens (phones held sideways) the rhythm tightens through the `short` condition.

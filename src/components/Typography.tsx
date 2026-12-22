@@ -31,7 +31,7 @@ export const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(functi
 
 /** A paragraph of body copy. It stops at a readable line length (720px) however wide its place is. */
 export const Text = React.forwardRef<HTMLParagraphElement, Locked<React.HTMLAttributes<HTMLParagraphElement>>>(function Text({ children, ...rest }, ref) {
-  return <p ref={ref} className="adv:m-0 adv:max-w-180 adv:type-body-ui adv:text-ink" {...own(rest)}>{datesIn(children)}</p>;
+  return <p ref={ref} className={text.body} {...own(rest)}>{datesIn(children)}</p>;
 });
 
 /** Monospace metadata: dates (2026 / 10 / 28), sources, authors. */

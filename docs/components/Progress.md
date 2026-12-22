@@ -20,7 +20,7 @@
 
 ### Progress
 
-Task progress (0–100). Pass `value={null}` for indeterminate.
+Task progress (0–100), written in the provider's `locale`. Pass `value={null}` for indeterminate.
 
 | Prop | Type | |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Also takes the props of Base UI's `Progress.Root`.
 
 ### Meter
 
-A measured amount within a range (scores, utilisation). Looks like Progress; announced as a meter.
+A measured amount within a range (scores, utilisation). Looks like Progress; announced as a meter. The value is written in the provider's `locale`.
 
 | Prop | Type | |
 | --- | --- | --- |

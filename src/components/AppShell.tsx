@@ -154,7 +154,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
   const moreCurrent = overflow && !shown.some((i) => i.current) && all.some((i) => i.current);
   const destinations = (
     <>
-      {shown.map((it) => <Destination key={it.href} label={it.label} icon={it.icon!} href={it.href} current={it.current} count={it.count} />)}
+      {shown.map((it, i) => <Destination key={i} label={it.label} icon={it.icon!} href={it.href} current={it.current} count={it.count} />)}
       {overflow && <Destination label={t.more} icon="menu" current={moreCurrent} onClick={() => setMoreOpen(true)} />}
     </>
   );

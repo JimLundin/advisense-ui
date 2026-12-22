@@ -44,7 +44,7 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ acc
       {eyebrow && <p className={accent ? text.eyebrow : text.eyebrowMuted}>{eyebrow}</p>}
       <Heading as={titleAs} size="xs">{titleNode}</Heading>
       {tags && tags.length > 0 && (
-        <div className="adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t) => <Tag key={t}>{t}</Tag>)}</div>
+        <div className="adv:flex adv:flex-wrap adv:gap-1.5">{tags.map((t, i) => <Tag key={i}>{t}</Tag>)}</div>
       )}
       {description && <p className={cx("adv:m-0 adv:line-clamp-2 adv:type-body-sm", text.muted)}>{description}</p>}
       {meta && <span className={text.meta}>{keepDates(meta)}</span>}

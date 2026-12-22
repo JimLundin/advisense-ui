@@ -49,11 +49,14 @@ function shapesIn(node, found = new Map()) {
     if (ts.isTypeReferenceNode(n)) {
       let symbol = checker.getSymbolAtLocation(n.typeName);
       if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
-      const shape = symbol?.declarations?.find((d) => ts.isInterfaceDeclaration(d) && ours(d) && d.members.some(ts.isPropertySignature));
+      /* A shape is an interface, or a choice between interfaces (a column that shows a field or draws itself). */
+      const isShape = (d) => ts.isInterfaceDeclaration(d) && d.members.some(ts.isPropertySignature);
+      const choice = (d) => ts.isTypeAliasDeclaration(d) && ts.isUnionTypeNode(d.type) && d.type.types.every((t) => ts.isTypeReferenceNode(t) && checker.getSymbolAtLocation(t.typeName)?.declarations?.some(isShape));
+      const shape = symbol?.declarations?.find((d) => ours(d) && (isShape(d) || choice(d)));
       /* The guide of the provider names the words that matter; all of them are one list in src/provider.tsx. */
       if (shape && symbol.name !== "Strings" && !/Props$/.test(symbol.name) && !found.has(symbol.name)) {
         found.set(symbol.name, symbol);
-        shape.members.forEach((m) => m.type && shapesIn(m.type, found));
+        shape.members?.forEach((m) => m.type && shapesIn(m.type, found));
       }
     }
     ts.forEachChild(n, visit);
@@ -68,7 +71,8 @@ function propTable(owner, types, shapes) {
   for (const type of types) {
     for (const prop of type.getProperties()) {
       const source = prop.declarations?.find((d) => ours(d) && (ts.isPropertySignature(d) || ts.isMethodSignature(d)));
-      if (!source || prop.name === "render") continue;
+      /* Base UI's `render` (an element) is explained once, in engineering.md. A column's is a function of its own. */
+      if (!source || (prop.name === "render" && /ReactElement/.test(source.type?.getText() ?? ""))) continue;
       const text = typeText(source.type);
       const doc = comment(prop);
       if (prop.name === "children" && !doc) continue;
@@ -126,10 +130,12 @@ function inherited(declaration) {
   return from.length ? ["", `Also takes ${from.join(" and ")}.`] : [];
 }
 
+const members = (type) => (type.isUnion() ? type.types : [type]);
+
 function describe(name, { symbol, declaration, props }, shapes) {
   const doc = comment(symbol).trim();
   if (!doc) undocumented.push(name);
-  const types = props ? (props.isUnion() ? props.types : [props]) : [];
+  const types = props ? members(props) : [];
   return [`### ${name}`, "", doc, ...propTable(name, types, shapes), ...inherited(declaration)].join("\n");
 }
 
@@ -150,7 +156,7 @@ export function reference() {
         return parts.has(name) ? describe(name, parts.get(name), shapes) : "";
       });
       for (const [name, symbol] of shapes) {
-        list.push([`### Type ${name}`, "", comment(symbol), ...propTable(name, [checker.getDeclaredTypeOfSymbol(symbol)], new Map())].join("\n").replace(/\n{3,}/g, "\n\n"));
+        list.push([`### Type ${name}`, "", comment(symbol), ...propTable(name, members(checker.getDeclaredTypeOfSymbol(symbol)), new Map())].join("\n").replace(/\n{3,}/g, "\n\n"));
       }
       return `<!-- parts: ${names} -->\n<!-- Generated from src by npm run reference. Edit the comments there. -->\n\n${list.join("\n\n")}\n\n<!-- /parts -->`;
     });

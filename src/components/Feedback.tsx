@@ -15,7 +15,7 @@ export interface SkeletonProps {
 /** Loading placeholder in the shape of the content it stands for. */
 export function Skeleton({ shape = "line", width }: SkeletonProps) {
   const s = { line: "adv:h-4", block: "adv:h-24", circle: "adv:size-10 adv:rounded-full" }[shape];
-  return <span aria-hidden className={cx("adv:block adv:animate-pulse adv:bg-surface-subtle adv:motion-reduce:animate-none", s)} style={width != null ? { width } : undefined} />;
+  return <span aria-hidden className={cx("adv:block adv:animate-pulse adv:bg-surface-subtle adv:motion-reduce:animate-none", s, shape !== "circle" && width == null && "adv:w-full")} style={width != null ? { width } : undefined} />;
 }
 
 export interface SpinnerProps {

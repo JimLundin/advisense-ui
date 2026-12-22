@@ -13,8 +13,8 @@ const row = "adv:grid adv:min-h-11 adv:grid-cols-[minmax(0,min(40%,14rem))_minma
 export function Facts({ items }: FactsProps) {
   return (
     <dl className="adv:m-0 adv:flex adv:w-full adv:flex-col adv:border-t adv:border-ink adv:text-ink">
-      {items.map((it) => (
-        <div key={it.label} className={row}>
+      {items.map((it, i) => (
+        <div key={i} className={row}>
           <dt className={cx(text.fieldLabel, longWords)}>{it.label}</dt>
           <dd className={cx("adv:m-0 adv:min-w-0 adv:type-body-ui", longWords)}>{keepDates(it.value)}</dd>
         </div>
