@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.22.0 (2026-12-22)
+## 0.23.0 (2026-12-22)
 
 Fixes the 13 findings of the third check of visuals and resizing. No prop changes. See the last section of [docs/decisions.md](docs/decisions.md).
 

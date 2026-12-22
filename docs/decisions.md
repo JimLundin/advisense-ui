@@ -239,7 +239,7 @@ Fifteen new kinds of screens were built from the published package in an app of 
 - **Left for later, as Jim's choice:** a loading state for DataTable, a place for a message box under a conversation, an AlertDialog action that can wait, and `id` and `data-` attributes on the parts that don't take them.
 - **Not checked:** Firefox, Safari and real devices.
 
-## Third check of visuals and resizing, of v0.20.0, and the 0.22.0 fixes (2026-12-22)
+## Third check of visuals and resizing, of v0.20.0, and the 0.23.0 fixes (2026-12-22)
 Every demo screen at 16 sizes, in three browser engines, and this time also what the second check left out: print, larger text, zoom and high contrast. The screens themselves held. One serious fault was left: the camera of an iPhone held sideways covered the navigation. Jim chose to fix all 13 findings.
 
 - **What the device covers is inherited, and used up on the way in.** The root says how much is covered at each side. The first part that makes room for it (the rail, a Page, a dialog) sets it to 0 for its content, so the room is never made twice. Grounds and photographs still reach the edges.
