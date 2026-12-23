@@ -7,13 +7,13 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, Page, Section, Columns, Toolbar, Grid, Stack, SplitView, List, ListItem, ActionBar,
-  Button, ButtonGroup, Tile, Stat, Chart, RiskMap, Alert, Status, Avatar, Meta, Empty, Text,
+  Button, ButtonGroup, Tile, Stat, Chart, Matrix, Alert, Status, Avatar, Meta, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Checkbox, CheckboxGroup, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, MessageBar, CommandDialog, Toaster, toast,
   AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, DialogHeader, DialogFooter,
-  type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn, type RiskMapSquare,
+  type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 
 /* ---------- Data ---------- */
@@ -121,21 +121,25 @@ function Overview() {
 const likelihoods = ["Rare", "Unlikely", "Possible", "Likely", "Frequent"] as const;
 const impacts = ["Minor", "Limited", "Moderate", "Major", "Severe"] as const;
 /** The bank's own rule: likelihood times impact. */
-const rate = ({ likelihood, impact }: RiskMapSquare) => (likelihood * impact >= 15 ? "high" : likelihood * impact >= 8 ? "medium" : "low");
+const rate = (likelihood: number, impact: number) => (likelihood * impact >= 15 ? "high" : likelihood * impact >= 8 ? "medium" : "low");
 /** The place of a word on its scale. The risk that is still being assessed has none. */
 const step = (scale: readonly string[], word: string) => scale.indexOf(word) + 1 || null;
+/** A scale as rows or columns: its steps are numbered from 1. */
+const steps = (scale: readonly string[]) => scale.map((label, i) => ({ value: i + 1, label, short: String(i + 1) }));
 const placed = risks.map((r) => ({ ...r, likelihood: step(likelihoods, r.likelihood), impact: step(impacts, r.impact) }));
 
 function MapView() {
-  const [square, setSquare] = React.useState<RiskMapSquare | null>(null);
-  const shown = square ? placed.filter((r) => r.likelihood === square.likelihood && r.impact === square.impact) : placed;
+  const [square, setSquare] = React.useState<{ row: number; column: number } | null>(null);
+  const shown = square ? placed.filter((r) => r.likelihood === square.row && r.impact === square.column) : placed;
   return (
     <Page eyebrow="Risk register" title="Risk map">
       <Grid tile="lg">
         <Section title="Likelihood and impact" description={square ? `${shown.length} of ${placed.length} risks shown. Press the square again for all.` : "Press a square to see only its risks."}>
-          <RiskMap data={placed} getLevel={rate} likelihoodLabels={likelihoods} impactLabels={impacts} value={square} onValueChange={setSquare} />
+          <Matrix label="Risks by likelihood and impact" data={placed} getLevel={({ row, column }) => rate(row, column)}
+            rows={{ key: "likelihood", label: "Likelihood", items: steps(likelihoods).reverse() }} columns={{ key: "impact", label: "Impact", items: steps(impacts) }}
+            value={square} onValueChange={setSquare} />
         </Section>
-        <Section title="Risks" description={square ? `${likelihoods[square.likelihood - 1]}, ${impacts[square.impact - 1].toLowerCase()} impact` : `All ${placed.length}`}
+        <Section title="Risks" description={square ? `${likelihoods[square.row - 1]}, ${impacts[square.column - 1].toLowerCase()} impact` : `All ${placed.length}`}
           actions={square && <Button variant="secondary" size="sm" onClick={() => setSquare(null)}>Show all</Button>}>
           <List label="Risks">
             {shown.map((r) => <ListItem key={r.id} title={r.title} description={`${r.area} · ${r.owner}`} meta={r.id} trailing={<Status level={r.level} />} href={`#/risks/${r.id}`} />)}
@@ -441,6 +445,12 @@ function Inbox({ selected }: { selected?: string }) {
 const shade = (a: string, b: string) => "data:image/svg+xml," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/></svg>`);
 
+const named = (labels: readonly string[]) => labels.map((label) => ({ value: label, label }));
+const actionCounts = Object.entries({ Compliance: [4, 7, 2, 18], Operations: [1, 3, 0, 9], "IT security": [6, 12, 5, 24], Finance: [0, 2, 1, 6] })
+  .flatMap(([team, counts]) => ["To do", "In progress", "In review", "Done"].map((status, i) => ({ team, status, count: counts[i] })));
+const testCounts = Object.entries({ AML: [1, 2, 14, 3], "Cyber security": [0, 1, 22, 0], "Third party": [2, 0, 7, 5], "Model risk": [0, 0, 6, 1] })
+  .flatMap(([area, counts]) => ["Failed", "Partly", "Passed", "Not tested"].map((result, i) => ({ area, result, count: counts[i] })));
+
 function Reports() {
   return (
     <Page eyebrow="Library" title="Reports">
@@ -449,6 +459,17 @@ function Reports() {
         <Card titleAs="h2" href="#/reports" image={shade("#777670", "#e9e8e6")} eyebrow="Assessment" title="DORA readiness assessment" tags={["DORA"]} meta="2026 / 11 / 30" description="Gap analysis against the ICT risk management framework and incident reporting rules." />
         <Card titleAs="h2" href="#/reports" image={shade("#000000", "#777670")} eyebrow="Thematic review" title="Sanctions screening effectiveness" tags={["AML"]} meta="2026 / 10 / 14" description="Sample testing of 2,400 alerts across correspondent banking flows." />
         <Card titleAs="h2" accent title="Schedule the Q1 report" description="Reports build themselves from the register on the first working day of the quarter." />
+      </Grid>
+      <Grid tile="lg">
+        <Section title="Actions" description="Open and closed this quarter">
+          <Matrix label="Actions by team and status" data={actionCounts} getCount={(a) => a.count}
+            rows={{ key: "team", label: "Team", items: named(["Compliance", "Operations", "IT security", "Finance"]) }} columns={{ key: "status", label: "Status", items: named(["To do", "In progress", "In review", "Done"]) }} />
+        </Section>
+        <Section title="Control tests" description="Result of the last test">
+          <Matrix label="Controls by area and test result" data={testCounts} getCount={(c) => c.count}
+            getLevel={({ column }) => (column === "Failed" ? "high" : column === "Partly" ? "medium" : column === "Passed" ? "low" : undefined)} levelLabels={{ high: "Failed", medium: "Partly", low: "Passed" }}
+            rows={{ key: "area", label: "Area", items: named(["AML", "Cyber security", "Third party", "Model risk"]) }} columns={{ key: "result", label: "Test result", items: named(["Failed", "Partly", "Passed", "Not tested"]) }} />
+        </Section>
       </Grid>
     </Page>
   );

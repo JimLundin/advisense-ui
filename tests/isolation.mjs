@@ -123,7 +123,8 @@ const slot = (w) => `h('div',{id:'slot',style:{width:${w}}},
   h(A.Stack,{direction:'row'},h(A.Button,null,'Save changes'),h(A.Button,{variant:'secondary'},'Discard')),
   h(A.Progress,{value:40,label:'Done'}),
   h(A.Calendar,{mode:'single'}),
-  h(A.RiskMap,{data:[{likelihood:4,impact:5,count:12840}],getLevel:()=>'medium',onValueChange(){},likelihoodLabels:['Not expected','Rarely','Yearly','Several times a year','Monthly'],impactLabels:['Negligible','Minor','Moderate','Considerable','Catastrophic']}),
+  h(A.Matrix,{label:'Risks',data:[{l:4,i:5}],getCount:()=>12840,getLevel:()=>'medium',onValueChange(){},rows:{key:'l',label:'Likelihood',items:['Not expected','Rarely','Yearly','Several times a year','Monthly'].map((label,i)=>({value:i+1,label,short:String(i+1)}))},columns:{key:'i',label:'Impact',items:['Negligible','Minor','Moderate','Considerable','Catastrophic'].map((label,i)=>({value:i+1,label,short:String(i+1)}))}}),
+  h(A.Matrix,{label:'Alerts',data:[{t:'a',m:3}],onValueChange(){},rows:{key:'t',label:'Team',items:[{value:'a',label:'Transaction monitoring'}]},columns:{key:'m',label:'Month',items:Array.from({length:12},(_,m)=>({value:m,label:'Month '+m}))}}),
   h(A.Card,{title:'DORA one year in: what supervisors expect',description:'A short excerpt of the article.',tags:['Resilience','Regulation']}))`;
 for (const w of [240, 320, 400, 600]) {
   await render(slot(w));

@@ -2,6 +2,19 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.27.0 (2026-12-23)
+
+`RiskMap` becomes `Matrix`, which counts anything by any two properties. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- **`Matrix`,** counts by row and column, both given by the app. A square can be coloured by a rating or by its count, and pressed to filter a list beside it. A risk map is one example in [its guide](docs/components/Matrix.md).
+- Strings for the provider: `notInMatrix`.
+- The Reports page of the workspace demo shows two more uses.
+
+### Removed (breaking)
+- **`RiskMap`.** Use `Matrix` with likelihood as `rows` and impact as `columns`; the guide has the code. The pressed square is `{ row, column }` instead of `{ likelihood, impact }`.
+- Strings `riskMap`, `likelihood`, `impact`, `riskCount` and `notRated`.
+
 ## 0.26.0 (2026-12-23)
 
 A risk map, asked for by a team that builds with the library. Nothing else changes. See the last section of [docs/decisions.md](docs/decisions.md).
