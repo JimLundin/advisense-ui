@@ -85,6 +85,7 @@ const probe = () => {
     // A dialog or panel that takes focus as a whole is a container, not a control: it needs no ring of its own.
     container: ["dialog", "alertdialog", "tabpanel"].includes(el.getAttribute("role")) || el.tagName === "MAIN",
     ring, named: !!name.trim(), covered: !onScreen || !(top && (el.contains(top) || top.contains(el))),
+    place: `${Math.round(r.top)} to ${Math.round(r.bottom)} in a window of ${innerHeight}, page scrolled ${Math.round(scrollY)} of ${document.documentElement.scrollHeight - innerHeight}, under ${top ? `${top.tagName.toLowerCase()} "${(top.textContent ?? "").trim().slice(0, 30)}"` : "nothing"}`,
   };
 };
 
@@ -93,6 +94,9 @@ async function walk(page, where, max) {
   for (let i = 0; i < max; i++) {
     await page.keyboard.press("Tab");
     await page.waitForTimeout(30);
+    /* The shell checks where a Tab stop ended up two frames after the focus moved (useTabClear). On a busy machine that
+       takes longer than any fixed wait, so wait for the frames themselves, and one more. */
+    await page.evaluate(() => new Promise((done) => { let n = 3; const next = () => (n-- ? requestAnimationFrame(next) : done()); next(); }));
     const s = await page.evaluate(probe);
     if (!s) { if (seen.size) break; continue; }
     if (s.guard) continue;
@@ -103,7 +107,7 @@ async function walk(page, where, max) {
     if (!s.ring) report.fail(`${where}: ${s.what} shows no focus outline`);
     else if (s.ring.contrast < 3) report.fail(`${where}: focus outline of ${s.what} is ${s.ring.contrast.toFixed(1)}:1 against its ground`);
     if (s.ring && s.ring.edge < 3) report.fail(`${where}: inset focus outline of ${s.what} touches the edge and is ${s.ring.edge.toFixed(1)}:1 against the page around it`);
-    if (s.covered) report.fail(`${where}: ${s.what} is focused but covered or off screen`);
+    if (s.covered) report.fail(`${where}: ${s.what} is focused but covered or off screen (${s.place})`);
   }
   return seen.size;
 }
