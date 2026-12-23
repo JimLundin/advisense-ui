@@ -1,0 +1,244 @@
+/**
+ * Demo: "Engagements", a complete working app in the app style: a start page, a board, a register, a record, a task in
+ * steps, settings, an assistant, sign-in and what is shown when something is missing. Built only from @advisense/ui.
+ */
+import * as React from "react";
+import { createRoot } from "react-dom/client";
+import {
+  AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
+  Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, Entry, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
+  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
+  CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
+} from "@advisense/ui";
+
+const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
+const go = (path: string) => { window.location.hash = `/${path}`; };
+
+interface Engagement { id: string; client: string; title: string; stage: string; lead: string; level: StatusLevel; health: string; due: string; hours: number }
+const engagements: Engagement[] = [
+  { id: "E-318", client: "Nordic Bank", title: "DORA readiness", stage: "In progress", lead: "Anna Lindqvist", level: "medium", health: "At risk", due: "2027 / 01 / 29", hours: 412 },
+  { id: "E-321", client: "Fjord Invest", title: "AML model validation", stage: "In progress", lead: "Jonas Nyberg", level: "low", health: "On track", due: "2027 / 02 / 12", hours: 268 },
+  { id: "E-305", client: "Baltic Lending", title: "ICAAP support 2027", stage: "In review", lead: "Maja Ek", level: "low", health: "On track", due: "2027 / 01 / 15", hours: 530 },
+  { id: "E-326", client: "Skagen Pension", title: "Outsourcing register", stage: "To do", lead: "Erik Hansen", level: "none", health: "Not started", due: "2027 / 03 / 05", hours: 0 },
+  { id: "E-311", client: "Nordic Bank", title: "Sanctions screening test", stage: "In review", lead: "Sofia Berg", level: "high", health: "Late", due: "2026 / 12 / 18", hours: 184 },
+  { id: "E-298", client: "Vättern Försäkring", title: "Solvency II data quality", stage: "In progress", lead: "Erik Hansen", level: "low", health: "On track", due: "2027 / 02 / 26", hours: 346 },
+  { id: "E-330", client: "Fjord Invest", title: "Sustainability reporting", stage: "To do", lead: "Maja Ek", level: "none", health: "Not started", due: "2027 / 04 / 09", hours: 12 },
+  { id: "E-289", client: "Öresund Kredit", title: "Interim risk manager", stage: "In progress", lead: "Sofia Berg", level: "medium", health: "At risk", due: "2027 / 01 / 31", hours: 610 },
+  { id: "E-284", client: "Baltic Lending", title: "IFRS 9 model review", stage: "Done", lead: "Jonas Nyberg", level: "low", health: "On track", due: "2026 / 12 / 11", hours: 455 },
+  { id: "E-333", client: "Skagen Pension", title: "Incident response exercise", stage: "To do", lead: "Anna Lindqvist", level: "none", health: "Not started", due: "2027 / 03 / 19", hours: 0 },
+  { id: "E-276", client: "Vättern Försäkring", title: "ORSA process review", stage: "Done", lead: "Anna Lindqvist", level: "low", health: "On track", due: "2026 / 12 / 04", hours: 298 },
+  { id: "E-335", client: "Öresund Kredit", title: "Credit policy rewrite", stage: "To do", lead: "Jonas Nyberg", level: "none", health: "Not started", due: "2027 / 04 / 23", hours: 0 },
+];
+const stages = ["To do", "In progress", "In review", "Done"];
+
+function useRoute() {
+  const read = () => window.location.hash.replace(/^#\/?/, "").split("/");
+  const [route, setRoute] = React.useState(read);
+  React.useEffect(() => { const on = () => { setRoute(read()); window.scrollTo(0, 0); }; window.addEventListener("hashchange", on); return () => window.removeEventListener("hashchange", on); }, []);
+  return route;
+}
+
+/* ---------- Start: what waits for me ---------- */
+function Today() {
+  return (
+    <Page title="Today" description="Wednesday 23 December. Two things wait for you.">
+      <Columns side={<>
+        <Section title="This week"><Stack gap="sm">
+          <Meter label="Time reported" value={26} max={40} format={{ style: "unit", unit: "hour" }} />
+          <Button variant="secondary" size="sm" icon="schedule" onClick={say("6 hours added to today")}>Report time</Button></Stack>
+        </Section>
+        <Section title="Latest">
+          <Timeline label="Latest">
+            <TimelineItem icon="check" title="Maja approved the test plan" meta="09:42">Baltic Lending, ICAAP support</TimelineItem>
+            <TimelineItem icon="upload" title="4 documents came in" meta="08:15">Nordic Bank, DORA readiness</TimelineItem>
+            <TimelineItem icon="chat" title="Lars Holm replied" meta="Yesterday">“The register is ready for your review.”</TimelineItem>
+          </Timeline>
+        </Section></>}>
+        <Section title="Waiting for you" actions={<Button variant="ghost" size="sm" onClick={() => go("work")}>All work</Button>}>
+          <List label="Waiting for you">
+            <ListItem icon="rate_review" title="Review findings before they go to the client" description="Nordic Bank · Sanctions screening test" meta="5 days late" trailing={<Status level="high">Late</Status>} href="#/engagements/E-311" />
+            <ListItem icon="draw" title="Approve the plan for phase 2" description="Nordic Bank · DORA readiness" meta="Today" trailing={<Status level="medium">At risk</Status>} href="#/engagements/E-318" />
+          </List>
+        </Section>
+        <Grid tile="sm">
+          <Stat label="My engagements" value="4" description="2 end in January" />
+          <Stat label="Open findings" value="17" delta="−5 this week" trend="down" accent />
+          <Stat label="Time left in Q4" value="38 h" description="Of 460 planned" />
+        </Grid>
+        <Section title="My engagements">
+          <List label="My engagements">{engagements.filter((e) => e.lead === "Anna Lindqvist" && e.stage !== "Done").concat(engagements[4]).map((e) => <ListItem key={e.id} title={e.title} description={e.client} meta={e.due} trailing={<Status level={e.level}>{e.health}</Status>} href={`#/engagements/${e.id}`} />)}</List>
+        </Section>
+      </Columns>
+    </Page>
+  );
+}
+
+/* ---------- Work in stages, or as a list ---------- */
+function Work() {
+  const [rows, setRows] = React.useState(engagements);
+  const [view, setView] = React.useState("board");
+  const items: BoardItem[] = rows.map((e) => ({ id: e.id, column: e.stage, title: e.title, description: e.client, meta: e.due, href: `#/engagements/${e.id}`, trailing: <Avatar name={e.lead} size="sm" /> }));
+  return (
+    <Page title="Work" actions={<ToggleGroup aria-label="View" value={[view]} onValueChange={(v) => { if (v[0]) setView(v[0] as string); }}><ToggleGroupItem value="board" icon="view_kanban">Board</ToggleGroupItem><ToggleGroupItem value="list" icon="list">List</ToggleGroupItem></ToggleGroup>}>
+      {view === "board"
+        ? <Board label="Work by stage" columns={stages.map((s) => ({ id: s, label: s }))} items={items}
+            onMove={(id, column) => { const before = rows; setRows(rows.map((r) => (r.id === id ? { ...r, stage: column } : r))); toast.add({ title: `Moved to ${column}`, actionProps: { children: "Undo", onClick: () => setRows(before) } }); }} />
+        : stages.map((s) => <Section key={s} title={s}><List label={s}>{rows.filter((r) => r.stage === s).map((e) => <ListItem key={e.id} title={e.title} description={e.client} meta={e.due} href={`#/engagements/${e.id}`} />)}</List></Section>)}
+    </Page>
+  );
+}
+
+/* ---------- Register: many records ---------- */
+const columns: DataTableColumn<Engagement>[] = [
+  { accessorKey: "title", header: "Engagement" }, { accessorKey: "client", header: "Client" }, { accessorKey: "lead", header: "Lead" },
+  { accessorKey: "health", header: "Health", cell: ({ row }) => <Status level={row.original.level}>{row.original.health}</Status> },
+  { accessorKey: "due", header: "Due" }, { accessorKey: "hours", header: "Hours", meta: { numeric: true } },
+];
+function Register() {
+  const [health, setHealth] = React.useState<string[]>(["At risk", "Late"]);
+  const [tab, setTab] = React.useState("all");
+  const shown = tab === "attention" ? engagements.filter((e) => health.includes(e.health)) : tab === "mine" ? engagements.filter((e) => e.lead === "Anna Lindqvist") : engagements;
+  return (
+    <Page title="Engagements" actions={<><Button variant="ghost" icon="download" onClick={say("List exported")}>Export</Button><Button variant="secondary" icon="bookmark_add" onClick={say("View saved")}>Save view</Button></>}>
+      <Tabs value={tab} onValueChange={(v) => setTab(v as string)}>
+        <TabsList aria-label="Saved views"><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="mine">Mine</TabsTrigger><TabsTrigger value="attention">Needs attention</TabsTrigger></TabsList>
+        {["all", "mine", "attention"].map((v) => <TabsContent key={v} value={v}>
+          {v === "attention" && <Stack direction="row" gap="xs">{health.map((h) => <Tag key={h} onRemove={() => setHealth(health.filter((x) => x !== h))}>{h}</Tag>)}</Stack>}
+          <DataTable data={shown} columns={columns} getRowId={(e) => e.id} caption="12 engagements" searchPlaceholder="Search engagements" selectable pageSize={12}
+            selectionActions={() => <><Button size="sm" variant="secondary" onClick={say("Lead changed")}>Change lead</Button><Button size="sm" variant="secondary" onClick={say("Archived")}>Archive</Button></>} />
+        </TabsContent>)}
+      </Tabs>
+    </Page>
+  );
+}
+
+/* ---------- One record ---------- */
+function Record({ item }: { item: Engagement }) {
+  const [open, setOpen] = React.useState(true);
+  return (
+    <Page breadcrumb={[{ label: "Engagements", href: "#/engagements" }, { label: item.title }]} title={item.title} description={`${item.client} · ${item.id}`}
+      actions={<><Status level={item.level} pill>{item.health}</Status><Button variant="secondary" icon="edit">Edit</Button>
+        <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" icon="more_horiz" aria-label="More actions" />} /><DropdownMenuContent align="end"><DropdownMenuItem icon="content_copy">Duplicate</DropdownMenuItem><DropdownMenuItem icon="archive">Archive</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
+      <Columns side={<>
+        <Section title="Details"><Facts items={[{ label: "Client", value: item.client }, { label: "Lead", value: item.lead }, { label: "Stage", value: item.stage }, { label: "Due", value: item.due }, { label: "Team", value: <AvatarGroup><Avatar size="sm" name="Anna Lindqvist" /><Avatar size="sm" name="Erik Hansen" /><Avatar size="sm" name="Sofia Berg" /></AvatarGroup> }]} /></Section>
+        <Section title="Hours"><Meter label="Used" value={item.hours} max={460} format={{ style: "unit", unit: "hour" }} /></Section></>}>
+        {open && <Alert tone="warning" title="Approve the plan for phase 2" actions={<Button size="sm" onClick={() => { setOpen(false); toast.add({ title: "Plan approved", type: "success", actionProps: { children: "Undo", onClick: () => setOpen(true) } }); }}>Approve</Button>}>Erik asks for 48 more hours. The client has agreed.</Alert>}
+        <Tabs defaultValue="activity"><TabsList aria-label="Engagement"><TabsTrigger value="activity">Activity</TabsTrigger><TabsTrigger value="findings">Findings (3)</TabsTrigger><TabsTrigger value="documents">Documents</TabsTrigger></TabsList>
+          <TabsContent value="activity"><Section title="Activity">
+            <Timeline label="Activity">
+              <TimelineItem leading={<Avatar size="sm" name="Erik Hansen" />} title="Erik Hansen asked for approval" meta="Today, 08:51">Phase 2 needs 48 hours more, because the outsourcing register came in late.</TimelineItem>
+              <TimelineItem icon="swap_horiz" title="Health changed to At risk" meta="12 / 21">The gap analysis is four days behind the plan.</TimelineItem>
+              <TimelineItem icon="upload" title="4 documents came in from the client" meta="12 / 19" />
+              <TimelineItem leading={<Avatar size="sm" name="Sofia Berg" />} title="Sofia Berg added 3 findings" meta="12 / 17" />
+              <TimelineItem icon="flag" title="The engagement started" meta="11 / 02" />
+            </Timeline></Section></TabsContent>
+          <TabsContent value="findings"><Section title="Findings"><List label="Findings"><ListItem title="No tested exit plan for the cloud provider" description="ICT third-party risk" trailing={<Status level="high">High</Status>} href="#/engagements/E-318" /><ListItem title="Incident classification takes too long" description="Incident reporting" trailing={<Status level="medium">Medium</Status>} href="#/engagements/E-318" /><ListItem title="Register lacks two subcontractors" description="Register of information" trailing={<Status level="low">Low</Status>} href="#/engagements/E-318" /></List></Section></TabsContent>
+          <TabsContent value="documents"><Empty icon="description" title="No documents yet" description="Add the first one, or ask the client for it." actions={<Button variant="secondary" icon="upload">Add documents</Button>} /></TabsContent>
+        </Tabs>
+      </Columns>
+    </Page>
+  );
+}
+
+/* ---------- A task in steps ---------- */
+const steps = [{ label: "Client" }, { label: "Scope" }, { label: "Documents" }, { label: "Review" }];
+function New() {
+  const [step, setStep] = React.useState(Number(window.location.hash.split("/")[2] ?? 1));
+  const [files, setFiles] = React.useState<UploadedFile[]>([{ id: "1", name: "Register of information 2026.xlsx", description: "1.8 MB" }, { id: "2", name: "ICT risk framework, board version.pdf", progress: 64 }, { id: "3", name: "Incident log.zip", error: "This file type is not accepted. Add a PDF, Word or Excel file." }]);
+  return (
+    <Page title="New engagement" width="narrow">
+      <Steps label="New engagement" items={steps} step={step} onStepChange={setStep} />
+      <Form onSubmit={(e) => { e.preventDefault(); if (step < 4) setStep(step + 1); else { toast.add({ title: "Engagement created", type: "success" }); go("work"); } }}>
+        <Stack>
+          {step === 1 && <><Field label="Client"><Input defaultValue="Nordic Bank" /></Field><Field label="Contact at the client"><Input placeholder="Name" /></Field></>}
+          {step === 2 && <><Field label="Name"><Input defaultValue="DORA readiness" /></Field><Grid><Field label="Lead"><Select items={{ a: "Anna Lindqvist", e: "Erik Hansen" }} defaultValue="a"><SelectTrigger /><SelectContent><SelectItem value="a">Anna Lindqvist</SelectItem><SelectItem value="e">Erik Hansen</SelectItem></SelectContent></Select></Field><Field label="Due"><DatePicker /></Field></Grid><Field label="Scope" optional><Textarea /></Field></>}
+          {step === 3 && <Section title="Documents from the client" description="The team can read them as soon as they are here."><FileUpload label="Choose files or drop them here" description="PDF, Word or Excel, up to 50 MB each" multiple files={files} onRemove={(id) => setFiles(files.filter((f) => f.id !== id))} onFilesAdd={(add) => setFiles([...files, ...add.map((f) => ({ id: f.name, name: f.name, description: `${Math.ceil(f.size / 1024)} kB` }))])} /></Section>}
+          {step === 4 && <Section title="Check before you create it"><Facts items={[{ label: "Client", value: "Nordic Bank" }, { label: "Name", value: "DORA readiness" }, { label: "Lead", value: "Anna Lindqvist" }, { label: "Documents", value: "2 files" }]} /></Section>}
+          <ActionBar><Button variant="secondary" onClick={() => (step > 1 ? setStep(step - 1) : go("work"))}>{step > 1 ? "Back" : "Cancel"}</Button><Button type="submit">{step < 4 ? "Continue" : "Create"}</Button></ActionBar>
+        </Stack>
+      </Form>
+    </Page>
+  );
+}
+
+/* ---------- Settings: saved as they are changed ---------- */
+const areas = [["you", "You", "person", "Name, language and time zone"], ["notices", "Notifications", "notifications", "What reaches you, and where"], ["look", "Appearance", "contrast", "Theme and density"], ["people", "People and access", "group", "12 people"], ["connections", "Connections", "link", "Calendar, documents, time"]];
+function Settings({ area }: { area?: string }) {
+  const it = areas.find((a) => a[0] === area);
+  const [theme, setTheme] = React.useState("system");
+  return (
+    <SplitView listLabel="Settings" onBack={() => go("settings")} backLabel="Settings"
+      list={<><Page title="Settings" /><List label="Settings">{areas.map(([id, title, icon, d]) => <ListItem key={id} icon={icon} title={title} description={d} href={`#/settings/${id}`} selected={id === area} />)}</List></>}
+      placeholder={<Empty icon="settings" title="Choose what to change" />}
+      detail={it && <Page key={it[0]} titleAs="h2" title={it[1]} width="narrow">
+        {area === "look" ? <>
+          <Section title="Theme"><Stack gap="sm"><ToggleGroup aria-label="Theme" value={[theme]} onValueChange={(v) => { if (v[0]) setTheme(v[0] as string); }}><ToggleGroupItem value="system">Like the device</ToggleGroupItem><ToggleGroupItem value="light">Light</ToggleGroupItem><ToggleGroupItem value="dark">Dark</ToggleGroupItem></ToggleGroup></Stack></Section>
+          <Section title="Lists and tables"><List label="Lists and tables"><ListItem title="Compact" description="Shows more rows at once. Touch screens keep their larger rows." actions={<Switch aria-label="Compact" defaultChecked={document.documentElement.dataset.advDensity === "compact"} onCheckedChange={(on) => { if (on) document.documentElement.dataset.advDensity = "compact"; else delete document.documentElement.dataset.advDensity; }} />} /></List></Section>
+          <Text>Changes are saved at once.</Text></>
+        : <><Section title="By email"><List label="By email"><ListItem title="Something waits for my decision" actions={<Switch aria-label="Something waits for my decision" defaultChecked />} /><ListItem title="A client replies" actions={<Switch aria-label="A client replies" defaultChecked />} /><ListItem title="Weekly summary" description="Every Monday morning" actions={<Switch aria-label="Weekly summary" />} /></List></Section><Text>Changes are saved at once.</Text></>}
+      </Page>} />
+  );
+}
+
+/* ---------- Assistant ---------- */
+function Assistant() {
+  const [said, setSaid] = React.useState<string[]>([]);
+  return (
+    <Page title="Assistant" width="narrow">
+      <Entry leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="10:04">Which engagements will miss their date in January, and why?</Entry>
+      <Entry leading={<Avatar name="Assistant" />} title="Assistant" meta="10:04">
+        <Text>Two of four. DORA readiness is four days behind, because the outsourcing register came in late. Interim risk manager has used 610 of 600 planned hours.</Text>
+        <List label="Sources"><ListItem icon="work" title="DORA readiness" description="Nordic Bank · due 2027 / 01 / 29" trailing={<Status level="medium">At risk</Status>} href="#/engagements/E-318" /><ListItem icon="work" title="Interim risk manager" description="Öresund Kredit · due 2027 / 01 / 31" trailing={<Status level="medium">At risk</Status>} href="#/engagements/E-289" /></List>
+        <Alert title="Ask Erik for a new date for DORA readiness?" actions={<><Button size="sm" variant="ghost">Edit</Button><Button size="sm" onClick={say("Sent to Erik")}>Send</Button></>}>Nothing is sent until you press Send.</Alert>
+      </Entry>
+      {said.map((s, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{s}</Entry>)}
+      <MessageBar label="Ask about your engagements" onSend={(text) => setSaid([...said, text])} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" />} />
+    </Page>
+  );
+}
+
+/* ---------- When something is missing ---------- */
+function States() {
+  return (
+    <Page title="When something is missing"><Grid tile="lg">
+      <Section title="Nothing yet"><Empty icon="work" title="No engagements yet" description="They show here as soon as you are added to one." actions={<Button icon="add">New engagement</Button>} /></Section>
+      <Section title="On its way"><Stack gap="sm"><Skeleton width="50%" /><Skeleton /><Skeleton /><Skeleton width="70%" /><Progress label="Building the report" value={42} /></Stack></Section>
+      <Section title="No access"><Empty icon="lock" title="You can’t open this engagement" description="Anna Lindqvist leads it and can give you access." actions={<Button variant="secondary">Ask for access</Button>} /></Section>
+      <Section title="No connection"><Empty icon="cloud_off" title="You are offline" description="What you wrote is kept here and is sent when you are back." actions={<Button variant="secondary" icon="refresh">Try again</Button>} /></Section>
+    </Grid></Page>
+  );
+}
+
+function SignIn() {
+  return (
+    <AppShell title="Engagements" homeHref="#/">
+      <Page position="center" title="Sign in" description="Use your Advisense account."><Section title="Welcome back"><Stack gap="sm"><Button size="lg" icon="login" onClick={() => go("today")}>Continue with Advisense</Button><Text>Clients use the link in their invitation.</Text></Stack></Section></Page>
+    </AppShell>
+  );
+}
+
+function App() {
+  const [view, sub] = useRoute();
+  const [search, setSearch] = React.useState(false);
+  const at = (v: string) => view === v;
+  const [client, setClient] = React.useState("all");
+  if (at("signin")) return <SignIn />;
+  const navigation: SideNavSection[] = [
+    { items: [
+      { label: "Today", href: "#/today", icon: "today", current: at("today") || view === "" }, { label: "Work", href: "#/work", icon: "view_kanban", current: at("work") || at("new"), count: 2 },
+      { label: "Register", href: "#/engagements", icon: "work", current: at("engagements") }, { label: "Assistant", href: "#/assistant", icon: "auto_awesome", current: at("assistant") }, { label: "Settings", href: "#/settings/look", icon: "settings", current: at("settings") },
+    ] },
+  ];
+  const item = engagements.find((e) => e.id === sub);
+  return (
+    <AppShell title={client === "all" ? "All clients" : client} homeHref="#/today" navigation={navigation} primaryAction={at("new") || at("settings") || at("assistant") || at("states") || at("rows") || item ? undefined : { label: "New engagement", icon: "add", href: "#/new" }}
+      titleMenu={<DropdownMenuRadioGroup value={client} onValueChange={(v) => setClient(v as string)}><DropdownMenuRadioItem value="all">All clients</DropdownMenuRadioItem>{["Nordic Bank", "Fjord Invest", "Baltic Lending"].map((c) => <DropdownMenuRadioItem key={c} value={c}>{c}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>}
+      actions={<><Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
+        <DropdownMenu><DropdownMenuTrigger render={<Avatar name="Anna Lindqvist" size="sm" />} /><DropdownMenuContent align="end"><DropdownMenuGroup label="Anna Lindqvist"><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator /><DropdownMenuItem icon="logout" onClick={() => go("signin")}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
+      {at("work") ? <Work /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("rows") ? <Page title="Engagements"><Input icon="search" aria-label="Search" placeholder="Search engagements" /><List label="Engagements">{engagements.map((e) => <ListItem key={e.id} title={e.title} description={`${e.client} · ${e.lead}`} meta={e.due} trailing={<Status level={e.level}>{e.health}</Status>} href={`#/engagements/${e.id}`} />)}</List></Page> : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("assistant") ? <Assistant /> : at("states") ? <States /> : <Today />}
+      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Search engagements and pages…" groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "Do", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />
+      <Toaster />
+    </AppShell>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
