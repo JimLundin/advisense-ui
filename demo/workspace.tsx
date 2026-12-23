@@ -7,13 +7,13 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, Page, Section, Columns, Toolbar, Grid, Stack, SplitView, List, ListItem, ActionBar,
-  Button, ButtonGroup, Tile, Stat, Chart, Alert, Status, Avatar, Meta, Empty, Text,
+  Button, ButtonGroup, Tile, Stat, Chart, RiskMap, Alert, Status, Avatar, Meta, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Checkbox, CheckboxGroup, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, MessageBar, CommandDialog, Toaster, toast,
   AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, DialogHeader, DialogFooter,
-  type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
+  type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn, type RiskMapSquare,
 } from "@advisense/ui";
 
 /* ---------- Data ---------- */
@@ -36,7 +36,7 @@ const risks: Risk[] = [
   { id: "R-069", title: "Key person dependency in treasury", area: "Operational risk", owner: "Erik Hansen", level: "low", due: "2027 / 04 / 01",
     summary: "Two people can run the end-of-day liquidity process.", likelihood: "Unlikely", impact: "Moderate", controls: [] },
   { id: "R-061", title: "Customer due diligence refresh backlog", area: "AML", owner: "Maja Ek", level: "low", due: "2027 / 02 / 20",
-    summary: "312 high-risk customers are past their periodic review date.", likelihood: "Possible", impact: "Minor", controls: ["C-12"] },
+    summary: "312 high-risk customers are past their periodic review date.", likelihood: "Possible", impact: "Limited", controls: ["C-12"] },
   { id: "R-055", title: "Vendor contracts missing audit rights", area: "Third party", owner: "Sofia Berg", level: "info", due: "2027 / 03 / 01",
     summary: "Being assessed. 9 of 41 critical vendor contracts reviewed so far.", likelihood: "—", impact: "—", controls: [] },
 ];
@@ -109,6 +109,36 @@ function Overview() {
             {risks.filter((r) => r.due.startsWith("2027 / 01")).map((r) => (
               <ListItem key={r.id} title={r.title} meta={r.due} trailing={<Status level={r.level} />} href={`#/risks/${r.id}`} />
             ))}
+          </List>
+        </Section>
+      </Grid>
+    </Page>
+  );
+}
+
+/* ---------- Risk map: the squares filter the list ---------- */
+
+const likelihoods = ["Rare", "Unlikely", "Possible", "Likely", "Frequent"] as const;
+const impacts = ["Minor", "Limited", "Moderate", "Major", "Severe"] as const;
+/** The bank's own rule: likelihood times impact. */
+const rate = ({ likelihood, impact }: RiskMapSquare) => (likelihood * impact >= 15 ? "high" : likelihood * impact >= 8 ? "medium" : "low");
+/** The place of a word on its scale. The risk that is still being assessed has none. */
+const step = (scale: readonly string[], word: string) => scale.indexOf(word) + 1 || null;
+const placed = risks.map((r) => ({ ...r, likelihood: step(likelihoods, r.likelihood), impact: step(impacts, r.impact) }));
+
+function MapView() {
+  const [square, setSquare] = React.useState<RiskMapSquare | null>(null);
+  const shown = square ? placed.filter((r) => r.likelihood === square.likelihood && r.impact === square.impact) : placed;
+  return (
+    <Page eyebrow="Risk register" title="Risk map">
+      <Grid tile="lg">
+        <Section title="Likelihood and impact" description={square ? `${shown.length} of ${placed.length} risks shown. Press the square again for all.` : "Press a square to see only its risks."}>
+          <RiskMap data={placed} getLevel={rate} likelihoodLabels={likelihoods} impactLabels={impacts} value={square} onValueChange={setSquare} />
+        </Section>
+        <Section title="Risks" description={square ? `${likelihoods[square.likelihood - 1]}, ${impacts[square.impact - 1].toLowerCase()} impact` : `All ${placed.length}`}
+          actions={square && <Button variant="secondary" size="sm" onClick={() => setSquare(null)}>Show all</Button>}>
+          <List label="Risks">
+            {shown.map((r) => <ListItem key={r.id} title={r.title} description={`${r.area} · ${r.owner}`} meta={r.id} trailing={<Status level={r.level} />} href={`#/risks/${r.id}`} />)}
           </List>
         </Section>
       </Grid>
@@ -466,6 +496,7 @@ function App() {
       { label: "Risks", href: "#/risks", icon: "warning", count: 6, current: at("risks") || at("new") },
       { label: "Controls", href: "#/controls", icon: "verified_user", current: at("controls") },
       { label: "Reports", href: "#/reports", icon: "description", current: at("reports") },
+      { label: "Risk map", href: "#/map", icon: "grid_view", current: at("map") },
     ] },
     { label: "Workspace", items: [
       { label: "Client file", href: "#/client", icon: "folder", current: at("client") },
@@ -476,6 +507,7 @@ function App() {
   ];
   const content =
     at("risks") ? <Risks selected={sub} /> :
+    at("map") ? <MapView /> :
     at("new") ? <NewRisk /> :
     at("controls") ? <Controls /> :
     at("reports") ? <Reports /> :
