@@ -35,6 +35,15 @@ const collect = () => {
       out.push({ text: n.textContent.trim().slice(0, 30), color: el.closest("svg") ? cs.fill : cs.color, large: size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700), box: [r.left, r.top, r.width, r.height].map(Math.round) });
     }
   }
+  /* The words in an empty box. */
+  const pen = document.createElement("canvas").getContext("2d");
+  for (const el of document.querySelectorAll("input:placeholder-shown, textarea:placeholder-shown")) {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (el.disabled || !r.width || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight || document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== el) continue;
+    pen.font = cs.font;
+    const side = parseFloat(cs.paddingLeft), top = parseFloat(cs.paddingTop);
+    out.push({ text: el.placeholder.slice(0, 30), color: getComputedStyle(el, "::placeholder").color, large: false, box: [r.left + side, r.top + top, Math.min(pen.measureText(el.placeholder).width, r.width - side * 2), Math.min(parseFloat(cs.lineHeight), r.height - top)].map(Math.round) });
+  }
   return out;
 };
 
@@ -99,6 +108,23 @@ await Promise.all(themes.flatMap((theme) => [[1440, 900], [393, 852]].map(async 
   await context.close();
 })));
 
+/* ---- 1b. The worst that can lie under the bars: all black and all white, as in a photo. The labels in them still have to be read ---- */
+await Promise.all(themes.flatMap((theme) => ["black", "white"].map(async (ground) => {
+  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, colorScheme: theme, reducedMotion: "reduce" });
+  await glass(context);
+  const page = await context.newPage();
+  await page.goto(fileUrl("dist/demo/") + "/workspace.html#/overview");
+  await page.waitForTimeout(300);
+  await page.evaluate((colour) => {
+    const photo = document.querySelector("main").appendChild(document.createElement("div"));
+    photo.style.cssText = `position:absolute;left:0;right:0;top:0;height:${document.documentElement.scrollHeight}px;z-index:9;background:${colour}`;
+    scrollTo(0, 300);
+  }, ground);
+  await page.waitForTimeout(200);
+  await contrast(page, `the bars over ${ground} (${theme})`);
+  await context.close();
+})));
+
 /* ---- 2. Every component, by axe ---- */
 await Promise.all(themes.map(async (theme) => {
   const context = await browser.newContext({ viewport: { width: 1000, height: 800 }, reducedMotion: "reduce" });
@@ -127,7 +153,7 @@ for (const [name, media] of [["less transparency", { features: [{ name: "prefers
   const left = await page.evaluate(() => {
     const cs = getComputedStyle(document.documentElement);
     const alpha = (name) => { const probe = document.body.appendChild(document.createElement("i")); probe.style.background = cs.getPropertyValue(name); const c = getComputedStyle(probe).backgroundColor; probe.remove(); return /^rgba\(/.test(c) ? `${name} ${c}` : null; };
-    return [...["--adv-panel", "--adv-bar", "--adv-float", "--adv-figure", "--adv-field"].map(alpha).filter(Boolean),
+    return [...["--adv-panel", "--adv-bar", "--adv-top", "--adv-frame", "--adv-float", "--adv-figure", "--adv-field"].map(alpha).filter(Boolean),
       ...[...document.querySelectorAll("*")].filter((e) => getComputedStyle(e).backdropFilter !== "none").map((e) => `frost on ${e.tagName}`)];
   });
   if (name === "print" && (await page.$eval("[data-adv-shell]", (e) => getComputedStyle(e).backgroundColor)) !== "rgb(255, 255, 255)") left.push("the page is not white");
