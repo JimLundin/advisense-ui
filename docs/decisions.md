@@ -327,6 +327,17 @@ A team that builds with the library asked for "a 5x5 risk map with counts and sq
 - **A risk without a rating is counted under the map.** Left out silently, the map would look complete.
 - **Checked** in Chromium, Firefox and WebKit. **Not checked:** real Safari, real devices, screen readers.
 
+## The glass style beside the largest apps, 0.27.0 (2026-12-23)
+Jim asked how the style compares with the biggest apps and with his own liquid glass study, and chose to build all four changes that came out of it.
+
+- **Glass only on what floats.** A full-width band at the top and a tall box at the side frosted nothing much and drew two more containers. The top is now the page itself, and the side is part of the window.
+- **The cover at the top comes with the scrolling.** A fade that is always there would dim the first lines of a page that has not moved. `animation-timeline: scroll()` ties it to the first 24px. A browser without it gets a plain strip.
+- **The strip with Back has no cover of its own.** It can stand in the middle of a page, under tabs, where a cover would be a band. The button lies above the fade of the top bar.
+- **No glass on glass.** The box in a MessageBar gave up its ground and outline for the bar around it. With more contrast asked for, the bar has a line of 4.6:1 or better.
+- **How clear the bars are is set by the labels.** They hold 4.5:1 over all black and all white behind them. In the dark theme that takes a fill of 73%, not the 66% of the first trial.
+- **Not taken over:** bars that shrink while scrolling, labels that disappear, very clear glass over text, and light that bends at the rim.
+- **Checked** in Chromium. **Not checked:** Firefox, Safari, real devices, screen readers. The grey hint in an empty MessageBar is measured over the demo pages, not over a photo.
+
 ## Matrix instead of RiskMap, 0.28.0 (2026-12-23)
 Jim on RiskMap: "we shouldn't really call our components literally like risk map, because that means it's either misnamed or it's so highly specified that it's bordering on non-reusable." It was the second: likelihood, impact, five steps and the word "risk" were fixed in it. So **no component is named after one business use, or fixed to it. That use is an example in the guide.**
 
@@ -336,3 +347,4 @@ Jim on RiskMap: "we shouldn't really call our components literally like risk map
 - **Numbers replace the names of the columns only when a word doesn't fit**, which is measured, because the app's words can be of any length.
 - **RiskMap is removed, not kept under its old name.** It was released the same day, and no app was told of it.
 - Unchanged from RiskMap: no default rating rule, full colour means "in the list", the rating is written in the square, one square at a time, one Tab stop, and what has no place is counted.
+- **Checked** in Chromium, Firefox and WebKit. **Not checked:** real Safari, real devices, screen readers.

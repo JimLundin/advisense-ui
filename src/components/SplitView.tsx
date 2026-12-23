@@ -91,8 +91,10 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel, listLa
         <section ref={panes.detail} className={cx(slot, pane, "adv:@panes/split:[--adv-fill:max(var(--adv-pane-height-min),var(--adv-split-height,0px))] adv:[--adv-back-height:calc(var(--adv-control-md)+var(--adv-space-1)+1px)] adv:pointer-coarse:[--adv-back-height:calc(var(--adv-control-lg)+var(--adv-space-1)+1px)] adv:@max-panes/split:[--adv-fill:calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px)-var(--adv-back-height))] adv:@max-panes/split:has-[[data-adv-message-bar]]:mb-[calc(var(--adv-gutter-block,0px)*-1)] adv:[--adv-page-margin:0px] adv:[--adv-end-gutter:var(--adv-gutter-right)] adv:@panes/split:[--adv-edge-left:0px]", !open && "adv:@max-panes/split:hidden")}>
           {open ? (
             <>
-              <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-bar-line adv:bg-bar adv:glass adv:pr-2 adv:pl-[max(var(--adv-space-1),var(--adv-edge-left))] adv:py-1 adv:screen-only adv:@panes/split:hidden">
-                <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel ?? t.back}</Button>
+              <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-back-layer) adv:short:z-(--adv-layer-sticky) adv:border-b adv:border-top-line adv:bg-top adv:pr-2 adv:pl-[max(var(--adv-back-side),var(--adv-edge-left))] adv:py-1 adv:screen-only adv:@panes/split:hidden">
+                <div className="adv:relative adv:w-fit adv:max-w-full adv:rounded-(--adv-shape-action) adv:bg-bar adv:glass adv:rim adv:shadow-(--adv-shadow-bar)">
+                  <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel ?? t.back}</Button>
+                </div>
               </div>
               <EdgeRowsContext.Provider value={false}>{detail}</EdgeRowsContext.Provider>
             </>
