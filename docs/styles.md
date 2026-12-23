@@ -17,16 +17,18 @@ That is all. No import, prop or provider changes, and taking the attribute away 
 
 The reference is Apple's SwiftUI, and the Claude mobile app (Jim, 2026-12-23).
 
-- **Surfaces.** What floats over the page is frosted glass: bars, menus, dialogs and sheets. What is read (sections, tiles, figures) is a calm, nearly solid group on a warm grey page, with a faint light in the brand's green and blue behind it.
+- **Surfaces.** What floats over the page is frosted glass: bars, menus, dialogs and sheets. What is read (sections, tiles, figures) is a calm, nearly solid group on a cool grey page, with a faint light in two blues behind it.
 - **Bars.** What lies over the page floats on it as a capsule of clear glass, with light on its edge from the upper left: the bottom bar, the actions of the top bar, the Back button of a `SplitView`, `ActionBar` and `MessageBar`. They are as wide as the content. In a `MessageBar` the capsule is the box itself, and the focus ring goes around all of it. A button that is alone in an `ActionBar` is the capsule.
 - **The top of the page.** `AppShell` has no band there. The logo and the title stand on the page, and content blurs and fades out as it scrolls under them.
-- **Navigation at the side.** The rail and the side column are part of the window: a quiet ground against its edge and one thin line, no box. The current destination has a rounded ground around icon and label.
+- **Navigation at the side.** The rail and the side column are part of the window: the page runs on behind them, and one thin line parts them from it. The current destination has a rounded ground around icon and label.
 - **Letters.** Roboto for headlines and labels instead of Playfair Display and Source Code Pro. Bold headlines, no capitals.
 - **Shape.** Large round corners, one inside the other. Buttons stay pills, filled instead of outlined. The chosen option of a segmented control, and the current tab, is a raised pane instead of a black fill or a line.
 - **Room.** Less space between and inside things on wide screens, and one gap between tiles, so that the edges of all rows meet. Touch targets stay at 44px.
-- **Accents.** A quiet green tint marks the current page, in every form of the navigation, and the selected row, in place of the full green. In the dark theme the main button is light green.
+- **One accent.** Blue, built on the brand's own blues. In full strength it is what one presses or has switched on: the main button, a switch, a tick, progress, the count on a destination, the focus ring. As a quiet tint it marks the current page, in every form of the navigation, the selected row and an accent figure. A colour the app asks for by name (`green` on a Tag or InfoPanel) stays that colour.
+- **Status colours.** The same meanings, tuned to lie on glass: amber instead of bright yellow, a softer red and green. Added and removed lines of code take the same green and red. Green says nothing else.
+- **Report tables.** A plain panel with a quiet header, so that the ratings in it stand out.
 
-It does not change what a component does, its props, its order for the keyboard and screen readers, the status colours, or the logo.
+It does not change what a component does, its props, its order for the keyboard and screen readers, what a status colour means, or the logo.
 
 ## What an app has to do
 

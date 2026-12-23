@@ -2,6 +2,21 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.30.0 (2026-12-23)
+
+New colours for the glass style, and a refinement pass over every screen. The brand style is unchanged, and so are all props. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed in the glass style
+- **One blue accent in place of light green:** the current page, selected rows, accent figures, the main button, switches, ticks, progress, sliders, counts and the focus ring. The light behind the page is blue too.
+- **Status colours** are tuned to the glass: amber instead of bright yellow, a softer red, green and blue. Added and removed lines in a `FileDiff` match them.
+- **`Table` (report)** is a plain panel with a quiet header.
+- **`Chart`:** bars have round ends, and the line between them has the colour of the panel instead of black.
+- **`Command`:** no square ring inside the round window.
+- **`AppShell`:** the side column and the rail have no ground of their own, so no edge under the top bar. The count on a destination stands beside its icon.
+
+### For who reads the tokens
+- New: `accent`, `accent-hover`, `accent-ink`, `chosen`, `chosen-ink`, `table-head`, `table-row`, `table-band`, `table-key`, `table-key-head`, `chart-gap`, `shape-swatch`, `shape-column`, `search-ring`, `count-side`.
+
 ## 0.29.0 (2026-12-23)
 
 A review of the glass style: boxes that did not line up, and glass that got in the way of reading. The brand style is unchanged, and so are all props. See the last section of [docs/decisions.md](docs/decisions.md).

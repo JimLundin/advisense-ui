@@ -359,3 +359,13 @@ Jim saw "strange container sizes" in glass that he had not seen in the public lo
 - **A lone button is its own bar.** A capsule around a capsule said nothing.
 - **On a very low screen the mark is tight.** Below 340px of height there is no room to give it.
 - **Checked** in Chromium. **Not checked:** Safari, real devices, screen readers.
+
+## New colours for the glass style, 0.30.0 (2026-12-23)
+Jim liked the glass and not its colours: "I don't think the green and that stuff really works very well". Four directions were built on the real components (blue, graphite, dusk, copper), with a refinement pass over every screen.
+
+- **Green has one meaning.** Light green marked the current page, the selected row, key figures and whole tables, beside a green that means low risk and one that means added code. In the dark theme its tint turned olive. In glass green is now only a good rating, a passed check or an added line.
+- **One accent for all that is on.** Buttons, switches, ticks and progress had four different colours. They share the tokens `main-action`, `chosen`, `switch-on` and `accent`, which the glass style gives one hue.
+- **The accent is no risk rating.** That ruled out a warm accent as the default: a tinted row beside amber and red ratings reads as a warning.
+- **Status colours are tuned in glass only.** Text on red and green keeps 4.5:1. The brand has still not confirmed its own exact values.
+- **The side column gave up its ground.** It began with a hard edge under the top bar, which has no ground of its own.
+- **The search field shows no focus ring in glass.** It is the only field of its window and has the focus as long as that is open; the caret shows it.

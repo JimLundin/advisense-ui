@@ -43,9 +43,17 @@ const probe = () => {
     const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { if (!c.startsWith("color(")) v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
+  /* What is really behind an element: a see-through ground (the tints of the glass style) is laid over what is under it. */
   const ground = (el) => {
-    for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (!/^rgba\(.*,\s*0\)$|\/ 0\)$/.test(c) && c !== "transparent") return c; }
-    return "rgb(255, 255, 255)";
+    const layers = [];
+    for (let p = el; p; p = p.parentElement) {
+      const c = getComputedStyle(p).backgroundColor;
+      const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number);
+      if (!a) continue;
+      layers.push({ rgb: [r, g, b].map((v) => (c.startsWith("color(") ? v * 255 : v)), a });
+      if (a === 1) break;
+    }
+    return `rgb(${layers.reduceRight((under, { rgb, a }) => rgb.map((v, i) => v * a + under[i] * (1 - a)), [255, 255, 255]).join(", ")})`;
   };
   const el = document.activeElement;
   if (!el || el === document.body) return null;
@@ -77,6 +85,7 @@ const probe = () => {
     // A dialog or panel that takes focus as a whole is a container, not a control: it needs no ring of its own.
     container: ["dialog", "alertdialog", "tabpanel"].includes(el.getAttribute("role")) || el.tagName === "MAIN",
     ring, named: !!name.trim(), covered: !onScreen || !(top && (el.contains(top) || top.contains(el))),
+    place: `${Math.round(r.top)} to ${Math.round(r.bottom)} in a window of ${innerHeight}, page scrolled ${Math.round(scrollY)} of ${document.documentElement.scrollHeight - innerHeight}, under ${top ? `${top.tagName.toLowerCase()} "${(top.textContent ?? "").trim().slice(0, 30)}"` : "nothing"}`,
   };
 };
 
@@ -85,6 +94,9 @@ async function walk(page, where, max) {
   for (let i = 0; i < max; i++) {
     await page.keyboard.press("Tab");
     await page.waitForTimeout(30);
+    /* The shell checks where a Tab stop ended up two frames after the focus moved (useTabClear). On a busy machine that
+       takes longer than any fixed wait, so wait for the frames themselves, and one more. */
+    await page.evaluate(() => new Promise((done) => { let n = 3; const next = () => (n-- ? requestAnimationFrame(next) : done()); next(); }));
     const s = await page.evaluate(probe);
     if (!s) { if (seen.size) break; continue; }
     if (s.guard) continue;
@@ -95,7 +107,7 @@ async function walk(page, where, max) {
     if (!s.ring) report.fail(`${where}: ${s.what} shows no focus outline`);
     else if (s.ring.contrast < 3) report.fail(`${where}: focus outline of ${s.what} is ${s.ring.contrast.toFixed(1)}:1 against its ground`);
     if (s.ring && s.ring.edge < 3) report.fail(`${where}: inset focus outline of ${s.what} touches the edge and is ${s.ring.edge.toFixed(1)}:1 against the page around it`);
-    if (s.covered) report.fail(`${where}: ${s.what} is focused but covered or off screen`);
+    if (s.covered) report.fail(`${where}: ${s.what} is focused but covered or off screen (${s.place})`);
   }
   return seen.size;
 }

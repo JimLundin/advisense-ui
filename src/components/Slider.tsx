@@ -28,10 +28,10 @@ export function Slider({ label, showValue = true, ...rest }: SliderProps) {
       {/* In a sheet that is swiped away sideways, a drag along the track belongs to the slider. */}
       <BaseSlider.Control data-base-ui-swipe-ignore className="adv:flex adv:h-5 adv:pointer-coarse:h-(--adv-control-lg) adv:w-full adv:touch-none adv:items-center">
         <BaseSlider.Track className="adv:relative adv:h-1 adv:w-full adv:bg-track">
-          <BaseSlider.Indicator className="adv:bg-ink adv:fc-mark" />
+          <BaseSlider.Indicator className="adv:bg-chosen adv:fc-mark" />
           {values.map((_, i) => (
             <BaseSlider.Thumb key={i} index={values.length > 1 ? i : undefined}
-              className={cx("adv:size-4 adv:pointer-coarse:size-6 adv:rounded-full adv:border-2 adv:border-ink adv:bg-surface", focusRingWithin)} />
+              className={cx("adv:size-4 adv:pointer-coarse:size-6 adv:rounded-full adv:border-2 adv:border-chosen adv:bg-surface", focusRingWithin)} />
           ))}
         </BaseSlider.Track>
       </BaseSlider.Control>

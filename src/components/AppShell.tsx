@@ -114,7 +114,7 @@ function Destination({ label, icon, href, current, count, onClick }: { label: st
       <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:min-h-6 adv:w-14 adv:shrink adv:place-items-center adv:rounded-pill", current ? cx(groundPlace, "adv:fc-current") : "adv:group-hover:bg-surface-subtle")}>
         <Icon name={icon} />
         {count !== undefined && count > 0 && (
-          <span className="adv:absolute adv:top-0 adv:left-8 adv:min-w-4 adv:rounded-pill adv:bg-ink adv:px-1 adv:text-center adv:type-eyebrow adv:text-surface">{count}</span>
+          <span className="adv:absolute adv:top-0 adv:left-(--adv-count-side) adv:min-w-4 adv:rounded-pill adv:bg-chosen adv:px-1 adv:text-center adv:type-eyebrow adv:text-chosen-ink">{count}</span>
         )}
       </span>
       <span className={cx("adv:max-w-full adv:flex-none adv:truncate adv:px-0.5 adv:type-label adv:bottom-nav:text-[length:calc(12px*min(var(--adv-text-scale),1.25))]", current ? "adv:text-ink" : "adv:text-place-ink")}>{label}</span>
