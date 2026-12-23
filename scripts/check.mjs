@@ -5,7 +5,7 @@ import { execSync } from "node:child_process";
 import { reference } from "./reference.mjs";
 
 const components = readdirSync("src/components").filter((f) => f.endsWith(".tsx")).map((f) => `src/components/${f}`);
-const sources = [...components, "src/recipes.ts", "src/hooks.ts", "src/surface.tsx"];
+const sources = [...components, "src/recipes.ts", "src/hooks.ts", "src/diff.ts", "src/surface.tsx"];
 const problems = [];
 const scan = (files, pattern, message, allow = () => false) => {
   for (const file of files) {
@@ -43,7 +43,7 @@ scan(sources, /adv:(?:[\w-]+:)*duration-\d+/g, "raw duration: use a motion token
 
 // 3. Every custom property is the package's (--adv-*) or one Base UI sets.
 const baseUi = /^--(?:anchor-width|available-(?:width|height)|transform-origin|accordion-panel-height|collapsible-panel-height|popup-(?:width|height)|positioner-(?:width|height)|toast-[a-z-]*)$/;
-scan([...sources, "src/styles/base.css"], /--[a-z][a-z0-9-]*/g, "custom property without the adv- prefix",
+scan([...sources, "src/styles/base.css"], /(?<!diff )--[a-z][a-z0-9-]*/g, "custom property without the adv- prefix",
   (m) => m[0].startsWith("--adv-") || baseUi.test(m[0]) || m.input.startsWith("--spacing(", m.index)); // Tailwind's function for a step of the space scale
 
 // 4. No raw colours: they come from tokens.

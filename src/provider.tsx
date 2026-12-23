@@ -57,6 +57,22 @@ export interface Strings {
   selected: string;
   datePlaceholder: string;
   dateRangePlaceholder: string;
+  /** FileDiff: the columns that only screen readers get, and what happened to a line or a file. */
+  lineBefore: string;
+  lineAfter: string;
+  change: string;
+  code: string;
+  added: string;
+  removed: string;
+  linesAdded: (count: number) => string;
+  linesRemoved: (count: number) => string;
+  fileNew: string;
+  fileDeleted: string;
+  fileRenamed: string;
+  fileBinary: string;
+  fileUnchanged: string;
+  fileCutOff: string;
+  showAllLines: (count: string) => string;
   tagline: string;
   status: { high: string; medium: string; low: string; info: string; none: string };
 }
@@ -109,6 +125,21 @@ export const defaultStrings: Strings = {
   selected: "selected",
   datePlaceholder: "YYYY / MM / DD",
   dateRangePlaceholder: "Start – end",
+  lineBefore: "Line before",
+  lineAfter: "Line after",
+  change: "Change",
+  code: "Code",
+  added: "added",
+  removed: "removed",
+  linesAdded: (count) => (count === 1 ? "1 line added" : `${count} lines added`),
+  linesRemoved: (count) => (count === 1 ? "1 line removed" : `${count} lines removed`),
+  fileNew: "New",
+  fileDeleted: "Deleted",
+  fileRenamed: "Renamed",
+  fileBinary: "This file is not text, so its changes can’t be shown.",
+  fileUnchanged: "No lines changed.",
+  fileCutOff: "The text of this change ends too early. Some changed lines are missing here.",
+  showAllLines: (count) => `Show all ${count} lines`,
   tagline: "Risk, Resilience & Compliance",
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };

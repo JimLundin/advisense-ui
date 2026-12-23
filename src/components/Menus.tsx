@@ -144,7 +144,7 @@ const MenubarKeyContext = React.createContext<{ current: string }>({ current: ""
 /** Horizontal bar of menus for document-style applications. Each menu is a DropdownMenu with a MenubarTrigger. */
 export function Menubar({ onKeyDownCapture, onPointerDownCapture, ...props }: Locked<React.ComponentProps<typeof BaseMenubar>>) {
   const lastKey = React.useRef("");
-  return <MenubarKeyContext.Provider value={lastKey}><BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-1 adv:border adv:border-hairline adv:bg-surface adv:px-1" {...own(props)}
+  return <MenubarKeyContext.Provider value={lastKey}><BaseMenubar className="adv:flex adv:h-(--adv-control-md) adv:pointer-coarse:h-(--adv-control-lg) adv:items-center adv:gap-1 adv:border adv:border-edge adv:rounded-(--adv-shape-control) adv:bg-panel adv:px-1" {...own(props)}
     onKeyDownCapture={(event) => { lastKey.current = event.key; onKeyDownCapture?.(event); }}
     onPointerDownCapture={(event) => { lastKey.current = ""; onPointerDownCapture?.(event); }} /></MenubarKeyContext.Provider>;
 }

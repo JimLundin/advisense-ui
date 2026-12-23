@@ -26,14 +26,19 @@ const perTheme = (family) => {
   for (const tok of family?.tokens ?? []) {
     const val = typeof tok.value === "string" ? { [first]: tok.value } : tok.value;
     out[first].push(`  --${P}${tok.name}: ${ref(val[first])}${I};`);
-    for (const id of others) if (val[id] !== undefined && val[id] !== val[first]) out[id].push(`  --${P}${tok.name}: ${ref(val[id])}${I};`);
+    // A name for another token is said again in every theme: written once on the root it would keep the root's colour inside a pinned theme.
+    for (const id of others) if (val[id] !== undefined && (val[id] !== val[first] || val[id].includes("{"))) out[id].push(`  --${P}${tok.name}: ${ref(val[id])}${I};`);
   }
   return out;
 };
 const colors = perTheme(t.color);
 const shadows = perTheme(t.shadow);
-const plain = ["spacing", "size", "radius", "container", "layer", "motion"].flatMap((f) => (t[f]?.tokens ?? []).map((x) => `  --${P}${x.name}: ${x.value}${I};`));
-const fonts = Object.entries(t.type.families).map(([k, v]) => `  --${P}font-${k}: ${v}${I};`);
+const plain = ["spacing", "size", "radius", "shape", "container", "layer", "motion"].flatMap((f) => (t[f]?.tokens ?? []).map((x) => `  --${P}${x.name}: ${x.value}${I};`));
+// A role (headline, label) is a family by another name, so that a style can give it another one.
+const fonts = [...Object.entries(t.type.families).map(([k, v]) => `  --${P}font-${k}: ${v}${I};`), ...Object.entries(t.type.roles).map(([k, v]) => `  --${P}font-${k}: var(--${P}font-${v})${I};`)];
+
+/** The CSS property behind each value of a type style, as it is named in the variables a style can set. */
+const typeProps = { fontSize: "size", lineHeight: "leading", fontWeight: "weight", letterSpacing: "tracking" };
 
 let css = header;
 // The page follows the device: the first theme by default, and a theme whose id is a value of prefers-color-scheme
@@ -42,9 +47,30 @@ let css = header;
 const block = (id) => [...colors[id], ...shadows[id]].join("\n");
 css += `:root {\n${block(first)}\n}\n`;
 for (const id of others) if (["dark", "light"].includes(id)) css += `@media screen and (prefers-color-scheme: ${id}) {\n:root {\n${block(id)}\n}\n}\n`;
-css += `[data-adv-theme="${first}"], .${P}${first} {\n${block(first)}\n}\n`;
+// A marked ground (the current page, a selected row) is an accent ground in the brand style; under another style it follows the page.
+css += `[data-adv-theme="${first}"], .${P}${first}, :root:not([data-${P}style]) .${P}marked {\n${block(first)}\n}\n`;
 for (const id of others) css += `[data-adv-theme="${id}"], .${P}${id} {\n${block(id)}\n}\n`;
 css += `:root {\n${[...plain, ...fonts].join("\n")}\n}\n`;
+// Styles: other values for the same names, for the whole document (popups are drawn at the end of <body>). Every selector
+// holds two attributes or classes, so a style wins over the plain themes above whatever the order, and a theme pinned
+// inside a style (an accent ground) gets the style's values for that theme.
+for (const st of t.style.styles) {
+  const on = `:root[data-${P}style="${st.id}"]`;
+  const decl = (values, id) => Object.entries(values).map(([k, v]) => `  --${P}${k}: ${ref(v[id])}${I};`);
+  const themed = (values) => {
+    const rules = [`${on} {\n${decl(values, first).join("\n")}\n}`];
+    for (const id of others) if (["dark", "light"].includes(id)) rules.push(`@media screen and (prefers-color-scheme: ${id}) {\n${on} {\n${decl(values, id).join("\n")}\n}\n}`);
+    for (const id of [first, ...others]) rules.push(`${on}[data-${P}theme="${id}"], ${on} [data-${P}theme="${id}"], ${on} .${P}${id} {\n${decl(values, id).join("\n")}\n}`);
+    return rules.join("\n");
+  };
+  const type = Object.entries(st.type).flatMap(([name, props]) => Object.entries(props).map(([k, v]) => `  --${P}type-${name}-${typeProps[k]}: ${v}${I};`));
+  css += `/* Style: ${st.name}. ${st.usage} */\n`;
+  css += `${on} {\n${[...Object.entries(st.values).map(([k, v]) => `  --${P}${k}: ${v}${I};`), ...type].join("\n")}\n}\n`;
+  css += themed({ ...st.color, ...st.shadow, backdrop: st.backdrop }) + "\n";
+  // Paper shows no light behind the page, and glass needs a browser that can blur and a reader who does not mind it.
+  const solid = `${themed(st.solid)}\n${on} { --${P}glass: none${I}; }`;
+  for (const when of ["@media print", "@media (prefers-reduced-transparency: reduce)", "@media (prefers-contrast: more)", "@supports not (backdrop-filter: blur(1px))"]) css += `${when} {\n${solid}${when === "@media print" ? `\n${on} { --${P}ground: var(--${P}white)${I}; }` : ""}\n}\n`;
+}
 // Text size. An app's own html font size must not change the library, so nothing is sized in rem. In a media query,
 // though, 1em is the text size the reader chose in the browser, whatever the app sets. Each step of the scale is a
 // query that is true at any width once that size is reached: below it the width asked for is impossibly large.
@@ -75,12 +101,14 @@ theme += "\n";
 for (const g of t.type.groups) {
   for (const s of g.styles) {
     const fam = s.family ?? g.family;
+    // What another style changes is read from a variable; the brand's own value is the fallback.
+    const v = (prop, value) => (t.style.styles.some((st) => st.type[s.name]?.[prop] !== undefined) ? `var(--${P}type-${s.name}-${typeProps[prop]}, ${value})` : value);
     const decl = [
       `font-family: var(--${P}font-${fam});`,
-      `font-size: calc(${s.fontSize} * var(--${P}text-scale));`,
-      `line-height: calc(${s.lineHeight} * var(--${P}text-scale));`,
-      `font-weight: ${s.fontWeight};`,
-      `letter-spacing: ${s.letterSpacing ?? 0};`,
+      `font-size: calc(${v("fontSize", s.fontSize)} * var(--${P}text-scale));`,
+      `line-height: calc(${v("lineHeight", s.lineHeight)} * var(--${P}text-scale));`,
+      `font-weight: ${v("fontWeight", s.fontWeight)};`,
+      `letter-spacing: ${v("letterSpacing", s.letterSpacing ?? 0)};`,
     ];
     theme += `/* ${g.name}: ${s.usage ?? ""} */\n@utility type-${s.name} {\n  ${decl.join("\n  ")}\n}\n`;
   }

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, longWords, keepDates, focusRing, focusRingInset, ground, text, type Locked, own } from "../recipes";
+import { cx, longWords, keepDates, focusRing, focusRingInset, groundMarked, text, type Locked, own } from "../recipes";
 import { useFitText } from "../hooks";
 import { Anchor, Pressable, type PressableProps } from "../provider";
 import { Eyebrow, Heading } from "./Typography";
@@ -35,9 +35,9 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ acc
     <Anchor href={href} className={cx("adv:text-current adv:no-underline adv:after:absolute adv:after:inset-0 adv:group-hover:underline adv:group-hover:underline-offset-4 adv:group-hover:decoration-1", focusRing)}>{title}</Anchor>
   ) : title;
   return (
-    <article ref={ref} className={cx("adv:group adv:relative adv:flex adv:min-w-0 adv:flex-col adv:gap-3", accent ? cx(ground.green, "adv:p-6") : "adv:text-ink")} {...own(rest)}>
+    <article ref={ref} className={cx("adv:group adv:relative adv:flex adv:min-w-0 adv:flex-col adv:gap-3", accent ? cx(groundMarked, "adv:rounded-(--adv-shape-surface) adv:p-6") : "adv:text-ink")} {...own(rest)}>
       {image && !accent && (
-        <div className="adv:aspect-4/3 adv:overflow-hidden adv:bg-surface-subtle">
+        <div className="adv:aspect-4/3 adv:rounded-(--adv-shape-surface) adv:overflow-hidden adv:bg-surface-subtle">
           <img src={image} alt={imageAlt} className="adv:size-full adv:object-cover adv:transition-transform adv:duration-(--adv-duration-slow) adv:group-hover:scale-103 adv:motion-reduce:transition-none" />
         </div>
       )}
@@ -71,7 +71,7 @@ export interface StatProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
 export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ label, value, delta, trend, description, accent, ...rest }, ref) {
   const fitted = useFitText<HTMLSpanElement>(value);
   return (
-    <div ref={ref} className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2", accent ? cx(ground.green, "adv:border-t adv:border-ink adv:p-4") : "adv:border-t adv:border-ink adv:py-4 adv:text-ink")} {...own(rest)}>
+    <div ref={ref} className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2 adv:rounded-(--adv-shape-surface)", accent ? cx(groundMarked, "adv:border-t adv:border-(--adv-panel-top) adv:p-4") : "adv:border-t adv:border-(--adv-panel-top) adv:bg-figure adv:px-(--adv-figure-inset) adv:py-4 adv:text-ink adv:shadow-(--adv-shadow-panel)")} {...own(rest)}>
       <Eyebrow>{label}</Eyebrow>
       <span className="adv:type-headline-lg"><span ref={fitted} className="adv:block adv:max-w-full adv:text-[length:calc(1em*var(--adv-fit,1))] adv:leading-[1.1] adv:wrap-anywhere">{keepDates(value)}</span></span>
       {delta && (
@@ -108,9 +108,9 @@ export interface TileProps extends Omit<PressableProps, "className" | "style" | 
  * (384px) up, in a list or a wide cell, it sits beside it.
  */
 export const Tile = React.forwardRef<HTMLElement, TileProps>(function Tile({ icon, title, description, href, onClick, accent, ...rest }, ref) {
-  const cls = cx(accent ? focusRingInset : focusRing, "adv:flex adv:h-full adv:w-full adv:cursor-pointer adv:flex-col adv:items-start adv:gap-6 adv:border adv:p-4 adv:text-left adv:no-underline",
+  const cls = cx(accent ? focusRingInset : focusRing, "adv:flex adv:h-full adv:w-full adv:cursor-pointer adv:flex-col adv:items-start adv:gap-6 adv:rounded-(--adv-shape-surface) adv:border adv:p-4 adv:text-left adv:no-underline",
     "adv:@narrow:flex-row adv:@narrow:items-center adv:@narrow:gap-4",
-    accent ? cx(ground.green, "adv:border-transparent") : "adv:border-hairline adv:bg-surface adv:text-ink adv:hover:border-ink");
+    accent ? cx(groundMarked, "adv:border-transparent") : "adv:border-edge adv:bg-panel adv:text-ink adv:shadow-(--adv-shadow-panel) adv:hover:border-ink");
   const body = (
     <>
       <span className="adv:flex adv:flex-none"><Icon name={icon} size={24} /></span>

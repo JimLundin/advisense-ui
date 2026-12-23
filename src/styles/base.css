@@ -40,6 +40,20 @@
 [data-adv-theme="light"], .adv-light { color-scheme: light; }
 [data-adv-theme="dark"], .adv-dark { color-scheme: dark; }
 
+/* Styles (tokens.json, "style"). A style is a set of values, so components know nothing of it. The one thing it adds is the
+   light behind the frame: a layer of AppShell that stays put while the page scrolls, so the bars have something to
+   frost. The canvas around the shell gets the plain ground. */
+@media screen and (forced-colors: none) {
+  :root[data-adv-style] { background-color: var(--adv-ground); }
+  :root[data-adv-style] [data-adv-shell] { isolation: isolate; }
+  :root[data-adv-style] [data-adv-shell]:not(#adv):not(#adv)::before { content: ""; position: fixed; inset: 0; height: 100lvh; z-index: -1; pointer-events: none; background-image: var(--adv-backdrop); }
+}
+/* What a bar or a floating surface does to what lies behind it. */
+@utility glass { backdrop-filter: var(--adv-glass); }
+@utility no-glass { backdrop-filter: none; }
+/* Eyebrows and table headers: capitals in the brand style. */
+@utility capitals { text-transform: var(--adv-capitals); }
+
 /* The parts of the screen the device covers: the camera of a phone held sideways, the status bar over an installed app,
    the home indicator. They are 0 unless the page asks for the whole screen (viewport-fit=cover). --adv-edge-left and
    --adv-edge-right are what the content of the current place has to keep clear of at its own sides. A part that has
@@ -61,11 +75,11 @@
    back to none for everything in it.
    Browsers without the standard properties (Safari before 18.2) get the same bar from the -webkit- parts. */
 body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrollbar) transparent; }
-:root { scrollbar-color: var(--adv-scrollbar) var(--adv-surface); }
+:root { scrollbar-color: var(--adv-scrollbar) var(--adv-ground); }
 :root, [class*="adv:"]:not(#adv):not(#adv) { scrollbar-width: thin; }
 @supports not (scrollbar-width: thin) {
   :root::-webkit-scrollbar, [class*="adv:"]::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
-  :root::-webkit-scrollbar { background: var(--adv-surface); }
+  :root::-webkit-scrollbar { background: var(--adv-ground); }
   :root::-webkit-scrollbar-thumb, [class*="adv:"]::-webkit-scrollbar-thumb { background: var(--adv-scrollbar); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 }
 

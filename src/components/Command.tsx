@@ -53,7 +53,7 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
     <BaseAutocomplete.Root open inline items={groups} autoHighlight="always" keepHighlight
       itemToStringValue={(i: CommandItem) => i.label}>
       <div {...own(rest)}>
-      <div className={cx("adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing)}>
+      <div className={cx("adv:flex adv:items-center adv:gap-2 adv:rounded-t-(--adv-shape-surface) adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing)}>
         <Icon name="search" />
         <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
           className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:outline-none")} />
@@ -100,7 +100,7 @@ export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProp
         <BaseDialog.Backdrop className={backdrop} />
         <BaseDialog.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:flex adv:items-start adv:justify-center adv:px-3 adv:pt-[12vh]">
           <BaseDialog.Popup aria-label={t.commandPalette}
-            className={cx(overlaySurface, popMotion, "adv:w-full adv:max-w-140 adv:border adv:border-hairline adv:data-starting-style:scale-97 adv:data-ending-style:scale-97")}>
+            className={cx(overlaySurface, popMotion, "adv:w-full adv:max-w-140 adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-surface) adv:data-starting-style:scale-97 adv:data-ending-style:scale-97")}>
             <Command {...own(rest)} onDone={() => onOpenChange(false)} />
           </BaseDialog.Popup>
         </BaseDialog.Viewport>

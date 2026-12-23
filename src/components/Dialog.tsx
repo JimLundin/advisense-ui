@@ -50,7 +50,7 @@ export interface DialogContentProps extends Locked<BaseDialog.Popup.Props> {
 const dialogWidth = { sm: "adv:medium:max-w-100", md: "adv:medium:max-w-130", lg: "adv:medium:max-w-180" } as const;
 /** Phones: a bottom sheet across the full width. From sm up: centred over the scrim. One component, two shapes. */
 const centered = "adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:grid adv:items-end adv:medium:place-items-center adv:medium:py-6 adv:medium:pr-[max(var(--adv-space-3),var(--adv-safe-right))] adv:medium:pl-[max(var(--adv-space-3),var(--adv-safe-left))]";
-const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-hairline adv:max-medium:border-x-0 adv:max-medium:border-b-0 adv:max-medium:max-h-[90dvh] adv:max-medium:pb-(--adv-safe-bottom) adv:medium:max-h-[calc(100dvh-3rem)]", overlaySurface,
+const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-sheet) adv:max-medium:rounded-b-none adv:max-medium:border-x-0 adv:max-medium:border-b-0 adv:max-medium:max-h-[90dvh] adv:max-medium:pb-(--adv-safe-bottom) adv:medium:max-h-[calc(100dvh-3rem)]", overlaySurface,
   popMotion, "adv:max-medium:data-starting-style:translate-y-full adv:max-medium:data-ending-style:translate-y-full adv:medium:data-starting-style:translate-y-2 adv:medium:data-ending-style:translate-y-2");
 
 /** The modal surface: square, flat, over a scrim; focus is trapped and returned. */

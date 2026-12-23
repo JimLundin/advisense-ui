@@ -16,7 +16,7 @@ export const NavigationMenu = (props: Locked<BaseNavigationMenu.Root.Props>) => 
 export const NavigationMenuItem = locked<BaseNavigationMenu.Item.Props>(BaseNavigationMenu.Item, "NavigationMenuItem");
 
 const navTrigger = cx(text.action, focusRing, motion,
-  "adv:flex adv:h-(--adv-control-md) adv:cursor-pointer adv:items-center adv:gap-1 adv:px-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle");
+  "adv:flex adv:rounded-(--adv-shape-item) adv:h-(--adv-control-md) adv:cursor-pointer adv:items-center adv:gap-1 adv:px-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle adv:data-popup-open:bg-surface-subtle");
 
 /** Top-level row of the menu. Contains NavigationMenuItem elements. */
 export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationMenu.List.Props>) {
@@ -26,7 +26,7 @@ export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationM
       <SurfacePortal popup part={BaseNavigationMenu.Portal}>
         <BaseNavigationMenu.Positioner sideOffset={8} collisionPadding={16}
           className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-h-(--available-height) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-(--adv-duration-base) adv:ease-out adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
-          <BaseNavigationMenu.Popup className={cx(overlaySurface, "adv:relative adv:h-(--popup-height) adv:max-h-(--available-height) adv:w-(--popup-width) adv:origin-(--transform-origin) adv:border adv:border-hairline adv:transition-[opacity,scale,width,height] adv:duration-(--adv-duration-base) adv:ease-out adv:data-starting-style:scale-97 adv:data-starting-style:opacity-0 adv:data-ending-style:scale-97 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none")}>
+          <BaseNavigationMenu.Popup className={cx(overlaySurface, "adv:relative adv:h-(--popup-height) adv:max-h-(--available-height) adv:w-(--popup-width) adv:origin-(--transform-origin) adv:border adv:border-edge adv:rounded-(--adv-shape-surface) adv:transition-[opacity,scale,width,height] adv:duration-(--adv-duration-base) adv:ease-out adv:data-starting-style:scale-97 adv:data-starting-style:opacity-0 adv:data-ending-style:scale-97 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none")}>
             <BaseNavigationMenu.Viewport className="adv:relative adv:size-full adv:max-h-[calc(var(--available-height)-2px)] adv:overflow-x-hidden adv:overflow-y-auto adv:overscroll-contain" />
           </BaseNavigationMenu.Popup>
         </BaseNavigationMenu.Positioner>
@@ -68,7 +68,7 @@ export function NavigationMenuLink({ title, description, ...rest }: NavigationMe
   const render = useLinkRender(rest.href);
   return (
     <li>
-      <BaseNavigationMenu.Link closeOnClick className={cx(focusRing, motion, "adv:block adv:p-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle")} render={render} {...own(rest)}>
+      <BaseNavigationMenu.Link closeOnClick className={cx(focusRing, motion, "adv:block adv:rounded-(--adv-shape-item) adv:p-3 adv:text-ink adv:no-underline adv:hover:bg-surface-subtle")} render={render} {...own(rest)}>
         <span className="adv:block adv:type-body-ui adv:font-medium">{title}</span>
         {description && <span className={cx(text.muted, "adv:mt-1 adv:block adv:type-body-sm")}>{description}</span>}
       </BaseNavigationMenu.Link>

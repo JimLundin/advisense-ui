@@ -9,7 +9,7 @@
  *   short    height ≤ 480px (phones held sideways)                 from medium up: rail instead of the bottom bar; the top bar scrolls away
  */
 import * as React from "react";
-import { cx, focusRing, motion, text, ground, selected as selectedFill, touchTarget, own, type PartProps } from "../recipes";
+import { cx, focusRing, motion, text, groundPlace, selected as selectedFill, touchTarget, own, type PartProps } from "../recipes";
 import { EdgeRowsContext, ShellRootContext, useRegisterShell, useHeight, useTabClear, useWhenHidden } from "../hooks";
 import { Anchor, Pressable, useStrings } from "../provider";
 import { Logo } from "./Logo";
@@ -80,7 +80,7 @@ const insets = {
   /* A custom header is measured (--adv-header-height), so any header works; before the first measure, a NavBar's height. */
   header: "adv:[--adv-shell-top:var(--adv-header-height,var(--adv-nav-height))]",
   /* With the bottom bar showing, it and the safe area take the bottom. */
-  bottomBar: "adv:[--adv-shell-bottom:0px] adv:[--adv-shell-safe-bottom:var(--adv-safe-bottom)] adv:bottom-nav:[--adv-shell-bottom:calc(var(--adv-bottom-bar-height)+var(--adv-safe-bottom))] adv:bottom-nav:[--adv-shell-safe-bottom:0px]",
+  bottomBar: "adv:[--adv-shell-bottom:0px] adv:[--adv-shell-safe-bottom:var(--adv-safe-bottom)] adv:bottom-nav:[--adv-shell-bottom:calc(var(--adv-bottom-bar-height)+var(--adv-dock-safe)+var(--adv-dock-foot))] adv:bottom-nav:[--adv-shell-safe-bottom:0px]",
   noBottomBar: "adv:[--adv-shell-bottom:0px] adv:[--adv-shell-safe-bottom:var(--adv-safe-bottom)]",
   /* Room the floating action covers above the bottom bar: focused elements scroll clear of it (base.css). */
   floatingAction: "adv:bottom-nav:tall:[--adv-shell-clear:calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))]",
@@ -107,10 +107,10 @@ function PrimaryActionButton({ action, extended }: { action: PrimaryAction; exte
  * bottom bar five labels share a phone's width, so there they grow with the reader's text size only as far as they fit.
  */
 function Destination({ label, icon, href, current, count, onClick }: { label: string; icon: string; href?: string; current?: boolean; count?: number; onClick?: (event: React.MouseEvent<HTMLElement>) => void }) {
-  const cls = cx(focusRing, "adv:group adv:flex adv:max-w-full adv:min-h-0 adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:bg-transparent adv:px-0 adv:py-0 adv:text-ink adv:no-underline");
+  const cls = cx(focusRing, "adv:group adv:flex adv:max-w-full adv:min-h-0 adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:rounded-(--adv-shape-surface) adv:px-0 adv:py-0 adv:tall:py-(--adv-place-pad) adv:side-nav:min-w-(--adv-place-width) adv:text-ink adv:no-underline", current ? "adv:bg-place" : "adv:bg-transparent");
   const body = (
     <>
-      <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:min-h-6 adv:w-14 adv:shrink adv:place-items-center adv:rounded-pill", current ? cx(ground.green, "adv:fc-current") : "adv:group-hover:bg-surface-subtle")}>
+      <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:min-h-6 adv:w-14 adv:shrink adv:place-items-center adv:rounded-pill", current ? cx(groundPlace, "adv:fc-current") : "adv:group-hover:bg-surface-subtle")}>
         <Icon name={icon} />
         {count !== undefined && count > 0 && (
           <span className="adv:absolute adv:top-0 adv:left-8 adv:min-w-4 adv:rounded-pill adv:bg-ink adv:px-1 adv:text-center adv:type-eyebrow adv:text-surface">{count}</span>
@@ -159,11 +159,11 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
       {overflow && <Destination label={t.more} icon="menu" current={moreCurrent} onClick={() => setMoreOpen(true)} />}
     </>
   );
-  const edge = "adv:sticky adv:top-(--adv-shell-top) adv:h-[calc(100dvh-var(--adv-shell-top))] adv:flex-none adv:flex-col adv:overflow-y-auto adv:overscroll-contain adv:border-r adv:border-hairline adv:bg-surface adv:screen-only";
+  const edge = "adv:sticky adv:top-(--adv-shell-top) adv:h-[calc(100dvh-var(--adv-shell-top))] adv:flex-none adv:flex-col adv:overflow-y-auto adv:overscroll-contain adv:border-r adv:border-bar-line adv:bg-bar adv:glass adv:shadow-(--adv-shadow-frame) adv:screen-only";
 
   return (
     <ShellRootContext.Provider value={root}>
-    <div ref={setRoot} data-adv-shell {...own(rest)} className={cx("adv:flex adv:min-h-dvh adv:print:min-h-0 adv:flex-col adv:bg-surface adv:type-body-ui adv:text-ink",
+    <div ref={setRoot} data-adv-shell {...own(rest)} className={cx("adv:flex adv:min-h-dvh adv:print:min-h-0 adv:flex-col adv:bg-ground adv:type-body-ui adv:text-ink",
       header ? insets.header : insets.appBar, hasNav ? insets.bottomBar : insets.noBottomBar, primaryAction && insets.floatingAction)}
       style={header && headerHeight !== undefined ? { "--adv-header-height": `${headerHeight}px` } as React.CSSProperties : undefined}>
       <a href={`#${mainId}`} onClick={(e) => { e.preventDefault(); document.getElementById(mainId)?.focus(); }}
@@ -173,7 +173,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
       {header ? (
         <div ref={headerRef} className="adv:sticky adv:print:static adv:top-0 adv:z-(--adv-layer-shell)">{header}</div>
       ) : (
-        <header className={cx("adv:sticky adv:print:static adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-[calc(var(--adv-app-bar-height)+var(--adv-safe-top))] adv:items-center adv:gap-3 adv:border-b adv:border-hairline adv:bg-surface adv:[--adv-side:var(--adv-space-2)] adv:medium:[--adv-side:var(--adv-space-3)] adv:pt-(--adv-safe-top) adv:pr-[max(var(--adv-side),var(--adv-safe-right))] adv:pl-[max(var(--adv-side),var(--adv-safe-left))]",
+        <header className={cx("adv:sticky adv:print:static adv:top-0 adv:z-(--adv-layer-shell) adv:flex adv:h-[calc(var(--adv-app-bar-height)+var(--adv-safe-top))] adv:items-center adv:gap-3 adv:border-b adv:border-bar-line adv:bg-bar adv:glass adv:[--adv-side:var(--adv-space-2)] adv:medium:[--adv-side:var(--adv-space-3)] adv:pt-(--adv-safe-top) adv:pr-[max(var(--adv-side),var(--adv-safe-right))] adv:pl-[max(var(--adv-side),var(--adv-safe-left))]",
           /* It scrolls away by its place, not by turning static: that made browsers jump to the top of the page when a phone was turned. Reached by keyboard, it comes back; a press leaves the focus in it too, but not a visible one. */
           "adv:short:[&:not(:has(:focus-visible,[aria-expanded=true]))]:top-[calc((var(--adv-app-bar-height)+var(--adv-safe-top))*-1)]", hasNav && "adv:side-nav:short:pl-[calc(var(--adv-rail-width)+var(--adv-safe-left)+var(--adv-space-3))] adv:print:pl-(--adv-side)")}>
           <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}>
@@ -181,13 +181,13 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
             {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}
           </Anchor>
           {title && <span className={cx(text.action, "adv:min-w-0 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>}
-          {actions && <div className="adv:screen-only adv:ml-auto adv:flex adv:flex-none adv:items-center adv:gap-1">{actions}</div>}
+          {actions && <div className="adv:screen-only adv:ml-auto adv:flex adv:flex-none adv:items-center adv:gap-1 adv:rounded-pill adv:bg-bar-group adv:p-(--adv-group-inset) adv:shadow-(--adv-shadow-segment)">{actions}</div>}
         </header>
       )}
 
       <div className="adv:flex adv:flex-1">
         {hasNav && (
-          <nav ref={setRail} aria-label={navLabel} className={cx(edge, shows.rail, "adv:w-[calc(var(--adv-rail-width)+var(--adv-safe-left))] adv:items-center adv:gap-2 adv:pt-3 adv:pb-[max(var(--adv-space-1)*1.5,var(--adv-safe-bottom))] adv:pl-(--adv-safe-left) adv:short:gap-1 adv:short:pt-2 adv:short:pb-[max(var(--adv-space-1),var(--adv-safe-bottom))]",
+          <nav ref={setRail} aria-label={navLabel} className={cx(edge, shows.rail, "adv:short:[--adv-frame-inset:0px] adv:top-[calc(var(--adv-shell-top)+var(--adv-frame-inset))] adv:m-(--adv-frame-inset) adv:h-[calc(100dvh-var(--adv-shell-top)-var(--adv-frame-inset)*2)] adv:rounded-(--adv-shape-surface) adv:short:rounded-none adv:w-[calc(var(--adv-rail-width)+var(--adv-safe-left))] adv:items-center adv:gap-2 adv:pt-3 adv:pb-[max(var(--adv-space-1)*1.5,var(--adv-safe-bottom))] adv:pl-(--adv-safe-left) adv:short:gap-1 adv:short:pt-2 adv:short:pb-[max(var(--adv-space-1),var(--adv-safe-bottom))]",
             /* Very low screens (a phone sideways with the browser's own bars showing): the pills give up height before a destination is cut off. */
             "adv:short:*:min-h-[calc(var(--adv-space-half)*7+var(--adv-space-2)*var(--adv-text-scale))]", !header && "adv:side-nav:short:z-(--adv-layer-rail) adv:side-nav:short:-mt-[calc(var(--adv-app-bar-height)+var(--adv-safe-top))]")}>
             {primaryAction && <div className="adv:mb-2 adv:flex-none adv:short:mb-0"><PrimaryActionButton action={primaryAction} extended={false} /></div>}
@@ -195,7 +195,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
           </nav>
         )}
         {hasNav && (
-          <aside aria-label={sidebarLabel ?? t.sidebar} className={cx(edge, shows.sideColumn, "adv:w-(--adv-sidenav-width) adv:p-4")}>
+          <aside aria-label={sidebarLabel ?? t.sidebar} className={cx(edge, shows.sideColumn, "adv:top-[calc(var(--adv-shell-top)+var(--adv-frame-inset))] adv:m-(--adv-frame-inset) adv:h-[calc(100dvh-var(--adv-shell-top)-var(--adv-frame-inset)*2)] adv:w-(--adv-sidenav-width) adv:rounded-(--adv-shape-surface) adv:p-4")}>
             {primaryAction && (
               <div className="adv:mb-4 adv:flex">
                 <Button icon={primaryAction.icon} onClick={primaryAction.onClick} {...linkOrButton(primaryAction.href)}>{primaryAction.label}</Button>
@@ -206,7 +206,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
         )}
         <main ref={main} id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none adv:print:pb-0", hasNav && "adv:side-nav:[--adv-edge-left:0px]", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:short:pb-(--adv-shell-bottom) adv:side-nav:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
           {primaryAction && (
-            <div className={cx("adv:screen-only adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-(--adv-layer-shell) adv:rounded-pill adv:shadow-(--adv-shadow-overlay)",
+            <div className={cx("adv:screen-only adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-(--adv-layer-shell) adv:rounded-(--adv-shape-action) adv:shadow-(--adv-shadow-overlay)",
               /* On a short screen it would cover what there is to read, so it stands above the page instead of floating. */
               "adv:short:static adv:short:mx-4 adv:short:mt-4 adv:short:w-fit adv:short:shadow-none", hasNav && shows.floatingAction)}>
               <PrimaryActionButton action={primaryAction} extended />
@@ -218,7 +218,7 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
 
       {hasNav && (
         <nav ref={setBottomBar} aria-label={navLabel}
-          className={cx("adv:fixed adv:inset-x-0 adv:bottom-0 adv:z-(--adv-layer-shell) adv:flex adv:h-(--adv-shell-bottom) adv:items-start adv:border-t adv:border-hairline adv:bg-surface adv:pb-(--adv-safe-bottom) adv:screen-only adv:*:h-full adv:*:flex-1",
+          className={cx("adv:fixed adv:inset-x-(--adv-dock-side) adv:bottom-(--adv-dock-foot) adv:z-(--adv-layer-shell) adv:flex adv:h-[calc(var(--adv-shell-bottom)-var(--adv-dock-foot))] adv:items-start adv:rounded-(--adv-shape-bar) adv:border-t adv:border-bar-line adv:bg-bar adv:glass adv:p-(--adv-dock-pad) adv:pb-[calc(var(--adv-dock-safe)+var(--adv-dock-pad))] adv:shadow-(--adv-shadow-bar) adv:screen-only adv:*:h-full adv:*:flex-1",
             /* The room above the pills is the first to go when the labels are larger. */
             "adv:*:before:h-1 adv:*:before:shrink-9 adv:*:before:content-['']", shows.bottomBar)}>
           {destinations}

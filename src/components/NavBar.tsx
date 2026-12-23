@@ -76,7 +76,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
   const inline = (display: string) => cx("adv:hidden adv:flex-none", fits && display);
   return (
     <div className={slot}>
-      <header ref={row} className={cx("adv:flex adv:h-[calc(var(--adv-nav-height)+var(--adv-safe-top))] adv:short:h-[calc(var(--adv-app-bar-height)+var(--adv-safe-top))] adv:pt-(--adv-safe-top) adv:items-center adv:gap-12 adv:border-b adv:border-hairline adv:bg-surface adv:text-ink", bandGutter)} {...own(rest)}>
+      <header ref={row} className={cx("adv:flex adv:h-[calc(var(--adv-nav-height)+var(--adv-safe-top))] adv:short:h-[calc(var(--adv-app-bar-height)+var(--adv-safe-top))] adv:pt-(--adv-safe-top) adv:items-center adv:gap-12 adv:border-b adv:border-bar-line adv:bg-bar adv:glass adv:text-ink", bandGutter)} {...own(rest)}>
         <Anchor href={homeHref} aria-label={t.home} className={cx("adv:flex adv:flex-none adv:text-ink", focusRing, touchTarget)}><Logo height={22} /></Anchor>
         <nav aria-label={t.mainNavigation} className={cx("adv:mx-auto", inline("adv:@wide:block"), "adv:screen-only")}>
           <ul className="adv:m-0 adv:flex adv:list-none adv:gap-6 adv:p-0">

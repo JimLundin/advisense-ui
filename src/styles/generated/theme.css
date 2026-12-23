@@ -34,6 +34,45 @@
   --color-control-border: var(--adv-control-border);
   --color-focus-ring: var(--adv-focus-ring);
   --color-scrim: var(--adv-scrim);
+  --color-ground: var(--adv-ground);
+  --color-bar: var(--adv-bar);
+  --color-panel: var(--adv-panel);
+  --color-float: var(--adv-float);
+  --color-field: var(--adv-field);
+  --color-figure: var(--adv-figure);
+  --color-action: var(--adv-action);
+  --color-action-border: var(--adv-action-border);
+  --color-action-hover: var(--adv-action-hover);
+  --color-action-hover-ink: var(--adv-action-hover-ink);
+  --color-edge: var(--adv-edge);
+  --color-panel-top: var(--adv-panel-top);
+  --color-rule: var(--adv-rule);
+  --color-diff-added: var(--adv-diff-added);
+  --color-diff-added-strong: var(--adv-diff-added-strong);
+  --color-diff-removed: var(--adv-diff-removed);
+  --color-diff-removed-strong: var(--adv-diff-removed-strong);
+  --color-row-selected: var(--adv-row-selected);
+  --color-marked: var(--adv-marked);
+  --color-marked-ink: var(--adv-marked-ink);
+  --color-main-action: var(--adv-main-action);
+  --color-main-action-ink: var(--adv-main-action-ink);
+  --color-main-action-hover: var(--adv-main-action-hover);
+  --color-main-action-hover-ink: var(--adv-main-action-hover-ink);
+  --color-bar-line: var(--adv-bar-line);
+  --color-bar-group: var(--adv-bar-group);
+  --color-segment: var(--adv-segment);
+  --color-segment-line: var(--adv-segment-line);
+  --color-segment-on: var(--adv-segment-on);
+  --color-segment-on-ink: var(--adv-segment-on-ink);
+  --color-tab-line: var(--adv-tab-line);
+  --color-tab-rule: var(--adv-tab-rule);
+  --color-tab-on: var(--adv-tab-on);
+  --color-place: var(--adv-place);
+  --color-place-mark: var(--adv-place-mark);
+  --color-switch-on: var(--adv-switch-on);
+  --color-switch-on-line: var(--adv-switch-on-line);
+  --color-switch-knob: var(--adv-switch-knob);
+  --color-alert-line: var(--adv-alert-line);
   --spacing: var(--adv-space-half);
 }
 @theme {
@@ -69,43 +108,43 @@
 
 /* Headlines: Covers, exhibition walls, hero areas. Sentence case. Screen size, derived from the guide's ratios. */
 @utility type-display {
-  font-family: var(--adv-font-serif);
-  font-size: calc(64px * var(--adv-text-scale));
-  line-height: calc(68px * var(--adv-text-scale));
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--adv-font-headline);
+  font-size: calc(var(--adv-type-display-size, 64px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-display-leading, 68px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-display-weight, 400);
+  letter-spacing: var(--adv-type-display-tracking, 0);
 }
 /* Headlines: Page and slide titles. Sentence case. */
 @utility type-headline-lg {
-  font-family: var(--adv-font-serif);
-  font-size: calc(44px * var(--adv-text-scale));
-  line-height: calc(48px * var(--adv-text-scale));
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--adv-font-headline);
+  font-size: calc(var(--adv-type-headline-lg-size, 44px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-headline-lg-leading, 48px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-headline-lg-weight, 400);
+  letter-spacing: var(--adv-type-headline-lg-tracking, 0);
 }
 /* Headlines: The guide's document headline: Playfair Display Regular 25 pt / 28 pt leading / 0 tracking. */
 @utility type-headline {
-  font-family: var(--adv-font-serif);
-  font-size: calc(33.33px * var(--adv-text-scale));
-  line-height: calc(37.33px * var(--adv-text-scale));
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--adv-font-headline);
+  font-size: calc(var(--adv-type-headline-size, 33.33px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-headline-leading, 37.33px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-headline-weight, 400);
+  letter-spacing: var(--adv-type-headline-tracking, 0);
 }
 /* Headlines: Section headings inside reports and slides. */
 @utility type-headline-sm {
-  font-family: var(--adv-font-serif);
-  font-size: calc(28px * var(--adv-text-scale));
-  line-height: calc(32px * var(--adv-text-scale));
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--adv-font-headline);
+  font-size: calc(var(--adv-type-headline-sm-size, 28px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-headline-sm-leading, 32px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-headline-sm-weight, 400);
+  letter-spacing: var(--adv-type-headline-sm-tracking, 0);
 }
 /* Headlines: Card and dialog titles, small panel headlines. */
 @utility type-headline-xs {
-  font-family: var(--adv-font-serif);
-  font-size: calc(20px * var(--adv-text-scale));
-  line-height: calc(24px * var(--adv-text-scale));
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--adv-font-headline);
+  font-size: calc(var(--adv-type-headline-xs-size, 20px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-headline-xs-leading, 24px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-headline-xs-weight, 400);
+  letter-spacing: var(--adv-type-headline-xs-tracking, 0);
 }
 /* Body: Lead paragraphs and web body copy. */
 @utility type-body-lg {
@@ -157,33 +196,41 @@
 }
 /* Information: Labels, dates, names and data: Source Code Pro Semibold 8 pt / 0 tracking. Capitals allowed here (ADVISENSE). */
 @utility type-info {
-  font-family: var(--adv-font-mono);
-  font-size: calc(10.67px * var(--adv-text-scale));
-  line-height: calc(14.67px * var(--adv-text-scale));
-  font-weight: 600;
+  font-family: var(--adv-font-label);
+  font-size: calc(var(--adv-type-info-size, 10.67px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-info-leading, 14.67px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-info-weight, 600);
   letter-spacing: 0;
 }
 /* Information: Information text on screen and in panels (dates are written YYYY / MM / DD). Also the label style of buttons, links, tabs and navigation. */
 @utility type-info-lg {
-  font-family: var(--adv-font-mono);
-  font-size: calc(13px * var(--adv-text-scale));
-  line-height: calc(18px * var(--adv-text-scale));
-  font-weight: 600;
+  font-family: var(--adv-font-label);
+  font-size: calc(var(--adv-type-info-lg-size, 13px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-info-lg-leading, 18px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-info-lg-weight, 600);
   letter-spacing: 0;
 }
 /* Information: Field labels, tags, status labels, dates and metadata, tooltips. */
 @utility type-label {
-  font-family: var(--adv-font-mono);
-  font-size: calc(12px * var(--adv-text-scale));
-  line-height: calc(16px * var(--adv-text-scale));
-  font-weight: 600;
+  font-family: var(--adv-font-label);
+  font-size: calc(var(--adv-type-label-size, 12px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-label-leading, 16px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-label-weight, 600);
   letter-spacing: 0;
 }
 /* Information: Upper-case information labels above headlines and on table headers: OUR VISION, ARTICLE, ADVISENSE | OPERATIONAL RISK. Set in capitals. */
 @utility type-eyebrow {
+  font-family: var(--adv-font-label);
+  font-size: calc(var(--adv-type-eyebrow-size, 12px) * var(--adv-text-scale));
+  line-height: calc(var(--adv-type-eyebrow-leading, 16px) * var(--adv-text-scale));
+  font-weight: var(--adv-type-eyebrow-weight, 600);
+  letter-spacing: 0;
+}
+/* Information: Program code and file names: Source Code Pro Regular. The lines of a FileDiff. */
+@utility type-code {
   font-family: var(--adv-font-mono);
-  font-size: calc(12px * var(--adv-text-scale));
-  line-height: calc(16px * var(--adv-text-scale));
-  font-weight: 600;
+  font-size: calc(13px * var(--adv-text-scale));
+  line-height: calc(20px * var(--adv-text-scale));
+  font-weight: 400;
   letter-spacing: 0;
 }

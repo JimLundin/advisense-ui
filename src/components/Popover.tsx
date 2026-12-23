@@ -84,7 +84,7 @@ export function TooltipContent({ side = "top", align = "center", sideOffset = 6,
   return (
     <SurfacePortal part={BaseTooltip.Portal}>
       <BaseTooltip.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BaseTooltip.Popup className={cx(selected, "adv:type-label adv:z-(--adv-layer-overlay) adv:px-2.5 adv:py-1.5 adv:origin-(--transform-origin)", popMotion)} {...own(rest)} />
+        <BaseTooltip.Popup className={cx(selected, "adv:type-label adv:z-(--adv-layer-overlay) adv:rounded-(--adv-shape-item) adv:px-2.5 adv:py-1.5 adv:origin-(--transform-origin)", popMotion)} {...own(rest)} />
       </BaseTooltip.Positioner>
     </SurfacePortal>
   );

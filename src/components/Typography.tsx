@@ -26,7 +26,7 @@ export interface HeadingProps extends Locked<React.HTMLAttributes<HTMLHeadingEle
 
 /** Playfair Display headline in sentence case. Wrap one word in <em> for the italic emphasis used on the website. */
 export const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(function Heading({ size = "md", as: Tag = "h2", ruled, ...rest }, ref) {
-  return <Tag ref={ref} className={cx("adv:m-0 adv:text-ink adv:[&_em]:italic", longWords, headingStyle[size], ruled && "adv:border-b adv:border-ink adv:pb-3")} {...own(rest)} />;
+  return <Tag ref={ref} className={cx("adv:m-0 adv:text-ink adv:[&_em]:italic", longWords, headingStyle[size], ruled && "adv:border-b adv:border-rule adv:pb-3")} {...own(rest)} />;
 });
 
 /** A paragraph of body copy. It stops at a readable line length (720px) however wide its place is. */

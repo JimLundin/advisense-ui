@@ -28,8 +28,8 @@ export interface SectionProps extends Locked<Omit<React.HTMLAttributes<HTMLEleme
 export function Section({ title, description, actions, titleAs = "h2", surface = "outline", children, ...rest }: SectionProps) {
   return (
     <section className="adv:@container/section adv:w-full adv:min-w-0 adv:type-body-ui adv:text-ink" {...own(rest)}>
-      <div className={cx(innerRhythm, surface === "outline" && "adv:border adv:border-hairline adv:border-t-ink adv:bg-surface adv:[--adv-gutter-left:var(--adv-space-2)] adv:[--adv-gutter-right:var(--adv-space-2)] adv:@medium/section:[--adv-gutter-left:var(--adv-space-3)] adv:@medium/section:[--adv-gutter-right:var(--adv-space-3)] adv:p-(--adv-gutter-left)")}>
-        <header className={cx("adv:flex adv:flex-wrap adv:items-center adv:justify-between adv:gap-x-4 adv:gap-y-3", surface === "none" && "adv:border-b adv:border-ink adv:pb-3")}>
+      <div className={cx(innerRhythm, surface === "outline" && "adv:border adv:border-edge adv:border-t-(--adv-panel-top) adv:rounded-(--adv-shape-surface) adv:bg-panel adv:shadow-(--adv-shadow-panel) adv:[--adv-gutter-left:var(--adv-space-2)] adv:[--adv-gutter-right:var(--adv-space-2)] adv:@medium/section:[--adv-gutter-left:var(--adv-space-3)] adv:@medium/section:[--adv-gutter-right:var(--adv-space-3)] adv:p-(--adv-gutter-left)")}>
+        <header className={cx("adv:flex adv:flex-wrap adv:items-center adv:justify-between adv:gap-x-4 adv:gap-y-3", surface === "none" && "adv:border-b adv:border-rule adv:pb-3")}>
           <div className="adv:flex adv:min-w-0 adv:flex-[1_1_8rem] adv:flex-col adv:gap-1">
             <Heading as={titleAs} size="xs">{title}</Heading>
             {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-180 adv:type-body-sm")}>{datesIn(description)}</p>}

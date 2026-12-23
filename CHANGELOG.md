@@ -2,6 +2,17 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.25.0 (2026-12-23)
+
+A second style for internal tools, and a component for code changes. The brand style is unchanged. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- **The glass style.** `<html data-adv-style="glass">` gives the same components a modern look for internal tools, with SwiftUI as the reference: bars and menus of frosted glass set in from the edges, calm rounded groups, Roboto throughout, less space. No prop or import changes. Light and dark both work.
+- **`FileDiff`,** the code changes in one file from its unified diff text: name, lines added and removed, a header that folds, and the words that changed within a line. It works in both styles.
+- Strings for the provider: `lineBefore`, `lineAfter`, `change`, `code`, `added`, `removed`, `linesAdded`, `linesRemoved`, `fileNew`, `fileDeleted`, `fileRenamed`, `fileBinary`, `fileUnchanged`, `fileCutOff`, `showAllLines`.
+- A demo app in the glass style ("Tasks") and a style switch in the device lab.
+- `npm run test:styles`.
+
 ## 0.24.1 (2026-12-22)
 
 Fixes the 9 findings of the last check of 0.24.0. No prop changes. See the last section of [docs/decisions.md](docs/decisions.md).
