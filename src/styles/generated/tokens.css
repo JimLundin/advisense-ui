@@ -362,7 +362,7 @@
   --adv-tone-line: 0% !important;
   --adv-tone-tint: 14% !important;
   --adv-capitals: none !important;
-  --adv-glass: blur(28px) saturate(1.8) !important;
+  --adv-glass: blur(12px) saturate(1.8) !important;
   --adv-font-headline: var(--adv-font-sans) !important;
   --adv-font-label: var(--adv-font-sans) !important;
   --adv-gutter-large: 32px !important;
@@ -669,6 +669,7 @@
   --adv-bar-group: var(--adv-surface-subtle) !important;
 }
 :root[data-adv-style="glass"] { --adv-glass: none !important; }
+:root[data-adv-style="glass"] { --adv-ground: var(--adv-white) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
 :root[data-adv-style="glass"] {

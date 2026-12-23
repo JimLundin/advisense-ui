@@ -88,7 +88,7 @@ function useRoute() {
 function Review({ item, tab }: { item: Work; tab: string }) {
   const [seen, setSeen] = React.useState<string[]>([]);
   return (
-    <Page titleAs="h2" eyebrow={`${item.id} · ${item.repos}`} title={item.title} description="Two workers could start the same import within a minute of each other. Now only one of them can."
+    <Page eyebrow={`${item.id} · ${item.repos}`} title={item.title} description="Two workers could start the same import within a minute of each other. Now only one of them can."
       actions={<Status level={item.level} pill>{item.state}</Status>}>
       <Tabs value={tab} onValueChange={(next) => { window.location.hash = next === "changes" ? `/${item.id}/changes` : `/${item.id}`; }}>
         <TabsList aria-label="Review"><TabsTrigger value="evidence">Evidence</TabsTrigger><TabsTrigger value="changes">Code changes ({files.length})</TabsTrigger></TabsList>
@@ -117,7 +117,7 @@ function Review({ item, tab }: { item: Work; tab: string }) {
           <Stack gap="sm">
             <Text>{seen.length} of {files.length} files reviewed.</Text>
             {files.map((f) => (
-              <FileDiff key={f.path} name={f.path} diff={f.diff} defaultOpen={!f.path.endsWith(".yaml")}
+              <FileDiff titleAs="h2" key={f.path} name={f.path} diff={f.diff} defaultOpen={!f.path.endsWith(".yaml")}
                 actions={<Checkbox label="Reviewed" checked={seen.includes(f.path)} onCheckedChange={(on) => setSeen((all) => (on ? [...all, f.path] : all.filter((p) => p !== f.path)))} />} />
             ))}
           </Stack>

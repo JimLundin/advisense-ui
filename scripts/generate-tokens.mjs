@@ -69,7 +69,7 @@ for (const st of t.style.styles) {
   css += themed({ ...st.color, ...st.shadow, backdrop: st.backdrop }) + "\n";
   // Paper shows no light behind the page, and glass needs a browser that can blur and a reader who does not mind it.
   const solid = `${themed(st.solid)}\n${on} { --${P}glass: none${I}; }`;
-  for (const when of ["@media print", "@media (prefers-reduced-transparency: reduce)", "@media (prefers-contrast: more)", "@supports not (backdrop-filter: blur(1px))"]) css += `${when} {\n${solid}\n}\n`;
+  for (const when of ["@media print", "@media (prefers-reduced-transparency: reduce)", "@media (prefers-contrast: more)", "@supports not (backdrop-filter: blur(1px))"]) css += `${when} {\n${solid}${when === "@media print" ? `\n${on} { --${P}ground: var(--${P}white)${I}; }` : ""}\n}\n`;
 }
 // Text size. An app's own html font size must not change the library, so nothing is sized in rem. In a media query,
 // though, 1em is the text size the reader chose in the browser, whatever the app sets. Each step of the scale is a

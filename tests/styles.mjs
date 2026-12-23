@@ -130,6 +130,7 @@ for (const [name, media] of [["less transparency", { features: [{ name: "prefers
     return [...["--adv-panel", "--adv-bar", "--adv-float", "--adv-figure", "--adv-field"].map(alpha).filter(Boolean),
       ...[...document.querySelectorAll("*")].filter((e) => getComputedStyle(e).backdropFilter !== "none").map((e) => `frost on ${e.tagName}`)];
   });
+  if (name === "print" && (await page.$eval("[data-adv-shell]", (e) => getComputedStyle(e).backgroundColor)) !== "rgb(255, 255, 255)") left.push("the page is not white");
   for (const l of left) report.fail(`${name} (${theme}): still see-through: ${l}`);
   await context.close();
 }

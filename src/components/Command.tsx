@@ -53,7 +53,7 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
     <BaseAutocomplete.Root open inline items={groups} autoHighlight="always" keepHighlight
       itemToStringValue={(i: CommandItem) => i.label}>
       <div {...own(rest)}>
-      <div className={cx("adv:flex adv:items-center adv:gap-2 adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing)}>
+      <div className={cx("adv:flex adv:items-center adv:gap-2 adv:rounded-t-(--adv-shape-surface) adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing)}>
         <Icon name="search" />
         <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
           className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:outline-none")} />
