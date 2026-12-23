@@ -56,8 +56,8 @@ const square = "adv:flex adv:h-(--adv-risk-square) adv:w-full adv:min-w-0 adv:fl
 const full = "adv:bg-(--adv-risk) adv:text-(--adv-risk-ink)";
 /** No risks in it, or left out by the pressed square. */
 const quiet = "adv:bg-[color-mix(in_srgb,var(--adv-risk)_var(--adv-risk-tint),transparent)] adv:text-ink";
-/** In the smallest squares the second line would touch the word. */
-const pressed = "adv:shadow-[inset_0_0_0_2px_var(--adv-ink)] adv:@narrow:shadow-[inset_0_0_0_2px_var(--adv-ink),inset_0_0_0_4px_var(--adv-surface)] adv:fc-selected";
+/** The smallest squares have no room for a frame inside: it goes around them. */
+const pressed = "adv:shadow-[0_0_0_2px_var(--adv-ink)] adv:@narrow:shadow-[inset_0_0_0_2px_var(--adv-ink),inset_0_0_0_4px_var(--adv-surface)] adv:fc-selected";
 
 /*
  * The names of the steps need room. Likelihood stands beside its row, and above it in a phone-width place. Impact stands
@@ -103,7 +103,9 @@ export function RiskMap({ data, getLevel, label, likelihoodLabels, impactLabels,
     event.preventDefault();
     const within = (n: number) => Math.min(5, Math.max(1, n));
     const next = { likelihood: within(stop.likelihood + up), impact: within(stop.impact + right) };
-    grid.current?.querySelector<HTMLElement>(`[data-adv-square="${key(next)}"]`)?.focus();
+    /* Safari's engine shows no ring for a key that follows a mouse press, unless it is told to. */
+    const ring: FocusOptions & { focusVisible?: boolean } = { focusVisible: true };
+    grid.current?.querySelector<HTMLElement>(`[data-adv-square="${key(next)}"]`)?.focus(ring);
   };
 
   const named = (name: string, at: number, labels?: readonly string[]) => [name, at, labels?.[at - 1]].filter(Boolean).join(" ");
