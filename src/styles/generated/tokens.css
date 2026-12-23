@@ -51,6 +51,7 @@
   --adv-diff-removed: #fbe9e8 !important;
   --adv-diff-removed-strong: #f3c3c1 !important;
   --adv-row-selected: var(--adv-light-green-50) !important;
+  --adv-row-line-selected: var(--adv-hairline) !important;
   --adv-marked: var(--adv-light-green) !important;
   --adv-marked-ink: var(--adv-on-accent) !important;
   --adv-main-action: var(--adv-ink) !important;
@@ -110,6 +111,7 @@
   --adv-diff-removed: #3b1d1b !important;
   --adv-diff-removed-strong: #7a2f2b !important;
   --adv-row-selected: var(--adv-light-green-50) !important;
+  --adv-row-line-selected: var(--adv-hairline) !important;
   --adv-marked: var(--adv-light-green) !important;
   --adv-marked-ink: var(--adv-on-accent) !important;
   --adv-main-action: var(--adv-ink) !important;
@@ -182,6 +184,7 @@
   --adv-diff-removed: #fbe9e8 !important;
   --adv-diff-removed-strong: #f3c3c1 !important;
   --adv-row-selected: var(--adv-light-green-50) !important;
+  --adv-row-line-selected: var(--adv-hairline) !important;
   --adv-marked: var(--adv-light-green) !important;
   --adv-marked-ink: var(--adv-on-accent) !important;
   --adv-main-action: var(--adv-ink) !important;
@@ -240,6 +243,7 @@
   --adv-diff-removed: #3b1d1b !important;
   --adv-diff-removed-strong: #7a2f2b !important;
   --adv-row-selected: var(--adv-light-green-50) !important;
+  --adv-row-line-selected: var(--adv-hairline) !important;
   --adv-marked: var(--adv-light-green) !important;
   --adv-marked-ink: var(--adv-on-accent) !important;
   --adv-main-action: var(--adv-ink) !important;
@@ -318,6 +322,14 @@
   --adv-place-pad: 0px !important;
   --adv-place-width: 0px !important;
   --adv-group-inset: 0px !important;
+  --adv-grid-gap-small: 16px !important;
+  --adv-grid-gap-medium: 24px !important;
+  --adv-option-pad: 12px !important;
+  --adv-table-shape: none !important;
+  --adv-table-shape-stacked: none !important;
+  --adv-toast-space: 16px !important;
+  --adv-toast-align: flex-start !important;
+  --adv-toast-dot: 6px !important;
   --adv-tab-gap: 24px !important;
   --adv-tab-pad: 0px !important;
   --adv-tab-foot: 12px !important;
@@ -385,6 +397,13 @@
   --adv-place-pad: 5px !important;
   --adv-place-width: 68px !important;
   --adv-group-inset: 0px !important;
+  --adv-grid-gap-medium: 16px !important;
+  --adv-option-pad: 8px !important;
+  --adv-table-shape: inset(0 round 0 0 var(--adv-shape-surface) var(--adv-shape-surface)) !important;
+  --adv-table-shape-stacked: inset(0 round var(--adv-shape-surface)) !important;
+  --adv-toast-space: 8px !important;
+  --adv-toast-align: center !important;
+  --adv-toast-dot: 0px !important;
   --adv-tab-gap: 4px !important;
   --adv-tab-pad: 14px !important;
   --adv-tab-foot: 10px !important;
@@ -430,7 +449,7 @@
   --adv-surface-subtle: rgba(0, 0, 0, 0.07) !important;
   --adv-bar: rgba(255, 255, 255, 0.72) !important;
   --adv-panel: rgba(255, 255, 255, 0.82) !important;
-  --adv-float: rgba(255, 255, 255, 0.8) !important;
+  --adv-float: rgba(255, 255, 255, 0.95) !important;
   --adv-field: rgba(255, 255, 255, 0.75) !important;
   --adv-figure: var(--adv-panel) !important;
   --adv-action: rgba(0, 0, 0, 0.065) !important;
@@ -447,6 +466,7 @@
   --adv-diff-removed-strong: rgba(207, 38, 39, 0.24) !important;
   --adv-panel-top: var(--adv-edge) !important;
   --adv-row-selected: rgba(200, 232, 110, 0.42) !important;
+  --adv-row-line-selected: transparent !important;
   --adv-marked: rgba(200, 232, 110, 0.55) !important;
   --adv-marked-ink: var(--adv-ink) !important;
   --adv-main-action: var(--adv-ink) !important;
@@ -483,7 +503,7 @@
   --adv-surface-subtle: rgba(255, 255, 255, 0.1) !important;
   --adv-bar: rgba(28, 28, 26, 0.82) !important;
   --adv-panel: rgba(255, 255, 255, 0.065) !important;
-  --adv-float: rgba(40, 40, 38, 0.8) !important;
+  --adv-float: rgba(40, 40, 38, 0.95) !important;
   --adv-field: rgba(255, 255, 255, 0.05) !important;
   --adv-figure: var(--adv-panel) !important;
   --adv-action: rgba(255, 255, 255, 0.12) !important;
@@ -500,6 +520,7 @@
   --adv-diff-removed-strong: rgba(255, 122, 117, 0.38) !important;
   --adv-panel-top: var(--adv-edge) !important;
   --adv-row-selected: rgba(190, 236, 110, 0.14) !important;
+  --adv-row-line-selected: transparent !important;
   --adv-marked: rgba(190, 236, 110, 0.18) !important;
   --adv-marked-ink: var(--adv-ink) !important;
   --adv-main-action: var(--adv-light-green) !important;
@@ -536,7 +557,7 @@
   --adv-surface-subtle: rgba(0, 0, 0, 0.07) !important;
   --adv-bar: rgba(255, 255, 255, 0.72) !important;
   --adv-panel: rgba(255, 255, 255, 0.82) !important;
-  --adv-float: rgba(255, 255, 255, 0.8) !important;
+  --adv-float: rgba(255, 255, 255, 0.95) !important;
   --adv-field: rgba(255, 255, 255, 0.75) !important;
   --adv-figure: var(--adv-panel) !important;
   --adv-action: rgba(0, 0, 0, 0.065) !important;
@@ -553,6 +574,7 @@
   --adv-diff-removed-strong: rgba(207, 38, 39, 0.24) !important;
   --adv-panel-top: var(--adv-edge) !important;
   --adv-row-selected: rgba(200, 232, 110, 0.42) !important;
+  --adv-row-line-selected: transparent !important;
   --adv-marked: rgba(200, 232, 110, 0.55) !important;
   --adv-marked-ink: var(--adv-ink) !important;
   --adv-main-action: var(--adv-ink) !important;
@@ -588,7 +610,7 @@
   --adv-surface-subtle: rgba(255, 255, 255, 0.1) !important;
   --adv-bar: rgba(28, 28, 26, 0.82) !important;
   --adv-panel: rgba(255, 255, 255, 0.065) !important;
-  --adv-float: rgba(40, 40, 38, 0.8) !important;
+  --adv-float: rgba(40, 40, 38, 0.95) !important;
   --adv-field: rgba(255, 255, 255, 0.05) !important;
   --adv-figure: var(--adv-panel) !important;
   --adv-action: rgba(255, 255, 255, 0.12) !important;
@@ -605,6 +627,7 @@
   --adv-diff-removed-strong: rgba(255, 122, 117, 0.38) !important;
   --adv-panel-top: var(--adv-edge) !important;
   --adv-row-selected: rgba(190, 236, 110, 0.14) !important;
+  --adv-row-line-selected: transparent !important;
   --adv-marked: rgba(190, 236, 110, 0.18) !important;
   --adv-marked-ink: var(--adv-ink) !important;
   --adv-main-action: var(--adv-light-green) !important;

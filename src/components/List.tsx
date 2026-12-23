@@ -18,6 +18,9 @@ export function List({ label, children, ...rest }: ListProps) {
   return <ul aria-label={label} className="adv:m-0 adv:list-none adv:p-0" {...own(rest)}>{children}</ul>;
 }
 
+/** The line above a selected row belongs to the row before it. */
+const beforeSelected = "adv:has-[+li>[data-adv-on]]:border-row-line-selected";
+
 export interface ListItemProps extends Omit<PressableProps, "className" | "style" | "title" | "children" | "href" | "onClick"> {
   /** The row's main text. */
   title: string;
@@ -72,8 +75,8 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   const item = React.useRef<HTMLLIElement>(null);
   useKeepPlace(item, () => item.current?.parentElement, true);
   return (
-    <li ref={item} className={cx("adv:border-0 adv:border-b adv:border-hairline", !edge && "adv:last:border-b-0")}>
-      <div className={cx("adv:flex adv:items-center", pressable && "adv:rounded-(--adv-shape-item)", pressable && (edge ? "adv:mx-(--adv-row-inset) adv:[--adv-row-in:var(--adv-row-inset)]" : "adv:-mx-3"), on ? cx(groundSelected, currentBar, "adv:fc-current") : "adv:text-ink")}>
+    <li ref={item} className={cx("adv:border-0 adv:border-b", on ? "adv:border-row-line-selected" : cx("adv:border-hairline", beforeSelected), edge ? "adv:mx-(--adv-row-inset) adv:[--adv-row-in:var(--adv-row-inset)]" : "adv:last:border-b-0")}>
+      <div data-adv-on={on ? "" : undefined} className={cx("adv:flex adv:items-center", pressable && "adv:rounded-(--adv-shape-item)", pressable && !edge && "adv:-mx-3", on ? cx(groundSelected, currentBar, "adv:fc-current") : "adv:text-ink")}>
         {pressable
           ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hoverQuiet), motion, "adv:rounded-(--adv-shape-item)", "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
           : <div ref={ref as React.Ref<HTMLDivElement>} className={row} {...own(rest as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>}

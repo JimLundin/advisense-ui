@@ -74,7 +74,7 @@ const tileCols = {
   md: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-md),100%),1fr))]",
   lg: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-lg),100%),1fr))]",
 } as const;
-const gridGap = { sm: "adv:[--adv-tile-gap:var(--adv-space-2)] adv:gap-4", md: "adv:[--adv-tile-gap:var(--adv-space-3)] adv:gap-6" } as const;
+const gridGap = { sm: "adv:[--adv-tile-gap:var(--adv-grid-gap-small)] adv:gap-(--adv-tile-gap)", md: "adv:[--adv-tile-gap:var(--adv-grid-gap-medium)] adv:gap-(--adv-tile-gap)" } as const;
 
 /**
  * Tiles that reflow by themselves: as many columns as fit at the tile's smallest width, one column on phones.

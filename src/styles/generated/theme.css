@@ -52,6 +52,7 @@
   --color-diff-removed: var(--adv-diff-removed);
   --color-diff-removed-strong: var(--adv-diff-removed-strong);
   --color-row-selected: var(--adv-row-selected);
+  --color-row-line-selected: var(--adv-row-line-selected);
   --color-marked: var(--adv-marked);
   --color-marked-ink: var(--adv-marked-ink);
   --color-main-action: var(--adv-main-action);

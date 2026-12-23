@@ -239,7 +239,10 @@ export const listItem = cx(
 );
 
 /** Group label inside lists. */
-export const listLabel = cx(text.eyebrow, "adv:px-3 adv:pt-2.5 adv:pb-1");
+export const listLabel = cx(text.eyebrow, "adv:mx-(--adv-item-inset) adv:px-3 adv:pt-2.5 adv:pb-1");
+
+/** The same above the options of a select or combobox. */
+export const optionLabel = cx(listLabel, "adv:pl-(--adv-option-pad)");
 
 /** Hairline separator inside lists and toolbars. */
 export const listSeparator = "adv:mx-(--adv-item-inset) adv:my-1 adv:h-px adv:bg-hairline";
@@ -272,7 +275,7 @@ export const choiceLabel = "adv:pointer-coarse:py-3 adv:inline-flex adv:cursor-p
 /** Scrolling popup that holds a list of options. */
 export const listPopup = cx(popup, listPadding, "adv:max-h-[min(22.5rem,var(--available-height))] adv:overflow-y-auto adv:overscroll-contain");
 /** An option row with room for the check mark on the right. */
-export const optionItem = cx(listItem, "adv:pr-8");
+export const optionItem = cx(listItem, "adv:pl-(--adv-option-pad) adv:pr-8");
 /** Check mark of the selected option. */
 export const optionIndicator = "adv:absolute adv:right-3 adv:flex";
 /** Closed trigger of a picker (Select, DatePicker): a control box with value and a trailing icon. */
