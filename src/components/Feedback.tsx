@@ -14,7 +14,7 @@ export interface SkeletonProps extends PartProps {
 
 /** Loading placeholder in the shape of the content it stands for. */
 export function Skeleton({ shape = "line", width, ...rest }: SkeletonProps) {
-  const s = { line: "adv:h-4", block: "adv:h-24", circle: "adv:size-10 adv:rounded-full" }[shape];
+  const s = { line: "adv:h-4 adv:rounded-(--adv-shape-mark)", block: "adv:h-24 adv:rounded-(--adv-shape-surface)", circle: "adv:size-10 adv:rounded-full" }[shape];
   return <span aria-hidden className={cx("adv:block adv:animate-pulse adv:bg-surface-subtle adv:fc-quiet adv:motion-reduce:animate-none", s, shape !== "circle" && width == null && "adv:w-full")} style={width != null ? { width } : undefined} {...own(rest)} />;
 }
 
@@ -37,7 +37,7 @@ export function Spinner({ label, size = 20, ...rest }: SpinnerProps) {
 
 /** A key or shortcut, set in mono on a hairline box. */
 export function Kbd({ children, ...rest }: PartProps & { children: string }) {
-  return <kbd className="adv:inline-flex adv:h-5 adv:w-fit adv:min-w-5 adv:items-center adv:justify-center adv:border adv:border-hairline adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink" {...own(rest)}>{children}</kbd>;
+  return <kbd className="adv:inline-flex adv:h-5 adv:w-fit adv:min-w-5 adv:items-center adv:justify-center adv:rounded-(--adv-shape-mark) adv:border adv:border-hairline adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink" {...own(rest)}>{children}</kbd>;
 }
 
 export interface EmptyProps extends PartProps {

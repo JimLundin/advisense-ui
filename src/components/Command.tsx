@@ -100,7 +100,7 @@ export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProp
         <BaseDialog.Backdrop className={backdrop} />
         <BaseDialog.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:flex adv:items-start adv:justify-center adv:px-3 adv:pt-[12vh]">
           <BaseDialog.Popup aria-label={t.commandPalette}
-            className={cx(overlaySurface, popMotion, "adv:w-full adv:max-w-140 adv:border adv:border-hairline adv:data-starting-style:scale-97 adv:data-ending-style:scale-97")}>
+            className={cx(overlaySurface, popMotion, "adv:w-full adv:max-w-140 adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-surface) adv:data-starting-style:scale-97 adv:data-ending-style:scale-97")}>
             <Command {...own(rest)} onDone={() => onOpenChange(false)} />
           </BaseDialog.Popup>
         </BaseDialog.Viewport>

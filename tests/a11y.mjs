@@ -16,7 +16,7 @@ const report = reporter("a11y");
 if (!existsSync(resolve(root, "dist/gallery/index.html"))) throw new Error('dist/gallery is missing: run "npm run gallery" first');
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const previews = readdirSync(resolve(root, "docs/previews")).filter((f) => f.endsWith(".html")).map((f) => f.replace(/\.html$/, ""));
-const routes = { workspace: ["#/overview", "#/risks", "#/risks/R-104", "#/new", "#/controls", "#/reports", "#/client", "#/inbox/2", "#/team", "#/settings"], website: ["#"] };
+const routes = { workspace: ["#/overview", "#/risks", "#/risks/R-104", "#/new", "#/controls", "#/reports", "#/client", "#/inbox/2", "#/team", "#/settings"], website: ["#"], review: ["#/T-214", "#/T-214/changes"] };
 const sizes = [["desktop", { width: 1440, height: 900 }], ["phone", { width: 390, height: 844 }]];
 
 // Rules that do not apply. The previews are fragments, not pages, so the page-level rules are off for them.
@@ -44,7 +44,7 @@ const probe = () => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const ground = (el) => {
-    for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (!/^rgba\(.*,\s*0\)$/.test(c) && c !== "transparent") return c; }
+    for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (!/^rgba\(.*,\s*0\)$|\/ 0\)$/.test(c) && c !== "transparent") return c; }
     return "rgb(255, 255, 255)";
   };
   const el = document.activeElement;

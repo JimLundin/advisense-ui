@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, controlBox, own, type PartProps } from "../recipes";
+import { cx, controlBox, own, type PartProps, footBar } from "../recipes";
 import { promised, scrollerOf, type ElementRef, useControlled, useLayout, useRegisterBar } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
@@ -129,7 +129,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, value: valueProp
     void send();
   };
   return (
-    <div ref={bar} data-adv-message-bar className="adv:sticky adv:bottom-(--adv-shell-bottom,0px) adv:z-(--adv-layer-bar) adv:mt-auto adv:mr-[calc(var(--adv-gutter-right,0px)*-1)] adv:ml-[calc(var(--adv-gutter-left,0px)*-1)] adv:flex adv:items-end adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:pt-3 adv:pr-(--adv-gutter-right,0px) adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom)))] adv:pl-(--adv-gutter-left,0px) adv:screen-only" {...own(rest)}>
+    <div ref={bar} data-adv-message-bar className={cx(footBar, "adv:mt-auto adv:mb-(--adv-bar-inset) adv:items-end")} {...own(rest)}>
       {actions}
       <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
         className={cx(controlBox, "adv:block adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:resize-none adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-2 adv:pointer-coarse:py-3 adv:short:max-h-20")} />

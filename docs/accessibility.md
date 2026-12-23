@@ -61,6 +61,10 @@ Values that exist only for the dark theme, added in v0.6.0 unless noted and appr
 | `track` | `warm-grey-30` | #5c5b56 | The empty part of progress bars, meters and sliders: 3.1:1 on black. |
 | `scrollbar` | `mid-grey` | `track` | Added in 0.23.1. Muted ink is 10:1 on black, so the bar stood out more than in light (4.6:1). Now 3.1:1. |
 
+## The glass style
+
+[Glass](styles.md) lets the page show through, so its text is measured against the pixels behind it, not against a colour (`npm run test:styles`). Surfaces turn solid for a reader who asks for less transparency or more contrast, on paper, and where the browser can't blur.
+
 ## What is checked automatically
 
 `npm run test:a11y` (`tests/a11y.mjs`), part of `npm test` and CI:

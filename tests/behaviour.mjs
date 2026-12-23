@@ -721,5 +721,43 @@ await page.evaluate(() => window.__late());
 await page.waitForTimeout(400);
 check("alert dialog: an answer that comes late does not close the next question", (await dialogs()) === 1 && !(await page.isDisabled("[role=alertdialog] button:text-is('Cancel')")));
 
+/* ---- FileDiff: every line of the text is read, or shown as it came ---- */
+const showDiff = (text, props = "") => render(`h(A.FileDiff, {diff:${JSON.stringify(text)}, ${props}})`);
+const diffRows = () => page.$$eval("tbody tr", (rows) => rows.map((r) => { const c = [...r.children]; const sign = c[2].querySelector("[aria-hidden]")?.textContent ?? ""; return `${c[0].textContent}|${c[1].querySelector("[aria-hidden]") ? "" : c[1].textContent}|${sign}|${c[3].textContent}`; }));
+/* The header as it is seen: without the icon's name and the words for screen readers. */
+const head = () => page.$eval("h3 button", (b) => { const c = b.cloneNode(true); c.firstElementChild.remove(); for (const e of c.querySelectorAll(".adv\\:sr-only")) e.remove(); return c.textContent; });
+const patch = "@@ -1,4 +1,4 @@\n one\n-const a = 1;\n+const a = 2;\n two\n--- gone\n+++ came\n@@ -20,1 +20,2 @@ function late()\n x\n+y\n\\ No newline at end of file\n";
+await showDiff(`diff --git a/src/a.ts b/src/a.ts\nindex 1..2 100644\n--- a/src/a.ts\n+++ b/src/a.ts\n${patch}`);
+check("file diff: line numbers, signs and text", same(await diffRows(), ["1|1||one", "2||−|const a = 1;", "|2|+|const a = 2;", "3|3||two", "4||−|-- gone", "|4|+|++ came", "||⋯|function late()", "20|20||x", "|21|+|y", "|||No newline at end of file"]), JSON.stringify(await diffRows()));
+check("file diff: name and counts in the header", (await head()).startsWith("src/a.ts") && (await page.$eval("h3 button", (b) => b.textContent)).includes("3 lines added") && (await page.$eval("h3 button", (b) => b.textContent)).includes("2 lines removed"), await page.$eval("h3 button", (b) => b.textContent));
+check("file diff: marks only the words that changed", same(await page.$$eval("tbody td:last-child > span", (e) => e.map((s) => s.textContent)), ["1", "2"]), JSON.stringify(await page.$$eval("tbody td:last-child > span", (e) => e.map((s) => s.textContent))));
+await page.click("h3 button");
+await page.waitForTimeout(350);
+check("file diff: the header folds the lines away", !(await page.isVisible("tbody tr")) && (await page.getAttribute("h3 button", "aria-expanded")) === "false");
+await render(`h(A.FileDiff, {diff:'', name:'x', open:true, onOpenChange:(o)=>log(o), actions:h(A.Button, {size:'sm', onClick:()=>log('own')}, 'Own')})`);
+await page.click("h3 button");
+await page.click("button:text-is('Own')");
+check("file diff: the app can hold the state, and its own controls do not fold the file", same(await log(), [[false], ["own"]]) && (await page.getAttribute("h3 button", "aria-expanded")) === "true");
+await showDiff(patch, "name:'lib/b.ts'");
+check("file diff: a patch without names takes the name from the app", (await head()).startsWith("lib/b.ts") && (await diffRows()).length === 10);
+await showDiff("diff --git a/old name.ts b/new name.ts\nsimilarity index 100%\nrename from old name.ts\nrename to new name.ts\n");
+check("file diff: a renamed file has both names", /old name\.ts → new name\.tsRenamed/.test(await head()), await head());
+await showDiff("diff --git a/n.ts b/n.ts\nnew file mode 100644\n--- /dev/null\n+++ b/n.ts\n@@ -0,0 +1 @@\n+a\n");
+check("file diff: a new file says so", /^n\.tsNew/.test(await head()), await head());
+await showDiff("@@ -1,2 +0,0 @@\n-a\n-b\n", "name:'g.ts'");
+check("file diff: a deleted file says so, without a file heading too", /^g\.tsDeleted/.test(await head()), await head());
+await showDiff('diff --git "a/r\\303\\245d.ts" "b/r\\303\\245d.ts"\nBinary files "a/r\\303\\245d.ts" and "b/r\\303\\245d.ts" differ\n');
+check("file diff: a quoted name is read, and a binary file has no lines", (await head()).startsWith("råd.ts") && (await page.$$("tbody tr")).length === 0, await head());
+await showDiff("@@ -1,9 +1,9 @@\n a\n-b\n", "name:'c.ts'");
+check("file diff: a text that was cut off says so", (await page.textContent("#root")).includes("ends too early"), await page.textContent("#root"));
+await showDiff(`diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -1 +1 @@\n-a\n+b\ndiff --git a/hidden b/hidden\n+secret\n`);
+check("file diff: a second file in the text is shown, never left out", (await page.textContent("tbody")).includes("+secret") && (await page.textContent("tbody")).includes("a/hidden"));
+await showDiff("@@ -1 +1 @@\n-if (admin) {\n+if (admin\u202e\u2066) {\n", "name:'t.ts'");
+check("file diff: characters that hide or turn text are written out", (await page.textContent("tbody")).includes("‹U+202E›‹U+2066›"));
+await showDiff("@@ -0,0 +1,900 @@\n" + Array.from({ length: 900 }, (_, i) => `+line ${i + 1}`).join("\n") + "\n", "name:'long.ts'");
+check("file diff: a long file starts with its first lines", (await page.$$("tbody tr")).length === 400);
+await page.click("button:has-text('Show all')");
+check("file diff: and shows the rest when asked", (await page.$$("tbody tr")).length === 900);
+
 await browser.close();
 report.done(`${count} assertions`);

@@ -8,6 +8,7 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "no
 const out = "dist/demo";
 const demos = [
   { name: "workspace", title: "Risk workspace", routes: [["Overview", "#/overview"], ["Risks", "#/risks"], ["Risk detail", "#/risks/R-104"], ["New risk", "#/new"], ["Controls", "#/controls"], ["Reports", "#/reports"], ["Client file", "#/client"], ["Inbox", "#/inbox/2"], ["Team", "#/team"], ["Settings", "#/settings"]] },
+  { name: "review", title: "Tasks (internal tool)", style: "glass", routes: [["Review", "#/T-214"], ["Code changes", "#/T-214/changes"], ["Work list", "#/"]] },
   { name: "website", title: "Website", routes: [["Home", "#"]] },
 ];
 mkdirSync(out, { recursive: true });
@@ -21,7 +22,7 @@ for (const d of demos) {
     outfile: `${out}/${d.name}.js`,
   });
   writeFileSync(`${out}/${d.name}.html`, `<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"${d.style ? ` data-adv-style="${d.style}"` : ""}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${d.title} · Advisense UI demo</title>
 <link rel="stylesheet" href="advisense-ui.css">

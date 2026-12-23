@@ -1,21 +1,15 @@
 import * as React from "react";
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { cx, focusRing, motion, text, touchTarget, type Locked, own, ownWidth, blocks, innerRhythm } from "../recipes";
+import { cx, focusRing, motion, panelMotion, text, touchTarget, type Locked, own, ownWidth, blocks, innerRhythm } from "../recipes";
 import { pressLabel, useMergedRef, useReveal } from "../hooks";
 import { Icon } from "./Icon";
-
-/** Height transition shared by Accordion and Collapsible panels (Base UI measures the height). */
-const panelMotion = cx(
-  "adv:overflow-hidden adv:transition-[height] adv:duration-(--adv-duration-base) adv:ease-out adv:motion-reduce:transition-none",
-  "adv:data-starting-style:h-0 adv:data-ending-style:h-0 adv:[&[hidden]:not([hidden='until-found'])]:hidden",
-);
 
 /* ---------- Accordion ---------- */
 
 /** Stacked sections that open one at a time (or several, with `multiple`). Hairline rules between rows. */
 export function Accordion(props: Locked<BaseAccordion.Root.Props>) {
-  return <BaseAccordion.Root className="adv:flex adv:w-full adv:flex-col adv:border-t adv:border-ink" {...own(props)} />;
+  return <BaseAccordion.Root className="adv:flex adv:w-full adv:flex-col adv:border-t adv:border-rule" {...own(props)} />;
 }
 
 /** One section: an AccordionTrigger and an AccordionContent. Give it a `value` to open it from the app. */

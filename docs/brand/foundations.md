@@ -126,6 +126,9 @@ The `@advisense/ui` package is the Advisense interface library (React). They app
 
 ## Assumed here (not in the guide)
 
+This page describes the brand style. Internal tools can use a second one, [glass](../styles.md), which is ours.
+
+
 - The spacing scale (`space-1` to `space-4`, base 8) is a proposal.
 - The screen type sizes listed above are derived, not specified.
 - Square corners (`radius-none`) for panels, images, cards, inputs and tables are read from the examples. Buttons and tags are pills (`radius-pill`), as on the website example (p. 25).

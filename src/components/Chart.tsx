@@ -63,7 +63,7 @@ export interface ChartProps extends PartProps {
   summary: string;
 }
 
-const axis = { stroke: "var(--adv-ink)", tick: { fill: "var(--adv-ink)", fontFamily: "var(--adv-font-mono)", fontSize: 12, fontWeight: 600 }, tickLine: false };
+const axis = { stroke: "var(--adv-ink)", tick: { fill: "var(--adv-ink)", fontFamily: "var(--adv-font-label)", fontSize: 12, fontWeight: 600 }, tickLine: false };
 
 /** Series colour key. The colour arrives as a variable, so the square's look stays in the stylesheet. */
 const swatch = "adv:block adv:size-2.5 adv:bg-(--adv-swatch) adv:fc-keep";
@@ -71,7 +71,7 @@ const swatch = "adv:block adv:size-2.5 adv:bg-(--adv-swatch) adv:fc-keep";
 function ChartTooltip({ active, payload, label, format }: Partial<TooltipContentProps<number, string>> & { format: (v: number) => string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="adv:min-w-36 adv:border adv:border-hairline adv:bg-surface adv:px-3 adv:py-2 adv:text-ink adv:shadow-(--adv-shadow-overlay)">
+    <div className="adv:min-w-36 adv:border adv:border-edge adv:rounded-(--adv-shape-control) adv:bg-float adv:glass adv:px-3 adv:py-2 adv:text-ink adv:shadow-(--adv-shadow-overlay)">
       {label != null && <p className={cx(text.eyebrow, "adv:mb-1.5")}>{String(label)}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="adv:m-0 adv:flex adv:items-center adv:gap-2 adv:type-body-sm">

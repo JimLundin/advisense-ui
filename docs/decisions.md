@@ -295,3 +295,22 @@ Interactions, architecture and visuals once more, now with the four new pieces i
 - **A row hands the focus to its table or list, and no further.** When the whole view was replaced, the new view decides.
 - **On paper a conversation is as tall as its text.** It was as tall as the window, and the browser moved it whole to the next page.
 - **Checked** in Chromium, Firefox and WebKitGTK, and on React 19 in strict mode. **Not checked:** real Safari, real devices, a phone's on-screen keyboard, screen readers.
+
+## The glass style and FileDiff, 0.25.0 (2026-12-23)
+Internal tools asked for a look without the styling of the public material, and for a part that shows code changes. Jim: modern, a glass style, and "a separate style for the same components".
+
+- **A style is values, not components.** Every difference is a token with two values, so a fix or a new component reaches both looks at once. Where a component held a fixed value that glass needs to change (a corner, a gap, a font), the value became a token that the brand style sets to what it was.
+- **The brand style is unchanged to the pixel.** 80 screens at four sizes in both themes are identical before and after.
+- **SwiftUI is the reference** (Jim: "Apple's swift ui should be a sort of guiding reference", and the Claude mobile app as inspiration). From it: glass for what floats and calm groups for what is read, bars set in from the edges, capsules, large bold titles, a selected row as a rounded fill. Not from it: San Francisco, which only Apple devices have, and inputs without an outline, which would miss the 3:1 contrast that WCAG asks of a field.
+- **It is set on `<html>` and covers the page.** Popups are drawn at the end of `<body>`. A style further in would leave them in the other look.
+- **AppShell draws the light behind the glass.** Frost over a plain ground is only grey. The light is the brand's green and blue, fixed to the window so it does not move under the reader.
+- **An accent is a tint.** A full green row is the loudest thing on a dark page, and an internal tool has many of them. So the report table is tinted too.
+- **Glass gives way.** Less transparency, more contrast, paper and old browsers get solid surfaces.
+- **Contrast is measured on pixels,** because axe can't judge text on glass.
+- **A token that names another token is written in every theme.** Written once on the root, it kept the root's colour inside an element pinned to the other theme.
+- **FileDiff draws text and fetches nothing.** One file, one text. The app owns where it comes from and the page around it.
+- **It never hides a change.** What can't be read as a diff is shown as it came, a text that was cut off says so, and invisible characters are written out. Someone may approve code on what they see here.
+- **Lines wrap.** Scrolling each file sideways hides the end of the line that changed, most of all on a phone.
+- **No colours by language.** It would need a parser per language, and red and green already carry the meaning.
+- **What a pane hides for screen readers stays in the pane.** WebKit counted hidden words inside a long FileDiff in the height of the page, and the panes of a SplitView shrank to their minimum. The panes and FileDiff now hold what is placed in them.
+- **Checked** in Chromium, and by eye in Firefox and WebKitGTK. **Not checked:** real Safari, real devices, screen readers.

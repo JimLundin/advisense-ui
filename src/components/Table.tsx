@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useKeepPlace, useScrollEdges, useLayout } from "../hooks";
-import { cx, scrollFade, focusRing, ground, groundGreenSoft, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, type PartProps } from "../recipes";
+import { cx, scrollFade, focusRing, groundMarked, groundSelected, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, type PartProps } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -13,7 +13,7 @@ const TableVariantContext = React.createContext<TableVariant>("report");
 const useVariant = () => React.useContext(TableVariantContext);
 
 const cellBase = "adv:px-3.5 adv:text-left";
-const cellPad = "adv:py-2.5 adv:align-top";
+const cellPad = "adv:py-(--adv-cell-space) adv:align-top";
 /** Row actions are taller than a line of text: with less padding and centred, they sit on the text's line and leave the row its height. */
 const actionsPad = "adv:py-1 adv:pointer-coarse:py-0 adv:align-middle";
 
@@ -23,7 +23,7 @@ const actionsPad = "adv:py-1 adv:pointer-coarse:py-0 adv:align-middle";
  * end of the sort row, each row's own to the top corner of its card, beside the first value instead of on a line of
  * its own. Same markup, so screen readers still get a table.
  */
-const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:items-center adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-ink";
+const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:items-center adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-rule";
 const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
 /** A control cell when stacked: in a column of its own at the right, beside the sort row or the top of the card. */
 const stackControl = "adv:@max-regular:[--adv-choice-side:end] adv:@max-regular:absolute adv:@max-regular:right-0 adv:@max-regular:w-auto adv:@max-regular:border-0 adv:@max-regular:p-0";
@@ -33,7 +33,7 @@ const stackCellControl = cx(stackControl, "adv:@max-regular:top-3");
 const stackControlRoom = "adv:@max-regular:relative adv:@max-regular:has-[>[data-adv-control]]:pr-10 adv:@max-regular:has-[>[data-adv-corner]]:pr-12 adv:@max-regular:has-[>[data-adv-control]]:has-[>[data-adv-corner]]:pr-22";
 const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-3";
 const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
-  "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:uppercase", mutedBefore);
+  "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:capitals", mutedBefore);
 
 /** Row actions when stacked: a line of their own at the end of the card, right-aligned, without a label. */
 const stackCellActions = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1";
@@ -87,7 +87,7 @@ export function TableRow({ selected, header, ...rest }: TableRowProps) {
   /* A row can go some time after the dialog that deleted it closed and gave the focus back to the row's menu. */
   const row = React.useRef<HTMLTableRowElement>(null);
   useKeepPlace(row, () => row.current?.parentElement, true);
-  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, stackControlRoom, report ? cx(groundGreenSoft, "adv:even:bg-light-green") : selected ? cx(groundGreenSoft, currentBar) : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, stackControlRoom, report ? cx(groundSelected, "adv:even:bg-marked") : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
   return <tr ref={row} aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
@@ -110,9 +110,9 @@ export interface TableHeadProps extends CellOwn, Locked<React.ThHTMLAttributes<H
 export function TableHead({ numeric, keyColumn, control, actions, children, ...rest }: TableHeadProps) {
   const report = useVariant() === "report";
   return (
-    <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, cellPad, "adv:type-eyebrow adv:whitespace-nowrap adv:uppercase", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
-      report ? ground.green : "adv:border-b adv:border-ink adv:text-ink",
-      report && keyColumn && "adv:border-r adv:border-black", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
+    <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, cellPad, "adv:type-eyebrow adv:whitespace-nowrap adv:capitals", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
+      report ? groundMarked : "adv:border-b adv:border-rule adv:text-ink",
+      report && keyColumn && "adv:border-r adv:border-marked-ink", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
 }
 /** Longest value that stays on one line: an id, a date, an amount, a rating, a name. */
@@ -160,7 +160,7 @@ export interface TableSortButtonProps extends PartProps {
 /** Header button that cycles sorting; the icon shows the current direction. Put inside TableHead (with aria-sort). */
 export function TableSortButton({ direction, onClick, children, ...rest }: TableSortButtonProps) {
   return (
-    <button type="button" onClick={onClick} className={cx("adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:bg-transparent adv:p-0 adv:uppercase adv:text-current", focusRing, touchTarget)} {...own(rest)}>
+    <button type="button" onClick={onClick} className={cx("adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:bg-transparent adv:p-0 adv:capitals adv:text-current", focusRing, touchTarget)} {...own(rest)}>
       {children}
       <Icon size={16} name={direction === "ascending" ? "arrow_upward" : direction === "descending" ? "arrow_downward" : "unfold_more"} />
     </button>

@@ -83,10 +83,12 @@ export const focusRingEdge = "adv:outline-none adv:focus-visible:outline-solid a
 /** Colour transitions, switched off under reduced motion. */
 export const motion = "adv:transition-colors adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none";
 
-/** The pill shape shared by buttons, tags, status pills, segmented tabs and pagination. */
-export const pillShape = "adv:inline-flex adv:items-center adv:justify-center adv:rounded-pill";
-/** A pill whose label stays on one line. */
-export const pill = cx(pillShape, "adv:whitespace-nowrap");
+const centred = "adv:inline-flex adv:items-center adv:justify-center";
+const actionCorners = "adv:rounded-(--adv-shape-action)";
+/** The shape of a button: a pill in the brand style. */
+export const actionShape = cx(centred, actionCorners);
+/** A pill whose label stays on one line: tags, chips, filter toggles. A pill in every style. */
+export const pill = cx(centred, "adv:rounded-pill adv:whitespace-nowrap");
 
 /**
  * Touch target. On touch screens, a small or text-only target (an inline link, the × on a tag) gets an invisible
@@ -129,7 +131,7 @@ export const controlSquare: Record<ControlSize, string> = {
 };
 
 /** The surface every text-entry control shares: square, control-border, ink text, 16px text on touch screens (no iOS zoom). */
-const controlSurface = "adv:rounded-none adv:border adv:border-control-border adv:bg-surface adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:hover:border-ink";
+const controlSurface = "adv:rounded-(--adv-shape-control) adv:border adv:border-control-border adv:bg-field adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:hover:border-ink";
 
 /** The box of a single text-entry control (Input, Textarea, pickers). Width is set by each control. */
 export const controlBox = cx(controlSurface,
@@ -168,8 +170,8 @@ export const text = {
   fieldLabel: "adv:type-label adv:text-ink",
   help: `adv:m-0 adv:type-caption ${muted}`,
   error: "adv:m-0 adv:type-caption adv:text-status-red-text",
-  eyebrow: "adv:m-0 adv:type-eyebrow adv:uppercase adv:text-ink",
-  eyebrowMuted: `adv:m-0 adv:type-eyebrow adv:uppercase ${muted}`,
+  eyebrow: "adv:m-0 adv:type-eyebrow adv:capitals adv:text-ink",
+  eyebrowMuted: `adv:m-0 adv:type-eyebrow adv:capitals ${muted}`,
   meta: `adv:type-label ${muted}`,
   muted,
   /** Running text, stopped at a readable line length. */
@@ -191,10 +193,19 @@ export const ground: Record<Ground, string> = {
   subtle: "adv:bg-surface-subtle adv:text-ink adv:[--adv-muted:var(--adv-ink)]",
 };
 
-/** The half-strength green of report table rows and selected data rows. */
-export const groundGreenSoft = `${onAccent} adv:bg-light-green-50`;
-/** Marks the selected row of a list or table, on groundGreenSoft: a black bar on its leading edge. */
-export const currentBar = "adv:shadow-[inset_4px_0_0_var(--adv-black)]";
+/**
+ * What stands out among its equals: the current page, a selected row, an accent figure. In the brand style it is an accent
+ * ground, light in both themes. Another style may tint it instead, and then it follows the page's theme: the
+ * "adv-marked" class holds the light theme in the brand style only (generate-tokens.mjs).
+ */
+const onMarked = "adv-marked adv:text-marked-ink adv:[--adv-muted:var(--adv-marked-ink)]";
+export const groundMarked = `${onMarked} adv:bg-marked`;
+/** Behind the icon of the current destination in the bottom bar and the rail. */
+export const groundPlace = `${onMarked} adv:bg-place-mark`;
+/** The selected row of a list or table: the same, quieter. */
+export const groundSelected = `${onMarked} adv:bg-row-selected`;
+/** Marks the selected row of a list or table, on groundSelected: a black bar on its leading edge. */
+export const currentBar = "adv:shadow-[inset_var(--adv-current-bar)_0_0_var(--adv-black)]";
 
 /* ---------- Floating and overlay surfaces (Base UI parts) ---------- */
 
@@ -204,7 +215,7 @@ export const popMotion =
 
 /** Every floating surface: menus, popovers, select and combobox lists, hover cards. Square, hairline, overlay shadow. */
 export const popup = cx(
-  "adv:z-(--adv-layer-overlay) adv:min-w-(--anchor-width) adv:border adv:border-hairline adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none",
+  "adv:z-(--adv-layer-overlay) adv:min-w-(--anchor-width) adv:border adv:border-edge adv:bg-float adv:glass adv:rounded-(--adv-shape-surface) adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none",
   "adv:origin-(--transform-origin) adv:data-starting-style:scale-97 adv:data-ending-style:scale-97",
   popMotion,
 );
@@ -216,14 +227,14 @@ export const popupFits = "adv:max-h-(--available-height) adv:overflow-y-auto adv
 export const positioner = "adv:z-(--adv-layer-overlay) adv:outline-none";
 
 /** Dialog-level surfaces: dialogs, alert dialogs, sheets, the command palette. */
-export const overlaySurface = "adv:[--adv-edge-left:0px] adv:[--adv-edge-right:0px] adv:bg-surface adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none";
+export const overlaySurface = "adv:[--adv-edge-left:0px] adv:[--adv-edge-right:0px] adv:bg-float adv:glass adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none";
 
 /** Scrim behind modal surfaces. */
 export const backdrop = cx("adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:bg-scrim", popMotion);
 
 /** A row in any list of choices: menu items, select options, combobox and command items, navigation links. */
 export const listItem = cx(
-  "adv:relative adv:flex adv:min-h-(--adv-control-sm) adv:pointer-coarse:min-h-(--adv-control-lg) adv:cursor-default adv:select-none adv:items-center adv:gap-2 adv:px-3 adv:py-1.5 adv:type-body-sm adv:text-ink adv:outline-none",
+  "adv:relative adv:mx-(--adv-item-inset) adv:rounded-(--adv-shape-item) adv:flex adv:min-h-(--adv-control-sm) adv:pointer-coarse:min-h-(--adv-control-lg) adv:cursor-default adv:select-none adv:items-center adv:gap-2 adv:px-3 adv:py-1.5 adv:type-body-sm adv:text-ink adv:outline-none",
   "adv:data-highlighted:bg-surface-subtle adv:data-highlighted:[--adv-muted:var(--adv-ink)] adv:data-disabled:pointer-events-none adv:data-disabled:text-ink-muted",
 );
 
@@ -231,10 +242,10 @@ export const listItem = cx(
 export const listLabel = cx(text.eyebrow, "adv:px-3 adv:pt-2.5 adv:pb-1");
 
 /** Hairline separator inside lists and toolbars. */
-export const listSeparator = "adv:my-1 adv:h-px adv:bg-hairline";
+export const listSeparator = "adv:mx-(--adv-item-inset) adv:my-1 adv:h-px adv:bg-hairline";
 
 /** Padding of every list popup. */
-export const listPadding = "adv:py-1";
+export const listPadding = "adv:py-[max(var(--adv-space-half),var(--adv-item-inset))]";
 
 /** Trailing keyboard shortcut / meta text in a list row. */
 export const shortcut = `adv:ml-auto adv:pl-4 adv:type-label ${muted}`;
@@ -242,14 +253,14 @@ export const shortcut = `adv:ml-auto adv:pl-4 adv:type-label ${muted}`;
 /* ---------- Segmented control (ToggleGroup, Tabs "segmented") ---------- */
 /** Around the track: when the options are wider than their place, they scroll sideways in it. The padding leaves room for the focus ring and the touch targets; the margin takes it back. */
 export const segmentedScroll = "adv:-m-2.5 adv:max-w-[calc(100%+var(--adv-space-1)*2.5)] adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-2.5 adv:pointer-events-none adv:*:pointer-events-auto adv:[scrollbar-width:none]";
-export const segmentedTrack = "adv:inline-flex adv:w-fit adv:gap-0.5 adv:rounded-pill adv:border adv:border-control-border adv:p-0.75";
-export const segmentedItem = cx(pill, text.action, focusRing, motion, touchTarget, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
+export const segmentedTrack = cx(actionCorners, "adv:inline-flex adv:w-fit adv:gap-0.5 adv:border adv:border-segment-line adv:bg-segment adv:p-0.75");
+export const segmentedItem = cx(actionShape, "adv:whitespace-nowrap", text.action, focusRing, motion, touchTarget, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
 /** Pressed / selected segment. Base UI marks it with data-pressed (toggles) or data-active (tabs). */
-export const segmentedOn = "adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-pressed:fc-selected adv:data-active:bg-ink adv:data-active:text-surface adv:data-active:fc-selected";
+export const segmentedOn = "adv:data-pressed:bg-segment-on adv:data-pressed:text-segment-on-ink adv:data-pressed:shadow-(--adv-shadow-segment) adv:data-pressed:fc-selected adv:data-active:bg-segment-on adv:data-active:text-segment-on-ink adv:data-active:shadow-(--adv-shadow-segment) adv:data-active:fc-selected";
 
 /** The 18px box shared by checkbox and radio. Checked = ink. */
 export const choiceBox = cx(
-  "adv:m-0 adv:mt-0.5 adv:grid adv:size-4.5 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border adv:border-control-border adv:bg-surface adv:text-surface",
+  "adv:m-0 adv:mt-0.5 adv:grid adv:size-4.5 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border adv:border-control-border adv:rounded-(--adv-shape-mark) adv:bg-field adv:text-surface",
   "adv:hover:border-ink adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-checked:fc-selected adv:data-indeterminate:border-ink adv:data-indeterminate:bg-ink adv:data-indeterminate:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
   focusRing,
 );
@@ -269,7 +280,22 @@ export const pickerTrigger = cx(controlBox, "adv:w-full adv:flex adv:cursor-poin
 /** Square icon-only button inside a control or a calendar header. */
 export const iconButton = cx(focusRing, motion, hoverQuiet, "adv:grid adv:flex-none adv:cursor-pointer adv:place-items-center adv:text-ink adv:disabled:cursor-not-allowed adv:disabled:opacity-40");
 
+/** Height transition of everything that folds: Accordion, Collapsible, FileDiff (Base UI measures the height). */
+export const panelMotion = cx(
+  "adv:overflow-hidden adv:transition-[height] adv:duration-(--adv-duration-base) adv:ease-out adv:motion-reduce:transition-none",
+  "adv:data-starting-style:h-0 adv:data-ending-style:h-0 adv:[&[hidden]:not([hidden='until-found'])]:hidden",
+);
+
 /* ---------- Scrolling rows ---------- */
+
+/**
+ * A bar at the foot of the screen (ActionBar, MessageBar) reaches the sides of its slot through the Page gutter. A style can
+ * set it in from the edges (bar-inset), and then what is in it still lines up with the page.
+ */
+export const footBar = cx(
+  "adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-bar-inset))] adv:z-(--adv-layer-bar) adv:mr-[calc(var(--adv-bar-inset)-var(--adv-gutter-right,0px))] adv:ml-[calc(var(--adv-bar-inset)-var(--adv-gutter-left,0px))] adv:flex adv:gap-2 adv:screen-only",
+  "adv:rounded-(--adv-shape-bar) adv:border-t adv:border-bar-line adv:bg-bar adv:glass adv:shadow-(--adv-shadow-bar) adv:pt-3 adv:pr-[calc(var(--adv-gutter-right,0px)-var(--adv-bar-inset))] adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom)))] adv:pl-[calc(var(--adv-gutter-left,0px)-var(--adv-bar-inset))]",
+);
 
 /** Fades the end of a horizontally scrolling row that has more behind it (see useScrollEdges). */
 export const scrollFade = {
@@ -298,10 +324,10 @@ export const stackBlock = "adv:@max-regular:block";
  * The space between the blocks of a page: Page, Columns, a tab panel. Inside a box (innerRhythm) the box's own space
  * holds for these too, however deep they are; a new slot (a Page in a pane) starts with the page's again.
  */
-export const rhythmGap = "adv:gap-(--adv-box-gap,--spacing(6)) adv:@medium/slot:gap-(--adv-box-gap,--spacing(8)) adv:@large/slot:gap-(--adv-box-gap,--spacing(10)) adv:short:gap-(--adv-box-gap,--spacing(4))";
+export const rhythmGap = "adv:gap-(--adv-box-gap,var(--adv-rhythm-small)) adv:@medium/slot:gap-(--adv-box-gap,var(--adv-rhythm-medium)) adv:@large/slot:gap-(--adv-box-gap,var(--adv-rhythm-large)) adv:short:gap-(--adv-box-gap,--spacing(4))";
 export const rhythm = cx("adv:flex adv:flex-col", rhythmGap);
 /** The space between the blocks inside a box: Section, a dialog's body, an accordion panel. */
-export const innerRhythm = "adv:flex adv:flex-col adv:[--adv-box-gap:--spacing(5)] adv:gap-(--adv-box-gap)";
+export const innerRhythm = "adv:flex adv:flex-col adv:[--adv-box-gap:var(--adv-rhythm-box)] adv:gap-(--adv-box-gap)";
 
 /** Headlines and labels: a word too long for its line is hyphenated or, failing that, broken. Ordinary words stay whole (base.css). */
 export const longWords = "adv:long-words";
@@ -342,14 +368,14 @@ export const slot = "adv:@container/slot adv:[--adv-box-gap:initial]";
  * Side gutter of rows that reach the edges of their slot (EdgeRowsContext): 16px, 24px from container-medium. A place whose rows
  * should start on another line (the list pane of a SplitView in a Page) publishes it as --adv-row-gutter.
  */
-export const slotGutter = "adv:[--adv-row-side:var(--adv-space-2)] adv:@medium/slot:[--adv-row-side:var(--adv-space-3)] adv:pl-[var(--adv-row-gutter,max(var(--adv-row-side),var(--adv-edge-left)))] adv:pr-[max(var(--adv-row-side),var(--adv-edge-right),var(--adv-end-gutter,0px))]";
+export const slotGutter = "adv:[--adv-row-side:var(--adv-space-2)] adv:@medium/slot:[--adv-row-side:var(--adv-space-3)] adv:pl-[calc(var(--adv-row-gutter,max(var(--adv-row-side),var(--adv-edge-left)))-var(--adv-row-in,0px))] adv:pr-[calc(max(var(--adv-row-side),var(--adv-edge-right),var(--adv-end-gutter,0px))-var(--adv-row-in,0px))]";
 /**
  * Side gutter of a Page's content column: 16px, 24px from container-medium, 48px from container-large. It is
  * published as --adv-gutter-left and --adv-gutter-right, so a part that reaches the slot's edges (ActionBar) reads it
  * instead of guessing. They differ where the device covers one side (a phone's camera): content keeps clear of it.
  * --adv-end-gutter comes from a SplitView in a Page, whose detail ends where the outer Page's content ends.
  */
-export const pageGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/slot:[--adv-side:var(--adv-space-3)] adv:@large/slot:[--adv-side:var(--adv-space-4)]",
+export const pageGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/slot:[--adv-side:var(--adv-space-3)] adv:@large/slot:[--adv-side:var(--adv-gutter-large)]",
   "adv:[--adv-gutter-left:max(var(--adv-side),var(--adv-edge-left))] adv:[--adv-gutter-right:max(var(--adv-side),var(--adv-edge-right),var(--adv-end-gutter,0px))] adv:pl-(--adv-gutter-left) adv:pr-(--adv-gutter-right)",
   "adv:*:[--adv-edge-left:0px] adv:*:[--adv-edge-right:0px]");
 /** A box in a page (a column, an outlined Section): its sides are not the page's, so what reaches the gutter stops at them. */
@@ -358,7 +384,7 @@ export const noGutter = "adv:[--adv-gutter-left:0px] adv:[--adv-gutter-right:0px
  * The same gutter for a full-width band (a Hero): its content lines up with the Page column, including when the
  * column stops at content-max and centres on wide screens.
  */
-export const bandGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/slot:[--adv-side:var(--adv-space-3)] adv:@large/slot:[--adv-side:max(var(--adv-space-4),calc((100%-var(--adv-content-max))/2+var(--adv-space-4)))]",
+export const bandGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/slot:[--adv-side:var(--adv-space-3)] adv:@large/slot:[--adv-side:max(var(--adv-gutter-large),calc((100%-var(--adv-content-max))/2+var(--adv-gutter-large)))]",
   "adv:pl-[max(var(--adv-side),var(--adv-edge-left))] adv:pr-[max(var(--adv-side),var(--adv-edge-right))]");
 
 /* ---------- Shared overlay parts ---------- */

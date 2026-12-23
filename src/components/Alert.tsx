@@ -7,10 +7,10 @@ import { Button } from "./Button";
 
 export type AlertTone = "info" | "success" | "warning" | "error";
 const look: Record<AlertTone, { bar: string; icon: string }> = {
-  info: { bar: "adv:border-l-status-blue", icon: "info" },
-  success: { bar: "adv:border-l-status-green", icon: "check_circle" },
-  warning: { bar: "adv:border-l-status-yellow", icon: "warning" },
-  error: { bar: "adv:border-l-status-red", icon: "error" },
+  info: { bar: "adv:[--adv-tone:var(--adv-status-blue)]", icon: "info" },
+  success: { bar: "adv:[--adv-tone:var(--adv-status-green)]", icon: "check_circle" },
+  warning: { bar: "adv:[--adv-tone:var(--adv-status-yellow)]", icon: "warning" },
+  error: { bar: "adv:[--adv-tone:var(--adv-status-red)]", icon: "error" },
 };
 
 export interface AlertProps extends Locked<React.HTMLAttributes<HTMLDivElement>> {
@@ -33,7 +33,7 @@ export function Alert({ tone = "info", title, children, onDismiss, actions, ...r
   useKeepPlace(root, () => root.current?.parentElement);
   return (
     <div ref={root} role={tone === "error" || tone === "warning" ? "alert" : "status"}
-      className={cx("adv:flex adv:items-start adv:gap-3 adv:border adv:border-l-8 adv:border-control-border adv:bg-surface adv:px-4 adv:py-3.5 adv:text-ink", l.bar)} {...own(rest)}>
+      className={cx("adv:flex adv:items-start adv:gap-3 adv:border adv:border-alert-line adv:border-l-(length:--adv-tone-bar) adv:border-l-[color-mix(in_srgb,var(--adv-tone)_var(--adv-tone-line),var(--adv-alert-line))] adv:bg-[color-mix(in_srgb,var(--adv-tone)_var(--adv-tone-tint),var(--adv-panel))] adv:rounded-(--adv-shape-surface) adv:px-4 adv:py-3.5 adv:text-ink", l.bar)} {...own(rest)}>
       <span className={firstLine}><Icon name={l.icon} /></span>
       <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-wrap adv:items-center adv:gap-x-6 adv:gap-y-3">
         <div className="adv:flex adv:min-w-0 adv:flex-[1_1_240px] adv:flex-col adv:gap-1">

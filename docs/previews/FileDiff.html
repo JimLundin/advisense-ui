@@ -1,0 +1,7 @@
+<!-- @dsCard group="Data" height=300 -->
+<div id="root" style="padding:24px;background:var(--adv-surface)"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const diff = ['diff --git a/src/schedule/nightly.ts b/src/schedule/nightly.ts','--- a/src/schedule/nightly.ts','+++ b/src/schedule/nightly.ts','@@ -1,6 +1,7 @@',' import { startImport } from "./start";','+import { withLock } from "./lock";',' ',' export async function nightly() {','-  if (hoursSince(last) < 12) return;','+  if (hoursSince(last) < 20) return;','   await startImport("nightly");',' }',''].join('\n');
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.FileDiff,{diff,actions:h(A.Checkbox,{label:'Reviewed'})}));
+</script>

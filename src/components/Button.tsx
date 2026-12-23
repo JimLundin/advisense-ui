@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, motion, pillShape, disabled, controlSquare, text, ownWidth, type ControlSize, type Locked, own, type PartProps } from "../recipes";
+import { cx, focusRing, motion, actionShape, disabled, controlSquare, text, ownWidth, type ControlSize, type Locked, own, type PartProps } from "../recipes";
 import { Pressable, useLink, useStrings, type PressableProps } from "../provider";
 import { JoinedContext } from "../hooks";
 import { Icon } from "./Icon";
@@ -8,8 +8,8 @@ import { Spinner } from "./Feedback";
 export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "adv:border-ink adv:bg-ink adv:text-surface adv:hover:border-mid-grey adv:hover:bg-mid-grey adv:hover:text-white",
-  secondary: "adv:border-ink adv:bg-transparent adv:text-ink adv:hover:bg-ink adv:hover:text-surface",
+  primary: "adv:border-main-action adv:bg-main-action adv:text-main-action-ink adv:hover:border-main-action-hover adv:hover:bg-main-action-hover adv:hover:text-main-action-hover-ink",
+  secondary: "adv:border-action-border adv:bg-action adv:text-ink adv:hover:bg-action-hover adv:hover:text-action-hover-ink",
   accent: "adv:border-light-green adv:bg-light-green adv:text-on-accent adv:hover:border-light-green-50 adv:hover:bg-light-green-50",
   ghost: "adv:border-transparent adv:bg-transparent adv:text-ink adv:hover:bg-surface-subtle",
 };
@@ -61,7 +61,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const t = useStrings();
   const inGroup = React.useContext(JoinedContext);
   const iconOnly = children == null && !!icon;
-  const className = cx(pillShape, text.action, motion, focusRing, disabled,
+  const className = cx(actionShape, text.action, motion, focusRing, disabled,
     "adv:relative adv:cursor-pointer adv:border adv:no-underline", height[size], iconOnly ? square[size] : cx(ownWidth, padding[size], !inGroup && wraps), variants[variant],
     inGroup && joined, loading && "adv:cursor-progress");
   const glyph = size === "sm" ? 16 : 20;

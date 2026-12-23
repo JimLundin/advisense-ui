@@ -24,7 +24,7 @@ export function Tabs({ variant = "underline", ...rest }: TabsProps) {
 }
 
 const tabsList: Record<TabsVariant, string> = {
-  underline: "adv:flex adv:w-fit adv:min-w-full adv:gap-6 adv:border-b adv:border-hairline",
+  underline: "adv:flex adv:w-fit adv:min-w-full adv:gap-(--adv-tab-gap) adv:border-b adv:border-tab-rule",
   segmented: segmentedTrack,
 };
 /**
@@ -34,8 +34,8 @@ const tabsList: Record<TabsVariant, string> = {
 const underlineScroll = "adv:-my-1 adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-1 adv:[scrollbar-width:none]";
 const tabsTrigger: Record<TabsVariant, string> = {
   underline: cx(text.action, focusRing, motion,
-    "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:text-left adv:pointer-coarse:min-h-(--adv-control-lg) adv:pointer-coarse:min-w-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:fc-underline-off adv:px-0 adv:pt-2.5 adv:pb-3 adv:text-ink-muted adv:hover:text-ink",
-    "adv:data-active:border-ink adv:data-active:text-ink adv:data-active:fc-underline adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted"),
+    "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:text-left adv:pointer-coarse:min-h-(--adv-control-lg) adv:pointer-coarse:min-w-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:fc-underline-off adv:rounded-(--adv-shape-item) adv:px-(--adv-tab-pad) adv:pt-2.5 adv:pb-(--adv-tab-foot) adv:text-ink-muted adv:hover:text-ink",
+    "adv:data-active:border-tab-line adv:data-active:bg-tab-on adv:data-active:shadow-(--adv-shadow-segment) adv:data-active:text-ink adv:data-active:fc-underline adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted"),
   segmented: cx(segmentedItem, segmentedOn),
 };
 

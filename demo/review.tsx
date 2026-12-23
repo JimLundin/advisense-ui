@@ -1,0 +1,151 @@
+/**
+ * Demo: "Tasks", an internal tool built only from @advisense/ui: a review page for work across repositories, with the
+ * evidence and the code changes in it. The same screen works in both styles; the page picks one on <html>.
+ */
+import * as React from "react";
+import { createRoot } from "react-dom/client";
+import {
+  AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, Avatar, Button, FileDiff, Checkbox,
+  Field, Textarea, ActionBar, Empty, Toaster, toast, Tabs, TabsList, TabsTrigger, TabsContent, type StatusLevel,
+} from "@advisense/ui";
+
+interface Work { id: string; title: string; repos: string; wait: string; group: "you" | "working"; level: StatusLevel; state: string }
+const work: Work[] = [
+  { id: "T-214", title: "Stop the nightly import from running twice", repos: "imports, task-app", wait: "2 h", group: "you", level: "medium", state: "One open point" },
+  { id: "T-209", title: "Show who approved a change", repos: "task-app", wait: "5 h", group: "you", level: "low", state: "Ready" },
+  { id: "T-201", title: "Remove the old export job", repos: "imports", wait: "1 d", group: "you", level: "high", state: "A check failed" },
+  { id: "T-217", title: "Faster search in the task list", repos: "task-app", wait: "now", group: "working", level: "info", state: "In progress" },
+];
+
+const files = [
+  { path: "imports/src/schedule/nightly.ts", diff: `@@ -1,21 +1,26 @@
+ import { Clock } from "../clock";
+-import { startImport } from "./start";
++import { startImport, type ImportRun } from "./start";
++import { withLock } from "./lock";
+ 
+ const HOUR = 60 * 60 * 1000;
+ 
+ export async function nightly(clock: Clock) {
+   const last = await lastRun("nightly");
+-  if (last && clock.now() - last.startedAt < 12 * HOUR) {
++  if (last && clock.now() - last.startedAt < 20 * HOUR) {
+     return { skipped: true, reason: "already ran" };
+   }
+-  const run = await startImport("nightly");
+-  await saveRun(run);
+-  return { skipped: false, run };
++
++  // Two workers can wake at the same minute. Only the one that holds the lock starts the import.
++  return withLock("nightly-import", async (): Promise<ImportRun> => {
++    const run = await startImport("nightly");
++    await saveRun(run);
++    return { skipped: false, run };
++  });
+ }
+ 
+ export async function lastRun(name: string) {
+   return runs.findLatest({ name });
+ }
+@@ -41,7 +47,7 @@ export async function saveRun(run: Run)
+   await runs.insert({
+     name: run.name,
+     startedAt: run.startedAt,
+-    status: "started",
++    status: run.status,
+     source: run.source,
+   });
+ }` },
+  { path: "imports/src/schedule/lock.ts", diff: `@@ -0,0 +1,12 @@
++import { locks } from "../store";
++
++/** Runs \`work\` if nobody else holds the lock, and lets go of it afterwards, also when the work fails. */
++export async function withLock<T>(name: string, work: () => Promise<T>) {
++  const lock = await locks.take(name, { expiresInMinutes: 30 });
++  if (!lock) return { skipped: true, reason: "another worker has the lock" };
++  try {
++    return await work();
++  } finally {
++    await locks.release(lock);
++  }
++}` },
+  { path: "imports/config/retry.yaml", diff: `@@ -1,6 +0,0 @@
+-nightly:
+-  retries: 2
+-  wait: 10m
+-weekly:
+-  retries: 1
+-  wait: 1h` },
+];
+
+function useRoute() {
+  const read = () => window.location.hash.replace(/^#\/?/, "");
+  const [route, setRoute] = React.useState(read);
+  React.useEffect(() => { const on = () => setRoute(read()); window.addEventListener("hashchange", on); return () => window.removeEventListener("hashchange", on); }, []);
+  return route;
+}
+
+function Review({ item, tab }: { item: Work; tab: string }) {
+  const [seen, setSeen] = React.useState<string[]>([]);
+  return (
+    <Page titleAs="h2" eyebrow={`${item.id} · ${item.repos}`} title={item.title} description="Two workers could start the same import within a minute of each other. Now only one of them can."
+      actions={<Status level={item.level} pill>{item.state}</Status>}>
+      <Tabs value={tab} onValueChange={(next) => { window.location.hash = next === "changes" ? `/${item.id}/changes` : `/${item.id}`; }}>
+        <TabsList aria-label="Review"><TabsTrigger value="evidence">Evidence</TabsTrigger><TabsTrigger value="changes">Code changes ({files.length})</TabsTrigger></TabsList>
+        <TabsContent value="evidence">
+          <Alert tone="warning" title="One thing to know before you approve">The retry settings are gone. If the store is down at 02:00, the import waits until the next night.</Alert>
+          <Grid tile="sm">
+            <Stat label="Double starts before" value="6 of 30" description="Nights in November" />
+            <Stat label="Double starts after" value="0 of 30" description="The same nights, replayed" accent />
+            <Stat label="Tests" value="148" delta="+4 new" />
+          </Grid>
+          <Section title="Parts of this work" description="Both are merged together when you approve.">
+            <List label="Parts of this work">
+              <ListItem icon="check_circle" title="imports" description="A lock around the nightly import" meta="#412" trailing={<Status level="low">Checks passed</Status>} />
+              <ListItem icon="schedule" title="task-app" description="Shows a skipped run and why" meta="#88" trailing={<Status level="info">Checks running</Status>} />
+            </List>
+          </Section>
+          <Section title="Your decision">
+            <Field label="What should change?" optional><Textarea placeholder="Goes back to the agent with your approval or your question" /></Field>
+            <ActionBar>
+              <Button variant="secondary" onClick={() => toast.add({ title: "Sent back with your comment", type: "info" })}>Ask for a change</Button>
+              <Button icon="check" onClick={() => toast.add({ title: `${item.id} approved`, description: "Both parts are being merged.", type: "success" })}>Approve</Button>
+            </ActionBar>
+          </Section>
+        </TabsContent>
+        <TabsContent value="changes">
+          <Stack gap="sm">
+            <Text>{seen.length} of {files.length} files reviewed.</Text>
+            {files.map((f) => (
+              <FileDiff key={f.path} name={f.path} diff={f.diff} defaultOpen={!f.path.endsWith(".yaml")}
+                actions={<Checkbox label="Reviewed" checked={seen.includes(f.path)} onCheckedChange={(on) => setSeen((all) => (on ? [...all, f.path] : all.filter((p) => p !== f.path)))} />} />
+            ))}
+          </Stack>
+        </TabsContent>
+      </Tabs>
+    </Page>
+  );
+}
+
+function App() {
+  const [id, tab = "evidence"] = useRoute().split("/");
+  const item = work.find((w) => w.id === id);
+  const rows = (group: Work["group"]) => work.filter((w) => w.group === group).map((w) => (
+    <ListItem key={w.id} title={w.title} description={w.repos} meta={w.wait} trailing={<Status level={w.level}>{w.state}</Status>} href={`#/${w.id}`} selected={w.id === id} />
+  ));
+  return (
+    <AppShell title="Tasks" homeHref="#/" actions={<><Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
+      navigation={[{ items: [
+        { label: "Review", href: "#/T-214", icon: "rate_review", current: true, count: 3 }, { label: "Board", href: "#/", icon: "view_kanban" },
+        { label: "Agents", href: "#/", icon: "smart_toy" }, { label: "History", href: "#/", icon: "history" },
+      ] }]}>
+      <SplitView listLabel="Work" onBack={() => { window.location.hash = "/"; }} backLabel="All work"
+        list={<><Page title="Review" description="3 wait for you" /><List label="Waiting for you">{rows("you")}{rows("working")}</List></>}
+        detail={item && <Review key={item.id} item={item} tab={tab} />}
+        placeholder={<Empty icon="rate_review" title="Select a piece of work" />} />
+      <Toaster />
+    </AppShell>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<App />);

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, longWords, datesIn, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, focusRing, touchTarget, type Locked, own, type PartProps } from "../recipes";
+import { cx, text, longWords, datesIn, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, focusRing, touchTarget, type Locked, own, type PartProps, footBar } from "../recipes";
 import { EdgeRowsContext, useRegisterBar, useReveal } from "../hooks";
 import { Icon } from "./Icon";
 import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
@@ -144,7 +144,7 @@ function SideStart({ label, note, children }: { label: string; note?: string; ch
   const line = "adv:w-full adv:items-center adv:gap-3 adv:py-3 adv:text-ink";
   const words = <><span className={text.action}>{label}</span>{note && <span className={text.meta}>{note}</span>}</>;
   return (
-    <div role="group" aria-label={label} className={cx(noGutter, "adv:min-w-0 adv:border-t adv:border-ink adv:border-b adv:border-b-hairline adv:@columns/columns:border-b-0")}>
+    <div role="group" aria-label={label} className={cx(noGutter, "adv:min-w-0 adv:border-t adv:border-rule adv:border-b adv:border-b-hairline adv:@columns/columns:border-b-0")}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
         className={cx(line, focusRing, touchTarget, "adv:flex adv:cursor-pointer adv:border-0 adv:bg-transparent adv:px-0 adv:text-left adv:@columns/columns:hidden")}>
         <Icon name={open ? "remove" : "add"} />{words}
@@ -168,8 +168,8 @@ export function ActionBar({ children, ...rest }: PartProps & { children: React.R
   useRegisterBar(bar);
   return (
     <div ref={bar} data-adv-action-bar className={cx(
-      "adv:sticky adv:bottom-[var(--adv-shell-bottom,0px)] adv:z-(--adv-layer-bar) adv:ml-[calc(var(--adv-gutter-left,0px)*-1)] adv:mr-[calc(var(--adv-gutter-right,0px)*-1)] adv:flex adv:gap-2 adv:border-t adv:border-hairline adv:bg-surface adv:pl-(--adv-gutter-left,0px) adv:pr-(--adv-gutter-right,0px) adv:pt-3 adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom)))] adv:*:min-w-0 adv:*:flex-1 adv:short:static adv:screen-only",
-      "adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:justify-end adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")} {...own(rest)}>
+      footBar, "adv:*:min-w-0 adv:*:flex-1 adv:short:static",
+      "adv:@medium/slot:rounded-none adv:@medium/slot:border-hairline adv:@medium/slot:bg-transparent adv:@medium/slot:shadow-none adv:@medium/slot:no-glass adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:justify-end adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")} {...own(rest)}>
       {children}
     </div>
   );

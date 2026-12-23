@@ -31,6 +31,7 @@
   <h1>Advisense UI · device lab</h1>
   <div class="seg" id="demos" role="group" aria-label="Demo"></div>
   <div class="seg" id="routes" role="group" aria-label="View"></div>
+  <div class="seg" id="styles" role="group" aria-label="Style"></div>
   <label>Scale <input id="scale" type="range" min="0.3" max="1" step="0.05" value="0.5"></label>
   <label><input id="dark" type="checkbox"> Dark theme</label>
 </header>
@@ -52,7 +53,7 @@ const DEVICES = [
   { name: "Desktop", note: "27 inch, 1080p scaled", w: 1920, h: 1080, screen: true },
 ];
 const sizeClass = (w, h) => (h <= 480 ? "short · " : "") + (w < 600 ? "compact" : w < 840 ? "medium" : w < 1200 ? "expanded" : w < 1600 ? "large" : "xlarge");
-const state = { demo: DEMOS[0].name, route: DEMOS[0].routes[0][1], scale: 0.5, dark: matchMedia("(prefers-color-scheme: dark)").matches };
+const state = { demo: DEMOS[0].name, route: DEMOS[0].routes[0][1], style: DEMOS[0].style ?? "", scale: 0.5, dark: matchMedia("(prefers-color-scheme: dark)").matches };
 const $ = (id) => document.getElementById(id);
 $("dark").checked = state.dark;
 function seg(el, items, current, onPick) {
@@ -66,7 +67,8 @@ function seg(el, items, current, onPick) {
 function render() {
   document.documentElement.setAttribute("data-adv-theme", state.dark ? "dark" : "light");
   const demo = DEMOS.find((d) => d.name === state.demo);
-  seg($("demos"), DEMOS.map((d) => [d.title, d.name]), state.demo, (v) => { state.demo = v; state.route = DEMOS.find((d) => d.name === v).routes[0][1]; render(); });
+  seg($("demos"), DEMOS.map((d) => [d.title, d.name]), state.demo, (v) => { const next = DEMOS.find((d) => d.name === v); Object.assign(state, { demo: v, route: next.routes[0][1], style: next.style ?? "" }); render(); });
+  seg($("styles"), [["Brand", ""], ["Glass", "glass"]], state.style, (v) => { state.style = v; render(); });
   seg($("routes"), demo.routes, state.route, (v) => { state.route = v; render(); });
   $("routes").hidden = demo.routes.length < 2;
   const src = `${demo.name}.html${state.route}`;
@@ -82,7 +84,11 @@ function render() {
     f.title = `${demo.title} at ${d.name}`; f.width = d.w; f.height = d.h; f.style.transform = `scale(${s})`;
     f.src = src;
     // The apps follow the device. The switch here starts on the device's setting and pins the frames either way.
-    f.addEventListener("load", () => f.contentDocument.documentElement.setAttribute("data-adv-theme", state.dark ? "dark" : "light"));
+    f.addEventListener("load", () => {
+      const page = f.contentDocument.documentElement;
+      page.setAttribute("data-adv-theme", state.dark ? "dark" : "light");
+      if (state.style) page.setAttribute("data-adv-style", state.style); else page.removeAttribute("data-adv-style");
+    });
     dev.append(f);
     fig.append(cap, dev);
     return fig;

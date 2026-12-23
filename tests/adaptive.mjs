@@ -14,6 +14,9 @@ const views = [
   ["workspace", "#/overview"], ["workspace", "#/risks"], ["workspace", "#/risks/R-104"], ["workspace", "#/new"],
   ["workspace", "#/controls"], ["workspace", "#/reports"],
   ["workspace", "#/client"], ["workspace", "#/inbox"], ["workspace", "#/inbox/2"], ["workspace", "#/team"], ["workspace", "#/settings"], ["website", "#"],
+  // The glass style has its own sizes and spacing. The review demo is in it already.
+  ["workspace", "#/overview", "glass"], ["workspace", "#/risks/R-104", "glass"], ["workspace", "#/new", "glass"], ["workspace", "#/controls", "glass"], ["workspace", "#/client", "glass"],
+  ["review", "#/"], ["review", "#/T-214"], ["review", "#/T-214/changes"],
 ];
 const MIN_TARGET = 44;
 
@@ -49,12 +52,13 @@ const browser = await launch();
 let count = 0;
 for (const [label, width, height, touch] of sizes) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch });
-  for (const [demo, route] of views) {
+  for (const [demo, route, style] of views) {
     const page = await context.newPage();
-    const where = `${demo}${route} at ${label} (${width}×${height})`;
+    const where = `${demo}${route}${style ? ` in ${style}` : ""} at ${label} (${width}×${height})`;
     page.on("console", (m) => m.type() === "error" && report.fail(`${where}: console error: ${m.text().slice(0, 160)}`));
     page.on("pageerror", (e) => report.fail(`${where}: ${String(e).slice(0, 160)}`));
     await page.goto(fileUrl(`dist/demo/${demo}.html`) + route);
+    if (style) await page.evaluate((s) => document.documentElement.setAttribute("data-adv-style", s), style);
     await page.waitForTimeout(300);
     const r = await page.evaluate(inspect, MIN_TARGET);
     if (r.overflow > 0) report.fail(`${where}: page scrolls sideways by ${r.overflow}px`);

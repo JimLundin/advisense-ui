@@ -79,7 +79,8 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel, listLa
   const [fill, height] = useFillHeight<HTMLDivElement>();
   const panes = usePanePlaces(open, React.isValidElement(detail) ? detail.key : null);
   const root = useMergedRef<HTMLDivElement>(fill, panes.root);
-  const pane = "adv:min-w-0 adv:@panes/split:overflow-y-auto adv:@panes/split:overscroll-contain adv:print:overflow-visible";
+  /* relative: what a part inside hides for screen readers is placed out of the flow, and must count in the pane, not in the page. */
+  const pane = "adv:@panes/split:relative adv:min-w-0 adv:@panes/split:overflow-y-auto adv:@panes/split:overscroll-contain adv:print:overflow-visible";
   return (
     <div className="adv:@container/split adv:ml-[calc(var(--adv-gutter-left,0px)*-1)] adv:mr-[calc(var(--adv-gutter-right,0px)*-1)] adv:w-[calc(100%+var(--adv-gutter-left,0px)+var(--adv-gutter-right,0px))] adv:flex-none" {...own(rest)}>
       <div ref={root} style={height ? ({ "--adv-split-height": height } as React.CSSProperties) : undefined}
@@ -90,7 +91,7 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel, listLa
         <section ref={panes.detail} className={cx(slot, pane, "adv:@panes/split:[--adv-fill:max(var(--adv-pane-height-min),var(--adv-split-height,0px))] adv:[--adv-back-height:calc(var(--adv-control-md)+var(--adv-space-1)+1px)] adv:pointer-coarse:[--adv-back-height:calc(var(--adv-control-lg)+var(--adv-space-1)+1px)] adv:@max-panes/split:[--adv-fill:calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px)-var(--adv-back-height))] adv:@max-panes/split:has-[[data-adv-message-bar]]:mb-[calc(var(--adv-gutter-block,0px)*-1)] adv:[--adv-page-margin:0px] adv:[--adv-end-gutter:var(--adv-gutter-right)] adv:@panes/split:[--adv-edge-left:0px]", !open && "adv:@max-panes/split:hidden")}>
           {open ? (
             <>
-              <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-hairline adv:bg-surface adv:pr-2 adv:pl-[max(var(--adv-space-1),var(--adv-edge-left))] adv:py-1 adv:screen-only adv:@panes/split:hidden">
+              <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-layer-sticky) adv:border-b adv:border-bar-line adv:bg-bar adv:glass adv:pr-2 adv:pl-[max(var(--adv-space-1),var(--adv-edge-left))] adv:py-1 adv:screen-only adv:@panes/split:hidden">
                 <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel ?? t.back}</Button>
               </div>
               <EdgeRowsContext.Provider value={false}>{detail}</EdgeRowsContext.Provider>
