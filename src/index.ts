@@ -64,5 +64,6 @@ export * from "./components/Feedback";
 export * from "./components/Table";
 export * from "./components/DataTable";
 export * from "./components/Chart";
+export * from "./components/RiskMap";
 export * from "./components/FileDiff";
 export * from "./components/MessageBar";

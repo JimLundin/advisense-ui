@@ -35,6 +35,15 @@ const collect = () => {
       out.push({ text: n.textContent.trim().slice(0, 30), color: el.closest("svg") ? cs.fill : cs.color, large: size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700), box: [r.left, r.top, r.width, r.height].map(Math.round) });
     }
   }
+  /* The words in an empty box. */
+  const pen = document.createElement("canvas").getContext("2d");
+  for (const el of document.querySelectorAll("input:placeholder-shown, textarea:placeholder-shown")) {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (el.disabled || !r.width || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight || document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== el) continue;
+    pen.font = cs.font;
+    const side = parseFloat(cs.paddingLeft), top = parseFloat(cs.paddingTop);
+    out.push({ text: el.placeholder.slice(0, 30), color: getComputedStyle(el, "::placeholder").color, large: false, box: [r.left + side, r.top + top, Math.min(pen.measureText(el.placeholder).width, r.width - side * 2), Math.min(parseFloat(cs.lineHeight), r.height - top)].map(Math.round) });
+  }
   return out;
 };
 
@@ -73,7 +82,7 @@ const glass = (context) => context.addInitScript(() => {
 });
 
 /* ---- 1. The demo apps, at the top and scrolled so that content lies under the bars, and with a surface open over them ---- */
-const routes = ["workspace.html#/overview", "workspace.html#/risks/R-104", "workspace.html#/new", "workspace.html#/controls", "workspace.html#/reports", "workspace.html#/client", "workspace.html#/inbox/2", "workspace.html#/settings", "review.html#/T-214", "review.html#/T-214/changes"];
+const routes = ["workspace.html#/overview", "workspace.html#/risks/R-104", "workspace.html#/new", "workspace.html#/controls", "workspace.html#/reports", "workspace.html#/map", "workspace.html#/client", "workspace.html#/inbox/2", "workspace.html#/settings", "review.html#/T-214", "review.html#/T-214/changes"];
 const open = { "workspace.html#/client": "tbody tr button", "workspace.html#/overview": "button[aria-label*='Search' i]", "workspace.html#/new": "[role=combobox]" };
 await Promise.all(themes.flatMap((theme) => [[1440, 900], [393, 852]].map(async ([width, height]) => {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce" });
@@ -96,6 +105,23 @@ await Promise.all(themes.flatMap((theme) => [[1440, 900], [393, 852]].map(async 
     }
     await page.close();
   }
+  await context.close();
+})));
+
+/* ---- 1b. The worst that can lie under the bars: all black and all white, as in a photo. The labels in them still have to be read ---- */
+await Promise.all(themes.flatMap((theme) => ["black", "white"].map(async (ground) => {
+  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, colorScheme: theme, reducedMotion: "reduce" });
+  await glass(context);
+  const page = await context.newPage();
+  await page.goto(fileUrl("dist/demo/") + "/workspace.html#/overview");
+  await page.waitForTimeout(300);
+  await page.evaluate((colour) => {
+    const photo = document.querySelector("main").appendChild(document.createElement("div"));
+    photo.style.cssText = `position:absolute;left:0;right:0;top:0;height:${document.documentElement.scrollHeight}px;z-index:9;background:${colour}`;
+    scrollTo(0, 300);
+  }, ground);
+  await page.waitForTimeout(200);
+  await contrast(page, `the bars over ${ground} (${theme})`);
   await context.close();
 })));
 
@@ -127,13 +153,57 @@ for (const [name, media] of [["less transparency", { features: [{ name: "prefers
   const left = await page.evaluate(() => {
     const cs = getComputedStyle(document.documentElement);
     const alpha = (name) => { const probe = document.body.appendChild(document.createElement("i")); probe.style.background = cs.getPropertyValue(name); const c = getComputedStyle(probe).backgroundColor; probe.remove(); return /^rgba\(/.test(c) ? `${name} ${c}` : null; };
-    return [...["--adv-panel", "--adv-bar", "--adv-float", "--adv-figure", "--adv-field"].map(alpha).filter(Boolean),
+    return [...["--adv-panel", "--adv-bar", "--adv-top", "--adv-frame", "--adv-float", "--adv-figure", "--adv-field"].map(alpha).filter(Boolean),
       ...[...document.querySelectorAll("*")].filter((e) => getComputedStyle(e).backdropFilter !== "none").map((e) => `frost on ${e.tagName}`)];
   });
   if (name === "print" && (await page.$eval("[data-adv-shell]", (e) => getComputedStyle(e).backgroundColor)) !== "rgb(255, 255, 255)") left.push("the page is not white");
   for (const l of left) report.fail(`${name} (${theme}): still see-through: ${l}`);
   await context.close();
 }
+
+/* ---- 4. Boxes that stand together share their edges. The brand style draws many of them as a line; here every one shows ---- */
+const at = async (route, width, height, theme = "light") => {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce", hasTouch: width < 1000 });
+  await glass(context);
+  const page = await context.newPage();
+  await page.goto(fileUrl("dist/demo/") + `/workspace.html#/${route}`);
+  await page.waitForTimeout(300);
+  return page;
+};
+const expect = (what, ok, seen) => { if (!ok) report.fail(`${what}: ${JSON.stringify(seen)}`); };
+const box = (locator) => locator.evaluate((e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height }; });
+const near = (a, b) => Math.abs(a - b) <= 1;
+await Promise.all([
+  async () => {
+    const page = await at("overview", 1440, 900);
+    const gaps = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => getComputedStyle(e).display === "grid" && e.children.length > 1 && getComputedStyle(e).gridTemplateColumns.split(" ").length > 1 && e.getBoundingClientRect().width > 600).map((e) => getComputedStyle(e).columnGap));
+    expect("the rows of tiles have different gaps", gaps.length > 1 && new Set(gaps).size === 1, gaps);
+    await page.context().close();
+  },
+  ...[1440, 393].map((width) => async () => {
+    const page = await at("new", width, 852);
+    const select = page.getByRole("combobox").first(), field = await box(select);
+    await select.click();
+    await page.waitForTimeout(300);
+    const list = await box(page.getByRole("listbox").locator(".."));
+    expect(`the list of a Select is not as wide as its field at ${width}px`, near(field.left, list.left) && near(field.right, list.right), { field, list });
+    await page.context().close();
+  }),
+  async () => {
+    const page = await at("settings", 393, 852);
+    const bar = page.locator("[data-adv-action-bar]"), outer = await box(bar), button = await box(bar.locator("> *"));
+    expect("a button alone in an ActionBar has a box around it", near(outer.left, button.left) && near(outer.right, button.right) && near(outer.top, button.top) && near(outer.bottom, button.bottom), { outer, button });
+    const dock = await box(page.locator("nav").filter({ visible: true }).last());
+    expect("an ActionBar and the bottom bar have different widths", near(outer.left, dock.left) && near(outer.right, dock.right), { outer, dock });
+    await page.context().close();
+  },
+  ...[[852, 393], [740, 360]].map(([width, height]) => async () => {
+    const page = await at("overview", width, height);
+    const current = page.locator("nav [aria-current]").filter({ visible: true }).first(), ground = await box(current), label = await box(current.locator("> :last-child"));
+    expect(`the label of the current page touches the edge of its ground at ${width}×${height}`, ground.bottom - label.bottom >= (height < 380 ? 1 : 4), { ground, label });
+    await page.context().close();
+  }),
+].map((run) => run()));
 
 await browser.close();
 report.done(`${read} texts measured`);

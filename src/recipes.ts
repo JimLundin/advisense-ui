@@ -131,7 +131,8 @@ export const controlSquare: Record<ControlSize, string> = {
 };
 
 /** The surface every text-entry control shares: square, control-border, ink text, 16px text on touch screens (no iOS zoom). */
-const controlSurface = "adv:rounded-(--adv-shape-control) adv:border adv:border-control-border adv:bg-field adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:hover:border-ink";
+const controlText = "adv:type-body-ui adv:text-ink adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))]";
+const controlSurface = cx("adv:rounded-(--adv-shape-control) adv:border adv:border-control-border adv:bg-field adv:hover:border-ink", controlText);
 
 /** The box of a single text-entry control (Input, Textarea, pickers). Width is set by each control. */
 export const controlBox = cx(controlSurface,
@@ -142,6 +143,11 @@ export const controlBox = cx(controlSurface,
   "adv:data-invalid:border-status-red adv:data-invalid:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   disabled,
 );
+
+/** The box in a MessageBar. In a style where the whole bar is the box, it has no line, ground or ring of its own (tokens write…), and writeBar draws the ring. */
+export const writeBox = cx("adv:rounded-(--adv-shape-control) adv:border adv:border-write-line adv:bg-write adv:px-(--adv-write-side) adv:hover:border-write-line-on adv:focus-visible:border-write-line-on", controlText,
+  "adv:placeholder:text-ink-muted adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-(length:--adv-write-ring) adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring");
+export const writeBar = "adv:gap-(--adv-write-gap) adv:has-[textarea:focus-visible]:outline-solid adv:has-[textarea:focus-visible]:outline-[length:calc(2px-var(--adv-write-ring))] adv:has-[textarea:focus-visible]:outline-focus-ring";
 
 /**
  * The same box around several parts (InputGroup, Combobox): the frame takes focus, invalid and disabled from the
@@ -292,12 +298,13 @@ export const panelMotion = cx(
 /* ---------- Scrolling rows ---------- */
 
 /**
- * A bar at the foot of the screen (ActionBar, MessageBar) reaches the sides of its slot through the Page gutter. A style can
- * set it in from the edges (bar-inset), and then what is in it still lines up with the page.
+ * A bar at the foot of the screen (ActionBar, MessageBar). It reaches through the Page gutter to the sides of its slot and
+ * down over what the device covers (bar-reach 1), or is as wide as the content and stands clear of both (bar-reach 0).
  */
 export const footBar = cx(
-  "adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-bar-inset))] adv:z-(--adv-layer-bar) adv:mr-[calc(var(--adv-bar-inset)-var(--adv-gutter-right,0px))] adv:ml-[calc(var(--adv-bar-inset)-var(--adv-gutter-left,0px))] adv:flex adv:gap-2 adv:screen-only",
-  "adv:rounded-(--adv-shape-bar) adv:border-t adv:border-bar-line adv:bg-bar adv:glass adv:shadow-(--adv-shadow-bar) adv:pt-3 adv:pr-[calc(var(--adv-gutter-right,0px)-var(--adv-bar-inset))] adv:pb-[calc(var(--adv-space-1)+var(--adv-space-half)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom)))] adv:pl-[calc(var(--adv-gutter-left,0px)-var(--adv-bar-inset))]",
+  "adv:[--adv-foot-safe:var(--adv-shell-safe-bottom,var(--adv-safe-bottom))] adv:[--adv-foot-room:calc(var(--adv-bar-inset)+var(--adv-foot-safe)*(1-var(--adv-bar-reach)))]",
+  "adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-foot-room))] adv:z-(--adv-layer-bar) adv:mr-[calc(var(--adv-gutter-right,0px)*var(--adv-bar-reach)*-1)] adv:ml-[calc(var(--adv-gutter-left,0px)*var(--adv-bar-reach)*-1)] adv:flex adv:screen-only",
+  "adv:rounded-(--adv-shape-bar) adv:border-t adv:border-bar-line adv:bg-bar adv:glass adv:rim adv:shadow-(--adv-shadow-bar) adv:pt-(--adv-bar-pad) adv:pr-[max(var(--adv-gutter-right,0px)*var(--adv-bar-reach),var(--adv-bar-pad)*(1-var(--adv-bar-reach)))] adv:pb-[calc(var(--adv-bar-pad)+var(--adv-foot-safe)*var(--adv-bar-reach))] adv:pl-[max(var(--adv-gutter-left,0px)*var(--adv-bar-reach),var(--adv-bar-pad)*(1-var(--adv-bar-reach)))]",
 );
 
 /** Fades the end of a horizontally scrolling row that has more behind it (see useScrollEdges). */

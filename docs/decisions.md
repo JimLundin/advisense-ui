@@ -314,3 +314,37 @@ Internal tools asked for a look without the styling of the public material, and 
 - **No colours by language.** It would need a parser per language, and red and green already carry the meaning.
 - **What a pane hides for screen readers stays in the pane.** WebKit counted hidden words inside a long FileDiff in the height of the page, and the panes of a SplitView shrank to their minimum. The panes and FileDiff now hold what is placed in them.
 - **Checked** in Chromium, and by eye in Firefox and WebKitGTK. **Not checked:** real Safari, real devices, screen readers.
+
+## RiskMap, 0.26.0 (2026-12-23)
+A team that builds with the library asked for "a 5x5 risk map with counts and squares you can click to filter". Jim said yes: "we should listen to the feedback from the implementers of our project". The guide has a palette for risk assessment but shows no map, so the drawing is ours.
+
+- **The app brings the rating rule, and there is no default.** Where high begins is a decision of each organisation. A default would look right and rate wrongly.
+- **Five by five, and three ratings.** That was asked for, and the guide's palette has three colours for ratings.
+- **Full colour means "in the list".** A square with risks is full, an empty one pale. When one is pressed, the others turn pale too, so what is full is what the list shows.
+- **The rating is written in the square.** Red and green are hard to tell apart for many people, and in the light theme both are dark.
+- **One square at a time.** It is what was asked for. To see every high risk, a filter on the rating is clearer than pressing seven squares.
+- **One Tab stop, with arrow keys,** as in the calendar. 25 stops would stand between the reader and the list.
+- **A risk without a rating is counted under the map.** Left out silently, the map would look complete.
+- **Checked** in Chromium, Firefox and WebKit. **Not checked:** real Safari, real devices, screen readers.
+
+## The glass style beside the largest apps, 0.27.0 (2026-12-23)
+Jim asked how the style compares with the biggest apps and with his own liquid glass study, and chose to build all four changes that came out of it.
+
+- **Glass only on what floats.** A full-width band at the top and a tall box at the side frosted nothing much and drew two more containers. The top is now the page itself, and the side is part of the window.
+- **The cover at the top comes with the scrolling.** A fade that is always there would dim the first lines of a page that has not moved. `animation-timeline: scroll()` ties it to the first 24px. A browser without it gets a plain strip.
+- **The strip with Back has no cover of its own.** It can stand in the middle of a page, under tabs, where a cover would be a band. The button lies above the fade of the top bar.
+- **No glass on glass.** The box in a MessageBar gave up its ground and outline for the bar around it. With more contrast asked for, the bar has a line of 4.6:1 or better.
+- **How clear the bars are is set by the labels.** They hold 4.5:1 over all black and all white behind them. In the dark theme that takes a fill of 73%, not the 66% of the first trial.
+- **Not taken over:** bars that shrink while scrolling, labels that disappear, very clear glass over text, and light that bends at the rim.
+- **Checked** in Chromium. **Not checked:** Firefox, Safari, real devices, screen readers. The grey hint in an empty MessageBar is measured over the demo pages, not over a photo.
+
+## Review of the glass style, 0.29.0 (2026-12-23)
+Jim saw "strange container sizes" in glass that he had not seen in the public look. A review found 14 faults, and he chose to fix all. Five of them concern bars and the side column; four of those went with 0.27.0.
+
+- **The cause was one thing.** Most sizes are the same in both styles. The brand draws many containers as a line or not at all, and glass draws each as a box, so an odd size shows.
+- **One gap in a Grid.** With 24px in one row and 16px in the next, tiles missed each other by 2 to 6px. `gap` keeps its meaning in the brand style.
+- **What floats is 95% solid.** At 80% a dark button behind a calendar was a stain behind the dates, and at 90% it still was. The frost stays at the edges and in the bars.
+- **One mark for the current page.** It was green in the side column and grey in the bar and the rail, so it changed when a window was resized. In the dark bottom bar the green is a little weaker, because its label must hold over a white photo.
+- **A lone button is its own bar.** A capsule around a capsule said nothing.
+- **On a very low screen the mark is tight.** Below 340px of height there is no room to give it.
+- **Checked** in Chromium. **Not checked:** Safari, real devices, screen readers.

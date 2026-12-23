@@ -7,7 +7,7 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "no
 
 const out = "dist/demo";
 const demos = [
-  { name: "workspace", title: "Risk workspace", routes: [["Overview", "#/overview"], ["Risks", "#/risks"], ["Risk detail", "#/risks/R-104"], ["New risk", "#/new"], ["Controls", "#/controls"], ["Reports", "#/reports"], ["Client file", "#/client"], ["Inbox", "#/inbox/2"], ["Team", "#/team"], ["Settings", "#/settings"]] },
+  { name: "workspace", title: "Risk workspace", routes: [["Overview", "#/overview"], ["Risks", "#/risks"], ["Risk detail", "#/risks/R-104"], ["New risk", "#/new"], ["Controls", "#/controls"], ["Risk map", "#/map"], ["Reports", "#/reports"], ["Client file", "#/client"], ["Inbox", "#/inbox/2"], ["Team", "#/team"], ["Settings", "#/settings"]] },
   { name: "review", title: "Tasks (internal tool)", style: "glass", routes: [["Review", "#/T-214"], ["Code changes", "#/T-214/changes"], ["Work list", "#/"]] },
   { name: "website", title: "Website", routes: [["Home", "#"]] },
 ];

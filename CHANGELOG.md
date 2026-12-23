@@ -2,6 +2,47 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.29.0 (2026-12-23)
+
+A review of the glass style: boxes that did not line up, and glass that got in the way of reading. The brand style is unchanged, and so are all props. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Fixed in the glass style
+- `Grid`: rows of tiles line up, whichever `gap` they have.
+- `ActionBar` with one button: the button floats by itself, without a box around it.
+- `ListItem`: the selected row no longer stands between lines wider than itself.
+- `Table` (report), `Hero` and `InfoPanel` have the round corners of other surfaces.
+- `Select` and `Combobox`: the open list is as wide as its field, with the text in the same place.
+- `toast`: one line of text no longer makes a tall box on a phone.
+- Menus, dialogs, sheets and search: shapes behind them no longer show through the text, and they are not grey in the light theme.
+- `AppShell`: the current page has the same green mark in the bottom bar, the rail and the side column. On a phone held sideways its label no longer touches the edge of the mark.
+
+### For who reads the tokens
+- New: `grid-gap-small`, `grid-gap-medium`, `option-pad`, `table-shape`, `table-shape-stacked`, `toast-space`, `toast-align`, `toast-dot`, `bar-pad-single`, `row-line-selected`.
+
+## 0.27.0 (2026-12-23)
+
+The glass style after a comparison with today's largest apps. The brand style is unchanged, and so are all props. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed in the glass style
+- **No band at the top.** The logo and title stand on the page, the actions float in one capsule, and content blurs and fades out as it scrolls under them. The Back button of a `SplitView` floats too, in place of a second band.
+- **`MessageBar` is one capsule.** The box inside it lost its own outline, and the focus ring goes around the whole bar.
+- **Clearer bars.** More of the page shows through the bottom bar, with light on its edge from the upper left. All its labels are full ink.
+- **The side column and the rail are part of the window,** against its edge with one thin line, not a floating box.
+- `ActionBar` and `MessageBar` are as wide as the content above them and stand clear of the home indicator.
+- Windows contrast themes get solid surfaces in the glass style.
+
+### For who reads the tokens
+- New: `top`, `top-line`, `top-cover`, `frame`, `frame-line`, `place-ink`, `write`, `write-line`, `write-line-on`, `bar-reach`, `bar-pad`, `write-gap`, `write-side`, `write-ring`, `group-end`, `frame-layer`, `back-side`, `back-layer`. Gone: `bar-group`, `frame-inset`, `shadow-frame`.
+
+## 0.26.0 (2026-12-23)
+
+A risk map, asked for by a team that builds with the library. Nothing else changes. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- **`RiskMap`,** risks counted by likelihood and impact in a map of 5 by 5 squares, coloured by the organisation's own rating rule. A square can be pressed to filter a list beside it. It works in both styles.
+- Strings for the provider: `riskMap`, `likelihood`, `impact`, `rating`, `riskCount`, `notRated`.
+- A "Risk map" page in the workspace demo.
+
 ## 0.25.0 (2026-12-23)
 
 A second style for internal tools, and a component for code changes. The brand style is unchanged. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).

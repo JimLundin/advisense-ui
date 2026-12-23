@@ -59,7 +59,15 @@
   --adv-main-action-hover: var(--adv-mid-grey) !important;
   --adv-main-action-hover-ink: var(--adv-white) !important;
   --adv-bar-line: var(--adv-hairline) !important;
-  --adv-bar-group: transparent !important;
+  --adv-top: var(--adv-surface) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: var(--adv-surface) !important;
+  --adv-frame-line: var(--adv-hairline) !important;
+  --adv-place-ink: var(--adv-ink-muted) !important;
+  --adv-write: var(--adv-field) !important;
+  --adv-write-line: var(--adv-control-border) !important;
+  --adv-write-line-on: var(--adv-ink) !important;
   --adv-segment: transparent !important;
   --adv-segment-line: var(--adv-control-border) !important;
   --adv-segment-on: var(--adv-ink) !important;
@@ -75,7 +83,6 @@
   --adv-alert-line: var(--adv-control-border) !important;
   --adv-shadow-overlay: 0 8px 32px rgba(0, 0, 0, 0.16) !important;
   --adv-shadow-panel: 0 0 #0000 !important;
-  --adv-shadow-frame: 0 0 #0000 !important;
   --adv-shadow-segment: 0 0 #0000 !important;
   --adv-shadow-bar: 0 0 #0000 !important;
 }
@@ -119,6 +126,14 @@
   --adv-main-action-hover: var(--adv-mid-grey) !important;
   --adv-main-action-hover-ink: var(--adv-white) !important;
   --adv-bar-line: var(--adv-hairline) !important;
+  --adv-top: var(--adv-surface) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-frame: var(--adv-surface) !important;
+  --adv-frame-line: var(--adv-hairline) !important;
+  --adv-place-ink: var(--adv-ink-muted) !important;
+  --adv-write: var(--adv-field) !important;
+  --adv-write-line: var(--adv-control-border) !important;
+  --adv-write-line-on: var(--adv-ink) !important;
   --adv-segment-line: var(--adv-control-border) !important;
   --adv-segment-on: var(--adv-ink) !important;
   --adv-segment-on-ink: var(--adv-surface) !important;
@@ -192,7 +207,15 @@
   --adv-main-action-hover: var(--adv-mid-grey) !important;
   --adv-main-action-hover-ink: var(--adv-white) !important;
   --adv-bar-line: var(--adv-hairline) !important;
-  --adv-bar-group: transparent !important;
+  --adv-top: var(--adv-surface) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: var(--adv-surface) !important;
+  --adv-frame-line: var(--adv-hairline) !important;
+  --adv-place-ink: var(--adv-ink-muted) !important;
+  --adv-write: var(--adv-field) !important;
+  --adv-write-line: var(--adv-control-border) !important;
+  --adv-write-line-on: var(--adv-ink) !important;
   --adv-segment: transparent !important;
   --adv-segment-line: var(--adv-control-border) !important;
   --adv-segment-on: var(--adv-ink) !important;
@@ -208,7 +231,6 @@
   --adv-alert-line: var(--adv-control-border) !important;
   --adv-shadow-overlay: 0 8px 32px rgba(0, 0, 0, 0.16) !important;
   --adv-shadow-panel: 0 0 #0000 !important;
-  --adv-shadow-frame: 0 0 #0000 !important;
   --adv-shadow-segment: 0 0 #0000 !important;
   --adv-shadow-bar: 0 0 #0000 !important;
 }
@@ -251,6 +273,14 @@
   --adv-main-action-hover: var(--adv-mid-grey) !important;
   --adv-main-action-hover-ink: var(--adv-white) !important;
   --adv-bar-line: var(--adv-hairline) !important;
+  --adv-top: var(--adv-surface) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-frame: var(--adv-surface) !important;
+  --adv-frame-line: var(--adv-hairline) !important;
+  --adv-place-ink: var(--adv-ink-muted) !important;
+  --adv-write: var(--adv-field) !important;
+  --adv-write-line: var(--adv-control-border) !important;
+  --adv-write-line-on: var(--adv-ink) !important;
   --adv-segment-line: var(--adv-control-border) !important;
   --adv-segment-on: var(--adv-ink) !important;
   --adv-segment-on-ink: var(--adv-surface) !important;
@@ -297,7 +327,6 @@
   --adv-shape-action: 999px !important;
   --adv-item-inset: 0px !important;
   --adv-figure-inset: 0px !important;
-  --adv-frame-inset: 0px !important;
   --adv-current-bar: 4px !important;
   --adv-tone-bar: 8px !important;
   --adv-tone-line: 100% !important;
@@ -315,6 +344,15 @@
   --adv-shape-sheet: 0px !important;
   --adv-shape-bar: 0px !important;
   --adv-bar-inset: 0px !important;
+  --adv-bar-reach: 1 !important;
+  --adv-bar-pad: 12px !important;
+  --adv-bar-pad-single: 12px !important;
+  --adv-write-gap: 8px !important;
+  --adv-write-side: 14px !important;
+  --adv-write-ring: 2px !important;
+  --adv-frame-layer: auto !important;
+  --adv-back-side: 8px !important;
+  --adv-back-layer: var(--adv-layer-sticky) !important;
   --adv-dock-foot: 0px !important;
   --adv-dock-safe: var(--adv-safe-bottom) !important;
   --adv-dock-side: 0px !important;
@@ -322,6 +360,7 @@
   --adv-place-pad: 0px !important;
   --adv-place-width: 0px !important;
   --adv-group-inset: 0px !important;
+  --adv-group-end: 0px !important;
   --adv-grid-gap-small: 16px !important;
   --adv-grid-gap-medium: 24px !important;
   --adv-option-pad: 12px !important;
@@ -335,6 +374,7 @@
   --adv-tab-foot: 12px !important;
   --adv-row-inset: 0px !important;
   --adv-switch-knob-size: 16px !important;
+  --adv-risk-tint: 22% !important;
   --adv-container-narrow: 384px !important;
   --adv-container-regular: 576px !important;
   --adv-container-wide: 768px !important;
@@ -359,7 +399,7 @@
   --adv-font-headline: var(--adv-font-serif) !important;
   --adv-font-label: var(--adv-font-mono) !important;
 }
-/* Style: Glass. For internal tools: the same components without the look of the public material, after the manner of SwiftUI. Bars and floating surfaces of frosted glass, set in from the edges; calm, rounded groups under them; Roboto for headlines and labels. */
+/* Style: Glass. For internal tools: the same components without the look of the public material, after the manner of SwiftUI. Bars and floating surfaces of frosted glass, that lie on the page; calm, rounded groups under them; Roboto for headlines and labels. */
 :root[data-adv-style="glass"] {
   --adv-shape-surface: 22px !important;
   --adv-shape-control: 14px !important;
@@ -368,7 +408,6 @@
   --adv-shape-action: 999px !important;
   --adv-item-inset: 6px !important;
   --adv-figure-inset: 16px !important;
-  --adv-frame-inset: 8px !important;
   --adv-current-bar: 0px !important;
   --adv-tone-bar: 1px !important;
   --adv-tone-line: 0% !important;
@@ -388,7 +427,7 @@
   --adv-control-sm: 28px !important;
   --adv-control-md: 36px !important;
   --adv-shape-sheet: 30px !important;
-  --adv-shape-bar: 28px !important;
+  --adv-shape-bar: 30px !important;
   --adv-bar-inset: 8px !important;
   --adv-dock-foot: max(12px, var(--adv-safe-bottom) - 12px) !important;
   --adv-dock-safe: 0px !important;
@@ -396,7 +435,7 @@
   --adv-dock-pad: 4px !important;
   --adv-place-pad: 5px !important;
   --adv-place-width: 68px !important;
-  --adv-group-inset: 0px !important;
+  --adv-group-inset: 4px !important;
   --adv-grid-gap-medium: 16px !important;
   --adv-option-pad: 8px !important;
   --adv-table-shape: inset(0 round 0 0 var(--adv-shape-surface) var(--adv-shape-surface)) !important;
@@ -409,6 +448,17 @@
   --adv-tab-foot: 10px !important;
   --adv-row-inset: 8px !important;
   --adv-switch-knob-size: 20px !important;
+  --adv-bar-reach: 0 !important;
+  --adv-bar-pad: 6px !important;
+  --adv-bar-pad-single: 0px !important;
+  --adv-write-gap: 0px !important;
+  --adv-write-side: 12px !important;
+  --adv-write-ring: 0px !important;
+  --adv-group-end: 10px !important;
+  --adv-frame-layer: var(--adv-layer-rail) !important;
+  --adv-back-side: 16px !important;
+  --adv-back-layer: var(--adv-layer-shell) !important;
+  --adv-risk-tint: 20% !important;
   --adv-type-display-size: 36px !important;
   --adv-type-display-leading: 42px !important;
   --adv-type-display-weight: 700 !important;
@@ -447,7 +497,7 @@
   --adv-ink-muted: #55544f !important;
   --adv-hairline: rgba(0, 0, 0, 0.11) !important;
   --adv-surface-subtle: rgba(0, 0, 0, 0.07) !important;
-  --adv-bar: rgba(255, 255, 255, 0.72) !important;
+  --adv-bar: rgba(255, 255, 255, 0.6) !important;
   --adv-panel: rgba(255, 255, 255, 0.82) !important;
   --adv-float: rgba(255, 255, 255, 0.95) !important;
   --adv-field: rgba(255, 255, 255, 0.75) !important;
@@ -474,7 +524,6 @@
   --adv-main-action-hover: #3a3a36 !important;
   --adv-main-action-hover-ink: var(--adv-white) !important;
   --adv-bar-line: transparent !important;
-  --adv-bar-group: rgba(255, 255, 255, 0.7) !important;
   --adv-segment: rgba(0, 0, 0, 0.07) !important;
   --adv-segment-line: transparent !important;
   --adv-segment-on: var(--adv-white) !important;
@@ -482,18 +531,27 @@
   --adv-tab-line: transparent !important;
   --adv-tab-rule: transparent !important;
   --adv-tab-on: rgba(255, 255, 255, 0.9) !important;
-  --adv-place: rgba(0, 0, 0, 0.07) !important;
+  --adv-place: rgba(200, 232, 110, 0.55) !important;
   --adv-place-mark: transparent !important;
   --adv-switch-on: #4f8c1f !important;
   --adv-switch-on-line: transparent !important;
   --adv-switch-knob: var(--adv-white) !important;
   --adv-alert-line: rgba(0, 0, 0, 0.1) !important;
+  --adv-top: transparent !important;
+  --adv-top-line: transparent !important;
+  --adv-top-cover: rgba(243, 242, 238, 0.94) !important;
+  --adv-frame: rgba(255, 255, 255, 0.5) !important;
+  --adv-frame-line: rgba(0, 0, 0, 0.09) !important;
+  --adv-place-ink: var(--adv-ink) !important;
+  --adv-write: transparent !important;
+  --adv-write-line: transparent !important;
+  --adv-write-line-on: transparent !important;
   --adv-shadow-panel: 0 1px 3px rgba(32, 32, 28, 0.05) !important;
-  --adv-shadow-frame: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 6px 24px rgba(32, 32, 28, 0.08) !important;
   --adv-shadow-overlay: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 48px rgba(32, 32, 28, 0.22) !important;
-  --adv-shadow-bar: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 2px 10px rgba(32, 32, 28, 0.12) !important;
+  --adv-shadow-bar: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 8px 28px rgba(32, 32, 28, 0.18) !important;
   --adv-shadow-segment: 0 1px 3px rgba(32, 32, 28, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06) !important;
   --adv-backdrop: radial-gradient(80vmax 60vmax at 0% 0%, rgba(222, 243, 156, 0.3) 0%, rgba(222, 243, 156, 0.24) 20%, rgba(222, 243, 156, 0.144) 40%, rgba(222, 243, 156, 0.06) 60%, rgba(222, 243, 156, 0.015) 80%, rgba(222, 243, 156, 0.0) 100%), radial-gradient(80vmax 70vmax at 100% 0%, rgba(205, 220, 252, 0.45) 0%, rgba(205, 220, 252, 0.36) 20%, rgba(205, 220, 252, 0.216) 40%, rgba(205, 220, 252, 0.09) 60%, rgba(205, 220, 252, 0.023) 80%, rgba(205, 220, 252, 0.0) 100%), radial-gradient(70vmax 45vmax at 60% 112%, rgba(232, 244, 190, 0.25) 0%, rgba(232, 244, 190, 0.2) 20%, rgba(232, 244, 190, 0.12) 40%, rgba(232, 244, 190, 0.05) 60%, rgba(232, 244, 190, 0.013) 80%, rgba(232, 244, 190, 0.0) 100%) !important;
+  --adv-rim: linear-gradient(160deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.25) 34%, rgba(255, 255, 255, 0.25) 72%, rgba(255, 255, 255, 0.7)) !important;
 }
 @media screen and (prefers-color-scheme: dark) {
 :root[data-adv-style="glass"] {
@@ -501,7 +559,7 @@
   --adv-ink-muted: #c1bfb9 !important;
   --adv-hairline: rgba(255, 255, 255, 0.12) !important;
   --adv-surface-subtle: rgba(255, 255, 255, 0.1) !important;
-  --adv-bar: rgba(28, 28, 26, 0.82) !important;
+  --adv-bar: rgba(40, 40, 38, 0.73) !important;
   --adv-panel: rgba(255, 255, 255, 0.065) !important;
   --adv-float: rgba(40, 40, 38, 0.95) !important;
   --adv-field: rgba(255, 255, 255, 0.05) !important;
@@ -528,7 +586,6 @@
   --adv-main-action-hover: var(--adv-light-green-50) !important;
   --adv-main-action-hover-ink: var(--adv-black) !important;
   --adv-bar-line: transparent !important;
-  --adv-bar-group: rgba(255, 255, 255, 0.1) !important;
   --adv-segment: rgba(255, 255, 255, 0.1) !important;
   --adv-segment-line: transparent !important;
   --adv-segment-on: rgba(255, 255, 255, 0.24) !important;
@@ -536,18 +593,27 @@
   --adv-tab-line: transparent !important;
   --adv-tab-rule: transparent !important;
   --adv-tab-on: rgba(255, 255, 255, 0.18) !important;
-  --adv-place: rgba(255, 255, 255, 0.13) !important;
+  --adv-place: rgba(190, 236, 110, 0.15) !important;
   --adv-place-mark: transparent !important;
   --adv-switch-on: #4f8c1f !important;
   --adv-switch-on-line: transparent !important;
   --adv-switch-knob: var(--adv-white) !important;
   --adv-alert-line: rgba(255, 255, 255, 0.12) !important;
+  --adv-top: transparent !important;
+  --adv-top-line: transparent !important;
+  --adv-top-cover: rgba(20, 20, 19, 0.94) !important;
+  --adv-frame: rgba(255, 255, 255, 0.035) !important;
+  --adv-frame-line: rgba(255, 255, 255, 0.09) !important;
+  --adv-place-ink: var(--adv-ink) !important;
+  --adv-write: transparent !important;
+  --adv-write-line: transparent !important;
+  --adv-write-line-on: transparent !important;
   --adv-shadow-panel: 0 0 #0000 !important;
-  --adv-shadow-frame: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 8px 24px rgba(0, 0, 0, 0.3) !important;
   --adv-shadow-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 16px 48px rgba(0, 0, 0, 0.6) !important;
-  --adv-shadow-bar: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 2px 10px rgba(0, 0, 0, 0.4) !important;
+  --adv-shadow-bar: 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 8px 28px rgba(0, 0, 0, 0.4) !important;
   --adv-shadow-segment: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
   --adv-backdrop: radial-gradient(80vmax 60vmax at 0% 0%, rgba(162, 226, 114, 0.07) 0%, rgba(162, 226, 114, 0.056) 20%, rgba(162, 226, 114, 0.034) 40%, rgba(162, 226, 114, 0.014) 60%, rgba(162, 226, 114, 0.004) 80%, rgba(162, 226, 114, 0.0) 100%), radial-gradient(80vmax 70vmax at 100% 0%, rgba(110, 140, 255, 0.13) 0%, rgba(110, 140, 255, 0.104) 20%, rgba(110, 140, 255, 0.062) 40%, rgba(110, 140, 255, 0.026) 60%, rgba(110, 140, 255, 0.007) 80%, rgba(110, 140, 255, 0.0) 100%), radial-gradient(70vmax 45vmax at 60% 112%, rgba(162, 226, 114, 0.05) 0%, rgba(162, 226, 114, 0.04) 20%, rgba(162, 226, 114, 0.024) 40%, rgba(162, 226, 114, 0.01) 60%, rgba(162, 226, 114, 0.003) 80%, rgba(162, 226, 114, 0.0) 100%) !important;
+  --adv-rim: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05) 34%, rgba(255, 255, 255, 0.05) 72%, rgba(255, 255, 255, 0.2)) !important;
 }
 }
 :root[data-adv-style="glass"][data-adv-theme="light"], :root[data-adv-style="glass"] [data-adv-theme="light"], :root[data-adv-style="glass"] .adv-light {
@@ -555,7 +621,7 @@
   --adv-ink-muted: #55544f !important;
   --adv-hairline: rgba(0, 0, 0, 0.11) !important;
   --adv-surface-subtle: rgba(0, 0, 0, 0.07) !important;
-  --adv-bar: rgba(255, 255, 255, 0.72) !important;
+  --adv-bar: rgba(255, 255, 255, 0.6) !important;
   --adv-panel: rgba(255, 255, 255, 0.82) !important;
   --adv-float: rgba(255, 255, 255, 0.95) !important;
   --adv-field: rgba(255, 255, 255, 0.75) !important;
@@ -582,7 +648,6 @@
   --adv-main-action-hover: #3a3a36 !important;
   --adv-main-action-hover-ink: var(--adv-white) !important;
   --adv-bar-line: transparent !important;
-  --adv-bar-group: rgba(255, 255, 255, 0.7) !important;
   --adv-segment: rgba(0, 0, 0, 0.07) !important;
   --adv-segment-line: transparent !important;
   --adv-segment-on: var(--adv-white) !important;
@@ -590,25 +655,34 @@
   --adv-tab-line: transparent !important;
   --adv-tab-rule: transparent !important;
   --adv-tab-on: rgba(255, 255, 255, 0.9) !important;
-  --adv-place: rgba(0, 0, 0, 0.07) !important;
+  --adv-place: rgba(200, 232, 110, 0.55) !important;
   --adv-place-mark: transparent !important;
   --adv-switch-on: #4f8c1f !important;
   --adv-switch-on-line: transparent !important;
   --adv-switch-knob: var(--adv-white) !important;
   --adv-alert-line: rgba(0, 0, 0, 0.1) !important;
+  --adv-top: transparent !important;
+  --adv-top-line: transparent !important;
+  --adv-top-cover: rgba(243, 242, 238, 0.94) !important;
+  --adv-frame: rgba(255, 255, 255, 0.5) !important;
+  --adv-frame-line: rgba(0, 0, 0, 0.09) !important;
+  --adv-place-ink: var(--adv-ink) !important;
+  --adv-write: transparent !important;
+  --adv-write-line: transparent !important;
+  --adv-write-line-on: transparent !important;
   --adv-shadow-panel: 0 1px 3px rgba(32, 32, 28, 0.05) !important;
-  --adv-shadow-frame: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 6px 24px rgba(32, 32, 28, 0.08) !important;
   --adv-shadow-overlay: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 48px rgba(32, 32, 28, 0.22) !important;
-  --adv-shadow-bar: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 2px 10px rgba(32, 32, 28, 0.12) !important;
+  --adv-shadow-bar: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 8px 28px rgba(32, 32, 28, 0.18) !important;
   --adv-shadow-segment: 0 1px 3px rgba(32, 32, 28, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06) !important;
   --adv-backdrop: radial-gradient(80vmax 60vmax at 0% 0%, rgba(222, 243, 156, 0.3) 0%, rgba(222, 243, 156, 0.24) 20%, rgba(222, 243, 156, 0.144) 40%, rgba(222, 243, 156, 0.06) 60%, rgba(222, 243, 156, 0.015) 80%, rgba(222, 243, 156, 0.0) 100%), radial-gradient(80vmax 70vmax at 100% 0%, rgba(205, 220, 252, 0.45) 0%, rgba(205, 220, 252, 0.36) 20%, rgba(205, 220, 252, 0.216) 40%, rgba(205, 220, 252, 0.09) 60%, rgba(205, 220, 252, 0.023) 80%, rgba(205, 220, 252, 0.0) 100%), radial-gradient(70vmax 45vmax at 60% 112%, rgba(232, 244, 190, 0.25) 0%, rgba(232, 244, 190, 0.2) 20%, rgba(232, 244, 190, 0.12) 40%, rgba(232, 244, 190, 0.05) 60%, rgba(232, 244, 190, 0.013) 80%, rgba(232, 244, 190, 0.0) 100%) !important;
+  --adv-rim: linear-gradient(160deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.25) 34%, rgba(255, 255, 255, 0.25) 72%, rgba(255, 255, 255, 0.7)) !important;
 }
 :root[data-adv-style="glass"][data-adv-theme="dark"], :root[data-adv-style="glass"] [data-adv-theme="dark"], :root[data-adv-style="glass"] .adv-dark {
   --adv-ground: #141413 !important;
   --adv-ink-muted: #c1bfb9 !important;
   --adv-hairline: rgba(255, 255, 255, 0.12) !important;
   --adv-surface-subtle: rgba(255, 255, 255, 0.1) !important;
-  --adv-bar: rgba(28, 28, 26, 0.82) !important;
+  --adv-bar: rgba(40, 40, 38, 0.73) !important;
   --adv-panel: rgba(255, 255, 255, 0.065) !important;
   --adv-float: rgba(40, 40, 38, 0.95) !important;
   --adv-field: rgba(255, 255, 255, 0.05) !important;
@@ -635,7 +709,6 @@
   --adv-main-action-hover: var(--adv-light-green-50) !important;
   --adv-main-action-hover-ink: var(--adv-black) !important;
   --adv-bar-line: transparent !important;
-  --adv-bar-group: rgba(255, 255, 255, 0.1) !important;
   --adv-segment: rgba(255, 255, 255, 0.1) !important;
   --adv-segment-line: transparent !important;
   --adv-segment-on: rgba(255, 255, 255, 0.24) !important;
@@ -643,18 +716,27 @@
   --adv-tab-line: transparent !important;
   --adv-tab-rule: transparent !important;
   --adv-tab-on: rgba(255, 255, 255, 0.18) !important;
-  --adv-place: rgba(255, 255, 255, 0.13) !important;
+  --adv-place: rgba(190, 236, 110, 0.15) !important;
   --adv-place-mark: transparent !important;
   --adv-switch-on: #4f8c1f !important;
   --adv-switch-on-line: transparent !important;
   --adv-switch-knob: var(--adv-white) !important;
   --adv-alert-line: rgba(255, 255, 255, 0.12) !important;
+  --adv-top: transparent !important;
+  --adv-top-line: transparent !important;
+  --adv-top-cover: rgba(20, 20, 19, 0.94) !important;
+  --adv-frame: rgba(255, 255, 255, 0.035) !important;
+  --adv-frame-line: rgba(255, 255, 255, 0.09) !important;
+  --adv-place-ink: var(--adv-ink) !important;
+  --adv-write: transparent !important;
+  --adv-write-line: transparent !important;
+  --adv-write-line-on: transparent !important;
   --adv-shadow-panel: 0 0 #0000 !important;
-  --adv-shadow-frame: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 8px 24px rgba(0, 0, 0, 0.3) !important;
   --adv-shadow-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 16px 48px rgba(0, 0, 0, 0.6) !important;
-  --adv-shadow-bar: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 2px 10px rgba(0, 0, 0, 0.4) !important;
+  --adv-shadow-bar: 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 8px 28px rgba(0, 0, 0, 0.4) !important;
   --adv-shadow-segment: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
   --adv-backdrop: radial-gradient(80vmax 60vmax at 0% 0%, rgba(162, 226, 114, 0.07) 0%, rgba(162, 226, 114, 0.056) 20%, rgba(162, 226, 114, 0.034) 40%, rgba(162, 226, 114, 0.014) 60%, rgba(162, 226, 114, 0.004) 80%, rgba(162, 226, 114, 0.0) 100%), radial-gradient(80vmax 70vmax at 100% 0%, rgba(110, 140, 255, 0.13) 0%, rgba(110, 140, 255, 0.104) 20%, rgba(110, 140, 255, 0.062) 40%, rgba(110, 140, 255, 0.026) 60%, rgba(110, 140, 255, 0.007) 80%, rgba(110, 140, 255, 0.0) 100%), radial-gradient(70vmax 45vmax at 60% 112%, rgba(162, 226, 114, 0.05) 0%, rgba(162, 226, 114, 0.04) 20%, rgba(162, 226, 114, 0.024) 40%, rgba(162, 226, 114, 0.01) 60%, rgba(162, 226, 114, 0.003) 80%, rgba(162, 226, 114, 0.0) 100%) !important;
+  --adv-rim: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05) 34%, rgba(255, 255, 255, 0.05) 72%, rgba(255, 255, 255, 0.2)) !important;
 }
 @media print {
 :root[data-adv-style="glass"] {
@@ -663,7 +745,11 @@
   --adv-float: var(--adv-white) !important;
   --adv-field: var(--adv-white) !important;
   --adv-edge: var(--adv-mid-grey-30) !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
 }
 @media screen and (prefers-color-scheme: dark) {
 :root[data-adv-style="glass"] {
@@ -672,7 +758,11 @@
   --adv-float: #262624 !important;
   --adv-field: var(--adv-black) !important;
   --adv-edge: #45443f !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
 }
 }
 :root[data-adv-style="glass"][data-adv-theme="light"], :root[data-adv-style="glass"] [data-adv-theme="light"], :root[data-adv-style="glass"] .adv-light {
@@ -681,7 +771,11 @@
   --adv-float: var(--adv-white) !important;
   --adv-field: var(--adv-white) !important;
   --adv-edge: var(--adv-mid-grey-30) !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
 }
 :root[data-adv-style="glass"][data-adv-theme="dark"], :root[data-adv-style="glass"] [data-adv-theme="dark"], :root[data-adv-style="glass"] .adv-dark {
   --adv-bar: #1d1d1b !important;
@@ -689,9 +783,13 @@
   --adv-float: #262624 !important;
   --adv-field: var(--adv-black) !important;
   --adv-edge: #45443f !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
 }
-:root[data-adv-style="glass"] { --adv-glass: none !important; }
+:root[data-adv-style="glass"] { --adv-glass: none !important; --adv-rim: none !important; }
 :root[data-adv-style="glass"] { --adv-ground: var(--adv-white) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -701,7 +799,11 @@
   --adv-float: var(--adv-white) !important;
   --adv-field: var(--adv-white) !important;
   --adv-edge: var(--adv-mid-grey-30) !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
 }
 @media screen and (prefers-color-scheme: dark) {
 :root[data-adv-style="glass"] {
@@ -710,7 +812,11 @@
   --adv-float: #262624 !important;
   --adv-field: var(--adv-black) !important;
   --adv-edge: #45443f !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
 }
 }
 :root[data-adv-style="glass"][data-adv-theme="light"], :root[data-adv-style="glass"] [data-adv-theme="light"], :root[data-adv-style="glass"] .adv-light {
@@ -719,7 +825,11 @@
   --adv-float: var(--adv-white) !important;
   --adv-field: var(--adv-white) !important;
   --adv-edge: var(--adv-mid-grey-30) !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
 }
 :root[data-adv-style="glass"][data-adv-theme="dark"], :root[data-adv-style="glass"] [data-adv-theme="dark"], :root[data-adv-style="glass"] .adv-dark {
   --adv-bar: #1d1d1b !important;
@@ -727,9 +837,13 @@
   --adv-float: #262624 !important;
   --adv-field: var(--adv-black) !important;
   --adv-edge: #45443f !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
 }
-:root[data-adv-style="glass"] { --adv-glass: none !important; }
+:root[data-adv-style="glass"] { --adv-glass: none !important; --adv-rim: none !important; }
 }
 @media (prefers-contrast: more) {
 :root[data-adv-style="glass"] {
@@ -738,7 +852,11 @@
   --adv-float: var(--adv-white) !important;
   --adv-field: var(--adv-white) !important;
   --adv-edge: var(--adv-mid-grey-30) !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
 }
 @media screen and (prefers-color-scheme: dark) {
 :root[data-adv-style="glass"] {
@@ -747,7 +865,11 @@
   --adv-float: #262624 !important;
   --adv-field: var(--adv-black) !important;
   --adv-edge: #45443f !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
 }
 }
 :root[data-adv-style="glass"][data-adv-theme="light"], :root[data-adv-style="glass"] [data-adv-theme="light"], :root[data-adv-style="glass"] .adv-light {
@@ -756,7 +878,11 @@
   --adv-float: var(--adv-white) !important;
   --adv-field: var(--adv-white) !important;
   --adv-edge: var(--adv-mid-grey-30) !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
 }
 :root[data-adv-style="glass"][data-adv-theme="dark"], :root[data-adv-style="glass"] [data-adv-theme="dark"], :root[data-adv-style="glass"] .adv-dark {
   --adv-bar: #1d1d1b !important;
@@ -764,9 +890,66 @@
   --adv-float: #262624 !important;
   --adv-field: var(--adv-black) !important;
   --adv-edge: #45443f !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
 }
-:root[data-adv-style="glass"] { --adv-glass: none !important; }
+:root[data-adv-style="glass"] { --adv-glass: none !important; --adv-rim: none !important; }
+}
+@media (forced-colors: active) {
+:root[data-adv-style="glass"] {
+  --adv-bar: #fbfaf8 !important;
+  --adv-panel: var(--adv-white) !important;
+  --adv-float: var(--adv-white) !important;
+  --adv-field: var(--adv-white) !important;
+  --adv-edge: var(--adv-mid-grey-30) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
+}
+@media screen and (prefers-color-scheme: dark) {
+:root[data-adv-style="glass"] {
+  --adv-bar: #1d1d1b !important;
+  --adv-panel: #1f1f1d !important;
+  --adv-float: #262624 !important;
+  --adv-field: var(--adv-black) !important;
+  --adv-edge: #45443f !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
+}
+}
+:root[data-adv-style="glass"][data-adv-theme="light"], :root[data-adv-style="glass"] [data-adv-theme="light"], :root[data-adv-style="glass"] .adv-light {
+  --adv-bar: #fbfaf8 !important;
+  --adv-panel: var(--adv-white) !important;
+  --adv-float: var(--adv-white) !important;
+  --adv-field: var(--adv-white) !important;
+  --adv-edge: var(--adv-mid-grey-30) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
+}
+:root[data-adv-style="glass"][data-adv-theme="dark"], :root[data-adv-style="glass"] [data-adv-theme="dark"], :root[data-adv-style="glass"] .adv-dark {
+  --adv-bar: #1d1d1b !important;
+  --adv-panel: #1f1f1d !important;
+  --adv-float: #262624 !important;
+  --adv-field: var(--adv-black) !important;
+  --adv-edge: #45443f !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
+}
+:root[data-adv-style="glass"] { --adv-glass: none !important; --adv-rim: none !important; }
 }
 @supports not (backdrop-filter: blur(1px)) {
 :root[data-adv-style="glass"] {
@@ -775,7 +958,11 @@
   --adv-float: var(--adv-white) !important;
   --adv-field: var(--adv-white) !important;
   --adv-edge: var(--adv-mid-grey-30) !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
 }
 @media screen and (prefers-color-scheme: dark) {
 :root[data-adv-style="glass"] {
@@ -784,7 +971,11 @@
   --adv-float: #262624 !important;
   --adv-field: var(--adv-black) !important;
   --adv-edge: #45443f !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
 }
 }
 :root[data-adv-style="glass"][data-adv-theme="light"], :root[data-adv-style="glass"] [data-adv-theme="light"], :root[data-adv-style="glass"] .adv-light {
@@ -793,7 +984,11 @@
   --adv-float: var(--adv-white) !important;
   --adv-field: var(--adv-white) !important;
   --adv-edge: var(--adv-mid-grey-30) !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #fbfaf8 !important;
+  --adv-shadow-bar: 0 0 0 1px #777670 !important;
 }
 :root[data-adv-style="glass"][data-adv-theme="dark"], :root[data-adv-style="glass"] [data-adv-theme="dark"], :root[data-adv-style="glass"] .adv-dark {
   --adv-bar: #1d1d1b !important;
@@ -801,9 +996,13 @@
   --adv-float: #262624 !important;
   --adv-field: var(--adv-black) !important;
   --adv-edge: #45443f !important;
-  --adv-bar-group: var(--adv-surface-subtle) !important;
+  --adv-top: var(--adv-ground) !important;
+  --adv-top-line: var(--adv-hairline) !important;
+  --adv-top-cover: transparent !important;
+  --adv-frame: #1d1d1b !important;
+  --adv-shadow-bar: 0 0 0 1px #8f8d86 !important;
 }
-:root[data-adv-style="glass"] { --adv-glass: none !important; }
+:root[data-adv-style="glass"] { --adv-glass: none !important; --adv-rim: none !important; }
 }
 :root { --adv-text-scale: 1 !important; }
 @supports (text-size-adjust: 100%) { @media (min-width: calc((18px - 1em) * 100000)) { :root { --adv-text-scale: 1.125 !important; } } }

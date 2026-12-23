@@ -60,7 +60,15 @@
   --color-main-action-hover: var(--adv-main-action-hover);
   --color-main-action-hover-ink: var(--adv-main-action-hover-ink);
   --color-bar-line: var(--adv-bar-line);
-  --color-bar-group: var(--adv-bar-group);
+  --color-top: var(--adv-top);
+  --color-top-line: var(--adv-top-line);
+  --color-top-cover: var(--adv-top-cover);
+  --color-frame: var(--adv-frame);
+  --color-frame-line: var(--adv-frame-line);
+  --color-place-ink: var(--adv-place-ink);
+  --color-write: var(--adv-write);
+  --color-write-line: var(--adv-write-line);
+  --color-write-line-on: var(--adv-write-line-on);
   --color-segment: var(--adv-segment);
   --color-segment-line: var(--adv-segment-line);
   --color-segment-on: var(--adv-segment-on);

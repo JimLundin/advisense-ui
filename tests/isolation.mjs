@@ -123,6 +123,7 @@ const slot = (w) => `h('div',{id:'slot',style:{width:${w}}},
   h(A.Stack,{direction:'row'},h(A.Button,null,'Save changes'),h(A.Button,{variant:'secondary'},'Discard')),
   h(A.Progress,{value:40,label:'Done'}),
   h(A.Calendar,{mode:'single'}),
+  h(A.RiskMap,{data:[{likelihood:4,impact:5,count:12840}],getLevel:()=>'medium',onValueChange(){},likelihoodLabels:['Not expected','Rarely','Yearly','Several times a year','Monthly'],impactLabels:['Negligible','Minor','Moderate','Considerable','Catastrophic']}),
   h(A.Card,{title:'DORA one year in: what supervisors expect',description:'A short excerpt of the article.',tags:['Resilience','Regulation']}))`;
 for (const w of [240, 320, 400, 600]) {
   await render(slot(w));

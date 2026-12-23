@@ -18,11 +18,13 @@ That is all. No import, prop or provider changes, and taking the attribute away 
 The reference is Apple's SwiftUI, and the Claude mobile app (Jim, 2026-12-23).
 
 - **Surfaces.** What floats over the page is frosted glass: bars, menus, dialogs and sheets. What is read (sections, tiles, figures) is a calm, nearly solid group on a warm grey page, with a faint light in the brand's green and blue behind it.
-- **Bars.** They are set in from the edges of the screen: the bottom bar, the rail, the side column, `ActionBar` and `MessageBar`. The current destination has a rounded ground around icon and label.
+- **Bars.** What lies over the page floats on it as a capsule of clear glass, with light on its edge from the upper left: the bottom bar, the actions of the top bar, the Back button of a `SplitView`, `ActionBar` and `MessageBar`. They are as wide as the content. In a `MessageBar` the capsule is the box itself, and the focus ring goes around all of it. A button that is alone in an `ActionBar` is the capsule.
+- **The top of the page.** `AppShell` has no band there. The logo and the title stand on the page, and content blurs and fades out as it scrolls under them.
+- **Navigation at the side.** The rail and the side column are part of the window: a quiet ground against its edge and one thin line, no box. The current destination has a rounded ground around icon and label.
 - **Letters.** Roboto for headlines and labels instead of Playfair Display and Source Code Pro. Bold headlines, no capitals.
 - **Shape.** Large round corners, one inside the other. Buttons stay pills, filled instead of outlined. The chosen option of a segmented control, and the current tab, is a raised pane instead of a black fill or a line.
-- **Room.** Less space between and inside things on wide screens. Touch targets stay at 44px.
-- **Accents.** A quiet green tint marks the current page and the selected row, in place of the full green. In the dark theme the main button is light green.
+- **Room.** Less space between and inside things on wide screens, and one gap between tiles, so that the edges of all rows meet. Touch targets stay at 44px.
+- **Accents.** A quiet green tint marks the current page, in every form of the navigation, and the selected row, in place of the full green. In the dark theme the main button is light green.
 
 It does not change what a component does, its props, its order for the keyboard and screen readers, the status colours, or the logo.
 
@@ -36,13 +38,16 @@ Light and dark follow the device in both styles, and `data-adv-theme` pins a the
 
 ## When there is no glass
 
-The surfaces are solid for a reader who asks for less transparency or more contrast, on paper, and in a browser that can't blur. In Windows contrast themes the system's own colours apply, as in the brand style.
+The surfaces are solid for a reader who asks for less transparency or more contrast, on paper, and in a browser that can't blur. In Windows contrast themes they are solid too, in the system's own colours, as in the brand style.
+
+The fade at the top follows the scrolling, which Chrome, Edge and Safari 26 can do. In other browsers the top bar is a plain, nearly solid strip.
 
 ## Rules for the library
 
 - A component never asks which style it is in. If the two looks differ, the difference is a token with two values.
 - Nothing exists in one style only: no component, no prop, no variant.
 - A change for the glass style must leave the brand style as it is, to the pixel.
+- Glass draws a box where the brand draws a line or nothing. Look at every size and gap with that in mind: what is as wide as its neighbour must share its edges.
 - The glass values are ours. The style guide covers the public material and says nothing about internal tools.
 
-The values are under `style` in `tokens/tokens.json`. `npm run test:styles` measures the text against what lies behind it, in both themes.
+The values are under `style` in `tokens/tokens.json`. `npm run test:styles` measures the text against what lies behind it, in both themes, and the labels in the bars over all black and all white. Text in the muted grey does not hold over a dark photo in a light bar, so labels in a bar are full ink (`place-ink`). It also checks that boxes that stand together share their edges.

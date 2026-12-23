@@ -66,10 +66,11 @@ for (const st of t.style.styles) {
   const type = Object.entries(st.type).flatMap(([name, props]) => Object.entries(props).map(([k, v]) => `  --${P}type-${name}-${typeProps[k]}: ${v}${I};`));
   css += `/* Style: ${st.name}. ${st.usage} */\n`;
   css += `${on} {\n${[...Object.entries(st.values).map(([k, v]) => `  --${P}${k}: ${v}${I};`), ...type].join("\n")}\n}\n`;
-  css += themed({ ...st.color, ...st.shadow, backdrop: st.backdrop }) + "\n";
-  // Paper shows no light behind the page, and glass needs a browser that can blur and a reader who does not mind it.
-  const solid = `${themed(st.solid)}\n${on} { --${P}glass: none${I}; }`;
-  for (const when of ["@media print", "@media (prefers-reduced-transparency: reduce)", "@media (prefers-contrast: more)", "@supports not (backdrop-filter: blur(1px))"]) css += `${when} {\n${solid}${when === "@media print" ? `\n${on} { --${P}ground: var(--${P}white)${I}; }` : ""}\n}\n`;
+  css += themed({ ...st.color, ...st.shadow, backdrop: st.backdrop, rim: st.rim }) + "\n";
+  // Paper shows no light behind the page, and glass needs a browser that can blur and a reader who does not mind it. With forced
+  // colours the system paints the grounds, but keeps them as see-through as they were.
+  const solid = `${themed(st.solid)}\n${on} { --${P}glass: none${I}; --${P}rim: none${I}; }`;
+  for (const when of ["@media print", "@media (prefers-reduced-transparency: reduce)", "@media (prefers-contrast: more)", "@media (forced-colors: active)", "@supports not (backdrop-filter: blur(1px))"]) css += `${when} {\n${solid}${when === "@media print" ? `\n${on} { --${P}ground: var(--${P}white)${I}; }` : ""}\n}\n`;
 }
 // Text size. An app's own html font size must not change the library, so nothing is sized in rem. In a media query,
 // though, 1em is the text size the reader chose in the browser, whatever the app sets. Each step of the scale is a

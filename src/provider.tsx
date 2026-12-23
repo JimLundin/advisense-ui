@@ -73,6 +73,13 @@ export interface Strings {
   fileUnchanged: string;
   fileCutOff: string;
   showAllLines: (count: string) => string;
+  /** RiskMap: its name, its two scales, the rating in a square, and what a square holds. */
+  riskMap: string;
+  likelihood: string;
+  impact: string;
+  rating: { high: string; medium: string; low: string };
+  riskCount: (count: number) => string;
+  notRated: (count: number) => string;
   tagline: string;
   status: { high: string; medium: string; low: string; info: string; none: string };
 }
@@ -140,6 +147,12 @@ export const defaultStrings: Strings = {
   fileUnchanged: "No lines changed.",
   fileCutOff: "The text of this change ends too early. Some changed lines are missing here.",
   showAllLines: (count) => `Show all ${count} lines`,
+  riskMap: "Risk map",
+  likelihood: "Likelihood",
+  impact: "Impact",
+  rating: { high: "High", medium: "Medium", low: "Low" },
+  riskCount: (count) => (count === 0 ? "No risks" : `${count} risks`),
+  notRated: (count) => (count === 1 ? "1 risk is not rated, so it is not on the map." : `${count} risks are not rated, so they are not on the map.`),
   tagline: "Risk, Resilience & Compliance",
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };
@@ -154,7 +167,7 @@ export interface AdvisenseProviderProps {
    */
   link?: LinkComponent;
   /** Translations or other wording. Give only the strings that change; the rest stay English. */
-  strings?: Partial<Omit<Strings, "status">> & { status?: Partial<Strings["status"]> };
+  strings?: Partial<Omit<Strings, "status" | "rating">> & { status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]> };
   children: React.ReactNode;
 }
 
@@ -163,7 +176,7 @@ export function AdvisenseProvider({ link, strings, children }: AdvisenseProvider
   const parent = React.useContext(SettingsContext);
   const value = React.useMemo<Settings>(() => ({
     link: link ?? parent.link,
-    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status } } : parent.strings,
+    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status }, rating: { ...parent.strings.rating, ...strings.rating } } : parent.strings,
   }), [parent, link, strings]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
