@@ -759,5 +759,31 @@ check("file diff: a long file starts with its first lines", (await page.$$("tbod
 await page.click("button:has-text('Show all')");
 check("file diff: and shows the rest when asked", (await page.$$("tbody tr")).length === 900);
 
+/* ---- RiskMap: counts every risk once, and a square is a filter ---- */
+const riskRule = "getLevel:(s)=>s.likelihood*s.impact>=15?'high':s.likelihood*s.impact>=8?'medium':'low'";
+const squareAt = (l, i) => page.locator(`[data-adv-square="${l}-${i}"]`);
+const riskData = "data:[{likelihood:4,impact:5,id:'a'},{likelihood:4,impact:5,count:2},{likelihood:1,impact:2},{likelihood:3},{likelihood:6,impact:1,count:3}]";
+await render(`h(A.RiskMap, {${riskData}, ${riskRule}, onValueChange:(s)=>log(s), impactLabels:['Minor','Limited','Moderate','Major','Severe']})`);
+check("risk map: counts by square, names it in full, and says how many have no place", (await squareAt(4, 5).getAttribute("aria-label")) === "3 High, Likelihood 4, Impact 5 Severe" && (await squareAt(1, 2).textContent()) === "1 Low" && (await page.textContent("#root")).includes("4 risks are not rated"), await squareAt(4, 5).getAttribute("aria-label"));
+await squareAt(4, 5).click();
+await squareAt(1, 2).click();
+check("risk map: one square is pressed at a time", (await page.locator("[aria-pressed=true]").count()) === 1);
+await squareAt(1, 2).click();
+await squareAt(5, 5).click({ force: true });
+check("risk map: pressing again lets go, and an empty square does nothing", same(await log(), [[{ likelihood: 4, impact: 5 }], [{ likelihood: 1, impact: 2 }], [null]]) && (await page.locator("[aria-pressed=true]").count()) === 0);
+await render(`h(A.RiskMap, {${riskData}, ${riskRule}, onValueChange:(s)=>log(s)})`);
+await page.keyboard.press("Tab");
+const focused = () => page.evaluate(() => document.activeElement.dataset.advSquare);
+const stops = [await focused()];
+for (const k of ["ArrowUp", "ArrowUp", "ArrowLeft", "Home", "ArrowDown", "End"]) { await page.keyboard.press(k); stops.push(await focused()); }
+check("risk map: one Tab stop, on the worst square, and the arrows go from square to square", same(stops, ["4-5", "5-5", "5-5", "5-4", "5-1", "4-1", "4-5"]) && (await page.locator("[data-adv-square][tabindex='0']").count()) === 1, JSON.stringify(stops));
+await page.keyboard.press("Enter");
+check("risk map: Enter presses the square", same(await log(), [[{ likelihood: 4, impact: 5 }]]));
+await render(`h(A.RiskMap, {data:[], ${riskRule}, value:{likelihood:2,impact:2}, onValueChange:(s)=>log(s)})`);
+await squareAt(2, 2).click();
+check("risk map: the app can hold the square, and a pressed one can be let go when its risks are gone", same(await log(), [[null]]) && (await squareAt(2, 2).getAttribute("aria-pressed")) === "true");
+await render(`h(A.RiskMap, {${riskData}, ${riskRule}})`);
+check("risk map: without a handler it is a table to read", (await page.locator("#root button").count()) === 0 && (await page.locator("[role=table] [role=cell]").count()) === 25);
+
 await browser.close();
 report.done(`${count} assertions`);
