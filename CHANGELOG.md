@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.27.0 (2026-12-23)
+## 0.28.0 (2026-12-23)
 
 `RiskMap` becomes `Matrix`, which counts anything by any two properties. See the last section of [docs/decisions.md](docs/decisions.md).
 

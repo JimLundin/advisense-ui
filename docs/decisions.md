@@ -327,7 +327,7 @@ A team that builds with the library asked for "a 5x5 risk map with counts and sq
 - **A risk without a rating is counted under the map.** Left out silently, the map would look complete.
 - **Checked** in Chromium, Firefox and WebKit. **Not checked:** real Safari, real devices, screen readers.
 
-## Matrix instead of RiskMap, 0.27.0 (2026-12-23)
+## Matrix instead of RiskMap, 0.28.0 (2026-12-23)
 Jim on RiskMap: "we shouldn't really call our components literally like risk map, because that means it's either misnamed or it's so highly specified that it's bordering on non-reusable." It was the second: likelihood, impact, five steps and the word "risk" were fixed in it. So **no component is named after one business use, or fixed to it. That use is an example in the guide.**
 
 - **The app gives both directions**, with its own values and names, in any number. A risk map is a Matrix with two numbered scales.
