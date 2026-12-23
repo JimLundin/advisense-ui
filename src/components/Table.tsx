@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useKeepPlace, useScrollEdges, useLayout } from "../hooks";
-import { cx, scrollFade, focusRing, groundMarked, groundSelected, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, type PartProps } from "../recipes";
+import { cx, scrollFade, focusRing, groundSelected, groundTableHead, groundTableRow, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, type PartProps } from "../recipes";
 import { Icon } from "./Icon";
 
 /*
@@ -88,7 +88,7 @@ export function TableRow({ selected, header, ...rest }: TableRowProps) {
   /* A row can go some time after the dialog that deleted it closed and gave the focus back to the row's menu. */
   const row = React.useRef<HTMLTableRowElement>(null);
   useKeepPlace(row, () => row.current?.parentElement, true);
-  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, stackControlRoom, report ? cx(groundSelected, "adv:even:bg-marked") : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, stackControlRoom, report ? groundTableRow : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
   return <tr ref={row} aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
@@ -112,8 +112,8 @@ export function TableHead({ numeric, keyColumn, control, actions, children, ...r
   const report = useVariant() === "report";
   return (
     <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, cellPad, "adv:type-eyebrow adv:whitespace-nowrap adv:capitals", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
-      report ? cx(groundMarked, "adv:first:rounded-tl-(--adv-shape-surface) adv:last:rounded-tr-(--adv-shape-surface)") : "adv:border-b adv:border-rule adv:text-ink",
-      report && keyColumn && "adv:border-r adv:border-marked-ink", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
+      report ? cx(groundTableHead, "adv:first:rounded-tl-(--adv-shape-surface) adv:last:rounded-tr-(--adv-shape-surface)") : "adv:border-b adv:border-rule adv:text-ink",
+      report && keyColumn && "adv:border-r adv:border-table-key-head", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
 }
 /** Longest value that stays on one line: an id, a date, an amount, a rating, a name. */
@@ -142,7 +142,7 @@ export function TableCell({ numeric, keyColumn, control, actions, label, childre
   const shape = useCellShape(numeric, actions);
   return (
     <td ref={shape} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, stackCorner) : cx(stackCell, "adv:group/cell"),
-      report ? cx("adv:@max-regular:px-4", keyColumn && "adv:border-r adv:border-r-black adv:font-bold") : "adv:border-b adv:border-hairline")} {...own(rest)}>
+      report ? cx("adv:@max-regular:px-4", keyColumn && "adv:border-r adv:border-r-table-key adv:font-bold") : "adv:border-b adv:border-hairline")} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
       {control ? children : <div className={"adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40"}>{children}</div>}
     </td>

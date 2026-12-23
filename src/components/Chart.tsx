@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-  ResponsiveContainer, BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell,
+  ResponsiveContainer, BarChart, Bar, BarStack, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, type TooltipContentProps, type PieLabelRenderProps,
 } from "recharts";
 import { cx, text, own, type PartProps } from "../recipes";
@@ -66,7 +66,7 @@ export interface ChartProps extends PartProps {
 const axis = { stroke: "var(--adv-ink)", tick: { fill: "var(--adv-ink)", fontFamily: "var(--adv-font-label)", fontSize: 12, fontWeight: 600 }, tickLine: false };
 
 /** Series colour key. The colour arrives as a variable, so the square's look stays in the stylesheet. */
-const swatch = "adv:block adv:size-2.5 adv:bg-(--adv-swatch) adv:fc-keep";
+const swatch = "adv:block adv:size-2.5 adv:rounded-(--adv-shape-swatch) adv:bg-(--adv-swatch) adv:fc-keep";
 
 function ChartTooltip({ active, payload, label, format }: Partial<TooltipContentProps<number, string>> & { format: (v: number) => string }) {
   if (!active || !payload?.length) return null;
@@ -96,21 +96,24 @@ function Legend({ items, colours }: { items: string[]; colours: string[] }) {
   );
 }
 
-/** Width of the chart, and the width under which bars turn: the container-narrow token, which SVG can't query itself. */
-function useWidth<T extends HTMLElement>(): [ElementRef<T>, number, number] {
+/** Width of the chart, and the tokens that SVG can't query itself: the width under which bars turn (container-narrow) and the corners of a bar (shape-column). */
+function useWidth<T extends HTMLElement>(): [ElementRef<T>, number, number, number] {
   const ref = React.useRef<T>(null);
   const [width, setWidth] = React.useState(0);
   const [limit, setLimit] = React.useState(0);
+  const [corner, setCorner] = React.useState(0);
   useLayout(() => {
     const el = ref.current;
     if (!el) return;
-    setLimit(parseFloat(getComputedStyle(el).getPropertyValue("--adv-container-narrow")) || 0);
+    const token = (name: string) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
+    setLimit(token("--adv-container-narrow"));
+    setCorner(token("--adv-shape-column"));
     setWidth(el.clientWidth);
     const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return [ref, width, limit];
+  return [ref, width, limit, corner];
 }
 
 /* ---------- Room for labels and bars ---------- */
@@ -179,7 +182,7 @@ function Share({ cx: x = 0, cy: y = 0, midAngle = 0, outerRadius = 0, percent = 
 export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizontal: horizontalProp, height: heightProp = 280, format: formatProp, summary, ...rest }: ChartProps) {
   const t = useStrings();
   const format = formatProp ?? ((v: number) => v.toLocaleString(t.locale));
-  const [box, width, narrow] = useWidth<HTMLDivElement>();
+  const [box, width, narrow, corner] = useWidth<HTMLDivElement>();
   const seriesColour = (s: ChartSeries, i: number) => (s.level ? statusColour[s.level] : colour(tone, i));
   /* Counts get whole ticks: "1.5 risks" is not a value the data can have. */
   const whole = data.every((row) => series.every((s) => typeof row[s.key] !== "number" || Number.isInteger(row[s.key])));
@@ -220,7 +223,7 @@ export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizo
     chart = (
       <PieChart accessibilityLayer={false}>
         {tooltip}
-        <Pie rootTabIndex={-1} data={data} dataKey={series[0].key} nameKey={xKey} outerRadius="86%" startAngle={90} endAngle={-270} stroke="var(--adv-surface)" strokeWidth={2} label={Share} labelLine={false} isAnimationActive={false}>
+        <Pie rootTabIndex={-1} data={data} dataKey={series[0].key} nameKey={xKey} outerRadius="86%" startAngle={90} endAngle={-270} stroke="var(--adv-chart-gap)" strokeWidth={2} label={Share} labelLine={false} isAnimationActive={false}>
           {data.map((_, i) => <Cell key={i} fill={colour(tone, i)} />)}
         </Pie>
       </PieChart>
@@ -228,6 +231,9 @@ export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizo
   } else if (type === "bar") {
     /* The line that separates bars is drawn over them, so bars at the limit go without it. */
     const line = !horizontal && thick(barGap) < MIN_BAR ? 0 : 1;
+    /* Only the free end of a bar is round, and of a stack only the outermost. */
+    const round: [number, number, number, number] = horizontal ? [0, corner, corner, 0] : [corner, corner, 0, 0];
+    const bars = series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={seriesColour(s, i)} stroke="var(--adv-chart-gap)" strokeWidth={line} stackId={stackId} radius={stacked ? 0 : round} maxBarSize={48} isAnimationActive={false} />);
     chart = (
       <BarChart accessibilityLayer={false} data={data} layout={horizontal ? "vertical" : "horizontal"} barGap={horizontal ? 0 : barGap} margin={horizontal ? { ...margin, left: 0, right: Math.max(8, valueWidth / 2) } : margin}>
         {grid}
@@ -235,7 +241,7 @@ export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizo
           ? <><XAxis type="number" {...axis} tickFormatter={format} tickCount={valueTicks} interval={0} allowDecimals={!whole} /><YAxis type="category" dataKey={xKey} {...axis} tick={<NameBeside chars={besideChars} />} interval={0} width={besideWidth} /></>
           : <><XAxis {...below} />{values}</>}
         {tooltip}
-        {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={seriesColour(s, i)} stroke="var(--adv-surface)" strokeWidth={line} stackId={stackId} maxBarSize={48} isAnimationActive={false} />)}
+        {stacked && corner > 0 ? <BarStack stackId={stackId} radius={round}>{bars}</BarStack> : bars}
       </BarChart>
     );
   } else {
@@ -247,7 +253,7 @@ export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizo
         {values}
         {tooltip}
         {series.map((s, i) => type === "line"
-          ? <Line key={s.key} dataKey={s.key} name={s.label} stroke={seriesColour(s, i)} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--adv-surface)" }} isAnimationActive={false} />
+          ? <Line key={s.key} dataKey={s.key} name={s.label} stroke={seriesColour(s, i)} strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--adv-chart-gap)" }} isAnimationActive={false} />
           : <Area key={s.key} dataKey={s.key} name={s.label} stroke={seriesColour(s, i)} fill={seriesColour(s, i)} fillOpacity={0.35} strokeWidth={2} stackId={stackId} isAnimationActive={false} />)}
       </Chart>
     );

@@ -42,7 +42,7 @@ export interface CommandProps extends PartProps {
 }
 
 /* The focus ring is drawn inside the whole search row, icon included, not as a box around the bare input. */
-const searchRowRing = "adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:-outline-offset-2 adv:has-[input:focus-visible]:outline-focus-ring";
+const searchRowRing = "adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-(length:--adv-search-ring) adv:has-[input:focus-visible]:-outline-offset-2 adv:has-[input:focus-visible]:outline-focus-ring";
 
 /** Search box over grouped actions. Arrow keys move, Enter runs. Inline: use CommandDialog for the ⌘K palette. */
 export function Command({ groups, placeholder: placeholderProp, emptyText, onDone, ...rest }: CommandProps) {

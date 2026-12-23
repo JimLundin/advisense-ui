@@ -43,9 +43,17 @@ const probe = () => {
     const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { if (!c.startsWith("color(")) v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
+  /* What is really behind an element: a see-through ground (the tints of the glass style) is laid over what is under it. */
   const ground = (el) => {
-    for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (!/^rgba\(.*,\s*0\)$|\/ 0\)$/.test(c) && c !== "transparent") return c; }
-    return "rgb(255, 255, 255)";
+    const layers = [];
+    for (let p = el; p; p = p.parentElement) {
+      const c = getComputedStyle(p).backgroundColor;
+      const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number);
+      if (!a) continue;
+      layers.push({ rgb: [r, g, b].map((v) => (c.startsWith("color(") ? v * 255 : v)), a });
+      if (a === 1) break;
+    }
+    return `rgb(${layers.reduceRight((under, { rgb, a }) => rgb.map((v, i) => v * a + under[i] * (1 - a)), [255, 255, 255]).join(", ")})`;
   };
   const el = document.activeElement;
   if (!el || el === document.body) return null;

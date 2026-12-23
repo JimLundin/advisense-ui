@@ -10,7 +10,7 @@ export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost";
 const variants: Record<ButtonVariant, string> = {
   primary: "adv:border-main-action adv:bg-main-action adv:text-main-action-ink adv:hover:border-main-action-hover adv:hover:bg-main-action-hover adv:hover:text-main-action-hover-ink",
   secondary: "adv:border-action-border adv:bg-action adv:text-ink adv:hover:bg-action-hover adv:hover:text-action-hover-ink",
-  accent: "adv:border-light-green adv:bg-light-green adv:text-on-accent adv:hover:border-light-green-50 adv:hover:bg-light-green-50",
+  accent: "adv:border-accent adv:bg-accent adv:text-accent-ink adv:hover:border-accent-hover adv:hover:bg-accent-hover",
   ghost: "adv:border-transparent adv:bg-transparent adv:text-ink adv:hover:bg-surface-subtle",
 };
 /** sm, md, lg share the control heights with inputs; xl (56px, fab-size) is the floating primary action. */

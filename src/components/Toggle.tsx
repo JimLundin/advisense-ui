@@ -19,7 +19,7 @@ export interface ToggleProps extends Locked<BaseToggle.Props> {
 export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({ icon, children, ...rest }, ref) {
   return (
     <BaseToggle ref={ref} className={cx(pill, ownWidth, text.fieldLabel, focusRing, motion, touchTarget, "adv:min-h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
-      "adv:data-pressed:border-ink adv:data-pressed:bg-ink adv:data-pressed:text-surface adv:data-pressed:fc-selected", disabled)} {...own(rest)}>
+      "adv:data-pressed:border-chosen adv:data-pressed:bg-chosen adv:data-pressed:text-chosen-ink adv:data-pressed:fc-selected", disabled)} {...own(rest)}>
       {icon && <Icon name={icon} size={16} />}
       {children}
     </BaseToggle>

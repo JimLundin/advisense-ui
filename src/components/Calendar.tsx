@@ -27,7 +27,7 @@ export function formatDate(d: Date): string {
 const monthWidth = "adv:w-63 adv:pointer-coarse:w-77 adv:max-w-full";
 const dayCell = "adv:w-full adv:aspect-square";
 /** The chosen day: black circle. */
-const daySelected = "adv:[&>button]:bg-ink adv:[&>button]:text-surface adv:[&>button]:hover:bg-ink adv:[&>button]:fc-selected";
+const daySelected = "adv:[&>button]:bg-chosen adv:[&>button]:text-chosen-ink adv:[&>button]:hover:bg-chosen adv:[&>button]:fc-selected";
 const calendarClasses = {
   root: "adv:relative adv:w-fit adv:max-w-full adv:p-3 adv:text-ink",
   months: "adv:relative adv:flex adv:flex-wrap adv:gap-6",

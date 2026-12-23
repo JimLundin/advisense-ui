@@ -59,6 +59,17 @@
   --color-main-action-ink: var(--adv-main-action-ink);
   --color-main-action-hover: var(--adv-main-action-hover);
   --color-main-action-hover-ink: var(--adv-main-action-hover-ink);
+  --color-accent: var(--adv-accent);
+  --color-accent-hover: var(--adv-accent-hover);
+  --color-accent-ink: var(--adv-accent-ink);
+  --color-chosen: var(--adv-chosen);
+  --color-chosen-ink: var(--adv-chosen-ink);
+  --color-table-head: var(--adv-table-head);
+  --color-table-row: var(--adv-table-row);
+  --color-table-band: var(--adv-table-band);
+  --color-table-key: var(--adv-table-key);
+  --color-table-key-head: var(--adv-table-key-head);
+  --color-chart-gap: var(--adv-chart-gap);
   --color-bar-line: var(--adv-bar-line);
   --color-top: var(--adv-top);
   --color-top-line: var(--adv-top-line);

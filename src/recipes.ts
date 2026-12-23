@@ -104,8 +104,8 @@ export const tagText = "adv:min-w-0 adv:truncate";
 /** The remove button inside a tag or chip. */
 export const tagRemove = cx("adv:-mr-1 adv:grid adv:size-4 adv:flex-none adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing, touchTarget);
 
-/** Selected / current state: black ground, surface text. Tags, segmented tabs, pagination. */
-export const selected = "adv:bg-ink adv:text-surface adv:fc-selected";
+/** Selected / current state (tokens chosen, chosen-ink): black ground, surface text in the brand style. Pagination. */
+export const selected = "adv:bg-chosen adv:text-chosen-ink adv:fc-selected";
 
 /**
  * Quiet hover for low-emphasis items: ghost buttons, pagination, side navigation. Muted text inside turns to ink,
@@ -206,6 +206,9 @@ export const ground: Record<Ground, string> = {
  */
 const onMarked = "adv-marked adv:text-marked-ink adv:[--adv-muted:var(--adv-marked-ink)]";
 export const groundMarked = `${onMarked} adv:bg-marked`;
+/** The grounds of a report table: its header, and its rows by turns. */
+export const groundTableHead = `${onMarked} adv:bg-table-head`;
+export const groundTableRow = `${onMarked} adv:bg-table-row adv:even:bg-table-band`;
 /** Behind the icon of the current destination in the bottom bar and the rail. */
 export const groundPlace = `${onMarked} adv:bg-place-mark`;
 /** The selected row of a list or table: the same, quieter. */
@@ -267,10 +270,10 @@ export const segmentedItem = cx(actionShape, "adv:whitespace-nowrap", text.actio
 /** Pressed / selected segment. Base UI marks it with data-pressed (toggles) or data-active (tabs). */
 export const segmentedOn = "adv:data-pressed:bg-segment-on adv:data-pressed:text-segment-on-ink adv:data-pressed:shadow-(--adv-shadow-segment) adv:data-pressed:fc-selected adv:data-active:bg-segment-on adv:data-active:text-segment-on-ink adv:data-active:shadow-(--adv-shadow-segment) adv:data-active:fc-selected";
 
-/** The 18px box shared by checkbox and radio. Checked = ink. */
+/** The 18px box shared by checkbox and radio. Checked = chosen. */
 export const choiceBox = cx(
-  "adv:m-0 adv:mt-0.5 adv:grid adv:size-4.5 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border adv:border-control-border adv:rounded-(--adv-shape-mark) adv:bg-field adv:text-surface",
-  "adv:hover:border-ink adv:data-checked:border-ink adv:data-checked:bg-ink adv:data-checked:fc-selected adv:data-indeterminate:border-ink adv:data-indeterminate:bg-ink adv:data-indeterminate:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
+  "adv:m-0 adv:mt-0.5 adv:grid adv:size-4.5 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border adv:border-control-border adv:rounded-(--adv-shape-mark) adv:bg-field adv:text-chosen-ink",
+  "adv:hover:border-ink adv:data-checked:border-chosen adv:data-checked:bg-chosen adv:data-checked:fc-selected adv:data-indeterminate:border-chosen adv:data-indeterminate:bg-chosen adv:data-indeterminate:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:border-hairline adv:data-disabled:bg-surface-subtle",
   focusRing,
 );
 /** Label beside a checkbox, radio or switch. The whole label is the target: on touch screens it is padded to 48px. */
@@ -409,6 +412,6 @@ export const emptyState = cx(text.muted, "adv:px-3 adv:py-6 adv:text-center adv:
 
 /** Track and bar of everything that shows progress: square, ink on subtle. */
 export const barTrack = "adv:w-full adv:overflow-hidden adv:bg-track";
-export const barFill = "adv:block adv:h-full adv:bg-ink adv:fc-mark adv:transition-[width] adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none";
+export const barFill = "adv:block adv:h-full adv:bg-chosen adv:fc-mark adv:transition-[width] adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none";
 /** A bar with no value to show: a third of the track, moving; under reduced motion the whole track pulses. */
 export const barMoving = "adv:w-1/3 adv:animate-[adv-indeterminate_1.2s_ease-in-out_infinite] adv:motion-reduce:w-full adv:motion-reduce:animate-pulse";
