@@ -315,6 +315,18 @@ Internal tools asked for a look without the styling of the public material, and 
 - **What a pane hides for screen readers stays in the pane.** WebKit counted hidden words inside a long FileDiff in the height of the page, and the panes of a SplitView shrank to their minimum. The panes and FileDiff now hold what is placed in them.
 - **Checked** in Chromium, and by eye in Firefox and WebKitGTK. **Not checked:** real Safari, real devices, screen readers.
 
+## RiskMap, 0.26.0 (2026-12-23)
+A team that builds with the library asked for "a 5x5 risk map with counts and squares you can click to filter". Jim said yes: "we should listen to the feedback from the implementers of our project". The guide has a palette for risk assessment but shows no map, so the drawing is ours.
+
+- **The app brings the rating rule, and there is no default.** Where high begins is a decision of each organisation. A default would look right and rate wrongly.
+- **Five by five, and three ratings.** That was asked for, and the guide's palette has three colours for ratings.
+- **Full colour means "in the list".** A square with risks is full, an empty one pale. When one is pressed, the others turn pale too, so what is full is what the list shows.
+- **The rating is written in the square.** Red and green are hard to tell apart for many people, and in the light theme both are dark.
+- **One square at a time.** It is what was asked for. To see every high risk, a filter on the rating is clearer than pressing seven squares.
+- **One Tab stop, with arrow keys,** as in the calendar. 25 stops would stand between the reader and the list.
+- **A risk without a rating is counted under the map.** Left out silently, the map would look complete.
+- **Checked** in Chromium, Firefox and WebKit. **Not checked:** real Safari, real devices, screen readers.
+
 ## The glass style beside the largest apps, 0.27.0 (2026-12-23)
 Jim asked how the style compares with the biggest apps and with his own liquid glass study, and chose to build all four changes that came out of it.
 

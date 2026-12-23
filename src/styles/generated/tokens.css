@@ -361,6 +361,7 @@
   --adv-tab-foot: 12px !important;
   --adv-row-inset: 0px !important;
   --adv-switch-knob-size: 16px !important;
+  --adv-risk-tint: 22% !important;
   --adv-container-narrow: 384px !important;
   --adv-container-regular: 576px !important;
   --adv-container-wide: 768px !important;
@@ -436,6 +437,7 @@
   --adv-frame-layer: var(--adv-layer-rail) !important;
   --adv-back-side: 16px !important;
   --adv-back-layer: var(--adv-layer-shell) !important;
+  --adv-risk-tint: 20% !important;
   --adv-type-display-size: 36px !important;
   --adv-type-display-leading: 42px !important;
   --adv-type-display-weight: 700 !important;

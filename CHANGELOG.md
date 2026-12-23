@@ -17,6 +17,15 @@ The glass style after a comparison with today's largest apps. The brand style is
 ### For who reads the tokens
 - New: `top`, `top-line`, `top-cover`, `frame`, `frame-line`, `place-ink`, `write`, `write-line`, `write-line-on`, `bar-reach`, `bar-pad`, `write-gap`, `write-side`, `write-ring`, `group-end`, `frame-layer`, `back-side`, `back-layer`. Gone: `bar-group`, `frame-inset`, `shadow-frame`.
 
+## 0.26.0 (2026-12-23)
+
+A risk map, asked for by a team that builds with the library. Nothing else changes. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- **`RiskMap`,** risks counted by likelihood and impact in a map of 5 by 5 squares, coloured by the organisation's own rating rule. A square can be pressed to filter a list beside it. It works in both styles.
+- Strings for the provider: `riskMap`, `likelihood`, `impact`, `rating`, `riskCount`, `notRated`.
+- A "Risk map" page in the workspace demo.
+
 ## 0.25.0 (2026-12-23)
 
 A second style for internal tools, and a component for code changes. The brand style is unchanged. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).
