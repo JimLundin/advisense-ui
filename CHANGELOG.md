@@ -2,6 +2,23 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.29.0 (2026-12-23)
+
+A review of the glass style: boxes that did not line up, and glass that got in the way of reading. The brand style is unchanged, and so are all props. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Fixed in the glass style
+- `Grid`: rows of tiles line up, whichever `gap` they have.
+- `ActionBar` with one button: the button floats by itself, without a box around it.
+- `ListItem`: the selected row no longer stands between lines wider than itself.
+- `Table` (report), `Hero` and `InfoPanel` have the round corners of other surfaces.
+- `Select` and `Combobox`: the open list is as wide as its field, with the text in the same place.
+- `toast`: one line of text no longer makes a tall box on a phone.
+- Menus, dialogs, sheets and search: shapes behind them no longer show through the text, and they are not grey in the light theme.
+- `AppShell`: the current page has the same green mark in the bottom bar, the rail and the side column. On a phone held sideways its label no longer touches the edge of the mark.
+
+### For who reads the tokens
+- New: `grid-gap-small`, `grid-gap-medium`, `option-pad`, `table-shape`, `table-shape-stacked`, `toast-space`, `toast-align`, `toast-dot`, `bar-pad-single`, `row-line-selected`.
+
 ## 0.28.0 (2026-12-23)
 
 `RiskMap` becomes `Matrix`, which counts anything by any two properties. See the last section of [docs/decisions.md](docs/decisions.md).

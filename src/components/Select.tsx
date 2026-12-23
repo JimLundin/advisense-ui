@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import {
-  cx, type Locked, controlHeight, positioner, listLabel, listSeparator, listPopup, optionItem, optionIndicator, pickerTrigger, own , locked } from "../recipes";
+  cx, type Locked, controlHeight, positioner, optionLabel, listSeparator, listPopup, optionItem, optionIndicator, pickerTrigger, own , locked } from "../recipes";
 import { SurfacePortal } from "../surface";
 import { Icon } from "./Icon";
 
@@ -48,7 +48,7 @@ export function SelectItem({ children, ...rest }: Locked<BaseSelect.Item.Props>)
 export const SelectGroup = locked<BaseSelect.Group.Props>(BaseSelect.Group, "SelectGroup");
 /** Small upper-case heading of a SelectGroup. */
 export function SelectLabel(props: Locked<BaseSelect.GroupLabel.Props>) {
-  return <BaseSelect.GroupLabel className={listLabel} {...own(props)} />;
+  return <BaseSelect.GroupLabel className={optionLabel} {...own(props)} />;
 }
 /** Line between groups of choices. */
 export function SelectSeparator(props: Locked<BaseSelect.Separator.Props>) {

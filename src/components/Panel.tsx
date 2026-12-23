@@ -30,7 +30,7 @@ function HeroTitle({ as: Tag, children }: { as: "h1" | "h2" | "h3"; children: Re
 /** The signature layout device: a solid, square panel holding headline, text and information, placed on photography. */
 export function InfoPanel({ ground: g = "blue", eyebrow, title, titleAs = "h2", titleSize = "sm", meta, actions, children, ...rest }: InfoPanelProps) {
   return (
-    <section className={cx("adv:flex adv:flex-col adv:gap-4 adv:p-6 adv:@medium/slot:p-10", titleSize === "lg" ? "adv:w-full adv:max-w-125 adv:@large/slot:max-w-170 adv:@large/slot:p-16 adv:short:p-6" : "adv:max-w-130", ground[g])} {...own(rest)}>
+    <section className={cx("adv:flex adv:flex-col adv:gap-4 adv:rounded-(--adv-shape-surface) adv:p-6 adv:@medium/slot:p-10", titleSize === "lg" ? "adv:w-full adv:max-w-125 adv:@large/slot:max-w-170 adv:@large/slot:p-16 adv:short:p-6" : "adv:max-w-130", ground[g])} {...own(rest)}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       {titleSize === "lg" ? <HeroTitle as={titleAs}>{title}</HeroTitle> : <Heading as={titleAs} size={titleSize}>{title}</Heading>}
       {children && <div className={titleSize === "lg" ? "adv:type-body-ui adv:@medium/slot:type-body-lg adv:short:type-body-ui" : "adv:type-body-ui"}>{children}</div>}

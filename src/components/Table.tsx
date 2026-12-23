@@ -73,7 +73,8 @@ export interface TableBodyProps extends PartProps {
 }
 /** The body part: holds the rows. */
 export function TableBody({ faded, children, ...rest }: TableBodyProps) {
-  return <tbody className={cx(stackBlock, "adv:transition-opacity adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none", faded && "adv:opacity-60")} {...own(rest)}>{children}</tbody>;
+  const report = useVariant() === "report";
+  return <tbody className={cx(stackBlock, report && "adv:[clip-path:var(--adv-table-shape)] adv:@max-regular:[clip-path:var(--adv-table-shape-stacked)]", "adv:transition-opacity adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none", faded && "adv:opacity-60")} {...own(rest)}>{children}</tbody>;
 }
 export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowElement>> {
   /** Data variant: highlighted in light-green-50. */
@@ -111,7 +112,7 @@ export function TableHead({ numeric, keyColumn, control, actions, children, ...r
   const report = useVariant() === "report";
   return (
     <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, cellPad, "adv:type-eyebrow adv:whitespace-nowrap adv:capitals", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
-      report ? groundMarked : "adv:border-b adv:border-rule adv:text-ink",
+      report ? cx(groundMarked, "adv:first:rounded-tl-(--adv-shape-surface) adv:last:rounded-tr-(--adv-shape-surface)") : "adv:border-b adv:border-rule adv:text-ink",
       report && keyColumn && "adv:border-r adv:border-marked-ink", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
 }

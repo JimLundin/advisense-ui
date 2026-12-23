@@ -348,3 +348,14 @@ Jim on RiskMap: "we shouldn't really call our components literally like risk map
 - **RiskMap is removed, not kept under its old name.** It was released the same day, and no app was told of it.
 - Unchanged from RiskMap: no default rating rule, full colour means "in the list", the rating is written in the square, one square at a time, one Tab stop, and what has no place is counted.
 - **Checked** in Chromium, Firefox and WebKit. **Not checked:** real Safari, real devices, screen readers.
+
+## Review of the glass style, 0.29.0 (2026-12-23)
+Jim saw "strange container sizes" in glass that he had not seen in the public look. A review found 14 faults, and he chose to fix all. Five of them concern bars and the side column; four of those went with 0.27.0.
+
+- **The cause was one thing.** Most sizes are the same in both styles. The brand draws many containers as a line or not at all, and glass draws each as a box, so an odd size shows.
+- **One gap in a Grid.** With 24px in one row and 16px in the next, tiles missed each other by 2 to 6px. `gap` keeps its meaning in the brand style.
+- **What floats is 95% solid.** At 80% a dark button behind a calendar was a stain behind the dates, and at 90% it still was. The frost stays at the edges and in the bars.
+- **One mark for the current page.** It was green in the side column and grey in the bar and the rail, so it changed when a window was resized. In the dark bottom bar the green is a little weaker, because its label must hold over a white photo.
+- **A lone button is its own bar.** A capsule around a capsule said nothing.
+- **On a very low screen the mark is tight.** Below 340px of height there is no room to give it.
+- **Checked** in Chromium. **Not checked:** Safari, real devices, screen readers.

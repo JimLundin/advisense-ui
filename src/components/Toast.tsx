@@ -32,8 +32,8 @@ function ToastList({ back }: { back: () => void }) {
         back();
       }}
       className={cx(overlaySurface, "adv:border adv:border-edge adv:rounded-(--adv-shape-surface)", focusRingEdge)}>
-      <BaseToast.Content className="adv:flex adv:items-start adv:gap-3 adv:overflow-hidden adv:p-4 adv:transition-opacity adv:duration-(--adv-duration-base) adv:data-behind:opacity-0 adv:data-expanded:opacity-100">
-        {item.type && item.type in level && <span className="adv:pt-1.5"><StatusDot level={level[item.type as ToastType]} /></span>}
+      <BaseToast.Content className="adv:flex adv:[align-items:var(--adv-toast-align)] adv:gap-3 adv:overflow-hidden adv:px-4 adv:py-(--adv-toast-space) adv:transition-opacity adv:duration-(--adv-duration-base) adv:data-behind:opacity-0 adv:data-expanded:opacity-100">
+        {item.type && item.type in level && <span className="adv:pt-(--adv-toast-dot)"><StatusDot level={level[item.type as ToastType]} /></span>}
         <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-1">
           <BaseToast.Title className="adv:m-0 adv:type-body-ui adv:font-medium adv:text-ink" />
           <BaseToast.Description className={cx(text.muted, "adv:m-0 adv:type-body-sm")} />

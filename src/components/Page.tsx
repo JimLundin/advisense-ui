@@ -74,7 +74,7 @@ const tileCols = {
   md: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-md),100%),1fr))]",
   lg: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-lg),100%),1fr))]",
 } as const;
-const gridGap = { sm: "adv:[--adv-tile-gap:var(--adv-space-2)] adv:gap-4", md: "adv:[--adv-tile-gap:var(--adv-space-3)] adv:gap-6" } as const;
+const gridGap = { sm: "adv:[--adv-tile-gap:var(--adv-grid-gap-small)] adv:gap-(--adv-tile-gap)", md: "adv:[--adv-tile-gap:var(--adv-grid-gap-medium)] adv:gap-(--adv-tile-gap)" } as const;
 
 /**
  * Tiles that reflow by themselves: as many columns as fit at the tile's smallest width, one column on phones.
@@ -168,7 +168,7 @@ export function ActionBar({ children, ...rest }: PartProps & { children: React.R
   useRegisterBar(bar);
   return (
     <div ref={bar} data-adv-action-bar className={cx(
-      footBar, "adv:gap-2 adv:*:min-w-0 adv:*:flex-1 adv:short:static adv:short:after:hidden",
+      footBar, "adv:has-[>:only-child]:[--adv-bar-pad:var(--adv-bar-pad-single)] adv:gap-2 adv:*:min-w-0 adv:*:flex-1 adv:short:static adv:short:after:hidden",
       "adv:@medium/slot:rounded-none adv:@medium/slot:border-hairline adv:@medium/slot:bg-transparent adv:@medium/slot:shadow-none adv:@medium/slot:no-glass adv:@medium/slot:after:hidden adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:justify-end adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")} {...own(rest)}>
       {children}
     </div>

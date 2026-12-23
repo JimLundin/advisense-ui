@@ -2,7 +2,7 @@ import * as React from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { emptyState,
   cx, type Locked, controlHeight, controlSquare,
-  positioner, listPopup, listLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagText, tagRemove, ground, own , locked, type PartProps } from "../recipes";
+  positioner, listPopup, optionLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagText, tagRemove, ground, own , locked, type PartProps } from "../recipes";
 import type { ElementRef } from "../hooks";
 import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
@@ -153,7 +153,7 @@ export const ComboboxGroup = locked<BaseCombobox.Group.Props>(BaseCombobox.Group
 export const ComboboxCollection = BaseCombobox.Collection;
 /** Small upper-case heading of a ComboboxGroup. */
 export function ComboboxLabel(props: Locked<BaseCombobox.GroupLabel.Props>) {
-  return <BaseCombobox.GroupLabel className={listLabel} {...own(props)} />;
+  return <BaseCombobox.GroupLabel className={optionLabel} {...own(props)} />;
 }
 /** Line between groups of choices. */
 export function ComboboxSeparator(props: Locked<BaseCombobox.Separator.Props>) {

@@ -105,9 +105,10 @@ function PrimaryActionButton({ action, extended }: { action: PrimaryAction; exte
 /**
  * One destination in the bottom bar or the rail: icon over a short label; the current one on a light-green pill. In the
  * bottom bar five labels share a phone's width, so there they grow with the reader's text size only as far as they fit.
+ * On a short screen the room above and below comes out of what five of them leave over (they need 340px).
  */
 function Destination({ label, icon, href, current, count, onClick }: { label: string; icon: string; href?: string; current?: boolean; count?: number; onClick?: (event: React.MouseEvent<HTMLElement>) => void }) {
-  const cls = cx(focusRing, "adv:group adv:flex adv:max-w-full adv:min-h-0 adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:rounded-(--adv-shape-surface) adv:px-0 adv:py-0 adv:tall:py-(--adv-place-pad) adv:side-nav:min-w-(--adv-place-width) adv:text-ink adv:no-underline", current ? "adv:bg-place" : "adv:bg-transparent");
+  const cls = cx(focusRing, "adv:group adv:flex adv:max-w-full adv:min-h-0 adv:min-w-0 adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:rounded-(--adv-shape-surface) adv:px-0 adv:py-0 adv:tall:py-(--adv-place-pad) adv:short:py-[clamp(0px,(100dvh-340px*var(--adv-text-scale))/10,var(--adv-place-pad))] adv:side-nav:min-w-(--adv-place-width) adv:text-ink adv:no-underline", current ? "adv:bg-place" : "adv:bg-transparent");
   const body = (
     <>
       <span className={cx(motion, "adv:relative adv:grid adv:h-8 adv:min-h-6 adv:w-14 adv:shrink adv:place-items-center adv:rounded-pill", current ? cx(groundPlace, "adv:fc-current") : "adv:group-hover:bg-surface-subtle")}>

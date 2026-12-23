@@ -161,5 +161,49 @@ for (const [name, media] of [["less transparency", { features: [{ name: "prefers
   await context.close();
 }
 
+/* ---- 4. Boxes that stand together share their edges. The brand style draws many of them as a line; here every one shows ---- */
+const at = async (route, width, height, theme = "light") => {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce", hasTouch: width < 1000 });
+  await glass(context);
+  const page = await context.newPage();
+  await page.goto(fileUrl("dist/demo/") + `/workspace.html#/${route}`);
+  await page.waitForTimeout(300);
+  return page;
+};
+const expect = (what, ok, seen) => { if (!ok) report.fail(`${what}: ${JSON.stringify(seen)}`); };
+const box = (locator) => locator.evaluate((e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height }; });
+const near = (a, b) => Math.abs(a - b) <= 1;
+await Promise.all([
+  async () => {
+    const page = await at("overview", 1440, 900);
+    const gaps = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => getComputedStyle(e).display === "grid" && e.children.length > 1 && getComputedStyle(e).gridTemplateColumns.split(" ").length > 1 && e.getBoundingClientRect().width > 600).map((e) => getComputedStyle(e).columnGap));
+    expect("the rows of tiles have different gaps", gaps.length > 1 && new Set(gaps).size === 1, gaps);
+    await page.context().close();
+  },
+  ...[1440, 393].map((width) => async () => {
+    const page = await at("new", width, 852);
+    const select = page.getByRole("combobox").first(), field = await box(select);
+    await select.click();
+    await page.waitForTimeout(300);
+    const list = await box(page.getByRole("listbox").locator(".."));
+    expect(`the list of a Select is not as wide as its field at ${width}px`, near(field.left, list.left) && near(field.right, list.right), { field, list });
+    await page.context().close();
+  }),
+  async () => {
+    const page = await at("settings", 393, 852);
+    const bar = page.locator("[data-adv-action-bar]"), outer = await box(bar), button = await box(bar.locator("> *"));
+    expect("a button alone in an ActionBar has a box around it", near(outer.left, button.left) && near(outer.right, button.right) && near(outer.top, button.top) && near(outer.bottom, button.bottom), { outer, button });
+    const dock = await box(page.locator("nav").filter({ visible: true }).last());
+    expect("an ActionBar and the bottom bar have different widths", near(outer.left, dock.left) && near(outer.right, dock.right), { outer, dock });
+    await page.context().close();
+  },
+  ...[[852, 393], [740, 360]].map(([width, height]) => async () => {
+    const page = await at("overview", width, height);
+    const current = page.locator("nav [aria-current]").filter({ visible: true }).first(), ground = await box(current), label = await box(current.locator("> :last-child"));
+    expect(`the label of the current page touches the edge of its ground at ${width}×${height}`, ground.bottom - label.bottom >= (height < 380 ? 1 : 4), { ground, label });
+    await page.context().close();
+  }),
+].map((run) => run()));
+
 await browser.close();
 report.done(`${read} texts measured`);
