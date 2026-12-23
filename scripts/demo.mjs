@@ -8,9 +8,9 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "no
 const out = "dist/demo";
 const demos = [
   { name: "workspace", title: "Risk workspace", routes: [["Overview", "#/overview"], ["Risks", "#/risks"], ["Risk detail", "#/risks/R-104"], ["New risk", "#/new"], ["Controls", "#/controls"], ["Risk map", "#/map"], ["Reports", "#/reports"], ["Client file", "#/client"], ["Inbox", "#/inbox/2"], ["Team", "#/team"], ["Settings", "#/settings"]] },
-  { name: "app", title: "Engagements (app)", style: "glass", routes: [["Today", "#/today"], ["Work", "#/work"], ["Register", "#/engagements"], ["Record", "#/engagements/E-318"], ["New, in steps", "#/new/3"], ["Settings", "#/settings/look"], ["Assistant", "#/assistant"], ["Missing things", "#/states"], ["Sign in", "#/signin"]] },
-  { name: "review", title: "Tasks (internal tool)", style: "glass", routes: [["Review", "#/T-214"], ["Code changes", "#/T-214/changes"], ["Work list", "#/"]] },
-  { name: "website", title: "Website", routes: [["Home", "#"]] },
+  { name: "app", title: "Engagements", routes: [["Today", "#/today"], ["Work", "#/work"], ["Register", "#/engagements"], ["Record", "#/engagements/E-318"], ["New, in steps", "#/new/3"], ["Settings", "#/settings/look"], ["Assistant", "#/assistant"], ["Missing things", "#/states"], ["Sign in", "#/signin"]] },
+  { name: "review", title: "Tasks", routes: [["Review", "#/T-214"], ["Code changes", "#/T-214/changes"], ["Work list", "#/"]] },
+  { name: "website", title: "Website", style: "public", routes: [["Home", "#"]] },
 ];
 mkdirSync(out, { recursive: true });
 copyFileSync("dist/advisense-ui.css", `${out}/advisense-ui.css`);

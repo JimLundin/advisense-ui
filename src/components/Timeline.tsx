@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, blocks, innerRhythm, keepDates, datesIn, own, type PartProps } from "../recipes";
+import { cx, text, blocks, innerRhythm, keepDates, datesIn, own, listPlain, type PartProps } from "../recipes";
 import { Icon } from "./Icon";
 
 export interface TimelineProps extends PartProps {
@@ -11,7 +11,7 @@ export interface TimelineProps extends PartProps {
 
 /** What happened to one thing over time, on one line from top to bottom. */
 export function Timeline({ label, children, ...rest }: TimelineProps) {
-  return <ol aria-label={label} className="adv:m-0 adv:flex adv:w-full adv:list-none adv:flex-col adv:p-0" {...own(rest)}>{children}</ol>;
+  return <ol aria-label={label} className={cx(listPlain, "adv:w-full")} {...own(rest)}>{children}</ol>;
 }
 
 export interface TimelineItemProps extends PartProps {

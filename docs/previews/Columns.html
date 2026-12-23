@@ -1,5 +1,5 @@
 <!-- @dsCard group="Layout" height=560 -->
-<div id="root" style="padding:24px;background:var(--adv-surface)"></div>
+<div id="root" style="padding:24px;background:var(--adv-ground)"></div>
 <script>
 const h = React.createElement, A = window.Advisense;
 ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack,null,h(A.Columns,{side:h(A.Section,{title:'Details'},h(A.Status,{level:'medium'}))},h(A.Section,{title:'Summary'},h(A.Text,null,'The main column takes the rest of the width. The side column is 320px, and moves below when there is no room for both.'))),h(A.Columns,{sidePosition:'start',sideLabel:'Filters',sideNote:'1 chosen',side:h(A.Fieldset,{legend:'Area'},h(A.CheckboxGroup,{defaultValue:['d']},h(A.Checkbox,{value:'d',label:'DORA'}),h(A.Checkbox,{value:'a',label:'AML'})))},h(A.Section,{title:'Results'},h(A.Text,null,'A side column that comes first is 240px. When narrow it folds to one line and unfolds in place.')))));

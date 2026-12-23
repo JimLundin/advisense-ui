@@ -31,6 +31,9 @@ const perTheme = (family) => {
   }
   return out;
 };
+// The values above the styles are the public style's. A page has the first style of the list, the app style, unless it asks for
+// the public one: whatever else the attribute says, or nothing at all, is the app style.
+const PUBLIC = `:root[data-${P}style="${t.style.base.id}"]`;
 const colors = perTheme(t.color);
 const shadows = perTheme(t.shadow);
 const plain = ["spacing", "size", "radius", "shape", "container", "layer", "motion"].flatMap((f) => (t[f]?.tokens ?? []).map((x) => `  --${P}${x.name}: ${x.value}${I};`));
@@ -47,15 +50,15 @@ let css = header;
 const block = (id) => [...colors[id], ...shadows[id]].join("\n");
 css += `:root {\n${block(first)}\n}\n`;
 for (const id of others) if (["dark", "light"].includes(id)) css += `@media screen and (prefers-color-scheme: ${id}) {\n:root {\n${block(id)}\n}\n}\n`;
-// A marked ground (the current page, a selected row) is an accent ground in the brand style; under another style it follows the page.
-css += `[data-adv-theme="${first}"], .${P}${first}, :root:not([data-${P}style]) .${P}marked {\n${block(first)}\n}\n`;
+// A marked ground (the current page, a selected row) is an accent ground in the public style; in the app style it follows the page.
+css += `[data-adv-theme="${first}"], .${P}${first}, ${PUBLIC} .${P}marked {\n${block(first)}\n}\n`;
 for (const id of others) css += `[data-adv-theme="${id}"], .${P}${id} {\n${block(id)}\n}\n`;
 css += `:root {\n${[...plain, ...fonts].join("\n")}\n}\n`;
 // Styles: other values for the same names, for the whole document (popups are drawn at the end of <body>). Every selector
 // holds two attributes or classes, so a style wins over the plain themes above whatever the order, and a theme pinned
 // inside a style (an accent ground) gets the style's values for that theme.
 for (const st of t.style.styles) {
-  const on = `:root[data-${P}style="${st.id}"]`;
+  const on = st === t.style.styles[0] ? `:root:not([data-${P}style="${t.style.base.id}"])` : `:root[data-${P}style="${st.id}"]`;
   const decl = (values, id) => Object.entries(values).map(([k, v]) => `  --${P}${k}: ${ref(v[id])}${I};`);
   const themed = (values) => {
     const rules = [`${on} {\n${decl(values, first).join("\n")}\n}`];

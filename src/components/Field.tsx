@@ -151,7 +151,7 @@ export function Fieldset({ legend, description, children, ...rest }: FieldsetPro
       <BaseFieldset.Legend className={cx(text.fieldLabel, "adv:mb-1 adv:p-0")}>{legend}</BaseFieldset.Legend>
       {description && <p className={cx(text.help, "adv:-mt-1")}>{description}</p>}
       {/* Fields stand as far apart as in a Section; options (checkboxes, radios) stay close. */}
-      <div className="adv:flex adv:flex-col adv:gap-2 adv:has-[[data-adv-field]]:gap-5">{children}</div>
+      <div className="adv:flex adv:flex-col adv:gap-2 adv:has-[[data-adv-field]]:gap-(--adv-rhythm-box)">{children}</div>
     </BaseFieldset.Root>
   );
 }

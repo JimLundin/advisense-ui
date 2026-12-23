@@ -126,7 +126,7 @@ The `@advisense/ui` package is the Advisense interface library (React). They app
 
 ## Assumed here (not in the guide)
 
-This page describes the brand style. Internal tools can use a second one, [glass](../styles.md), which is ours.
+This page describes the public style. Apps have [their own](../styles.md), which is ours and is the default of the library.
 
 
 - The spacing scale (`space-1` to `space-4`, base 8) is a proposal.

@@ -125,6 +125,10 @@ const slot = (w) => `h('div',{id:'slot',style:{width:${w}}},
   h(A.Calendar,{mode:'single'}),
   h(A.Matrix,{label:'Risks',data:[{l:4,i:5}],getCount:()=>12840,getLevel:()=>'medium',onValueChange(){},rows:{key:'l',label:'Likelihood',items:['Not expected','Rarely','Yearly','Several times a year','Monthly'].map((label,i)=>({value:i+1,label,short:String(i+1)}))},columns:{key:'i',label:'Impact',items:['Negligible','Minor','Moderate','Considerable','Catastrophic'].map((label,i)=>({value:i+1,label,short:String(i+1)}))}}),
   h(A.Matrix,{label:'Alerts',data:[{t:'a',m:3}],onValueChange(){},rows:{key:'t',label:'Team',items:[{value:'a',label:'Transaction monitoring'}]},columns:{key:'m',label:'Month',items:Array.from({length:12},(_,m)=>({value:m,label:'Month '+m}))}}),
+  h(A.Board,{label:'Work',onMove(){},columns:[{id:'a',label:'To do'},{id:'b',label:'In progress'}],items:[{id:'1',column:'a',title:'Outsourcing register',description:'Skagen Pension',meta:'2027 / 03 / 05'}]}),
+  h(A.Steps,{label:'New',step:2,onStepChange(){},items:['Client','Scope and approach','Team','Documents'].map((label)=>({label}))}),
+  h(A.Timeline,null,h(A.TimelineItem,{title:'Anna Lindqvist approved the plan for phase 2',meta:'2026 / 12 / 21'},'With a comment.')),
+  h(A.FileUpload,{label:'Add documents',description:'PDF or Word, up to 20 MB',onFilesAdd(){},onRemove(){},files:[{id:'a',name:'Outsourcing-register-2027-final-version.pdf',progress:40},{id:'b',name:'b.zip',error:'This type of file is not accepted.'}]}),
   h(A.Card,{title:'DORA one year in: what supervisors expect',description:'A short excerpt of the article.',tags:['Resilience','Regulation']}))`;
 for (const w of [240, 320, 400, 600]) {
   await render(slot(w));

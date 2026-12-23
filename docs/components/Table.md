@@ -13,7 +13,8 @@ A value of up to 16 characters (an id, a date, a rating, a name) and every `nume
 
 - A column's `key` is a field of the row; TypeScript catches a misspelt one. A column with `render` can have any key. Rows can be typed with an `interface` or a `type`.
 - With `sort` and `onSortChange` the column headers ask for sorting and the app sorts `data`. A press gives ascending, then descending, then `null` for none, as in DataTable.
-- For sorting, search, selection and paging built in, use **DataTable**. The props the two share have the same names (`data`, `getRowId`, `sort`, `onSortChange`, `selectedIds`), so only the columns change when a Table grows into a DataTable. Both render through the same table parts (TableRoot, TableHead, TableCell and so on), so they cannot drift apart.
+- `getRowHref` makes the title of a row a link to its page, and `stacked` on a column gives short rows on a phone. Both work as in [DataTable](DataTable.md#rows-on-a-phone).
+- For sorting, search, selection and paging built in, use **DataTable**. The props the two share have the same names (`data`, `getRowId`, `getRowHref`, `sort`, `onSortChange`, `selectedIds`), so only the columns change when a Table grows into a DataTable. Both render through the same table parts (TableRoot, TableHead, TableCell and so on), so they cannot drift apart.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
@@ -36,6 +37,7 @@ Tabular data with a mono upper-case header. For sorting, filtering and paging bu
 | `caption` | `string` | Caption, read by screen readers and shown above the table. |
 | `sort` | `TableSort \| null` | Current sort, or null for none. The app sorts `data`; for sorting built in, use DataTable. |
 | `onSortChange` | `(sort: TableSort \| null) => void` | Called with the sort a press on a header asks for: ascending, then descending, then none. |
+| `getRowHref` | `(row: Row) => string \| undefined` | Address of a row's own page. The title of the row is then a link to it: the column with `stacked: "title"`, or else the first. |
 | `selectedIds` | `string[]` | Data variant: highlights these rows. |
 | `variant` | `"data" \| "report"` | "report" (default): the guide's report table. light-green header, 50% body rows, a black rule after the key column. "data": neutral grid for applications. Hairline rows, hover, selectable. |
 
@@ -94,6 +96,7 @@ A column's header cell.
 | `keyColumn` | `boolean` | The key (first) column: report tables draw a black rule after it. |
 | `control` | `boolean` | Narrow cell holding a control (row checkbox). |
 | `actions` | `boolean` | Column of row actions (a menu button, a link): right-aligned; its header is read by screen readers but not shown. |
+| `stacked` | `"hidden" \| "title" \| "description" \| "trailing"` | What the column is when the table stacks in a narrow place: the row's `title`, a part of the quiet `description` line, the `trailing` value at the end of the title's line, or `hidden`. Columns without it follow as label and value. |
 
 Also takes its element's HTML attributes.
 
@@ -107,7 +110,9 @@ One cell of the body.
 | `keyColumn` | `boolean` | The key (first) column: report tables draw a black rule after it. |
 | `control` | `boolean` | Narrow cell holding a control (row checkbox). |
 | `actions` | `boolean` | Column of row actions (a menu button, a link): right-aligned; its header is read by screen readers but not shown. |
+| `stacked` | `"hidden" \| "title" \| "description" \| "trailing"` | What the column is when the table stacks in a narrow place: the row's `title`, a part of the quiet `description` line, the `trailing` value at the end of the title's line, or `hidden`. Columns without it follow as label and value. |
 | `label` | `string` | Column name, shown beside the value when the table stacks on narrow screens. |
+| `href` | `string` | Makes the content a link to the row's own page. When the table stacks, the whole row is its target. |
 
 Also takes its element's HTML attributes.
 
@@ -134,6 +139,7 @@ A column of a Table: a field of the row, or anything the column draws itself wit
 | `numeric` | `boolean` | Right-aligned, tabular figures. |
 | `sortable` | `boolean` | The header is a button that asks for sorting. |
 | `actions` | `boolean` | Column of row actions: right-aligned, its header hidden from view. |
+| `stacked` | `"hidden" \| "title" \| "description" \| "trailing"` | What the column is when the table stacks in a narrow place, for rows as short as in a List. |
 
 ### Type TableSort
 

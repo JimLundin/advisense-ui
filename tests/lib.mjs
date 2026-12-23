@@ -13,8 +13,22 @@ export async function launch(args = [], options = {}) {
   }
   // PLAYWRIGHT_CHROMIUM lets a machine with its own Chromium skip "npx playwright install chromium".
   // The device lab reaches into its frames, which a browser only allows between files with this switch.
-  return chromium.launch({ args: ["--allow-file-access-from-files", ...args], ...options, ...(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {}) });
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files", ...args], ...options, ...(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {}) });
+  // Every check runs in the app style, which is the default. LOOK=public runs it in the public one.
+  if (process.env.LOOK) for (const open of ["newContext", "newPage"]) {
+    const plain = browser[open].bind(browser);
+    browser[open] = async (...options) => { const made = await plain(...options); await wear(made, process.env.LOOK); return made; };
+  }
+  return browser;
 }
+
+/** What a check expects where the two styles have different values: the app style's, then the public one's. */
+export const byLook = (app, open) => (process.env.LOOK === "public" ? open : app);
+
+/** Puts a style on every page of a context (or on one page) before it draws anything. */
+export const wear = (target, style) => target.addInitScript((id) => {
+  new MutationObserver((_, o) => { if (document.documentElement) { document.documentElement.setAttribute("data-adv-style", id); o.disconnect(); } }).observe(document, { childList: true });
+}, style);
 
 /** Collects failures and sets the exit code. */
 export function reporter(name) {

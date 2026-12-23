@@ -1,7 +1,7 @@
 // Content check, against the built package: does what real apps put in the parts still fit? Long names, large amounts,
 // many bars and narrow places. The adaptive check uses the demos' ordinary content; the faults here only show with this.
 // Run: npm run test:content
-import { launch, reporter, harness, fileUrl } from "./lib.mjs";
+import { launch, reporter, harness, fileUrl, byLook } from "./lib.mjs";
 
 const report = reporter("content");
 /* Letters rounded to whole pixels, as on many Linux and Windows machines: the widest that text gets. */
@@ -61,7 +61,7 @@ await page.evaluate(async () => { const style = document.createElement("style");
 await page.waitForTimeout(100);
 check("stat: and again when its font arrives late", await amountWhole());
 await wide(700, `h(A.Stack, {direction:'row'}, h(A.Stat, {label:'Open', value:'1,284'}), h(A.Stat, {label:'New', value:'12'}))`);
-check("stat: in a row it is as wide as its value, at full size", await page.evaluate(() => [...document.querySelectorAll("#place span span")].every((e) => getComputedStyle(e).fontSize === "44px")));
+check("stat: in a row it is as wide as its value, at full size", await page.evaluate(() => [...document.querySelectorAll("#place span span")].map((e) => getComputedStyle(e).fontSize)).then((sizes) => sizes.length > 0 && sizes.every((s) => s === byLook("30px", "44px"))));
 const four = `h(A.Grid, {tile:'sm'}, ['a','b','c','d'].map((l) => h(A.Stat, {key:l, label:l, value:'1'})))`;
 for (const [width, want] of [[900, 4], [560, 2], [340, 2], [260, 1]]) {
   await wide(width, four);

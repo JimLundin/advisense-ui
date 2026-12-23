@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useKeepPlace, useScrollEdges, useLayout } from "../hooks";
-import { cx, scrollFade, focusRing, groundSelected, groundTableHead, groundTableRow, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, type PartProps } from "../recipes";
+import { cx, scrollFade, focusRing, groundSelected, groundTableHead, groundTableRow, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, titleColumn, type PartProps } from "../recipes";
+import { Anchor } from "../provider";
 import { Icon } from "./Icon";
 
 /*
@@ -28,17 +29,38 @@ const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-reg
 /** A control cell when stacked: in a column of its own at the right, beside the sort row or the top of the card. */
 const stackControl = "adv:@max-regular:[--adv-choice-side:end] adv:@max-regular:absolute adv:@max-regular:right-0 adv:@max-regular:w-auto adv:@max-regular:border-0 adv:@max-regular:p-0";
 const stackHeadControl = cx(stackControl, "adv:@max-regular:top-1/2 adv:@max-regular:-translate-y-1/2");
-const stackCellControl = cx(stackControl, "adv:@max-regular:top-3");
+const stackCellControl = cx(stackControl, "adv:@max-regular:top-3 adv:@max-regular:z-(--adv-layer-raised)");
 /** A row that holds a control cell keeps the right-hand column free for it. */
 const stackControlRoom = "adv:@max-regular:relative adv:@max-regular:has-[>[data-adv-control]]:pr-10 adv:@max-regular:has-[>[data-adv-corner]]:pr-12 adv:@max-regular:has-[>[data-adv-control]]:has-[>[data-adv-corner]]:pr-22";
 const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-3";
 const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
   "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:capitals", mutedBefore);
 
+/**
+ * The short form of a stacked row: when a column says what it is there (`stacked`), the row is a line with its title and what
+ * ends it, and a quiet line under them, like a ListItem. Columns that say nothing follow as label and value.
+ */
+export type TableStacked = "title" | "description" | "trailing" | "hidden";
+const shortRow = "adv:@max-regular:has-[>[data-adv-stacked]]:flex adv:@max-regular:has-[>[data-adv-stacked]]:flex-wrap adv:@max-regular:has-[>[data-adv-stacked]]:items-start adv:@max-regular:has-[>[data-adv-stacked]]:gap-y-1 adv:@max-regular:has-[>[data-adv-stacked]]:before:order-2 adv:@max-regular:has-[>[data-adv-stacked]]:before:w-full adv:@max-regular:has-[>[data-adv-stacked]]:before:content-['']";
+const shortCellBase = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:p-0 adv:@max-regular:text-left";
+const shortCell: Record<TableStacked, string> = {
+  title: cx(shortCellBase, "adv:@max-regular:order-1 adv:@max-regular:min-w-1/2 adv:@max-regular:flex-1 adv:@max-regular:font-medium"),
+  trailing: cx(shortCellBase, "adv:@max-regular:order-1 adv:@max-regular:flex-none adv:@max-regular:pl-3"),
+  description: cx(shortCellBase, "adv:@max-regular:order-3 adv:@max-regular:flex adv:@max-regular:text-ink-muted adv:@max-regular:[[data-adv-stacked=description]~&]:before:mx-1.5 adv:@max-regular:[[data-adv-stacked=description]~&]:before:content-['·'_/_'']"),
+  hidden: "adv:@max-regular:hidden",
+};
+
+/**
+ * The link of a row, on the text of one cell. On a touch screen its target is as high as a large control. Stacked, the whole row
+ * is the target, and the cells that can hold a control of their own lie above it.
+ */
+const rowLink = cx(focusRing, "adv:text-current adv:no-underline adv:hover:underline adv:after:absolute adv:after:content-[''] adv:@max-regular:after:inset-0 adv:@regular:relative adv:@regular:after:inset-x-0 adv:@regular:after:-inset-y-2 adv:@regular:pointer-coarse:after:-inset-y-3.5");
+const aboveRowLink = "adv:@max-regular:in-[tr:has([data-adv-row-link])]:relative adv:@max-regular:in-[tr:has([data-adv-row-link])]:z-(--adv-layer-raised)";
+
 /** Row actions when stacked: a line of their own at the end of the card, right-aligned, without a label. */
 const stackCellActions = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1";
 /** A single small button (the ⋮ of a menu) needs no line: it goes to the top corner of the card, left of the row's checkbox if there is one. */
-const stackCorner = "adv:@max-regular:data-adv-corner:absolute adv:@max-regular:data-adv-corner:top-1 adv:@max-regular:data-adv-corner:right-0 adv:@max-regular:data-adv-corner:w-auto adv:@max-regular:data-adv-corner:p-0 adv:@max-regular:in-[tr:has(>[data-adv-control])]:data-adv-corner:right-10";
+const stackCorner = "adv:@max-regular:data-adv-corner:z-(--adv-layer-raised) adv:@max-regular:data-adv-corner:absolute adv:@max-regular:data-adv-corner:top-[calc(--spacing(5)-var(--adv-control-sm)/2)] adv:@max-regular:pointer-coarse:data-adv-corner:top-1 adv:@max-regular:data-adv-corner:right-0 adv:@max-regular:data-adv-corner:w-auto adv:@max-regular:data-adv-corner:p-0 adv:@max-regular:in-[tr:has(>[data-adv-control])]:data-adv-corner:right-10";
 /** Widest single action that counts as small: the touch size of an icon button. */
 const CORNER = 48;
 
@@ -88,7 +110,7 @@ export function TableRow({ selected, header, ...rest }: TableRowProps) {
   /* A row can go some time after the dialog that deleted it closed and gave the focus back to the row's menu. */
   const row = React.useRef<HTMLTableRowElement>(null);
   useKeepPlace(row, () => row.current?.parentElement, true);
-  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, stackControlRoom, report ? groundTableRow : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, shortRow, stackControlRoom, report ? groundTableRow : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
   return <tr ref={row} aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
@@ -101,19 +123,26 @@ interface CellOwn {
   control?: boolean;
   /** Column of row actions (a menu button, a link): right-aligned; its header is read by screen readers but not shown. */
   actions?: boolean;
+  /**
+   * What the column is when the table stacks in a narrow place: the row's `title`, a part of the quiet `description` line,
+   * the `trailing` value at the end of the title's line, or `hidden`. Columns without it follow as label and value.
+   */
+  stacked?: TableStacked;
 }
 interface CellLabel {
   /** Column name, shown beside the value when the table stacks on narrow screens. */
   label?: string;
+  /** Makes the content a link to the row's own page. When the table stacks, the whole row is its target. */
+  href?: string;
 }
 export interface TableHeadProps extends CellOwn, Locked<React.ThHTMLAttributes<HTMLTableCellElement>> {}
 /** A column's header cell. */
-export function TableHead({ numeric, keyColumn, control, actions, children, ...rest }: TableHeadProps) {
+export function TableHead({ numeric, keyColumn, control, actions, stacked, children, ...rest }: TableHeadProps) {
   const report = useVariant() === "report";
   return (
     <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, cellPad, "adv:type-eyebrow adv:whitespace-nowrap adv:capitals", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
       report ? cx(groundTableHead, "adv:first:rounded-tl-(--adv-shape-surface) adv:last:rounded-tr-(--adv-shape-surface)") : "adv:border-b adv:border-rule adv:text-ink",
-      report && keyColumn && "adv:border-r adv:border-table-key-head", stackHead, control && stackHeadControl)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
+      report && keyColumn && "adv:border-r adv:border-table-key-head", stackHead, control && stackHeadControl, stacked === "hidden" && shortCell.hidden)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
 }
 /** Longest value that stays on one line: an id, a date, an amount, a rating, a name. */
@@ -137,14 +166,14 @@ function useCellShape(numeric?: boolean, actions?: boolean) {
 }
 export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLAttributes<HTMLTableCellElement>> {}
 /** One cell of the body. */
-export function TableCell({ numeric, keyColumn, control, actions, label, children, ...rest }: TableCellProps) {
+export function TableCell({ numeric, keyColumn, control, actions, stacked, label, href, children, ...rest }: TableCellProps) {
   const report = useVariant() === "report";
   const shape = useCellShape(numeric, actions);
   return (
-    <td ref={shape} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, stackCorner) : cx(stackCell, "adv:group/cell"),
+    <td ref={shape} data-adv-stacked={actions || control ? undefined : stacked} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, stackCorner) : cx(stacked ? shortCell[stacked] : cx(stackCell, aboveRowLink), "adv:group/cell"),
       report ? cx("adv:@max-regular:px-4", keyColumn && "adv:border-r adv:border-r-table-key adv:font-bold") : "adv:border-b adv:border-hairline")} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
-      {control ? children : <div className={"adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40"}>{children}</div>}
+      {control ? children : <div className={"adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40"}>{href === undefined ? children : <Anchor href={href} data-adv-row-link="" className={rowLink}>{children}</Anchor>}</div>}
     </td>
   );
 }
@@ -187,6 +216,8 @@ interface TableColumnBase {
   sortable?: boolean;
   /** Column of row actions: right-aligned, its header hidden from view. */
   actions?: boolean;
+  /** What the column is when the table stacks in a narrow place, for rows as short as in a List. */
+  stacked?: TableStacked;
 }
 interface TableFieldColumn<Row> extends TableColumnBase {
   /** Field of the row this column shows, and its id in `sort`. With `render`, any name that no other column has. */
@@ -214,6 +245,8 @@ export interface TableProps<Row> extends TableRootProps {
   sort?: TableSort | null;
   /** Called with the sort a press on a header asks for: ascending, then descending, then none. */
   onSortChange?: (sort: TableSort | null) => void;
+  /** Address of a row's own page. The title of the row is then a link to it: the column with `stacked: "title"`, or else the first. */
+  getRowHref?: (row: Row) => string | undefined;
   /** Data variant: highlights these rows. */
   selectedIds?: string[];
 }
@@ -224,8 +257,9 @@ const nextSort = (key: string, direction: SortDirection): TableSort | null =>
 
 /** Tabular data with a mono upper-case header. For sorting, filtering and paging built in, use DataTable. */
 export function Table<Row extends object>({
-  columns, data, getRowId, caption, sort, onSortChange, selectedIds = [], ...rest
+  columns, data, getRowId, caption, sort, onSortChange, getRowHref, selectedIds = [], ...rest
 }: TableProps<Row>) {
+  const title = titleColumn(columns.map((c) => c.stacked));
   return (
     <TableRoot {...own(rest)}>
       {caption && <TableCaption>{caption}</TableCaption>}
@@ -234,7 +268,7 @@ export function Table<Row extends object>({
           {columns.map((c, i) => {
             const dir = sort?.key === c.key ? sort.direction : undefined;
             return (
-              <TableHead key={c.key} numeric={c.numeric} actions={c.actions} keyColumn={i === 0} aria-sort={c.sortable ? dir ?? "none" : undefined}>
+              <TableHead key={c.key} numeric={c.numeric} actions={c.actions} stacked={c.stacked} keyColumn={i === 0} aria-sort={c.sortable ? dir ?? "none" : undefined}>
                 {c.sortable ? <TableSortButton direction={dir} onClick={() => onSortChange?.(nextSort(c.key, dir))}>{c.header}</TableSortButton> : c.header}
               </TableHead>
             );
@@ -247,7 +281,7 @@ export function Table<Row extends object>({
           return (
             <TableRow key={k} selected={selectedIds.includes(k)}>
               {columns.map((c, i) => (
-                <TableCell key={c.key} numeric={c.numeric} actions={c.actions} keyColumn={i === 0} label={c.header}>{c.render ? c.render(r) : String(r[c.key as keyof Row] ?? "")}</TableCell>
+                <TableCell key={c.key} numeric={c.numeric} actions={c.actions} stacked={c.stacked} keyColumn={i === 0} label={c.header} href={i === title ? getRowHref?.(r) : undefined}>{c.render ? c.render(r) : String(r[c.key as keyof Row] ?? "")}</TableCell>
               ))}
             </TableRow>
           );

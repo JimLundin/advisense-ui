@@ -44,9 +44,9 @@
    light behind the frame: a layer of AppShell that stays put while the page scrolls, so the bars have something to
    frost. The canvas around the shell gets the plain ground. */
 @media screen and (forced-colors: none) {
-  :root[data-adv-style] { background-color: var(--adv-ground); }
-  :root[data-adv-style] [data-adv-shell] { isolation: isolate; }
-  :root[data-adv-style] [data-adv-shell]:not(#adv):not(#adv)::before { content: ""; position: fixed; inset: 0; height: 100lvh; z-index: -1; pointer-events: none; background-image: var(--adv-backdrop); }
+  :root:not([data-adv-style="public"]) { background-color: var(--adv-ground); }
+  :root:not([data-adv-style="public"]) [data-adv-shell] { isolation: isolate; }
+  :root:not([data-adv-style="public"]) [data-adv-shell]:not(#adv):not(#adv)::before { content: ""; position: fixed; inset: 0; height: 100lvh; z-index: -1; pointer-events: none; background-image: var(--adv-backdrop); }
 }
 /* What a bar or a floating surface does to what lies behind it. */
 @utility glass { backdrop-filter: var(--adv-glass); }
@@ -90,7 +90,7 @@
     }
   }
 }
-/* Eyebrows and table headers: capitals in the brand style. */
+/* Eyebrows and table headers: capitals in the public style. */
 @utility capitals { text-transform: var(--adv-capitals); }
 
 /* The parts of the screen the device covers: the camera of a phone held sideways, the status bar over an installed app,

@@ -24,7 +24,7 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
   width?: "default" | "narrow";
   /** "working" (default) for application views; "reading" gives editorial pages more air between sections. */
   spacing?: "working" | "reading";
-  /** "center" puts a page that holds one short thing in the middle of the screen: sign-in, a wait, a dead end. Default "start". */
+  /** "center" puts a page that holds one short thing in the middle of the screen: sign-in, a wait, a dead end. It is narrow by itself. Default "start". */
   position?: "start" | "center";
   children?: React.ReactNode;
 }
@@ -43,8 +43,8 @@ export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", descri
         "adv:py-(--adv-gutter-block)",
         /* A conversation: the message box stands at the foot of the place, also when there is little to read. */
         "adv:has-[>[data-adv-message-bar]]:min-h-(--adv-fill,calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px))) adv:has-[>[data-adv-message-bar]]:pb-0 adv:print:has-[>[data-adv-message-bar]]:min-h-0",
-        position === "center" && "adv:min-h-(--adv-fill,calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px))) adv:justify-center adv:max-w-110!",
-        width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
+        position === "center" && "adv:min-h-(--adv-fill,calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px))) adv:justify-center",
+        position === "center" ? "adv:max-w-110" : width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
         {(title || eyebrow || actions || breadcrumb) && (
           <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
             <div className="adv:flex adv:max-w-full adv:min-w-0 adv:flex-col adv:gap-2">

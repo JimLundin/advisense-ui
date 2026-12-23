@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, focusRing, motion, own, type PartProps } from "../recipes";
+import { cx, text, focusRing, motion, own, touchTarget, type PartProps } from "../recipes";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 
@@ -7,7 +7,7 @@ export interface StepsProps extends PartProps {
   /** What the steps lead to: "New engagement". Read by screen readers. */
   label: string;
   /** The steps in their order. */
-  items: Array<{ label: string }>;
+  items: { label: string }[];
   /** The step that is open now, from 1. */
   step: number;
   /** Called with a step that is already done when a person goes back to it. Without it, the steps only show where one is. */
@@ -36,7 +36,7 @@ export function Steps({ label, items, step, onStepChange, ...rest }: StepsProps)
           return (
             <li key={i} aria-current={now ? "step" : undefined} className="adv:min-w-0 adv:flex-1">
               {done && onStepChange
-                ? <button type="button" aria-label={it.label} onClick={() => onStepChange(n)} className={cx(focusRing, motion, "adv:block adv:w-full adv:cursor-pointer adv:bg-transparent adv:text-left")}>{body}</button>
+                ? <button type="button" aria-label={it.label} onClick={() => onStepChange(n)} className={cx(focusRing, motion, touchTarget, "adv:block adv:w-full adv:cursor-pointer adv:bg-transparent adv:text-left")}>{body}</button>
                 : <>{body}<span className="adv:sr-only adv:@wide:hidden">{it.label}</span></>}
             </li>
           );

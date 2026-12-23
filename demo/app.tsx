@@ -1,5 +1,5 @@
 /**
- * Demo: "Engagements", a complete working app in the app style: a start page, a board, a register, a record, a task in
+ * Demo: "Engagements", a complete working app in the app look: a start page, a board, a register, a record, a task in
  * steps, settings, an assistant, sign-in and what is shown when something is missing. Built only from @advisense/ui.
  */
 import * as React from "react";
@@ -90,9 +90,10 @@ function Work() {
 
 /* ---------- Register: many records ---------- */
 const columns: DataTableColumn<Engagement>[] = [
-  { accessorKey: "title", header: "Engagement" }, { accessorKey: "client", header: "Client" }, { accessorKey: "lead", header: "Lead" },
-  { accessorKey: "health", header: "Health", cell: ({ row }) => <Status level={row.original.level}>{row.original.health}</Status> },
-  { accessorKey: "due", header: "Due" }, { accessorKey: "hours", header: "Hours", meta: { numeric: true } },
+  { accessorKey: "title", header: "Engagement", meta: { stacked: "title" } },
+  { accessorKey: "client", header: "Client", meta: { stacked: "description" } }, { accessorKey: "lead", header: "Lead", meta: { stacked: "description" } },
+  { accessorKey: "health", header: "Health", meta: { stacked: "trailing" }, cell: ({ row }) => <Status level={row.original.level}>{row.original.health}</Status> },
+  { accessorKey: "due", header: "Due", meta: { stacked: "description" } }, { accessorKey: "hours", header: "Hours", meta: { numeric: true, stacked: "hidden" } },
 ];
 function Register() {
   const [health, setHealth] = React.useState<string[]>(["At risk", "Late"]);
@@ -104,7 +105,7 @@ function Register() {
         <TabsList aria-label="Saved views"><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="mine">Mine</TabsTrigger><TabsTrigger value="attention">Needs attention</TabsTrigger></TabsList>
         {["all", "mine", "attention"].map((v) => <TabsContent key={v} value={v}>
           {v === "attention" && <Stack direction="row" gap="xs">{health.map((h) => <Tag key={h} onRemove={() => setHealth(health.filter((x) => x !== h))}>{h}</Tag>)}</Stack>}
-          <DataTable data={shown} columns={columns} getRowId={(e) => e.id} caption="12 engagements" searchPlaceholder="Search engagements" selectable pageSize={12}
+          <DataTable data={shown} columns={columns} getRowId={(e) => e.id} getRowHref={(e) => `#/engagements/${e.id}`} caption="12 engagements" searchPlaceholder="Search engagements" selectable pageSize={12}
             selectionActions={() => <><Button size="sm" variant="secondary" onClick={say("Lead changed")}>Change lead</Button><Button size="sm" variant="secondary" onClick={say("Archived")}>Archive</Button></>} />
         </TabsContent>)}
       </Tabs>
@@ -168,9 +169,9 @@ function Settings({ area }: { area?: string }) {
   const [theme, setTheme] = React.useState("system");
   return (
     <SplitView listLabel="Settings" onBack={() => go("settings")} backLabel="Settings"
-      list={<><Page title="Settings" /><List label="Settings">{areas.map(([id, title, icon, d]) => <ListItem key={id} icon={icon} title={title} description={d} href={`#/settings/${id}`} selected={id === area} />)}</List></>}
+      list={<><Page title="Settings" titleAs={it ? "h2" : "h1"} /><List label="Settings">{areas.map(([id, title, icon, d]) => <ListItem key={id} icon={icon} title={title} description={d} href={`#/settings/${id}`} selected={id === area} />)}</List></>}
       placeholder={<Empty icon="settings" title="Choose what to change" />}
-      detail={it && <Page key={it[0]} titleAs="h2" title={it[1]} width="narrow">
+      detail={it && <Page key={it[0]} title={it[1]} width="narrow">
         {area === "look" ? <>
           <Section title="Theme"><Stack gap="sm"><ToggleGroup aria-label="Theme" value={[theme]} onValueChange={(v) => { if (v[0]) setTheme(v[0] as string); }}><ToggleGroupItem value="system">Like the device</ToggleGroupItem><ToggleGroupItem value="light">Light</ToggleGroupItem><ToggleGroupItem value="dark">Dark</ToggleGroupItem></ToggleGroup></Stack></Section>
           <Section title="Lists and tables"><List label="Lists and tables"><ListItem title="Compact" description="Shows more rows at once. Touch screens keep their larger rows." actions={<Switch aria-label="Compact" defaultChecked={document.documentElement.dataset.advDensity === "compact"} onCheckedChange={(on) => { if (on) document.documentElement.dataset.advDensity = "compact"; else delete document.documentElement.dataset.advDensity; }} />} /></List></Section>
@@ -231,11 +232,11 @@ function App() {
   ];
   const item = engagements.find((e) => e.id === sub);
   return (
-    <AppShell title={client === "all" ? "All clients" : client} homeHref="#/today" navigation={navigation} primaryAction={at("new") || at("settings") || at("assistant") || at("states") || at("rows") || item ? undefined : { label: "New engagement", icon: "add", href: "#/new" }}
+    <AppShell title={client === "all" ? "All clients" : client} homeHref="#/today" navigation={navigation} primaryAction={at("new") || at("settings") || at("assistant") || at("states") || item ? undefined : { label: "New engagement", icon: "add", href: "#/new" }}
       titleMenu={<DropdownMenuRadioGroup value={client} onValueChange={(v) => setClient(v as string)}><DropdownMenuRadioItem value="all">All clients</DropdownMenuRadioItem>{["Nordic Bank", "Fjord Invest", "Baltic Lending"].map((c) => <DropdownMenuRadioItem key={c} value={c}>{c}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>}
       actions={<><Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
         <DropdownMenu><DropdownMenuTrigger render={<Avatar name="Anna Lindqvist" size="sm" />} /><DropdownMenuContent align="end"><DropdownMenuGroup label="Anna Lindqvist"><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator /><DropdownMenuItem icon="logout" onClick={() => go("signin")}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
-      {at("work") ? <Work /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("rows") ? <Page title="Engagements"><Input icon="search" aria-label="Search" placeholder="Search engagements" /><List label="Engagements">{engagements.map((e) => <ListItem key={e.id} title={e.title} description={`${e.client} · ${e.lead}`} meta={e.due} trailing={<Status level={e.level}>{e.health}</Status>} href={`#/engagements/${e.id}`} />)}</List></Page> : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("assistant") ? <Assistant /> : at("states") ? <States /> : <Today />}
+      {at("work") ? <Work /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("assistant") ? <Assistant /> : at("states") ? <States /> : <Today />}
       <CommandDialog open={search} onOpenChange={setSearch} placeholder="Search engagements and pages…" groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "Do", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />
       <Toaster />
     </AppShell>

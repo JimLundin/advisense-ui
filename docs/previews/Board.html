@@ -1,0 +1,15 @@
+<!-- @dsCard group="Data" height=330 -->
+<div id="root" style="padding:16px;background:var(--adv-ground)"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+function Demo() {
+  const [items, setItems] = React.useState([
+    { id: 'E-326', column: 'todo', title: 'Outsourcing register', description: 'Skagen Pension', meta: '2027 / 03 / 05', trailing: h(A.Avatar, { name: 'Erik Hansen', size: 'sm' }), href: '#E-326' },
+    { id: 'E-318', column: 'doing', title: 'DORA readiness', description: 'Nordic Bank', meta: '2027 / 01 / 29', trailing: h(A.Status, { level: 'medium' }, 'At risk'), href: '#E-318' },
+    { id: 'E-321', column: 'doing', title: 'AML model validation', description: 'Fjord Invest', meta: '2027 / 02 / 12' },
+  ]);
+  return h(A.Board, { label: 'Work by stage', columns: [{ id: 'todo', label: 'To do' }, { id: 'doing', label: 'In progress' }, { id: 'done', label: 'Done' }], items,
+    onMove: (id, column) => setItems(items.map((i) => (i.id === id ? { ...i, column } : i))) });
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>

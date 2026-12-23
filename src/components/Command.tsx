@@ -42,7 +42,7 @@ export interface CommandProps extends PartProps {
 }
 
 /* The focus ring is drawn inside the whole search row, icon included, not as a box around the bare input. */
-const searchRowRing = "adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-(length:--adv-search-ring) adv:has-[input:focus-visible]:-outline-offset-2 adv:has-[input:focus-visible]:outline-focus-ring";
+const searchRowRing = "adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:-outline-offset-2 adv:has-[input:focus-visible]:outline-focus-ring";
 
 /** Search box over grouped actions. Arrow keys move, Enter runs. Inline: use CommandDialog for the ⌘K palette. */
 export function Command({ groups, placeholder: placeholderProp, emptyText, onDone, ...rest }: CommandProps) {
@@ -53,7 +53,7 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onDon
     <BaseAutocomplete.Root open inline items={groups} autoHighlight="always" keepHighlight
       itemToStringValue={(i: CommandItem) => i.label}>
       <div {...own(rest)}>
-      <div className={cx("adv:flex adv:items-center adv:gap-2 adv:rounded-t-(--adv-shape-surface) adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing)}>
+      <div className={cx("adv:flex adv:items-center adv:gap-2 adv:rounded-t-(--adv-shape-surface) adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing, onDone ? "adv:has-[input:focus-visible]:outline-(length:--adv-search-ring)" : "adv:has-[input:focus-visible]:outline-2")}>
         <Icon name="search" />
         <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
           className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:outline-none")} />

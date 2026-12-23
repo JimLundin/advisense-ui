@@ -1,7 +1,7 @@
 // Interaction check, against the built package: one press or key does one thing, and nothing a person typed is lost.
 // These are combinations (a list in a dialog, a form in a tab, a search box in a bar that folds), where single parts pass.
 // Run: npm run test:interactions
-import { launch, reporter, harness } from "./lib.mjs";
+import { launch, reporter, harness, byLook } from "./lib.mjs";
 
 const report = reporter("interactions");
 const browser = await launch();
@@ -424,18 +424,20 @@ await page.evaluate(() => { const { createElement: h, useState } = React, A = wi
 const talk = async (width, height, props = "{start:30}") => { await page.setViewportSize({ width, height }); await render(`h(window.Talk, ${props})`); };
 const reply = "textarea[aria-label=Reply]";
 const foot = () => page.evaluate(() => { const bar = document.querySelector("[data-adv-message-bar]").getBoundingClientRect(), last = [...document.querySelectorAll("article")].pop()?.getBoundingClientRect(); const nav = [...document.querySelectorAll("nav")].find((n) => getComputedStyle(n).position === "fixed" && n.offsetHeight); return { under: Math.round((nav ? nav.getBoundingClientRect().top : innerHeight) - bar.bottom), clear: last ? Math.round(bar.top - last.bottom) : 0, y: scrollY }; });
+/* In the app style the bar floats a little above what is under it. */
+const stands = byLook(8, 0);
 for (const [width, height] of [[390, 844], [844, 390], [1280, 800]]) {
   await talk(width, height);
   let f = await foot();
-  check(`message bar at ${width}px: opens at the newest message, above the navigation`, f.under === 0 && f.clear >= 0 && f.y > 0, JSON.stringify(f));
+  check(`message bar at ${width}px: opens at the newest message, above the navigation`, f.under === stands && f.clear >= 0 && f.y > 0, JSON.stringify(f));
   await page.fill(reply, "One\nTwo\nThree\nFour");
   await wait(150);
   f = await foot();
-  check(`message bar at ${width}px: grows without covering the newest message`, f.under === 0 && f.clear >= 0 && (await page.$eval(reply, (e) => e.offsetHeight)) > 60, JSON.stringify(f));
+  check(`message bar at ${width}px: grows without covering the newest message`, f.under === stands && f.clear >= 0 && (await page.$eval(reply, (e) => e.offsetHeight)) > 60, JSON.stringify(f));
   await talk(width, height, "{start:1}");
   /* On a short screen the top bar always scrolls away; otherwise there is nothing to scroll. */
   const spare = height < 480 ? await page.$eval("header", (e) => e.offsetHeight) : 0;
-  check(`message bar at ${width}px: at the foot with one message too, and nothing scrolls`, same(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), spare) && (await foot()).under === 0, JSON.stringify(await foot()));
+  check(`message bar at ${width}px: at the foot with one message too, and nothing scrolls`, same(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), spare) && (await foot()).under === stands, JSON.stringify(await foot()));
 }
 await talk(1280, 800);
 await page.click(reply);

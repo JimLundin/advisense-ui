@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, text, type Locked, own, touchTarget, slot, bandGutter } from "../recipes";
+import { cx, focusRing, text, type Locked, own, touchTarget, slot, bandGutter, listPlain } from "../recipes";
 import { createPortal } from "react-dom";
 import { ModalPopups, useModalLayer } from "../surface";
 import { Anchor, useStrings } from "../provider";
@@ -93,7 +93,7 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
               <DialogHeader><SheetTitle>{t.menu}</SheetTitle></DialogHeader>
               <DialogBody>
                 <nav aria-label={t.mainNavigation}>
-                  <ul className="adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0">
+                  <ul className={listPlain}>
                     {items.map((it, i) => (
                       <li key={i}>
                         <Anchor href={it.href} onClick={() => setOpen(false)} aria-current={it.current ? "page" : undefined}

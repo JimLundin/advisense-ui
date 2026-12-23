@@ -3,10 +3,10 @@ import {
   useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender,
   type ColumnDef, type SortingState, type RowSelectionState, type RowData,
 } from "@tanstack/react-table";
-import { choiceLabel, cx, stackBlock, text, own, barTrack, barFill, barMoving, type PartProps } from "../recipes";
+import { choiceLabel, cx, stackBlock, text, own, barTrack, barFill, barMoving, titleColumn, type PartProps } from "../recipes";
 import { useControlled } from "../hooks";
 import { useStrings } from "../provider";
-import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort } from "./Table";
+import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort, type TableStacked } from "./Table";
 import { Checkbox } from "./Choice";
 import { Input } from "./Input";
 import { Toolbar } from "./Toolbar";
@@ -20,6 +20,11 @@ declare module "@tanstack/react-table" {
     numeric?: boolean;
     /** Column of row actions: right-aligned, its header hidden from view. Also set `enableSorting: false`. */
     actions?: boolean;
+    /**
+     * What the column is when the table stacks in a narrow place, for rows as short as in a List: the row's "title", a part of the
+     * quiet "description" line, the "trailing" value beside the title, or "hidden". Columns without it follow as label and value.
+     */
+    stacked?: TableStacked;
     /**
      * The text the search box matches for this column, when the cell shows something other than the raw value
      * (a status "high" shown as "High risk", an id shown as a name).
@@ -56,6 +61,8 @@ export interface DataTableProps<Row> extends PartProps {
   pageSize?: number;
   /** Names a row for its checkbox ("Select row: Acme AB"). Default: the value of the first column. */
   getRowLabel?: (row: Row) => string;
+  /** Address of a row's own page. The title of the row is then a link to it: the column with `stacked: "title"`, or else the first. */
+  getRowHref?: (row: Row) => string | undefined;
   /**
    * Rows are on their way. With no rows yet, grey placeholders stand in their place; with rows from before (another page, sort or
    * search), those stay, faded, under a moving line, until `data` changes.
@@ -124,7 +131,7 @@ function LoadingLine({ colSpan }: { colSpan: number }) {
 
 /** Application data grid: sortable headers, search, row selection and paging. Always the "data" look. */
 export function DataTable<Row>({
-  columns, data, getRowId, getRowLabel, caption, searchPlaceholder, filters, actions, selectable, selectionActions, pageSize = 10, loading = false, emptyText,
+  columns, data, getRowId, getRowLabel, getRowHref, caption, searchPlaceholder, filters, actions, selectable, selectionActions, pageSize = 10, loading = false, emptyText,
   sort: sortProp, defaultSort = null, onSortChange, search: searchProp, onSearchChange,
   selectedIds: selectedProp, onSelectionChange, page: pageProp, onPageChange, rowCount, ...rest
 }: DataTableProps<Row>) {
@@ -179,6 +186,8 @@ export function DataTable<Row>({
   const total = rowCount ?? data.length;
   const colCount = table.getVisibleLeafColumns().length + (selectable ? 1 : 0);
 
+  const title = titleColumn(table.getVisibleLeafColumns().map((c) => c.columnDef.meta?.stacked));
+
   /* Nothing to show yet, or rows from before while new ones are fetched. */
   const starting = loading && rows.length === 0;
   const refreshing = loading && !starting;
@@ -214,7 +223,7 @@ export function DataTable<Row>({
                 const ariaDir = dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined;
                 const label = h.isPlaceholder ? null : drawn(h.column.columnDef.header, h.getContext());
                 return (
-                  <TableHead key={h.id} numeric={h.column.columnDef.meta?.numeric} actions={h.column.columnDef.meta?.actions} aria-sort={h.column.getCanSort() ? ariaDir ?? "none" : undefined}>
+                  <TableHead key={h.id} numeric={h.column.columnDef.meta?.numeric} actions={h.column.columnDef.meta?.actions} stacked={h.column.columnDef.meta?.stacked} aria-sort={h.column.getCanSort() ? ariaDir ?? "none" : undefined}>
                     {h.column.getCanSort() ? <TableSortButton direction={ariaDir} onClick={() => h.column.toggleSorting()}>{label}</TableSortButton> : label}
                   </TableHead>
                 );
@@ -230,7 +239,7 @@ export function DataTable<Row>({
               {table.getVisibleLeafColumns().map((c, j) => {
                 const { header, meta } = c.columnDef;
                 return (
-                  <TableCell key={c.id} numeric={meta?.numeric} actions={meta?.actions} label={typeof header === "string" ? header : c.id}>
+                  <TableCell key={c.id} numeric={meta?.numeric} actions={meta?.actions} stacked={meta?.stacked} label={typeof header === "string" ? header : c.id}>
                     {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}><Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
                   </TableCell>
                 );
@@ -243,8 +252,8 @@ export function DataTable<Row>({
                   <Checkbox aria-label={`${t.selectRow}: ${getRowLabel ? getRowLabel(r.original) : String(r.getVisibleCells()[0]?.getValue() ?? r.id)}`} checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} />
                 </TableCell>
               )}
-              {r.getVisibleCells().map((c) => (
-                <TableCell key={c.id} numeric={c.column.columnDef.meta?.numeric} actions={c.column.columnDef.meta?.actions} label={typeof c.column.columnDef.header === "string" ? c.column.columnDef.header : c.column.id}>{drawn(c.column.columnDef.cell, c.getContext())}</TableCell>
+              {r.getVisibleCells().map((c, i) => (
+                <TableCell key={c.id} numeric={c.column.columnDef.meta?.numeric} actions={c.column.columnDef.meta?.actions} stacked={c.column.columnDef.meta?.stacked} label={typeof c.column.columnDef.header === "string" ? c.column.columnDef.header : c.column.id} href={i === title ? getRowHref?.(r.original) : undefined}>{drawn(c.column.columnDef.cell, c.getContext())}</TableCell>
               ))}
             </TableRow>
           )) : (

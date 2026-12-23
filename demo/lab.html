@@ -68,7 +68,7 @@ function render() {
   document.documentElement.setAttribute("data-adv-theme", state.dark ? "dark" : "light");
   const demo = DEMOS.find((d) => d.name === state.demo);
   seg($("demos"), DEMOS.map((d) => [d.title, d.name]), state.demo, (v) => { const next = DEMOS.find((d) => d.name === v); Object.assign(state, { demo: v, route: next.routes[0][1], style: next.style ?? "" }); render(); });
-  seg($("styles"), [["Brand", ""], ["Glass", "glass"]], state.style, (v) => { state.style = v; render(); });
+  seg($("styles"), [["App", ""], ["Public", "public"]], state.style, (v) => { state.style = v; render(); });
   seg($("routes"), demo.routes, state.route, (v) => { state.route = v; render(); });
   $("routes").hidden = demo.routes.length < 2;
   const src = `${demo.name}.html${state.route}`;

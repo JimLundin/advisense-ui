@@ -1,7 +1,7 @@
 // Behaviour check, against the built package: does each stateful or structural piece do its job?
 // The other browser checks sweep for faults (overflow, contrast, leaked styles); this one asserts outcomes.
 // Run: npm run test:behaviour
-import { launch, reporter, harness, fileUrl } from "./lib.mjs";
+import { launch, reporter, harness, fileUrl, byLook } from "./lib.mjs";
 
 const report = reporter("behaviour");
 const browser = await launch();
@@ -69,16 +69,20 @@ await page.click("thead button:has-text('Name')");
 await page.click("nav button[aria-label='Next page']");
 check("data table: server mode reports and leaves the rows alone", same(await log(), [["sort", "name"], ["page", 1], ["page", 3]]) && same(await firstCol(), ["Beta", "Alpha", "Gamma"]));
 
+/** The ground of what floats, in the dark theme. */
+const darkFloat = byLook("rgba(37, 40, 44, 0.95)", "rgb(0, 0, 0)");
+
 /* ---- 5. Slots: a Page follows the width it is given, not the window ---- */
 await page.setViewportSize({ width: 1400, height: 800 });
 await render(`h('div', {style:{display:'flex'}}, h('div', {id:'narrow', style:{width:360}}, h(A.Page, {title:'Narrow'}, 'x')), h('div', {id:'wide', style:{width:1000}}, h(A.Page, {title:'Wide'}, 'y')))`);
-check("page: compact in a narrow slot on a wide window", (await px("#narrow h1", "fontSize")) === "28px" && (await px("#narrow [data-adv-page] > div", "paddingLeft")) === "16px", `${await px("#narrow h1", "fontSize")}, ${await px("#narrow [data-adv-page] > div", "paddingLeft")}`);
-check("page: roomier in a wide slot", parseFloat(await px("#wide h1", "fontSize")) > 30 && (await px("#wide [data-adv-page] > div", "paddingLeft")) === "24px");
+check("page: compact in a narrow slot on a wide window", (await px("#narrow h1", "fontSize")) === byLook("24px", "28px") && (await px("#narrow [data-adv-page] > div", "paddingLeft")) === "16px", `${await px("#narrow h1", "fontSize")}, ${await px("#narrow [data-adv-page] > div", "paddingLeft")}`);
+check("page: roomier in a wide slot", parseFloat(await px("#wide h1", "fontSize")) > byLook(24, 30) && (await px("#wide [data-adv-page] > div", "paddingLeft")) === "24px");
 await page.setViewportSize({ width: 400, height: 800 });
 await render(`h('div', null, h(A.ActionBar, null, h(A.Button, null, 'Save')))`);
 check("action bar: no overflow outside a Page", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 await render(`h(A.Page, {title:'Form'}, h(A.ActionBar, null, h(A.Button, null, 'Save')))`);
-check("action bar: reaches the edges of its Page", await page.$eval("[data-adv-action-bar]", (e) => { const r = e.getBoundingClientRect(); return Math.round(r.left) === 0 && Math.round(r.right) === innerWidth; }));
+/* In the app style the bar is a capsule as wide as the content. */
+check("action bar: reaches the edges of its Page", await page.$eval("[data-adv-action-bar]", (e, inset) => { const r = e.getBoundingClientRect(); return Math.round(r.left) === inset && Math.round(r.right) === innerWidth - inset; }, byLook(16, 0)));
 await page.setViewportSize({ width: 1280, height: 800 });
 
 /* ---- 6. The shell publishes its insets on itself ---- */
@@ -90,7 +94,7 @@ await page.waitForTimeout(200);
 await render(`h('div', {'data-adv-theme':'dark'}, h(A.AppShell, null, 'x'), h(A.Toaster, null))`);
 await page.evaluate(() => window.Advisense.toast.add({ title: "Saved" }));
 await page.waitForTimeout(200);
-check("shell: toasts take the theme it is pinned to", (await px("[data-adv-toast]", "backgroundColor")) === "rgb(0, 0, 0)", await px("[data-adv-toast]", "backgroundColor"));
+check("shell: toasts take the theme it is pinned to", (await px("[data-adv-toast]", "backgroundColor")) === darkFloat, await px("[data-adv-toast]", "backgroundColor"));
 
 /* ---- 7. Dialog: opens, closes on Escape, hands focus back ---- */
 await render(`h(A.Dialog, null, h(A.DialogTrigger, {render: h(A.Button, {id:'open'})}, 'Open'), h(A.DialogContent, null, h(A.DialogTitle, null, 'Title')))`);
@@ -172,8 +176,8 @@ await page.waitForTimeout(150);
 const dayStyle = (n) => page.$eval(`[role=dialog] td button[aria-label^='${n} December 2026']`, (b) => [getComputedStyle(b).color, getComputedStyle(b).backgroundColor]);
 const [midInk, midGround] = await dayStyle(12);
 const [endInk, endGround] = await dayStyle(10);
-check("date range: days between the ends are ink on the quiet band", midInk === endGround && midGround !== endGround && midInk !== midGround, `${midInk} on ${midGround}`);
-check("date range: the ends are the black circle", endInk !== endGround && endGround === "rgb(0, 0, 0)", `${endInk} on ${endGround}`);
+check("date range: days between the ends are ink on the quiet band", midInk === "rgb(0, 0, 0)" && midGround !== endGround && midInk !== midGround, `${midInk} on ${midGround}`);
+check("date range: the ends are the filled circle", endInk !== endGround && endGround === byLook("rgb(29, 95, 209)", "rgb(0, 0, 0)"), `${endInk} on ${endGround}`);
 await page.click("[role=dialog] td button[aria-label^='20 December 2026']");
 await page.waitForTimeout(150);
 check("date range: stays open after the first end, and reports nothing yet", (await page.locator("[role=dialog]").isVisible()) && same(await log(), []) && (await trigger()) === "2026 / 12 / 20 – …", await trigger());
@@ -284,7 +288,7 @@ check("scrollbars: scrolling parts found", bars.n >= 4, String(bars.n));
 check("scrollbars: none is left in the browser's default look", bars.bad.length === 0, bars.bad.join(" | "));
 /* The strip beside the page, as it is painted: in a white frame a page without a track shows white there. */
 const classic = await launch(["--disable-features=OverlayScrollbar,FluentOverlayScrollbar"], { ignoreDefaultArgs: ["--hide-scrollbars"] });
-for (const [device, pin, ground] of [["dark", null, 0], ["light", "dark", 0], ["dark", "light", 255], ["light", null, 255]]) {
+for (const [device, pin, ground] of [["dark", null, "dark"], ["light", "dark", "dark"], ["dark", "light", "light"], ["light", null, "light"]]) {
   const host = await (await classic.newContext({ colorScheme: device, viewport: { width: 400, height: 400 } })).newPage();
   await host.goto(fileUrl("dist/test/behaviour.html"));
   await host.evaluate(async (theme) => {
@@ -302,7 +306,7 @@ for (const [device, pin, ground] of [["dark", null, 0], ["light", "dark", 0], ["
     const g = c.getContext("2d"); g.drawImage(img, 0, 0);
     return [...new Set(Array.from({ length: c.width }, (_, x) => [...g.getImageData(x, 30, 1, 1).data].slice(0, 3).join()))];
   }, png);
-  check(`scrollbars: the page's bar lies on the page's ground (${device} device, ${pin ?? "not pinned"})`, seen.length === 1 && seen[0] === [ground, ground, ground].join(), seen.join(" | "));
+  check(`scrollbars: the page's bar lies on the page's ground (${device} device, ${pin ?? "not pinned"})`, seen.length === 1 && seen[0] === byLook({ dark: "14,17,20", light: "241,244,248" }, { dark: "0,0,0", light: "255,255,255" })[ground], seen.join(" | "));
 }
 await classic.close();
 
@@ -398,11 +402,11 @@ for (const beside of [false, true]) for (const phoneSize of [false, true]) {
 const ground = (sel) => page.$eval(sel, (e) => getComputedStyle(e).backgroundColor);
 for (const pin of [`'data-adv-theme':'dark'`, `className:'adv-dark'`]) {
   await render(`h('div', {${pin}}, h(A.DropdownMenu, {defaultOpen:true}, h(A.DropdownMenuTrigger, null, 'Menu'), h(A.DropdownMenuContent, null, h(A.DropdownMenuItem, null, 'Item'))))`);
-  check(`theme: a menu keeps the theme pinned with ${pin}`, (await ground("[role=menu]")) === "rgb(0, 0, 0)", await ground("[role=menu]"));
+  check(`theme: a menu keeps the theme pinned with ${pin}`, (await ground("[role=menu]")) === darkFloat, await ground("[role=menu]"));
 }
 await page.emulateMedia({ colorScheme: "dark" });
 await render(`h(A.InfoPanel, {title:'Green', ground:'green'}, h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, null, 'More'), h(A.PopoverContent, null, 'Text')))`);
-check("theme: a popup opened from an accent ground follows the page", (await ground("[role=dialog]")) === "rgb(0, 0, 0)", await ground("[role=dialog]"));
+check("theme: a popup opened from an accent ground follows the page", (await ground("[role=dialog]")) === darkFloat, await ground("[role=dialog]"));
 await page.emulateMedia({ colorScheme: "light" });
 
 await render(`h(A.ButtonGroup, {label:'g'}, h(A.Button, null, 'A'), h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, {render:h(A.Button, {id:'last'}, 'B')}), h(A.PopoverContent, null, h('b', null, 'x'), h(A.Button, {id:'inner'}, 'C'))))`);
@@ -484,9 +488,9 @@ for (const [name, code] of Object.entries(wide)) {
 
 const two = `h(A.Section, {id:'one', title:'One'}, 'a'), h(A.Section, {id:'two', title:'Two'}, 'b')`;
 for (const [name, code, gap] of [
-  ["tab panel", `h(A.Page, {title:'P'}, h(A.Tabs, {defaultValue:'a'}, h(A.TabsList, null, h(A.TabsTrigger, {value:'a'}, 'One')), h(A.TabsContent, {value:'a'}, ${two})))`, 40],
-  ["accordion", `h(A.Accordion, {defaultValue:['a']}, h(A.AccordionItem, {value:'a'}, h(A.AccordionTrigger, null, 'T'), h(A.AccordionContent, null, ${two})))`, 20],
-  ["dialog", `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'D')), h(A.DialogBody, null, h(React.Fragment, null, ${two}))))`, 20],
+  ["tab panel", `h(A.Page, {title:'P'}, h(A.Tabs, {defaultValue:'a'}, h(A.TabsList, null, h(A.TabsTrigger, {value:'a'}, 'One')), h(A.TabsContent, {value:'a'}, ${two})))`, byLook(24, 40)],
+  ["accordion", `h(A.Accordion, {defaultValue:['a']}, h(A.AccordionItem, {value:'a'}, h(A.AccordionTrigger, null, 'T'), h(A.AccordionContent, null, ${two})))`, byLook(14, 20)],
+  ["dialog", `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'D')), h(A.DialogBody, null, h(React.Fragment, null, ${two}))))`, byLook(14, 20)],
 ]) {
   await render(code);
   const [a, b] = [await box(page, "#one"), await box(page, "#two")];
@@ -517,7 +521,7 @@ check("table: stacked, sort buttons are", (await box(page, "#head")).h > 20);
 await render(`h(A.Page, {title:'Report', breadcrumb:[{label:'Clients', href:'#c'}, {label:'Report'}]})`);
 check("page: the breadcrumb is above the title", (await box(page, "nav[aria-label=Breadcrumb]")).bottom <= (await box(page, "h1")).y);
 await render(`h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, null, 'o'), h(A.PopoverContent, null, h(A.PopoverTitle, null, 'Pop'))) `);
-check("popover: its title has the overlay title style", await page.getByRole("heading", { name: "Pop" }).evaluate((e) => getComputedStyle(e).fontWeight !== "700"));
+check("popover: its title has the overlay title style", await page.getByRole("heading", { name: "Pop" }).evaluate((e) => getComputedStyle(e).fontWeight) === byLook("700", "400"));
 
 const bar = (width) => render(`h('div', {style:{width:${width}}}, h(A.Toolbar, {label:'Filter', search:h(A.Input, {'aria-label':'Search'}), actions:h(A.Button, null, 'Export')},
   h(A.Input, {'aria-label':'One'}), h(A.Input, {'aria-label':'Two'})))`);
@@ -608,7 +612,7 @@ await touchBench.page.context().close();
 const between = (a, b, side) => page.evaluate(([a, b, side]) => { const [p, q] = [a, b].map((s) => document.querySelector(s).getBoundingClientRect()); return side === "x" ? q.left - p.right : q.top - p.bottom; }, [a, b, side]);
 const fieldsOf = `h(A.Field, {label:'Name'}, h(A.Input, {id:'one'})), h(A.Field, {label:'Phone', id:'two'}, h(A.Input))`;
 await render(`h(A.Section, {title:'S'}, h(A.Fieldset, {legend:'Contact'}, ${fieldsOf}))`);
-check("fieldset: fields stand as far apart as in a Section", (await between("#one", "#two", "y")) === 20, String(await between("#one", "#two", "y")));
+check("fieldset: fields stand as far apart as in a Section", (await between("#one", "#two", "y")) === byLook(14, 20), String(await between("#one", "#two", "y")));
 await render(`h(A.Fieldset, {legend:'Notify'}, h('div', {id:'one'}, 'a'), h('div', {id:'two'}, 'b'))`);
 check("fieldset: options stay close", (await between("#one", "#two", "y")) === 8);
 
@@ -629,11 +633,11 @@ await page.waitForTimeout(60);
 const twoTexts = `h(A.Text, {id:'one'}, 'a'), h(A.Text, {id:'two'}, 'b')`;
 const tabbed = (inner) => `h(A.Tabs, {defaultValue:'a'}, h(A.TabsList, null, h(A.TabsTrigger, {value:'a'}, 'One')), h(A.TabsContent, {value:'a'}, ${inner}))`;
 await render(`h(A.Page, {title:'P'}, h(A.Section, {title:'S'}, ${tabbed(twoTexts)}))`);
-check("spacing: tabs in a Section keep the Section's", (await between("#one", "#two", "y")) === 20, String(await between("#one", "#two", "y")));
+check("spacing: tabs in a Section keep the Section's", (await between("#one", "#two", "y")) === byLook(14, 20), String(await between("#one", "#two", "y")));
 await render(`h(A.Section, {title:'S'}, h(A.Page, {title:'P'}, ${twoTexts}))`);
-check("spacing: a Page starts with its own again", (await between("#one", "#two", "y")) >= 24, String(await between("#one", "#two", "y")));
+check("spacing: a Page starts with its own again", (await between("#one", "#two", "y")) >= byLook(20, 24), String(await between("#one", "#two", "y")));
 
-await render(`h('div', {style:{width:900}}, h(function Bar(){ const [long, set] = React.useState(false); window.__long = set; return h(A.NavBar, {items:[1,2,3].map((i) => ({label:'Service ' + i, href:'#same'})), actions:h(A.Button, null, long ? 'A label for this action that is far too long for the bar it is in' : 'Go')}); }))`);
+await render(`h('div', {style:{width:900}}, h(function Bar(){ const [long, set] = React.useState(false); window.__long = set; return h(A.NavBar, {items:[1,2,3].map((i) => ({label:'Service ' + i, href:'#same'})), actions:h(A.Button, null, long ? 'A label for this action that is far too long for the bar it is in, whichever typeface it is set in' : 'Go')}); }))`);
 { const folded = async (long) => { if (long !== undefined) await page.evaluate((l) => window.__long(l), long); await page.waitForTimeout(150); return page.evaluate(() => getComputedStyle(document.querySelector("nav")).display === "none"); };
   const seen = [await folded(), await folded(true), await folded(false)];
   check("navbar: unfolds when its actions get shorter again", same(seen, [false, true, false]), seen.join()); }
@@ -799,6 +803,89 @@ const roomy = await tight();
 await page.evaluate(() => { document.getElementById("place").style.width = "240px"; });
 await page.waitForTimeout(100);
 check("matrix: columns too narrow for their names get numbers, explained above them", same([roomy, await tight()], [[false, false], [true, true]]), JSON.stringify([roomy, await tight()]));
+
+/* ---- App parts, 0.31.0 ---- */
+await page.setViewportSize({ width: 1280, height: 800 });
+{
+  const ground = async (style) => { await page.evaluate((v) => (v === null ? document.documentElement.removeAttribute("data-adv-style") : document.documentElement.setAttribute("data-adv-style", v)), style); return page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--adv-shape-surface").trim()); };
+  const seen = [await ground(null), await ground("glass"), await ground("app"), await ground("public")];
+  check("style: the app look is the default, also under its old name; public asks for itself", seen[0] === seen[1] && seen[0] === seen[2] && seen[0] !== seen[3], seen.join());
+  await ground(process.env.LOOK ?? null);
+}
+
+await render(`h(function Work(){ const [items, set] = React.useState([{id:'1', column:'a', title:'Register', href:'#1'}, {id:'2', column:'a', title:'Review'}]); return h(A.Board, {label:'Work', columns:[{id:'a', label:'To do'}, {id:'b', label:'Doing'}, {id:'c', label:'Done'}], items, onMove:(id, column) => { log(id, column); set(items.map((i) => i.id === id ? {...i, column} : i)); }}); })`);
+await page.getByRole("button", { name: "More: Register" }).focus();
+await page.keyboard.press("Enter");
+await page.waitForTimeout(200);
+check("board: the menu of a card names the other columns", same(await page.getByRole("menuitem").allInnerTexts(), ["Doing", "Done"]));
+await page.getByRole("menuitem", { name: "Doing" }).click();
+await page.waitForTimeout(300);
+check("board: a card moves from its menu", same(await log(), [["1", "b"]]) && (await page.getByRole("region", { name: "Doing" }).getByText("Register").count()) === 1);
+check("board: the focus goes along with the card", await page.evaluate(() => document.activeElement.getAttribute("aria-label") === "More: Register"));
+check("board: the move is announced", (await page.locator("#root [role=status]").innerText()) === "Register: moved to Doing");
+await page.getByText("Review", { exact: true }).dragTo(page.getByRole("region", { name: "Done" }));
+await page.waitForTimeout(100);
+check("board: a card moves by dragging", same(await log(), [["2", "c"]]));
+await page.getByText("Review", { exact: true }).dragTo(page.getByRole("region", { name: "Done" }), { targetPosition: { x: 40, y: 100 } });
+check("board: dropped where it was, nothing is reported", same(await log(), []));
+await render(`h(A.Board, {label:'Work', columns:[{id:'a', label:'To do'}], items:[{id:'1', column:'a', title:'Register'}]})`);
+check("board: without onMove there is nothing to press", (await page.locator("#root button").count()) === 0);
+
+for (const width of [900, 320]) {
+  await render(`h('div', {style:{width:${width}}}, h(A.Steps, {label:'New case', step:3, onStepChange:(n) => log(n), items:['Client', 'Scope', 'Team', 'Files'].map((label) => ({label}))}))`);
+  check(`steps: only the steps that are done can be pressed at ${width}px`, same(await page.locator("#root button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label"))), ["Client", "Scope"]));
+  check(`steps: says which one is open at ${width}px`, (await page.locator("[aria-current=step]").innerText()).trim() === "Team");
+  await page.getByRole("button", { name: "Scope" }).press("Enter");
+  check(`steps: leads back at ${width}px`, same(await log(), [[2]]));
+}
+
+await render(`h(A.FileUpload, {label:'Add documents', multiple:true, onFilesAdd:(f) => log(f.map((x) => x.name)), onRemove:(id) => log(id), files:[{id:'a', name:'a.pdf', progress:40}, {id:'b', name:'b.zip', error:'Add a PDF.'}]})`);
+await page.setInputFiles("input[type=file]", [{ name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") }, { name: "y.pdf", mimeType: "application/pdf", buffer: Buffer.from("y") }]);
+await page.waitForTimeout(100);
+check("file upload: reports the chosen files", same(await log(), [[["x.pdf", "y.pdf"]]]));
+check("file upload: the field is named by its label", (await page.getByLabel("Add documents").count()) === 1);
+check("file upload: shows how far a file has come, and what went wrong", (await page.getByRole("progressbar", { name: "a.pdf" }).getAttribute("aria-valuenow")) === "40" && (await page.getByRole("alert").innerText()) === "Add a PDF.");
+await page.getByRole("button", { name: "Remove b.zip" }).click();
+check("file upload: removes by id", same(await log(), [["b"]]));
+await page.evaluate(() => { const data = new DataTransfer(); data.items.add(new File(["z"], "z.pdf")); document.querySelector("#root label").dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data })); });
+check("file upload: takes dropped files", same(await log(), [[["z.pdf"]]]));
+
+const cases = (width) => `h('div', {style:{width:${width}}}, h(A.DataTable, {selectable:true, getRowId:(r) => r.id, getRowHref:(r) => '#case-' + r.id, data:[{id:'1', t:'Readiness', c:'Nordic Bank', o:'Anna', s:'Late', h:4}, {id:'2', t:'Validation', c:'Fjord Invest', o:'Jonas', s:'On track', h:5}], columns:[{accessorKey:'c', header:'Client', meta:{stacked:'description'}}, {accessorKey:'t', header:'Case', meta:{stacked:'title'}}, {accessorKey:'o', header:'Lead', meta:{stacked:'description'}}, {accessorKey:'s', header:'State', meta:{stacked:'trailing'}}, {accessorKey:'h', header:'Hours', meta:{stacked:'hidden'}}, {id:'m', header:'Actions', enableSorting:false, meta:{actions:true}, cell:() => h(A.Button, {size:'sm', variant:'ghost', icon:'more_vert', 'aria-label':'Actions', onClick:() => log('menu')})}]}))`;
+await render(cases(1000));
+check("data table: the title of a row leads to its page", same(await page.locator("tbody a").evaluateAll((all) => all.map((a) => [a.textContent, a.getAttribute("href")])), [["Readiness", "#case-1"], ["Validation", "#case-2"]]));
+await render(cases(360));
+{
+  const at = (text) => page.getByRole("cell", { name: text, exact: true }).locator("> *").first().evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; });
+  const [title, state, client, lead] = [await at("Readiness"), await at("Late"), await at("Nordic Bank"), await at("Anna")];
+  check("data table: on a phone a row is a title with its state beside it, and one line under them", Math.abs(title.y - state.y) < 4 && title.right < state.x && client.y >= title.bottom && Math.abs(client.y - lead.y) < 2 && client.right < lead.x, JSON.stringify([title, state, client, lead]));
+  check("data table: on a phone a hidden column is not there, nor is its header", (await page.getByText("Hours").filter({ visible: true }).count()) === 0 && !(await page.locator("tbody").innerText()).includes("4"));
+  const row = await box(page, "tbody tr");
+  await page.mouse.click(client.x + 4, client.bottom - 4);
+  check("data table: on a phone the whole row leads to its page", (await page.evaluate(() => location.hash)) === "#case-1" && row.h < 80, `${row.h}`);
+  await page.evaluate(() => { history.replaceState(null, "", location.pathname); });
+  await page.getByRole("button", { name: "Actions" }).first().click();
+  await page.getByRole("checkbox").nth(1).click();
+  check("data table: its menu and checkbox stay targets of their own", same(await log(), [["menu"]]) && (await page.evaluate(() => location.hash)) === "" && (await page.locator("tbody tr[aria-selected=true]").count()) === 1);
+}
+
+await render(`h(A.AppShell, {title:'Nordic Bank', titleMenu:h(A.DropdownMenuItem, {onClick:() => log('fjord')}, 'Fjord Invest'), navigation:${nav}}, h(A.Page, {title:'Sign in', position:'center', id:'mid'}, 'x'))`);
+await page.getByRole("button", { name: "Nordic Bank" }).click();
+await page.getByRole("menuitem", { name: "Fjord Invest" }).click();
+check("shell: the title opens the menu under it", same(await log(), [["fjord"]]));
+{ const head = await box(page, "#mid header"); check("page: in the middle of the screen", head.y > 250 && head.y < 500, String(head.y)); }
+
+{
+  const height = () => page.$eval("tbody tr", (e) => e.getBoundingClientRect().height);
+  await render(cases(1000));
+  const normal = await height();
+  await page.evaluate(() => document.documentElement.setAttribute("data-adv-density", "compact"));
+  const compact = await height();
+  await page.evaluate(() => document.documentElement.removeAttribute("data-adv-density"));
+  check("density: compact rows are lower", compact < normal - 4, `${normal} ${compact}`);
+  await touch.render(cases(1000));
+  const [before, after] = await touch.page.evaluate(() => { const h = () => document.querySelector("tbody tr").getBoundingClientRect().height; const a = h(); document.documentElement.setAttribute("data-adv-density", "compact"); const b = h(); document.documentElement.removeAttribute("data-adv-density"); return [a, b]; });
+  check("density: a touch screen keeps its rows", before === after, `${before} ${after}`);
+}
 
 await browser.close();
 report.done(`${count} assertions`);
