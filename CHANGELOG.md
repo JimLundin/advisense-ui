@@ -19,6 +19,19 @@ A review of the glass style: boxes that did not line up, and glass that got in t
 ### For who reads the tokens
 - New: `grid-gap-small`, `grid-gap-medium`, `option-pad`, `table-shape`, `table-shape-stacked`, `toast-space`, `toast-align`, `toast-dot`, `bar-pad-single`, `row-line-selected`.
 
+## 0.28.0 (2026-12-23)
+
+`RiskMap` becomes `Matrix`, which counts anything by any two properties. See the last section of [docs/decisions.md](docs/decisions.md).
+
+### Added
+- **`Matrix`,** counts by row and column, both given by the app. A square can be coloured by a rating or by its count, and pressed to filter a list beside it. A risk map is one example in [its guide](docs/components/Matrix.md).
+- Strings for the provider: `notInMatrix`.
+- The Reports page of the workspace demo shows two more uses.
+
+### Removed (breaking)
+- **`RiskMap`.** Use `Matrix` with likelihood as `rows` and impact as `columns`; the guide has the code. The pressed square is `{ row, column }` instead of `{ likelihood, impact }`.
+- Strings `riskMap`, `likelihood`, `impact`, `riskCount` and `notRated`.
+
 ## 0.27.0 (2026-12-23)
 
 The glass style after a comparison with today's largest apps. The brand style is unchanged, and so are all props. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).
