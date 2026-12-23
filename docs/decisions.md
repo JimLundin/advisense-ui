@@ -315,7 +315,7 @@ Internal tools asked for a look without the styling of the public material, and 
 - **What a pane hides for screen readers stays in the pane.** WebKit counted hidden words inside a long FileDiff in the height of the page, and the panes of a SplitView shrank to their minimum. The panes and FileDiff now hold what is placed in them.
 - **Checked** in Chromium, and by eye in Firefox and WebKitGTK. **Not checked:** real Safari, real devices, screen readers.
 
-## RiskMap, 0.26.0 (2026-12-23)
+## RiskMap, 0.26.0 (2026-12-23), replaced by Matrix
 A team that builds with the library asked for "a 5x5 risk map with counts and squares you can click to filter". Jim said yes: "we should listen to the feedback from the implementers of our project". The guide has a palette for risk assessment but shows no map, so the drawing is ours.
 
 - **The app brings the rating rule, and there is no default.** Where high begins is a decision of each organisation. A default would look right and rate wrongly.
@@ -337,3 +337,14 @@ Jim asked how the style compares with the biggest apps and with his own liquid g
 - **How clear the bars are is set by the labels.** They hold 4.5:1 over all black and all white behind them. In the dark theme that takes a fill of 73%, not the 66% of the first trial.
 - **Not taken over:** bars that shrink while scrolling, labels that disappear, very clear glass over text, and light that bends at the rim.
 - **Checked** in Chromium. **Not checked:** Firefox, Safari, real devices, screen readers. The grey hint in an empty MessageBar is measured over the demo pages, not over a photo.
+
+## Matrix instead of RiskMap, 0.28.0 (2026-12-23)
+Jim on RiskMap: "we shouldn't really call our components literally like risk map, because that means it's either misnamed or it's so highly specified that it's bordering on non-reusable." It was the second: likelihood, impact, five steps and the word "risk" were fixed in it. So **no component is named after one business use, or fixed to it. That use is an example in the guide.**
+
+- **The app gives both directions**, with its own values and names, in any number. A risk map is a Matrix with two numbered scales.
+- **Ratings are a choice.** Without them the colour deepens with the count, in the first colour of the chart palette. It stops at a depth that still carries the ink in both themes.
+- **The names of the columns are at the top**, as in every table. A risk map alone could have them at the foot.
+- **Numbers replace the names of the columns only when a word doesn't fit**, which is measured, because the app's words can be of any length.
+- **RiskMap is removed, not kept under its old name.** It was released the same day, and no app was told of it.
+- Unchanged from RiskMap: no default rating rule, full colour means "in the list", the rating is written in the square, one square at a time, one Tab stop, and what has no place is counted.
+- **Checked** in Chromium, Firefox and WebKit. **Not checked:** real Safari, real devices, screen readers.

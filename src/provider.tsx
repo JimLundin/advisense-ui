@@ -73,13 +73,9 @@ export interface Strings {
   fileUnchanged: string;
   fileCutOff: string;
   showAllLines: (count: string) => string;
-  /** RiskMap: its name, its two scales, the rating in a square, and what a square holds. */
-  riskMap: string;
-  likelihood: string;
-  impact: string;
+  /** Matrix: the rating in a square, and the line about what has no place in it. */
   rating: { high: string; medium: string; low: string };
-  riskCount: (count: number) => string;
-  notRated: (count: number) => string;
+  notInMatrix: (count: number) => string;
   tagline: string;
   status: { high: string; medium: string; low: string; info: string; none: string };
 }
@@ -147,12 +143,8 @@ export const defaultStrings: Strings = {
   fileUnchanged: "No lines changed.",
   fileCutOff: "The text of this change ends too early. Some changed lines are missing here.",
   showAllLines: (count) => `Show all ${count} lines`,
-  riskMap: "Risk map",
-  likelihood: "Likelihood",
-  impact: "Impact",
   rating: { high: "High", medium: "Medium", low: "Low" },
-  riskCount: (count) => (count === 0 ? "No risks" : `${count} risks`),
-  notRated: (count) => (count === 1 ? "1 risk is not rated, so it is not on the map." : `${count} risks are not rated, so they are not on the map.`),
+  notInMatrix: (count) => (count === 1 ? "1 more has no row or column here." : `${count} more have no row or column here.`),
   tagline: "Risk, Resilience & Compliance",
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };

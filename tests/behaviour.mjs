@@ -759,31 +759,46 @@ check("file diff: a long file starts with its first lines", (await page.$$("tbod
 await page.click("button:has-text('Show all')");
 check("file diff: and shows the rest when asked", (await page.$$("tbody tr")).length === 900);
 
-/* ---- RiskMap: counts every risk once, and a square is a filter ---- */
-const riskRule = "getLevel:(s)=>s.likelihood*s.impact>=15?'high':s.likelihood*s.impact>=8?'medium':'low'";
-const squareAt = (l, i) => page.locator(`[data-adv-square="${l}-${i}"]`);
-const riskData = "data:[{likelihood:4,impact:5,id:'a'},{likelihood:4,impact:5,count:2},{likelihood:1,impact:2},{likelihood:3},{likelihood:6,impact:1,count:3}]";
-await render(`h(A.RiskMap, {${riskData}, ${riskRule}, onValueChange:(s)=>log(s), impactLabels:['Minor','Limited','Moderate','Major','Severe']})`);
-check("risk map: counts by square, names it in full, and says how many have no place", (await squareAt(4, 5).getAttribute("aria-label")) === "3 High, Likelihood 4, Impact 5 Severe" && (await squareAt(1, 2).textContent()) === "1 Low" && (await page.textContent("#root")).includes("4 risks are not rated"), await squareAt(4, 5).getAttribute("aria-label"));
-await squareAt(4, 5).click();
-await squareAt(1, 2).click();
-check("risk map: one square is pressed at a time", (await page.locator("[aria-pressed=true]").count()) === 1);
-await squareAt(1, 2).click();
-await squareAt(5, 5).click({ force: true });
-check("risk map: pressing again lets go, and an empty square does nothing", same(await log(), [[{ likelihood: 4, impact: 5 }], [{ likelihood: 1, impact: 2 }], [null]]) && (await page.locator("[aria-pressed=true]").count()) === 0);
-await render(`h(A.RiskMap, {${riskData}, ${riskRule}, onValueChange:(s)=>log(s)})`);
+/* ---- Matrix: counts everything once, by any two properties, and a square is a filter ---- */
+const scale = (names) => JSON.stringify(names.map((label, i) => ({ value: i + 1, label, short: String(i + 1) })));
+const risks = `label:'Risks', rows:{key:'l',label:'Likelihood',items:${scale(["Rare", "Unlikely", "Possible", "Likely", "Frequent"])}.reverse()}, columns:{key:'i',label:'Impact',items:${scale(["Minor", "Limited", "Moderate", "Major", "Severe"])}}, getCount:(r)=>r.n??1, getLevel:(s)=>s.row*s.column>=15?'high':s.row*s.column>=8?'medium':'low'`;
+const riskData = "data:[{l:4,i:5,id:'a'},{l:4,i:5,n:2},{l:1,i:2},{l:3},{l:6,i:1,n:3}]";
+const squareAt = (r, c) => page.locator(`[data-adv-square="${r}-${c}"]`);
+await render(`h(A.Matrix, {${risks}, ${riskData}, onValueChange:(s)=>log(s)})`);
+check("matrix: counts by square, names it in full, and says how many have no place", (await squareAt(1, 4).getAttribute("aria-label")) === "3 High, Likelihood 4 Likely, Impact 5 Severe" && (await squareAt(4, 1).textContent()) === "1 Low" && (await page.textContent("#root")).includes("4 more have no row or column here"), await squareAt(1, 4).getAttribute("aria-label"));
+await squareAt(1, 4).click();
+await squareAt(4, 1).click();
+check("matrix: one square is pressed at a time", (await page.locator("[aria-pressed=true]").count()) === 1);
+await squareAt(4, 1).click();
+await squareAt(0, 4).click({ force: true });
+check("matrix: pressing again lets go, and an empty square does nothing", same(await log(), [[{ row: 4, column: 5 }], [{ row: 1, column: 2 }], [null]]) && (await page.locator("[aria-pressed=true]").count()) === 0);
+await render(`h(A.Matrix, {${risks}, ${riskData}, onValueChange:(s)=>log(s)})`);
 await page.keyboard.press("Tab");
 const focused = () => page.evaluate(() => document.activeElement.dataset.advSquare);
 const stops = [await focused()];
 for (const k of ["ArrowUp", "ArrowUp", "ArrowLeft", "Home", "ArrowDown", "End"]) { await page.keyboard.press(k); stops.push(await focused()); }
-check("risk map: one Tab stop, on the worst square, and the arrows go from square to square", same(stops, ["4-5", "5-5", "5-5", "5-4", "5-1", "4-1", "4-5"]) && (await page.locator("[data-adv-square][tabindex='0']").count()) === 1, JSON.stringify(stops));
+check("matrix: one Tab stop, on the first square with something in it, and the arrows go from square to square", same(stops, ["1-4", "0-4", "0-4", "0-3", "0-0", "1-0", "1-4"]) && (await page.locator("[data-adv-square][tabindex='0']").count()) === 1, JSON.stringify(stops));
 await page.keyboard.press("Enter");
-check("risk map: Enter presses the square", same(await log(), [[{ likelihood: 4, impact: 5 }]]));
-await render(`h(A.RiskMap, {data:[], ${riskRule}, value:{likelihood:2,impact:2}, onValueChange:(s)=>log(s)})`);
-await squareAt(2, 2).click();
-check("risk map: the app can hold the square, and a pressed one can be let go when its risks are gone", same(await log(), [[null]]) && (await squareAt(2, 2).getAttribute("aria-pressed")) === "true");
-await render(`h(A.RiskMap, {${riskData}, ${riskRule}})`);
-check("risk map: without a handler it is a table to read", (await page.locator("#root button").count()) === 0 && (await page.locator("[role=table] [role=cell]").count()) === 25);
+check("matrix: Enter presses the square", same(await log(), [[{ row: 4, column: 5 }]]));
+await render(`h(A.Matrix, {${risks}, data:[], value:{row:2,column:2}, onValueChange:(s)=>log(s)})`);
+await squareAt(3, 1).click();
+check("matrix: the app can hold the square, and a pressed one can be let go when it is empty", same(await log(), [[null]]) && (await squareAt(3, 1).getAttribute("aria-pressed")) === "true");
+await render(`h(A.Matrix, {${risks}, ${riskData}})`);
+check("matrix: without a handler it is a table to read", (await page.locator("#root button").count()) === 0 && (await page.locator("[role=table] [role=cell]").count()) === 25);
+const teams = "label:'Tasks', data:[{team:'A',state:'open'},{team:'A',state:'open'},{team:'B',state:'done'}], rows:{key:'team',label:'Team',items:[{value:'A',label:'Nordics'},{value:'B',label:'Benelux'}]}, columns:{key:'state',label:'Status',items:[{value:'open',label:'Open'},{value:'waiting',label:'Waitingforapproval'},{value:'done',label:'Done'}]}";
+await render(`h(A.Matrix, {${teams}, onValueChange:(s)=>log(s)})`);
+const shade = (r, c) => squareAt(r, c).evaluate((el) => getComputedStyle(el).backgroundColor);
+check("matrix: any size and any words; without ratings there are none, and the colour follows the count", (await squareAt(0, 0).getAttribute("aria-label")) === "2, Team Nordics, Status Open" && (await page.locator("[data-adv-square]").count()) === 6 && new Set([await shade(0, 0), await shade(1, 2), await shade(0, 1)]).size === 3 && !(await page.textContent("#root")).includes("High"));
+await squareAt(1, 2).click();
+check("matrix: a square is named by the app's own values", same(await log(), [[{ row: "B", column: "done" }]]));
+await render(`h(A.Matrix, {${risks}, ${riskData}, levelLabels:{high:'Severe'}})`);
+check("matrix: the app can name the ratings", (await page.locator("[role=cell]").nth(9).textContent()).includes("3 Severe"));
+const tight = () => page.evaluate(() => { const name = document.querySelector("[data-adv-name]"); return [getComputedStyle(name).position === "absolute", document.querySelector("#root").innerText.includes("2 Waitingforapproval")]; });
+await render(`h('div',{id:'place',style:{width:600}},h(A.Matrix, {${teams}}))`);
+const roomy = await tight();
+await page.evaluate(() => { document.getElementById("place").style.width = "240px"; });
+await page.waitForTimeout(100);
+check("matrix: columns too narrow for their names get numbers, explained above them", same([roomy, await tight()], [[false, false], [true, true]]), JSON.stringify([roomy, await tight()]));
 
 await browser.close();
 report.done(`${count} assertions`);

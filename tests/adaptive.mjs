@@ -15,7 +15,7 @@ const views = [
   ["workspace", "#/controls"], ["workspace", "#/reports"], ["workspace", "#/map"],
   ["workspace", "#/client"], ["workspace", "#/inbox"], ["workspace", "#/inbox/2"], ["workspace", "#/team"], ["workspace", "#/settings"], ["website", "#"],
   // The glass style has its own sizes and spacing. The review demo is in it already.
-  ["workspace", "#/overview", "glass"], ["workspace", "#/risks/R-104", "glass"], ["workspace", "#/new", "glass"], ["workspace", "#/controls", "glass"], ["workspace", "#/client", "glass"], ["workspace", "#/map", "glass"],
+  ["workspace", "#/overview", "glass"], ["workspace", "#/risks/R-104", "glass"], ["workspace", "#/new", "glass"], ["workspace", "#/controls", "glass"], ["workspace", "#/client", "glass"], ["workspace", "#/map", "glass"], ["workspace", "#/reports", "glass"],
   ["review", "#/"], ["review", "#/T-214"], ["review", "#/T-214/changes"],
 ];
 const MIN_TARGET = 44;
