@@ -67,3 +67,7 @@ export * from "./components/Chart";
 export * from "./components/Matrix";
 export * from "./components/FileDiff";
 export * from "./components/MessageBar";
+export * from "./components/Board";
+export * from "./components/Timeline";
+export * from "./components/Steps";
+export * from "./components/FileUpload";

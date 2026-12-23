@@ -13,6 +13,7 @@ Layout parts that adapt by themselves, so apps never write a breakpoint or a mar
 </Page>
 ```
 
+- `position="center"` puts a page that holds one short thing in the middle of the screen, in a narrow column: sign-in, a wait, a dead end. A page that grows longer than the screen starts at the top as usual.
 - `breadcrumb` is the path to the page, above the title: `breadcrumb={[{ label: "Clients", href: "/clients" }, { label: "Nordic Bank AB" }]}`. Use it or an eyebrow, not both.
 
 **Grid** places tiles in as many columns as fit at the tile's smallest width, and one column when even one doesn't fit. No breakpoints, so it adapts the same way in a full page, a pane or a dialog.
@@ -80,6 +81,7 @@ It centres in its place unless that place publishes --adv-page-margin (a SplitVi
 | `actions` | `React.ReactNode` | Page-level actions beside the title. They wrap under it on narrow screens. |
 | `width` | `"default" \| "narrow"` | "default" grows to content-max (1280px); "narrow" (720px) for forms and reading. |
 | `spacing` | `"working" \| "reading"` | "working" (default) for application views; "reading" gives editorial pages more air between sections. |
+| `position` | `"start" \| "center"` | "center" puts a page that holds one short thing in the middle of the screen: sign-in, a wait, a dead end. It is narrow by itself. Default "start". |
 
 Also takes its element's HTML attributes.
 

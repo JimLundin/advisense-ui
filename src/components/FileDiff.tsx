@@ -29,6 +29,8 @@ export interface FileDiffProps extends PartProps {
 const MANY = 400;
 
 const ground: Record<DiffLine["kind"], string> = { add: "adv:bg-diff-added", remove: "adv:bg-diff-removed", same: "", gap: "adv:bg-surface-subtle", note: "" };
+/** The muted grey is too weak on the tint of a changed line. */
+const numberInk = (kind: DiffLine["kind"]) => (kind === "add" || kind === "remove" ? "adv:text-ink" : "adv:text-ink-muted");
 const strong: Partial<Record<DiffLine["kind"], string>> = { add: "adv:bg-diff-added-strong", remove: "adv:bg-diff-removed-strong" };
 const numberCell = "adv:w-0 adv:select-none adv:px-2 adv:text-right adv:align-top adv:whitespace-nowrap";
 const signCell = "adv:w-0 adv:px-1.5 adv:text-center adv:align-top";
@@ -61,8 +63,8 @@ const Lines = React.memo(function Lines({ lines, name }: { lines: DiffLine[]; na
         ) : (
           <tr key={i} className={ground[line.kind]}>
             {/* With little room there is one column of numbers: the line's own, before the change if it is gone. */}
-            <td className={cx(numberCell, "adv:@max-regular:hidden adv:text-ink-muted")}>{line.old}</td>
-            <td className={cx(numberCell, "adv:text-ink-muted")}>{line.new ?? <span aria-hidden className="adv:@regular:hidden">{line.old}</span>}</td>
+            <td className={cx(numberCell, "adv:@max-regular:hidden", numberInk(line.kind))}>{line.old}</td>
+            <td className={cx(numberCell, numberInk(line.kind))}>{line.new ?? <span aria-hidden className="adv:@regular:hidden">{line.old}</span>}</td>
             <td className={signCell}>
               {line.kind !== "same" && <><span aria-hidden className="adv:select-none">{line.kind === "add" ? "+" : "−"}</span><span className="adv:sr-only">{line.kind === "add" ? t.added : t.removed}</span></>}
             </td>

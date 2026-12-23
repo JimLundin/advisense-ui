@@ -2,6 +2,35 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.31.0 (2026-12-23)
+
+The glass style is now the app style, and it is what an app gets without asking. New parts for apps, and a guide to how our apps behave: [docs/apps.md](docs/apps.md). The public look is unchanged, apart from one contrast fix in `FileDiff`.
+
+### Changed (breaking for public pages)
+- **The app look is the default.** A public page now asks for the look of the style guide: `<html data-adv-style="public">`. An app that set `data-adv-style="glass"` sees no difference and can take the attribute away. An app that set nothing gets the app look when it upgrades.
+
+### Added
+- **`Board`:** work in stages, with cards that move by dragging or from their menu.
+- **`Steps`:** where one is in a task of several pages.
+- **`Timeline`:** what happened to one thing over time.
+- **`FileUpload`:** adds files by choosing or dropping them and shows how far each has come.
+- **`DataTable` and `Table`:** `getRowHref` makes the title of a row a link to its page. `stacked` says what a column is on a phone, for rows as short as in a `List`.
+- **`AppShell`:** `titleMenu`, a menu under the app's name to change the client or the workspace.
+- **`Page`:** `position="center"`, for sign-in and other pages with one short thing.
+- **Closer rows** for people with a mouse: `data-adv-density="compact"` on `<html>`, in both looks.
+- Strings for the provider: `moveTo`, `movedTo`.
+- A demo app, "Engagements", that shows all of it.
+
+### Fixed in the app style
+- `Fieldset`: its fields stand as far apart as in a `Section`.
+- `DataTable` on a phone: a row's menu is level with its checkbox.
+
+### Fixed in both looks
+- `FileDiff`: the line numbers of changed lines are in full ink. In the public look, light theme, they were 3.9:1 and 4.1:1 on the tint.
+
+### For who reads the tokens
+- In `tokens.json` the style `glass` is now `app`, `style.base` names the public one, and `density.compact` is new.
+
 ## 0.30.0 (2026-12-23)
 
 New colours for the glass style, and a refinement pass over every screen. The brand style is unchanged, and so are all props. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).

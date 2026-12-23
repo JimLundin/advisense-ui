@@ -1,6 +1,6 @@
 # @advisense/ui
 
-Advisense interface components for React. The look is owned by the Advisense design system: apps choose components, variants and content, and get the brand exactly as designed.
+Advisense interface components for React. The look is owned by the Advisense design system: apps choose components, variants and content, and get the look exactly as designed.
 
 ## Use
 
@@ -25,7 +25,8 @@ export function Contact() {
 - Components take no `className` or `style`, in the types and at runtime, including through Base UI's `render` prop. Lay out with `Page`, `Grid` and `Stack`. What the lock covers and where it ends: [docs/engineering.md](docs/engineering.md#where-the-lock-ends).
 - Dark theme: follows the device setting by itself. `data-adv-theme="dark"` or `"light"` (or class `adv-dark` / `adv-light`) pins any element to one theme. Accent grounds stay light by themselves.
 - Fonts and Material Symbols ship in the package (`dist/fonts`, loaded by the stylesheet). Nothing is fetched from a third party.
-- Internal tools can use the glass style, the same components with another look: `<html data-adv-style="glass">`. See [docs/styles.md](docs/styles.md).
+- What you get is the app look, for everything one signs in to. A public page asks for the look of the style guide with `<html data-adv-style="public">`. Same components. See [docs/styles.md](docs/styles.md).
+- How an app should work (where things open, how they save, what to show when something is missing): [docs/apps.md](docs/apps.md).
 - Wrap the app in `AdvisenseProvider` to give the library your router's link component (so navigation does not reload the page) and translations: [docs/components/AdvisenseProvider.md](docs/components/AdvisenseProvider.md).
 - Only what you import ends up in your bundle: the package is one module per component.
 - Behaviour (focus, keyboard, ARIA, positioning, swipe) comes from [Base UI](https://base-ui.com), the primitive layer shadcn/ui uses by default. APIs follow shadcn's compound shapes (`Dialog`, `DialogTrigger`, `DialogContent`…).
@@ -38,13 +39,13 @@ App-wide: `AdvisenseProvider`
 Foundations: `Logo`, `Icon`, `Heading`, `Eyebrow`, `Meta`, `Rule`
 Actions: `Button`, `ButtonGroup`, `Link`, `Toggle`, `ToggleGroup`
 Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Kbd`
-Forms: `Form`, `Field`, `Input`, `InputGroup`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `DateRangePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`
+Forms: `Form`, `Field`, `Input`, `InputGroup`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `DateRangePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`, `FileUpload`
 Overlays: `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `DropdownMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog`, `Toaster` / `toast`
 App frame: `AppShell`, `Page`, `Section`, `Columns`, `Toolbar`, `Grid`, `Stack`, `SplitView`, `List`, `ListItem`, `ActionBar`, `MessageBar`
-Navigation: `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`
+Navigation: `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`, `Steps`
 Layout: `InfoPanel`, `Hero`, `Accordion`, `Collapsible`, `ScrollArea`, `Separator`, `Empty`
 Feedback: `Alert`, `Progress`, `Meter`, `Spinner`, `Skeleton`
-Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts), `FileDiff`
+Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts), `Matrix`, `Board`, `Timeline`, `FileDiff`
 
 Helpers: `formatDate` prints the brand date format `YYYY / MM / DD`.
 

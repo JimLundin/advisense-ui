@@ -369,3 +369,18 @@ Jim liked the glass and not its colours: "I don't think the green and that stuff
 - **Status colours are tuned in glass only.** Text on red and green keeps 4.5:1. The brand has still not confirmed its own exact values.
 - **The side column gave up its ground.** It began with a hard edge under the top bar, which has no ground of its own.
 - **The search field shows no focus ring in glass.** It is the only field of its window and has the focus as long as that is open; the caret shows it.
+
+## The app look becomes the standard, 0.31.0 (2026-12-23)
+Jim: "for the 'internal' design we should promote it to be our app design. and we should look to make it more comprehensive. it will drive the ui and ux development the most, compared to the public facing presentation." He saw it on a canvas, with a whole example app, and chose to make it the standard look.
+
+- **The line goes at signing in.** What one signs in to is an app, also when clients use it. The rest is public and follows the style guide. "Internal" had left out the apps for clients.
+- **The default is the app look,** because nearly everything built with the library is an app. A public page is made rarely and by someone who has the style guide in front of them, so it is the one that asks.
+- **Any value but `public` is the app look.** So the old name `glass` keeps working without a second set of rules.
+- **Still one library.** The public values stay the base in `tokens.json` and the app style lists what it changes. Every new part works in both.
+- **What was missing was found by building an app,** not by comparing lists of components: a board, steps, a history, file upload, short rows on a phone, a change of client and a page in the middle. Left for when an app needs them: a calendar view, lists with levels, editing in place and a choice of table columns.
+- **A card can always be moved without dragging.** Dragging does not work with a keyboard or a screen reader, and badly on a phone, so the menu is the main way and dragging the quick one.
+- **`stacked` uses the words of a ListItem** (title, description, trailing), so a table on a phone and a list are the same row.
+- **`getRowHref` instead of a pressable row.** A link can be opened in a new tab and is read as a link. On wide screens only the title is one, so text in a row can still be selected.
+- **Compact changes space, not letters,** and never on a touch screen.
+- **The rules for behaviour are a page, not code.** They say which part to use when. The parts already do the rest.
+- **Checked** in Chromium, at every size and in both looks and themes. The public look was compared with 0.30.0 picture by picture. It is the same, apart from the line numbers in a `FileDiff`, which were too weak on their tint. That came out when the accessibility check first ran on the review demo in the public look. **Not checked:** Firefox, Safari, real devices, screen readers.

@@ -84,7 +84,7 @@ export interface SwitchProps extends Locked<BaseSwitch.Root.Props> {
   /** Text beside the switch. Leave it out only where something else shows it (the title of a ListItem), and give an `aria-label`. */
   label?: string;
 }
-/** On/off toggle for settings that apply at once. On = black track, light-green knob in the brand style, in both themes: on the dark
+/** On/off toggle for settings that apply at once. On = black track, light-green knob in the public style, in both themes: on the dark
  *  theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it. */
 export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch({ label, ...rest }, ref) {
   return (

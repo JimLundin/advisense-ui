@@ -34,6 +34,9 @@ export interface Strings {
   clear: string;
   openList: string;
   remove: (label: string) => string;
+  /** Board: the heading of a card's menu, and what a screen reader hears after a move. */
+  moveTo: string;
+  movedTo: (title: string, column: string) => string;
   noResults: string;
   noData: string;
   search: string;
@@ -105,6 +108,8 @@ export const defaultStrings: Strings = {
   clear: "Clear",
   openList: "Open list",
   remove: (label) => `Remove ${label}`,
+  moveTo: "Move to",
+  movedTo: (title, column) => `${title}: moved to ${column}`,
   noResults: "No results.",
   noData: "No data.",
   search: "Search…",

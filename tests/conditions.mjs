@@ -56,6 +56,8 @@ await Promise.all([
 ].map(async ([url, name]) => {
   for (const [insets, w, h, how] of [[SIDEWAYS, 852, 393, "sideways"], [UPRIGHT, 393, 852, "upright, installed"]]) {
     const page = await open(url, w, h, { insets, ...phone });
+    /* A conversation opens at its end. What has scrolled up lies under the cover of the top bar, so look at the page from its start. */
+    await page.evaluate(() => scrollTo(0, 0));
     const bad = await covered(page, insets);
     if (bad.length) report.fail(`${name}, ${how}: covered by the device: ${bad.join("; ")}`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

@@ -60,6 +60,24 @@ Set `loading` for as long as the rows are on their way.
 - Columns can be written straight in the component or kept outside it: an open menu, a dialog or the text being typed in a cell stays as it is when the app renders again.
 - It stacks into cards on narrow widths, like Table, and its pagination turns compact.
 
+## Rows on a phone
+Without a word from the app, a narrow table shows every column of a row as a label and a value. For records that people look through, say what each column is there, and a row becomes as short as in a List:
+
+```tsx
+<DataTable data={cases} getRowId={(c) => c.id} getRowHref={(c) => `/cases/${c.id}`} columns={[
+  { accessorKey: "title", header: "Case", meta: { stacked: "title" } },
+  { accessorKey: "client", header: "Client", meta: { stacked: "description" } },
+  { accessorKey: "due", header: "Due", meta: { stacked: "description" } },
+  { accessorKey: "state", header: "State", meta: { stacked: "trailing" }, cell: … },
+  { accessorKey: "hours", header: "Hours", meta: { numeric: true, stacked: "hidden" } },
+]} />
+```
+
+- One `title`, one `trailing` value beside it, and two or three `description` columns, which share the quiet line under them.
+- `hidden` is for what the record's own page shows. Give the row an address then, or it can't be read on a phone at all.
+- A column that says nothing follows as label and value.
+- `getRowHref` makes the title a link to the row's page. On a phone the whole row is the target; its checkbox and its menu stay targets of their own. A `cell` in that column draws text only, no link or button.
+
 ## Search, sorting and row names
 - The search box matches each column's value. When a cell shows something else (a level `high` shown as "High risk"), give the column `meta: { searchText: (row) => "High risk" }` so people can search for what they see.
 - Every column sorts ascending on the first press, numbers included.
@@ -100,6 +118,7 @@ Application data grid: sortable headers, search, row selection and paging. Alway
 | `selectionActions` | `(ids: string[]) => React.ReactNode` | Actions on the selected rows. While any row is selected they take the place of `actions`. |
 | `pageSize` | `number` | Rows per page; 0 shows all. Default 10. |
 | `getRowLabel` | `(row: Row) => string` | Names a row for its checkbox ("Select row: Acme AB"). Default: the value of the first column. |
+| `getRowHref` | `(row: Row) => string \| undefined` | Address of a row's own page. The title of the row is then a link to it: the column with `stacked: "title"`, or else the first. |
 | `loading` | `boolean` | Rows are on their way. With no rows yet, grey placeholders stand in their place; with rows from before (another page, sort or search), those stay, faded, under a moving line, until `data` changes. |
 | `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
 | `sort` | `TableSort \| null` | Current sort, or null for none. |

@@ -1,5 +1,5 @@
 // Style check, against the built package: a style may only change how things look, never whether they can be read.
-// For the glass style, in both themes: text against the pixels that are really behind it (glass lets the page through, which
+// For the app style, in both themes: text against the pixels that are really behind it (glass lets the page through, which
 // axe cannot judge), axe on every preview, and the plain fallback for readers who ask for less transparency, more contrast, or print.
 // Run: npm run test:styles   (needs npm run build, gallery and demo)
 import { readdirSync, readFileSync } from "node:fs";
@@ -77,16 +77,11 @@ async function contrast(page, where) {
   for (const it of await page.evaluate(judge, [shot, items])) report.fail(`${where}: "${it.text}" is ${it.contrast.toFixed(2)}:1`);
 }
 
-const glass = (context) => context.addInitScript(() => {
-  new MutationObserver((_, o) => { if (document.documentElement) { document.documentElement.setAttribute("data-adv-style", "glass"); o.disconnect(); } }).observe(document, { childList: true });
-});
-
 /* ---- 1. The demo apps, at the top and scrolled so that content lies under the bars, and with a surface open over them ---- */
-const routes = ["workspace.html#/overview", "workspace.html#/risks/R-104", "workspace.html#/new", "workspace.html#/controls", "workspace.html#/reports", "workspace.html#/map", "workspace.html#/client", "workspace.html#/inbox/2", "workspace.html#/settings", "review.html#/T-214", "review.html#/T-214/changes"];
+const routes = ["workspace.html#/overview", "workspace.html#/risks/R-104", "workspace.html#/new", "workspace.html#/controls", "workspace.html#/reports", "workspace.html#/map", "workspace.html#/client", "workspace.html#/inbox/2", "workspace.html#/settings", "review.html#/T-214", "review.html#/T-214/changes", "app.html#/today", "app.html#/work", "app.html#/engagements", "app.html#/engagements/E-318", "app.html#/new/3", "app.html#/settings/look", "app.html#/assistant", "app.html#/states", "app.html#/signin"];
 const open = { "workspace.html#/client": "tbody tr button", "workspace.html#/overview": "button[aria-label*='Search' i]", "workspace.html#/new": "[role=combobox]" };
 await Promise.all(themes.flatMap((theme) => [[1440, 900], [393, 852]].map(async ([width, height]) => {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce" });
-  await glass(context);
   for (const route of routes) {
     const page = await context.newPage();
     const where = `${route} at ${width} (${theme})`;
@@ -111,7 +106,6 @@ await Promise.all(themes.flatMap((theme) => [[1440, 900], [393, 852]].map(async 
 /* ---- 1b. The worst that can lie under the bars: all black and all white, as in a photo. The labels in them still have to be read ---- */
 await Promise.all(themes.flatMap((theme) => ["black", "white"].map(async (ground) => {
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, colorScheme: theme, reducedMotion: "reduce" });
-  await glass(context);
   const page = await context.newPage();
   await page.goto(fileUrl("dist/demo/") + "/workspace.html#/overview");
   await page.waitForTimeout(300);
@@ -128,14 +122,13 @@ await Promise.all(themes.flatMap((theme) => ["black", "white"].map(async (ground
 /* ---- 2. Every component, by axe ---- */
 await Promise.all(themes.map(async (theme) => {
   const context = await browser.newContext({ viewport: { width: 1000, height: 800 }, reducedMotion: "reduce" });
-  await glass(context);
   for (const file of readdirSync(resolve(root, "dist/gallery")).filter((f) => f.endsWith(`-${theme}.html`))) {
     const page = await context.newPage();
     page.on("pageerror", (e) => report.fail(`${file}: ${String(e).slice(0, 160)}`));
     await page.goto(fileUrl(`dist/gallery/${file}`));
     await page.waitForTimeout(200);
     await page.addScriptTag({ content: axeSource });
-    for (const v of await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["color-contrast"] })).violations.flatMap((r) => r.nodes.map((n) => n.html.slice(0, 120))))) report.fail(`${file} in glass: contrast of ${v}`);
+    for (const v of await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["color-contrast"] })).violations.flatMap((r) => r.nodes.map((n) => n.html.slice(0, 120))))) report.fail(`${file}: contrast of ${v}`);
     await page.close();
   }
   await context.close();
@@ -144,7 +137,6 @@ await Promise.all(themes.map(async (theme) => {
 /* ---- 3. Who asks for less transparency or more contrast, or prints, gets solid grounds ---- */
 for (const [name, media] of [["less transparency", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] }], ["more contrast", { features: [{ name: "prefers-contrast", value: "more" }] }], ["print", { media: "print" }]]) for (const theme of themes) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: theme });
-  await glass(context);
   const page = await context.newPage();
   await page.goto(fileUrl("dist/demo/workspace.html") + "#/overview");
   const features = [...(media.features ?? []), { name: "prefers-color-scheme", value: theme }];
@@ -161,10 +153,9 @@ for (const [name, media] of [["less transparency", { features: [{ name: "prefers
   await context.close();
 }
 
-/* ---- 4. Boxes that stand together share their edges. The brand style draws many of them as a line; here every one shows ---- */
+/* ---- 4. Boxes that stand together share their edges. The public style draws many of them as a line; here every one shows ---- */
 const at = async (route, width, height, theme = "light") => {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce", hasTouch: width < 1000 });
-  await glass(context);
   const page = await context.newPage();
   await page.goto(fileUrl("dist/demo/") + `/workspace.html#/${route}`);
   await page.waitForTimeout(300);

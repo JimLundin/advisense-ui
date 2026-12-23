@@ -1,0 +1,15 @@
+<!-- @dsCard group="Forms" height=360 -->
+<div id="root" style="padding:16px;background:var(--adv-ground)"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+function Demo() {
+  const [files, setFiles] = React.useState([
+    { id: 'a', name: 'Scope and approach.pdf', description: '1.2 MB' },
+    { id: 'b', name: 'Interview notes.docx', progress: 60 },
+    { id: 'c', name: 'Register export.zip', error: 'This type of file is not accepted. Add a PDF or a Word file.' },
+  ]);
+  return h(A.FileUpload, { label: 'Add documents', description: 'PDF or Word, up to 20 MB', accept: '.pdf,.docx', multiple: true, files,
+    onFilesAdd: (added) => setFiles([...files, ...added.map((f) => ({ id: f.name + files.length, name: f.name }))]), onRemove: (id) => setFiles(files.filter((f) => f.id !== id)) });
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>

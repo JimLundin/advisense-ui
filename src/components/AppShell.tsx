@@ -15,6 +15,7 @@ import { Anchor, Pressable, useStrings } from "../provider";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { Button } from "./Button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./Menus";
 import { Sheet, SheetContent, SheetTitle } from "./Sheet";
 import { DialogHeader, DialogBody } from "./Dialog";
 import { SideNav, type SideNavSection } from "./SideNav";
@@ -36,6 +37,8 @@ export interface PrimaryAction {
 export interface AppShellProps extends PartProps {
   /** App name beside the logo in the top bar: "Risk workspace". */
   title?: string;
+  /** Menu items under the app name, to change what the app shows: the client, the workspace. DropdownMenuItems. */
+  titleMenu?: React.ReactNode;
   /** Where the logo leads. Default "/". */
   homeHref?: string;
   /**
@@ -134,7 +137,7 @@ function Destination({ label, icon, href, current, count, onClick }: { label: st
  * - large and up (laptops, desktops): a side column with every section.
  * A foldable is one continuous screen: it gets the size class of whichever screen is in use, folded or open.
  */
-export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabelProp, skipLabel, sidebarLabel, primaryAction, actions, header, children, ...rest }: AppShellProps) {
+export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabel: navLabelProp, skipLabel, sidebarLabel, primaryAction, actions, header, children, ...rest }: AppShellProps) {
   const t = useStrings();
   const navLabel = navLabelProp ?? t.mainNavigation;
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
@@ -181,7 +184,12 @@ export function AppShell({ title, homeHref = "/", navigation, navLabel: navLabel
             {/* Beside an app name on a phone, the symbol alone: the name keeps the room. */}
             {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}
           </Anchor>
-          {title && <span className={cx(text.action, "adv:min-w-0 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>}
+          {title && (titleMenu ? (
+            <span className="adv:flex adv:min-w-0 adv:border-l adv:border-hairline adv:pl-1"><DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="sm" iconAfter="unfold_more">{title}</Button>} />
+              <DropdownMenuContent>{titleMenu}</DropdownMenuContent>
+            </DropdownMenu></span>
+          ) : <span className={cx(text.action, "adv:min-w-0 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>)}
           {actions && <div className="adv:screen-only adv:ml-auto adv:flex adv:flex-none adv:items-center adv:relative adv:gap-1 adv:rounded-pill adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:pointer-coarse:p-0 adv:[&>[data-adv-size=sm]:last-child]:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]:last-child]:mr-(--adv-group-end) adv:shadow-(--adv-shadow-bar)">{actions}</div>}
         </header>
       )}

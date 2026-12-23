@@ -85,7 +85,7 @@ export const motion = "adv:transition-colors adv:duration-(--adv-duration-fast) 
 
 const centred = "adv:inline-flex adv:items-center adv:justify-center";
 const actionCorners = "adv:rounded-(--adv-shape-action)";
-/** The shape of a button: a pill in the brand style. */
+/** The shape of a button: a pill in the public style. */
 export const actionShape = cx(centred, actionCorners);
 /** A pill whose label stays on one line: tags, chips, filter toggles. A pill in every style. */
 export const pill = cx(centred, "adv:rounded-pill adv:whitespace-nowrap");
@@ -104,7 +104,7 @@ export const tagText = "adv:min-w-0 adv:truncate";
 /** The remove button inside a tag or chip. */
 export const tagRemove = cx("adv:-mr-1 adv:grid adv:size-4 adv:flex-none adv:cursor-pointer adv:place-items-center adv:rounded-full adv:bg-transparent adv:text-current adv:hover:bg-ink adv:hover:text-surface", focusRing, touchTarget);
 
-/** Selected / current state (tokens chosen, chosen-ink): black ground, surface text in the brand style. Pagination. */
+/** Selected / current state (tokens chosen, chosen-ink): black ground, surface text in the public style. Pagination. */
 export const selected = "adv:bg-chosen adv:text-chosen-ink adv:fc-selected";
 
 /**
@@ -202,7 +202,7 @@ export const ground: Record<Ground, string> = {
 /**
  * What stands out among its equals: the current page, a selected row, an accent figure. In the brand style it is an accent
  * ground, light in both themes. Another style may tint it instead, and then it follows the page's theme: the
- * "adv-marked" class holds the light theme in the brand style only (generate-tokens.mjs).
+ * "adv-marked" class holds the light theme in the public style only (generate-tokens.mjs).
  */
 const onMarked = "adv-marked adv:text-marked-ink adv:[--adv-muted:var(--adv-marked-ink)]";
 export const groundMarked = `${onMarked} adv:bg-marked`;
@@ -415,3 +415,9 @@ export const barTrack = "adv:w-full adv:overflow-hidden adv:bg-track";
 export const barFill = "adv:block adv:h-full adv:bg-chosen adv:fc-mark adv:transition-[width] adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none";
 /** A bar with no value to show: a third of the track, moving; under reduced motion the whole track pulses. */
 export const barMoving = "adv:w-1/3 adv:animate-[adv-indeterminate_1.2s_ease-in-out_infinite] adv:motion-reduce:w-full adv:motion-reduce:animate-pulse";
+
+/** A list without bullets or space of its own, its items one under the other. */
+export const listPlain = "adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0";
+
+/** Which column holds the link to the row's page: the one that is the title of a stacked row, or else the first. */
+export const titleColumn = (stacked: (string | undefined)[]) => Math.max(stacked.indexOf("title"), 0);

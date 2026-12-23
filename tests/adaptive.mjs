@@ -1,7 +1,7 @@
 // Adaptivity check. Opens every view of the demo apps at every supported form factor (and at the size-class
 // boundaries) and fails when a view scrolls sideways, puts something outside the window, logs an error, or, on a
 // touch screen, offers a target smaller than 44px. Run: npm run test:adaptive
-import { launch, fileUrl, reporter } from "./lib.mjs";
+import { launch, fileUrl, reporter, wear } from "./lib.mjs";
 
 // [name, width, height, touch]
 const sizes = [
@@ -14,8 +14,9 @@ const views = [
   ["workspace", "#/overview"], ["workspace", "#/risks"], ["workspace", "#/risks/R-104"], ["workspace", "#/new"],
   ["workspace", "#/controls"], ["workspace", "#/reports"], ["workspace", "#/map"],
   ["workspace", "#/client"], ["workspace", "#/inbox"], ["workspace", "#/inbox/2"], ["workspace", "#/team"], ["workspace", "#/settings"], ["website", "#"],
-  // The glass style has its own sizes and spacing. The review demo is in it already.
-  ["workspace", "#/overview", "glass"], ["workspace", "#/risks/R-104", "glass"], ["workspace", "#/new", "glass"], ["workspace", "#/controls", "glass"], ["workspace", "#/client", "glass"], ["workspace", "#/map", "glass"], ["workspace", "#/reports", "glass"],
+  // The public style has its own sizes and spacing. The website demo is in it already.
+  ["workspace", "#/overview", "public"], ["workspace", "#/risks/R-104", "public"], ["workspace", "#/new", "public"], ["workspace", "#/controls", "public"], ["workspace", "#/client", "public"], ["workspace", "#/map", "public"], ["workspace", "#/reports", "public"],
+  ["app", "#/today"], ["app", "#/work"], ["app", "#/engagements"], ["app", "#/engagements/E-318"], ["app", "#/new/3"], ["app", "#/settings/look"], ["app", "#/assistant"], ["app", "#/states"], ["app", "#/signin"],
   ["review", "#/"], ["review", "#/T-214"], ["review", "#/T-214/changes"],
 ];
 const MIN_TARGET = 44;
@@ -50,15 +51,19 @@ function inspect(min) {
 const report = reporter("adaptive");
 const browser = await launch();
 let count = 0;
-for (const [label, width, height, touch] of sizes) {
+const left = [...sizes];
+/* Four sizes at a time. */
+await Promise.all([1, 2, 3, 4].map(async () => { for (let size; (size = left.shift());) await at(...size); }));
+
+async function at(label, width, height, touch) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch });
   for (const [demo, route, style] of views) {
     const page = await context.newPage();
+    if (style) await wear(page, style);
     const where = `${demo}${route}${style ? ` in ${style}` : ""} at ${label} (${width}×${height})`;
     page.on("console", (m) => m.type() === "error" && report.fail(`${where}: console error: ${m.text().slice(0, 160)}`));
     page.on("pageerror", (e) => report.fail(`${where}: ${String(e).slice(0, 160)}`));
     await page.goto(fileUrl(`dist/demo/${demo}.html`) + route);
-    if (style) await page.evaluate((s) => document.documentElement.setAttribute("data-adv-style", s), style);
     await page.waitForTimeout(300);
     const r = await page.evaluate(inspect, MIN_TARGET);
     if (r.overflow > 0) report.fail(`${where}: page scrolls sideways by ${r.overflow}px`);

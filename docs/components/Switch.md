@@ -17,7 +17,7 @@ An on/off setting that applies at once. On is a black track with a light-green k
 
 ### Switch
 
-On/off toggle for settings that apply at once. On = black track, light-green knob in the brand style, in both themes: on the dark
+On/off toggle for settings that apply at once. On = black track, light-green knob in the public style, in both themes: on the dark
 theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it.
 
 | Prop | Type | |
