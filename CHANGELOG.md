@@ -2,6 +2,21 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.27.0 (2026-12-23)
+
+The glass style after a comparison with today's largest apps. The brand style is unchanged, and so are all props. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).
+
+### Changed in the glass style
+- **No band at the top.** The logo and title stand on the page, the actions float in one capsule, and content blurs and fades out as it scrolls under them. The Back button of a `SplitView` floats too, in place of a second band.
+- **`MessageBar` is one capsule.** The box inside it lost its own outline, and the focus ring goes around the whole bar.
+- **Clearer bars.** More of the page shows through the bottom bar, with light on its edge from the upper left. All its labels are full ink.
+- **The side column and the rail are part of the window,** against its edge with one thin line, not a floating box.
+- `ActionBar` and `MessageBar` are as wide as the content above them and stand clear of the home indicator.
+- Windows contrast themes get solid surfaces in the glass style.
+
+### For who reads the tokens
+- New: `top`, `top-line`, `top-cover`, `frame`, `frame-line`, `place-ink`, `write`, `write-line`, `write-line-on`, `bar-reach`, `bar-pad`, `write-gap`, `write-side`, `write-ring`, `group-end`, `frame-layer`, `back-side`, `back-layer`. Gone: `bar-group`, `frame-inset`, `shadow-frame`.
+
 ## 0.25.0 (2026-12-23)
 
 A second style for internal tools, and a component for code changes. The brand style is unchanged. See [docs/styles.md](docs/styles.md) and the last section of [docs/decisions.md](docs/decisions.md).
