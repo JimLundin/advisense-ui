@@ -268,6 +268,17 @@ export const InFieldContext = React.createContext(false);
  */
 export const EdgeRowsContext = React.createContext(false);
 
+/** A box to write in (Textarea, MessageBar), as a control placed in it sees it: Dictation writes in it and follows its size. */
+export interface TextBox {
+  box: ElementRef<HTMLTextAreaElement>;
+  /** Nothing can be written now. */
+  off: boolean;
+  /** Tells the box what the control in it needs: its place while someone speaks ("busy"), a line for a message ("problem"). */
+  onDictation: (state: DictationState) => void;
+}
+export type DictationState = "ready" | "busy" | "problem";
+export const TextBoxContext = React.createContext<TextBox | null>(null);
+
 /** True inside a ButtonGroup: each Button joins its neighbours. */
 export const JoinedContext = React.createContext(false);
 

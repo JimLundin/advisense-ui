@@ -72,3 +72,4 @@ export * from "./components/Board";
 export * from "./components/Timeline";
 export * from "./components/Steps";
 export * from "./components/FileUpload";
+export * from "./components/Dictation";

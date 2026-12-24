@@ -6,8 +6,11 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, Avatar, Button, FileDiff, Checkbox,
-  Field, Textarea, ActionBar, Empty, Toaster, toast, Tabs, TabsList, TabsTrigger, TabsContent, type StatusLevel,
+  Field, Textarea, Dictation, ActionBar, Empty, Toaster, toast, Tabs, TabsList, TabsTrigger, TabsContent, type StatusLevel,
 } from "@advisense/ui";
+import { pretendRecorder } from "./recorder";
+
+const sayWhy = pretendRecorder("Please add a test for two imports that start in the same second.");
 
 interface Work { id: string; title: string; repos: string; wait: string; group: "you" | "working"; level: StatusLevel; state: string }
 const work: Work[] = [
@@ -106,7 +109,7 @@ function Review({ item, tab }: { item: Work; tab: string }) {
             </List>
           </Section>
           <Section title="Your decision">
-            <Field label="What should change?" optional><Textarea placeholder="Goes back to the agent with your approval or your question" /></Field>
+            <Field label="What should change?" optional><Textarea placeholder="Goes back to the agent with your approval or your question" actions={<Dictation {...sayWhy} />} /></Field>
             <ActionBar>
               <Button variant="secondary" onClick={() => toast.add({ title: "Sent back with your comment", type: "info" })}>Ask for a change</Button>
               <Button icon="check" onClick={() => toast.add({ title: `${item.id} approved`, description: "Both parts are being merged.", type: "success" })}>Approve</Button>

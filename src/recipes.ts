@@ -73,8 +73,8 @@ export const focusRingInset =
 
 /** The ring of a text-entry box: on the border, no offset. */
 export const focusRingControl = "adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-2 adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring";
-/** The same ring on a frame whose input has the focus (InputGroup, Combobox, NumberField). */
-export const focusRingGroup = "adv:outline-none adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:outline-2 adv:has-[input:focus-visible]:outline-offset-0 adv:has-[input:focus-visible]:outline-focus-ring";
+/** The same ring on a frame whose input has the focus (InputGroup, Combobox, NumberField, a Textarea with actions). */
+export const focusRingGroup = "adv:outline-none adv:has-[:is(input,textarea):focus-visible]:outline-solid adv:has-[:is(input,textarea):focus-visible]:outline-2 adv:has-[:is(input,textarea):focus-visible]:outline-offset-0 adv:has-[:is(input,textarea):focus-visible]:outline-focus-ring";
 /** The standard ring on a part that wraps the focused element (the slider thumb around its hidden input). */
 export const focusRingWithin = "adv:has-[:focus-visible]:outline-solid adv:has-[:focus-visible]:outline-2 adv:has-[:focus-visible]:outline-offset-2 adv:has-[:focus-visible]:outline-focus-ring";
 /** The ring just inside the edge of a surface that fills its place (a toast). */
@@ -150,15 +150,16 @@ export const writeBox = cx("adv:rounded-(--adv-shape-control) adv:border adv:bor
 export const writeBar = "adv:gap-(--adv-write-gap) adv:has-[textarea:focus-visible]:outline-solid adv:has-[textarea:focus-visible]:outline-[length:calc(2px-var(--adv-write-ring))] adv:has-[textarea:focus-visible]:outline-focus-ring";
 
 /**
- * The same box around several parts (InputGroup, Combobox): the frame takes focus, invalid and disabled from the
- * input inside it. The input itself is groupInput.
+ * The same box around several parts: the frame takes focus, invalid and disabled from the input inside it.
+ * controlGroup is one line of parts (InputGroup, Combobox), whose input is groupInput.
  */
-export const controlGroup = cx(controlSurface,
-  "adv:flex adv:w-full adv:items-center adv:focus-within:border-ink", focusRingGroup,
+export const controlFrame = cx(controlSurface,
+  "adv:focus-within:border-ink", focusRingGroup,
   "adv:has-aria-[invalid=true]:border-status-red adv:has-aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:has-data-invalid:border-status-red adv:has-data-invalid:shadow-[inset_0_0_0_1px_var(--adv-status-red)]",
   "adv:has-disabled:cursor-not-allowed adv:has-disabled:border-hairline adv:has-disabled:bg-surface-subtle adv:has-disabled:text-ink-muted",
 );
+export const controlGroup = cx(controlFrame, "adv:flex adv:w-full adv:items-center");
 /** The bare input inside a controlGroup. */
 export const groupInput = "adv:h-full adv:min-w-0 adv:flex-1 adv:border-0 adv:bg-transparent adv:px-3.5 adv:outline-none adv:placeholder:text-ink-muted adv:disabled:cursor-not-allowed";
 

@@ -8,8 +8,9 @@ import {
   AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
   Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, Entry, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  Activity, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
+  Activity, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
+import { pretendRecorder } from "./recorder";
 
 const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
 const go = (path: string) => { window.location.hash = `/${path}`; };
@@ -182,6 +183,7 @@ function Settings({ area }: { area?: string }) {
 }
 
 /* ---------- Assistant ---------- */
+const askAloud = pretendRecorder("Which of them can we still finish on time if Erik gets help for two weeks?");
 function Assistant() {
   const [said, setSaid] = React.useState<string[]>([]);
   const [run] = React.useState(() => new Date(Date.now() - 74e3));
@@ -195,7 +197,7 @@ function Assistant() {
       </Entry>
       {said.map((s, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{s}</Entry>).flatMap((asked, i) => [asked, <Answer key={`a${i}`} />])}
       {said.length === 0 && <Entry leading={<Avatar name="Assistant" />} title="Assistant" meta="10:06"><Activity label="Checking the outsourcing register" description="Reading contract 9 of 14" since={run} actions={<Button size="sm" variant="secondary" onClick={() => go("assistant/run")}>Open</Button>} /></Entry>}
-      <MessageBar label="Ask about your engagements" onSend={(text) => setSaid([...said, text])} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" />} />
+      <MessageBar label="Ask the assistant" onSend={(text) => setSaid([...said, text])} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" />} actionsAfter={<Dictation {...askAloud} />} />
     </Page>
   );
 }

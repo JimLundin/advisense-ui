@@ -12,7 +12,7 @@ Where a guide names a colour, a corner or a typeface, it describes the public lo
 
 **Content:** [Tag](Tag.md), [Status](Status.md), [Avatar](Avatar.md), [Card and Tile](Card.md)
 
-**Forms:** [Textarea](Textarea.md), [Select](Select.md), [Checkbox](Checkbox.md), [Radio](Radio.md), [Switch](Switch.md), [Field](Field.md), [Combobox](Combobox.md), [DatePicker](DatePicker.md), [Slider](Slider.md), [NumberField](NumberField.md), [InputOTP](InputOTP.md), [FileUpload](FileUpload.md)
+**Forms:** [Textarea](Textarea.md), [Select](Select.md), [Checkbox](Checkbox.md), [Radio](Radio.md), [Switch](Switch.md), [Field](Field.md), [Combobox](Combobox.md), [DatePicker](DatePicker.md), [Slider](Slider.md), [NumberField](NumberField.md), [InputOTP](InputOTP.md), [FileUpload](FileUpload.md), [Dictation](Dictation.md)
 
 **Overlays:** [Tooltip](Tooltip.md), [Dialog](Dialog.md), [Sheet](Sheet.md), [Popover](Popover.md), [DropdownMenu](DropdownMenu.md), [Command](Command.md)
 

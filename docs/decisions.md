@@ -385,6 +385,21 @@ Jim: "for the 'internal' design we should promote it to be our app design. and w
 - **The rules for behaviour are a page, not code.** They say which part to use when. The parts already do the rest.
 - **Checked** in Chromium, at every size and in both looks and themes. The public look was compared with 0.30.0 picture by picture. It is the same, apart from the line numbers in a `FileDiff`, which were too weak on their tint. That came out when the accessibility check first ran on the review demo in the public look. **Not checked:** Firefox, Safari, real devices, screen readers.
 
+## Speaking instead of typing, 0.32.0 (2026-12-23)
+A team that builds with the library asked for a microphone on text fields, so that people can speak to their agents as easily as they type. Jim said yes, to be seen on a canvas first.
+
+- **`Dictation`, a part of its own.** It is placed in a box and finds the box by context, so Textarea and MessageBar know nothing of microphones, only that something in them needs room.
+- **Promises instead of a state from the app.** The team suggested that the app passes the state in. `onStart` and `onStop` return promises instead, as `onSend` does. The app then can't show "listening" while nothing listens, the text arrives exactly once, and an answer to a recording that was thrown away is ignored.
+- **The library adds the text.** Where the cursor is, spaces, a selection, focus and Undo are easy to get wrong in every app.
+- **A failed transcription can be tried again with the same recording.** Two minutes of speech are more to lose than a typed line.
+- **"Done" is a word, not a square.** A stop sign does not say whether the text is kept.
+- **The line that moves is the accent, not red.** Red is a high risk in our apps.
+- **The bar gives its place to the recording.** On a phone there is no room for a box, a line, the time and three buttons. A text that is already written stays in sight, above.
+- **A problem takes the same one row as the recording.** It first stood above the box as a row of its own, and on a phone as two or three. Jim saw it on the canvas and found it strange. So the messages are a few words, and the second sentence shows only where it fits.
+- **On a touch screen the box does not take the focus afterwards:** the keyboard would cover the text one wants to read.
+- **Not in fields of one line.** A phone's keyboard has a microphone for those.
+- **Checked** in Chromium at every size and in both looks and themes, and the main steps in Firefox and WebKitGTK with React 19. The recorder in the guide was run with Chromium's pretend microphone. **Not checked:** a real microphone, real Safari and phones, screen readers, and Undo in Safari (it did nothing in WebKitGTK).
+
 ## Work that is going on, 0.33.0 (2026-12-24)
 Jim: "we should have spinners and such in the agent views". Spinner, Progress and Skeleton existed; nothing said what an agent was doing, for how long, or which step it was at.
 

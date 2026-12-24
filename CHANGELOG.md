@@ -20,6 +20,16 @@ Shows work that is going on, such as an agent that reads, searches or writes. No
 ### Fixed
 - `MessageBar`: someone who scrolls up at the moment a message comes in is no longer pulled back to the end.
 
+## 0.32.0 (2026-12-23)
+
+Speaking instead of typing. Nothing changes in an app that doesn't use it.
+
+### Added
+- **`Dictation`:** a microphone in the box one writes in. It shows that it listens, turns speech into text through the app, and adds the text at the cursor. It replaces and sends nothing.
+- **`Textarea`:** `actions`, a line under the text inside the box.
+- **`MessageBar`:** `actionsAfter`, between the box and the send button.
+- Strings for the provider: `dictation`.
+
 ## 0.31.0 (2026-12-23)
 
 The glass style is now the app style, and it is what an app gets without asking. New parts for apps, and a guide to how our apps behave: [docs/apps.md](docs/apps.md). The public look is unchanged, apart from one contrast fix in `FileDiff`.

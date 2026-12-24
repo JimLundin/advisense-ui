@@ -3,8 +3,11 @@ import { Field as BaseField } from "@base-ui/react/field";
 import { Input as BaseInput } from "@base-ui/react/input";
 import {
   cx, type Locked, controlBox, controlHeight, text,
-  controlGroup, groupInput, own, type PartProps } from "../recipes";
+  controlFrame, controlGroup, groupInput, own, type PartProps } from "../recipes";
+import { TextBoxContext, useMergedRef } from "../hooks";
 import { Icon } from "./Icon";
+
+const nothing = () => {};
 
 
 /* ---------- Input and InputGroup ---------- */
@@ -63,8 +66,28 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
   );
 });
 
+export interface TextareaProps extends Locked<React.TextareaHTMLAttributes<HTMLTextAreaElement>> {
+  /** Under the text, inside the box: a Dictation, or icon-only ghost Buttons. */
+  actions?: React.ReactNode;
+}
 /** Multi-line text input in the same box as Input. */
-export const Textarea = React.forwardRef<HTMLTextAreaElement, Locked<React.TextareaHTMLAttributes<HTMLTextAreaElement>>>(function Textarea({ rows = 4, ...rest }, ref) {
-  return <BaseField.Control render={<textarea ref={ref} rows={rows} />} className={cx(controlBox, "adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)} />;
+export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ rows = 4, actions, ...rest }, ref) {
+  const box = React.useRef<HTMLTextAreaElement>(null);
+  const both = useMergedRef(ref, box);
+  if (!actions) return <BaseField.Control render={<textarea ref={both} rows={rows} />} className={cx(controlBox, "adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)} />;
+  /* The control is still the textarea: its props, with what the Field says (disabled, invalid), go on it, inside the frame. */
+  return (
+    <BaseField.Control ref={both as React.Ref<HTMLElement>} className={cx(groupInput, "adv:block adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)}
+      render={(control) => {
+        const input = control as React.ComponentPropsWithRef<"textarea">;
+        return (
+          <div className={cx(controlFrame, "adv:w-full")}>
+            <textarea rows={rows} {...input} />
+            <div className="adv:flex adv:min-h-11 adv:flex-wrap adv:items-center adv:gap-1 adv:px-1 adv:pb-1 adv:screen-only">
+              <TextBoxContext.Provider value={{ box, off: !!(input.disabled || input.readOnly), onDictation: nothing }}>{actions}</TextBoxContext.Provider>
+            </div>
+          </div>
+        );
+      }} />
+  );
 });
-

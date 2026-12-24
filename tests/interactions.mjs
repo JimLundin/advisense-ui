@@ -563,5 +563,107 @@ await page.evaluate(() => window.__drop("b"));
 await wait(150);
 check("list: a row that goes leaves the focus in the list", await page.evaluate(() => document.activeElement !== document.body && !!document.activeElement.querySelector("#item-c")), await page.evaluate(() => document.activeElement.tagName));
 
+/* ---- Dictation: what is said joins what is written, and nothing is lost or sent ---- */
+await page.setViewportSize({ width: 1280, height: 800 });
+const speak = (props = "") => `h(A.Dictation, {onStart:()=>{ log('start'); return new Promise((yes, no) => { window.__begin = yes; window.__refuse = (name) => no(Object.assign(new Error(), {name})); }); }, onStop:()=>{ log('stop'); return new Promise((yes, no) => { window.__said = yes; window.__lost = no; }); }, onDiscard:()=>log('discard'), getLevel:()=>0.5, ${props}})`;
+const area = (props = "", more = "") => `h(A.Field, {label:'Note'}, h(A.Textarea, {id:'note', ${more} actions:${speak(props)}}))`;
+const bar = `h(A.Page, {title:'T'}, h(A.MessageBar, {label:'Ask', onSend:(t)=>log('send', t), actions:h(A.Button, {icon:'attach_file', 'aria-label':'Attach'}), actionsAfter:${speak()}}))`;
+const tell = async (fn, value) => { await page.evaluate(([f, v]) => window[f](v), [fn, value]); await wait(60); };
+const names = () => log().then((l) => l.map(([w]) => w).join());
+const mic = "button[aria-label=Dictate]", stopIt = "button:text-is('Done')", retry = "button:text-is('Try again')", dropIt = "button[aria-label='Discard recording']";
+const dictate = async (words) => { await page.click(mic); await tell("__begin"); await page.click(stopIt); await tell("__said", words); };
+
+await render(area("", "defaultValue:'One three.', onChange:(e)=>log('change', e.target.value),"));
+await dictate("Four.");
+check("dictation: a box nobody has been in gets the text at its end, with a space", (await page.inputValue("#note")) === "One three. Four." && (await log()).some(([w, v]) => w === "change" && v === "One three. Four."), await page.inputValue("#note"));
+await page.evaluate(() => { const e = document.querySelector("#note"); e.focus(); e.setSelectionRange(0, 3); });
+await dictate("two");
+check("dictation: text goes in after the cursor and replaces no selection", (await page.inputValue("#note")) === "One two three. Four." && await page.evaluate(() => document.activeElement.id === "note" && document.activeElement.selectionStart === 7), await page.inputValue("#note"));
+await page.keyboard.press("Control+z");
+check("dictation: Undo takes it away again", (await page.inputValue("#note")) === "One three. Four.", await page.inputValue("#note"));
+
+await render(area());
+await page.focus(mic);
+await page.keyboard.press("Enter");
+await tell("__begin");
+const kept = await page.evaluate(() => document.activeElement.textContent);
+await page.click(dropIt);
+check("dictation: started and stopped with one button, which keeps the focus", kept.endsWith("Done") && await page.evaluate(() => document.activeElement.getAttribute("aria-label") === "Dictate") && (await names()) === "start,discard", kept);
+await page.click(mic); await tell("__begin"); await page.click(stopIt); await page.click(dropIt); await tell("__said", "Late");
+check("dictation: an answer to a recording that was thrown away is ignored", (await page.inputValue("#note")) === "" && (await names()) === "start,stop,discard");
+await page.click(mic); await tell("__begin"); await page.click(stopIt); await tell("__lost");
+const failed = await page.textContent("[role=alert]");
+await page.click(retry); await tell("__said", "Saved");
+check("dictation: what could not be turned into text is tried again, not spoken again", failed.includes("recording is kept") && (await page.inputValue("#note")) === "Saved" && (await names()) === "start,stop,stop", failed);
+for (const [name, words] of [["NotAllowedError", "blocked"], ["NotFoundError", "No microphone"], ["AbortError", "didn’t start"]]) {
+  await page.click(mic); await tell("__refuse", name);
+  check(`dictation: ${name} is explained`, (await page.textContent("[role=alert]")).includes(words));
+  await page.click("button[aria-label=Dismiss]");
+}
+await names();
+await page.click(mic); await tell("__begin"); await page.click(stopIt); await tell("__said", " ");
+check("dictation: silence is said, and adds nothing", (await page.textContent("[role=alert]")).includes("No words") && (await page.inputValue("#note")) === "Saved");
+await render(area("maxSeconds:1"));
+await page.click(mic); await tell("__begin"); await wait(1250);
+check("dictation: the longest recording stops by itself, once", (await names()) === "start,stop");
+await tell("__said", "Enough");
+check("dictation: and its text is kept", (await page.inputValue("#note")) === "Enough");
+await page.click(mic);
+await render("h(A.Text, null, 'Gone')");
+check("dictation: leaving the page while it starts lets go of the microphone", same(await page.evaluate(() => document.querySelectorAll("[data-adv-dictation]").length), 0));
+await render(`h(function Leaves(){ const [on, set] = React.useState(true); window.__leave = () => set(false); return on ? ${area()} : null; })`);
+await page.click(mic); await tell("__begin"); await tell("__leave");
+check("dictation: leaving the page while it listens throws the recording away", (await names()) === "start,discard");
+await render(`h(A.Field, {label:'Note', disabled:true}, h(A.Textarea, {actions:${speak()}}))`);
+check("dictation: off in a field that is off", await page.isDisabled(mic));
+
+await render(bar);
+await page.click(mic);
+await page.fill("textarea", "Typed");
+await tell("__begin");
+check("dictation in a message bar: text typed while the browser asks stays in sight", await page.isVisible("textarea") && !(await page.isVisible("button[aria-label=Send]")));
+await page.focus("textarea");
+await page.keyboard.press("Enter");
+await page.keyboard.type(" on");
+await page.click(stopIt); await tell("__said", "and said.");
+check("dictation in a message bar: it joins the text, and nothing is sent", (await page.inputValue("textarea")) === "Typed on and said." && (await names()) === "start,stop", await page.inputValue("textarea"));
+await page.keyboard.press("Enter");
+check("dictation in a message bar: the person sends it", same(await log(), [["send", "Typed on and said."]]));
+const barHeight = () => page.$eval("[data-adv-message-bar]", (e) => e.offsetHeight);
+const rest = await barHeight();
+await page.click(mic); await tell("__begin");
+check("dictation in a message bar: an empty box gives its place, and the bar keeps its height", !(await page.isVisible("textarea")) && (await barHeight()) === rest, `${rest} ${await barHeight()}`);
+await page.click(stopIt); await tell("__said", "Hello");
+check("dictation in a message bar: the box is back with the text and the focus", (await page.inputValue("textarea")) === "Hello" && await page.evaluate(() => document.activeElement.tagName === "TEXTAREA"));
+await page.fill("textarea", "");
+await page.click(mic); await tell("__refuse", "NotAllowedError");
+check("dictation in a message bar: a problem takes the place of an empty box", !(await page.isVisible("textarea")) && (await page.isVisible("[role=alert]")));
+await page.click("button[aria-label=Dismiss]");
+check("dictation in a message bar: and the box is back", await page.isVisible("textarea"));
+
+/* What goes wrong is said in the height the box already has, at every width. */
+for (const width of [320, 393, 700, 1000]) for (const [what, code] of [["box", area()], ["bar", bar]]) {
+  await render(`h('div', {id:'slot', style:{width:${width}}}, ${code})`);
+  const height = () => page.$eval("#slot textarea", (e) => (e.closest("[data-adv-message-bar]") ?? e.parentElement).offsetHeight);
+  const before = await height(), heights = [];
+  for (const name of ["NotAllowedError", "NotFoundError", "AbortError"]) { await page.click(mic); await tell("__refuse", name); heights.push(await height()); await page.click("button[aria-label=Dismiss]"); }
+  await page.click(mic); await tell("__begin"); await page.click(stopIt); await tell("__lost"); heights.push(await height());
+  check(`dictation in a ${width}px ${what}: a problem makes nothing taller`, heights.every((h) => h === before), `${before} ${heights}`);
+}
+
+/* Every step fits a narrow place. */
+for (const width of [240, 320]) for (const [what, code] of [["box", area("maxSeconds:120")], ["bar", bar]]) {
+  await render(`h('div', {id:'slot', style:{width:${width}}}, ${code})`);
+  const spill = async (step) => { const over = await page.evaluate(() => { const right = document.querySelector("#slot").getBoundingClientRect().right; return [...document.querySelectorAll("#slot button, #slot [role=timer], #slot [role=alert]")].filter((e) => e.getBoundingClientRect().right > right + 0.5).length; }); check(`dictation in a ${width}px ${what}: ${step} fits`, over === 0); };
+  await page.click(mic); await tell("__begin"); await spill("listening");
+  await page.click(stopIt); await spill("turning into text");
+  await tell("__lost"); await spill("a message");
+}
+{ const touch = await harness(browser, { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  await touch.render(`h(A.Textarea, {id:'note', actions:h(A.Dictation, {onStart:async()=>{}, onStop:async()=>'Hello', onDiscard(){}})})`);
+  await touch.page.tap(mic); await touch.page.tap(stopIt); await touch.page.waitForTimeout(100);
+  check("dictation on a touch screen: the text comes without opening the keyboard", (await touch.page.inputValue("#note")) === "Hello" && await touch.page.evaluate(() => document.activeElement.tagName !== "TEXTAREA"));
+  await touch.page.context().close(); }
+
 await browser.close();
 report.done(`${count} assertions`);

@@ -81,6 +81,13 @@ export interface Strings {
   /** Matrix: the rating in a square, and the line about what has no place in it. */
   rating: { high: string; medium: string; low: string };
   notInMatrix: (count: number) => string;
+  /** Dictation: its buttons, what it is doing, and what went wrong. */
+  dictation: {
+    start: string; done: string; discard: string; again: string; listening: string; writing: string; added: string;
+    blocked: string; missing: string; notStarted: string; notWritten: string; nothingHeard: string;
+    /** After "blocked" and "notWritten", where there is room. */
+    allow: string; kept: string;
+  };
   tagline: string;
   /** TimelineItem: how far a step has come, for screen readers. */
   state: { waiting: string; running: string; done: string; failed: string };
@@ -155,6 +162,12 @@ export const defaultStrings: Strings = {
   showAllLines: (count) => `Show all ${count} lines`,
   rating: { high: "High", medium: "Medium", low: "Low" },
   notInMatrix: (count) => (count === 1 ? "1 more has no row or column here." : `${count} more have no row or column here.`),
+  dictation: {
+    start: "Dictate", done: "Done", discard: "Discard recording", again: "Try again", listening: "Listening", writing: "Turning speech into text…", added: "Text added",
+    blocked: "Microphone blocked.", missing: "No microphone found.", notStarted: "Microphone didn’t start.",
+    notWritten: "Not turned into text.", nothingHeard: "No words heard.",
+    allow: "Allow it in the browser.", kept: "The recording is kept.",
+  },
   tagline: "Risk, Resilience & Compliance",
   state: { waiting: "Waiting", running: "In progress", done: "Done", failed: "Failed" },
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
@@ -170,7 +183,7 @@ export interface AdvisenseProviderProps {
    */
   link?: LinkComponent;
   /** Translations or other wording. Give only the strings that change; the rest stay English. */
-  strings?: Partial<Omit<Strings, "status" | "rating" | "state">> & { state?: Partial<Strings["state"]>; status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]> };
+  strings?: Partial<Omit<Strings, "status" | "rating" | "dictation" | "state">> & { status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]>; dictation?: Partial<Strings["dictation"]>; state?: Partial<Strings["state"]> };
   children: React.ReactNode;
 }
 
@@ -179,7 +192,7 @@ export function AdvisenseProvider({ link, strings, children }: AdvisenseProvider
   const parent = React.useContext(SettingsContext);
   const value = React.useMemo<Settings>(() => ({
     link: link ?? parent.link,
-    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status }, rating: { ...parent.strings.rating, ...strings.rating }, state: { ...parent.strings.state, ...strings.state } } : parent.strings,
+    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status }, rating: { ...parent.strings.rating, ...strings.rating }, dictation: { ...parent.strings.dictation, ...strings.dictation }, state: { ...parent.strings.state, ...strings.state } } : parent.strings,
   }), [parent, link, strings]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

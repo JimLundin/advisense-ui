@@ -1,0 +1,18 @@
+<!-- @dsCard group="Forms" height=620 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const never = () => new Promise(() => {}), fail = (name) => () => Promise.reject(Object.assign(new Error(), { name }));
+let step = 0;
+const level = () => { step++; return step % 13 > 9 ? 0.04 : 0.35 + 0.3 * Math.sin(step * 1.7) + 0.25 * Math.sin(step * 0.6); };
+const base = { onStart: () => Promise.resolve(), onStop: never, onDiscard() {}, getLevel: level };
+const box = (label, props, value) => h(A.Field, { label }, h(A.Textarea, { rows: 2, defaultValue: value, actions: h(A.Dictation, { ...base, ...props }) }));
+/* Each box is brought to its state by pressing its buttons, as a person would. */
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { style: { maxWidth: 480 } }, h(A.Stack, { gap: 'md' },
+  box('Ready', {}, 'The register is missing'),
+  h('div', { id: 'listening' }, box('Listening', { maxSeconds: 120 })),
+  h('div', { id: 'writing' }, box('Turning speech into text', {})),
+  h('div', { id: 'blocked' }, box('Blocked', { onStart: fail('NotAllowedError') })))));
+const press = (id) => { const all = document.querySelectorAll('#' + id + ' button'); all[all.length - 1].click(); };
+setTimeout(() => { ['listening', 'writing', 'blocked'].forEach(press); setTimeout(() => press('writing'), 100); }, 100);
+</script>
