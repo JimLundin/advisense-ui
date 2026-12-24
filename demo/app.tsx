@@ -5,7 +5,7 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
-  AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
+  AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
   Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   Activity, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
@@ -16,6 +16,8 @@ const say = (title: string, description?: string) => () => { toast.add({ title, 
 const go = (path: string) => { window.location.hash = `/${path}`; };
 
 interface Engagement { id: string; client: string; title: string; stage: string; lead: string; level: StatusLevel; health: string; due: string; hours: number }
+/** Hours reported in each of the last eight weeks. Stands in for what a server would send. */
+const weeks = (e: { id: string; hours: number }) => Array.from({ length: 8 }, (_, i) => (e.hours < 100 ? (i < 7 ? 0 : e.hours) : Math.round((e.hours / 12) * (1 + 0.5 * Math.sin(i * 1.3 + Number(e.id.slice(2))) + 0.3 * Math.cos(i * 2.9)))));
 const engagements: Engagement[] = [
   { id: "E-318", client: "Nordic Bank", title: "DORA readiness", stage: "In progress", lead: "Anna Lindqvist", level: "medium", health: "At risk", due: "2027 / 01 / 29", hours: 412 },
   { id: "E-321", client: "Fjord Invest", title: "AML model validation", stage: "In progress", lead: "Jonas Nyberg", level: "low", health: "On track", due: "2027 / 02 / 12", hours: 268 },
@@ -62,9 +64,9 @@ function Today() {
           </List>
         </Section>
         <Grid tile="sm">
-          <Stat label="My engagements" value="4" description="2 end in January" />
-          <Stat label="Open findings" value="17" delta="−5 this week" trend="down" accent />
-          <Stat label="Time left in Q4" value="38 h" description="Of 460 planned" />
+          <Stat label="My engagements" value="4" description="2 end in January"><Sparkline summary="Between 2 and 5 engagements in the last eight weeks" values={[2, 3, 3, 5, 5, 4, 4, 4]} /></Stat>
+          <Stat label="Open findings" value="17" delta="−5 this week" trend="down" accent><Sparkline summary="Open findings fell from 31 to 17 in eight weeks" values={[26, 28, 31, 30, 27, 24, 22, 17]} /></Stat>
+          <Stat label="Time left in Q4" value="38 h" description="Of 460 planned"><Sparkline summary="Time left fell evenly from 460 to 38 hours over the quarter" values={[460, 398, 341, 290, 226, 160, 101, 38]} /></Stat>
         </Grid>
         <Section title="My engagements">
           <List label="My engagements">{engagements.filter((e) => e.lead === "Anna Lindqvist" && e.stage !== "Done").concat(engagements[4]).map((e) => <ListItem key={e.id} title={e.title} description={e.client} meta={e.due} trailing={<Status level={e.level}>{e.health}</Status>} href={`#/engagements/${e.id}`} />)}</List>
@@ -95,6 +97,7 @@ const columns: DataTableColumn<Engagement>[] = [
   { accessorKey: "client", header: "Client", meta: { stacked: "description" } }, { accessorKey: "lead", header: "Lead", meta: { stacked: "description" } },
   { accessorKey: "health", header: "Health", meta: { stacked: "trailing" }, cell: ({ row }) => <Status level={row.original.level}>{row.original.health}</Status> },
   { accessorKey: "due", header: "Due", meta: { stacked: "description" } }, { accessorKey: "hours", header: "Hours", meta: { numeric: true, stacked: "hidden" } },
+  { id: "weeks", header: "Last 8 weeks", enableSorting: false, meta: { stacked: "hidden" }, cell: ({ row }) => <Sparkline min={0} max={90} values={weeks(row.original)} summary={`${weeks(row.original)[7]} hours last week`} /> },
 ];
 function Register() {
   const [health, setHealth] = React.useState<string[]>(["At risk", "Late"]);

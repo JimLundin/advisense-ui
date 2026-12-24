@@ -45,7 +45,7 @@ App frame: `AppShell`, `Page`, `Section`, `Columns`, `Toolbar`, `Grid`, `Stack`,
 Navigation: `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`, `Steps`
 Layout: `InfoPanel`, `Hero`, `Accordion`, `Collapsible`, `ScrollArea`, `Separator`, `Empty`
 Feedback: `Alert`, `Activity`, `Progress`, `Meter`, `Spinner`, `Skeleton`
-Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts), `Matrix`, `Board`, `Timeline`, `FileDiff`
+Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts), `Sparkline`, `Matrix`, `Board`, `Timeline`, `FileDiff`
 
 Helpers: `formatDate` prints the brand date format `YYYY / MM / DD`.
 

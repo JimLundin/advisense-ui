@@ -69,6 +69,35 @@ for (const [width, want] of [[900, 4], [560, 2], [340, 2], [260, 1]]) {
   check(`grid: four key figures stand ${want} across at ${width}px`, across === want, String(across));
 }
 
+const lined = (values, more = "") => `h(A.Stat, {label:'Open', value:'1', ${more}}, h(A.Sparkline, {summary:'x', values:${values}}))`;
+/** Boxes of the lines, their dots and the tiles, and the drawn paths. */
+const lines = () => page.evaluate(() => [...document.querySelectorAll("#place [role=img]")].map((e) => { const r = (n) => { const b = n?.getBoundingClientRect(); return b && { left: b.left, right: b.right, top: b.top, bottom: b.bottom, height: b.height, width: b.width }; };
+  return { line: r(e), drawn: r(e.querySelector("path")), dot: r(e.querySelector("svg + span")), tile: r(e.parentElement.parentElement), d: e.querySelector("path").getAttribute("d") }; }));
+for (const width of [130, 340, 900]) {
+  await wide(width, `h(A.Grid, {tile:'sm'}, ${lined("[3,1,2,9]")}, ${lined("[9,5,1]", "delta:'+1', description:'What it covers'")})`);
+  const all = await lines();
+  check(`sparkline: line and dot stay inside the tile at ${width}px`, all.length === 2 && all.every(({ line, dot, tile }) => line.right <= tile.right && line.bottom <= tile.bottom && dot.right <= tile.right && dot.top >= line.top && dot.bottom <= line.bottom), JSON.stringify(all));
+  if (width === 900) check("sparkline: the lines of a row of tiles stand level", all[0].line.top === all[1].line.top);
+}
+await wide(300, `h('div', null, ...[[1, 2, null, 4, null, 6, 7], [5, 5, 5], [], [null, 3], [0, NaN, 1]].map((values, i) => h(A.Sparkline, {key:i, summary:'x', values})), h(A.Sparkline, {summary:'x', min:0, max:10, values:[5, 20]}))`);
+{ const all = await lines();
+  check("sparkline: a missing value leaves a gap, and a value between gaps is a point", all[0].d.split("M").length === 4, all[0].d);
+  check("sparkline: a figure that never changed runs through the middle", all[1].d.split("L").slice(1).every((p) => p.endsWith(" 50")), all[1].d);
+  check("sparkline: without values it is empty and keeps its height", all[2].d === "" && !all[2].dot && all[2].line.height === all[0].line.height);
+  check("sparkline: no value breaks the drawing", all.every(({ d }) => !/NaN|Infinity/.test(d)));
+  check("sparkline: a value outside the scale stays inside the drawing", all[5].dot.top >= all[5].line.top, JSON.stringify(all[5])); }
+for (const width of [700, 340]) {
+  const table = (cell) => `h(A.Table, {variant:'data', getRowId:(r) => r.a, data:[{a:'Payments'}], columns:[{key:'a', header:'Team'}, {key:'b', header:'Weeks', render:() => ${cell}}]})`;
+  await wide(width, table("'12'"));
+  const row = () => page.$eval("tbody tr", (e) => e.getBoundingClientRect().height);
+  const plain = await row();
+  await wide(width, table("h(A.Sparkline, {summary:'x', values:[1,3,2]})"));
+  const [{ line }] = await lines();
+  check(`sparkline: a table row keeps its height at ${width}px`, Math.abs(await row() - plain) < 1 && line.width >= 80, `${plain} ${await row()} ${line.width}`);
+}
+await wide(700, `h(A.List, {label:'L'}, h(A.ListItem, {title:'Payments', trailing:h(A.Sparkline, {summary:'x', values:[1,3,2]})}))`);
+check("sparkline: has a width at the end of a list row", (await lines())[0].line.width === 80);
+
 const word = "Informationssicherheitsbeauftragter";
 for (const [name, code] of [
   ["page title", `h(A.Page, {title:'${word}'})`],

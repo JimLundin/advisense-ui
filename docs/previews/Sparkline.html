@@ -1,0 +1,14 @@
+<!-- @dsCard group="Data" height=360 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const line = (summary, values, scale) => h(A.Sparkline, { summary, values, ...scale });
+const teams = [['Payments', [12, 14, 13, 17, 19, 18, 22, 24]], ['Lending', [9, 9, 8, 8, 7, 8, 6, 5]], ['Markets', [4, 5, null, null, 6, 5, 7, 6]]];
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack, { gap: 'lg' },
+ h(A.Grid, { tile: 'sm' },
+  h(A.Stat, { label: 'Open findings', value: '17', delta: '−5 this week', trend: 'down', accent: true }, line('Open findings fell from 31 to 17 in eight weeks', [26, 28, 31, 30, 27, 24, 22, 17])),
+  h(A.Stat, { label: 'Controls tested', value: '82%', delta: '+9 pts', trend: 'up' }, line('Controls tested rose from 41 to 82 percent', [41, 49, 52, 58, 63, 68, 73, 82])),
+  h(A.Stat, { label: 'Alerts today', value: '6', description: 'No data for two days' }, line('Between 4 and 9 alerts a day, two days are missing', [5, 9, 7, null, null, 4, 8, 6]))),
+ h(A.Table, { variant: 'data', getRowId: (r) => r.team, data: teams.map(([team, values]) => ({ team, values, now: values[7] })), columns: [
+  { key: 'team', header: 'Team', stacked: 'title' }, { key: 'line', header: 'Last 8 weeks', render: (r) => line(`${r.now} alerts last week`, r.values, { min: 0, max: 24 }) }, { key: 'now', header: 'Alerts', numeric: true, stacked: 'trailing' }] })));
+</script>

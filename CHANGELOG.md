@@ -2,6 +2,12 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.35.0 (2026-12-24)
+
+### Added
+- **`Sparkline`:** the course of one figure as a small line, for a key figure, a table cell or a list row.
+- **`Stat`:** takes content, drawn along the foot of the tile: a `Sparkline` or a `Meter`. A small `Chart` under a Stat can go.
+
 ## 0.34.1 (2026-12-24)
 
 ### Fixed

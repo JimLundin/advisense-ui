@@ -8,6 +8,7 @@ Bar, line, area and pie charts on Recharts. Every visual decision is fixed here:
 - Apps choose the type, data, series, `stacked` and `format`. They never choose colours or fonts.
 - `level` on a series (`high`, `medium`, `low`, `info`) says that the series is a risk rating or a status. It then has the same colour as a [Status](Status.md) of that level. Leave it out for everything else: the status colours mean risk.
 - `summary` is required: it is the chart's accessible name and the caption of a table of the values that only screen readers see. Write the point of the chart, not "bar chart".
+- For the course of a single figure beside that figure, use a [Sparkline](Sparkline.md).
 - With no rows in `data`, the chart area says "No data." (`strings.noData`).
 - The drawing is not a Tab stop. Bars and slices are separated by a thin surface-colour line, because the data colours are close to each other.
 - **Bars** turn horizontal by themselves when the chart is under 384px wide, or when standing bars would be too thin to see. Horizontal bars take more height than `height` when there are many of them.
