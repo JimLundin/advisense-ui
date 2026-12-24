@@ -677,7 +677,7 @@ const marked = {
   AppShell: `h(A.AppShell, {title:'T', M})`, SplitView: `h(A.SplitView, {list:'l', onBack(){}, M})`, ActionBar: `h(A.ActionBar, {M}, h(A.Button, null, 'B'))`,
   MessageBar: `h(A.MessageBar, {label:'L', onSend(){}, M})`, List: `h(A.List, {M})`, SideNav: `h(A.SideNav, {sections:[], M})`, Breadcrumb: `h(A.Breadcrumb, {items:[{label:'A'}], M})`,
   Pagination: `h(A.Pagination, {page:1, pageCount:3, onPageChange(){}, M})`, Facts: `h(A.Facts, {items:[], M})`, Footer: `h(A.Footer, {links:[], M})`, ButtonGroup: `h(A.ButtonGroup, {label:'L', M})`,
-  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Writing: `h(A.Writing, {M})`, Code: `h(A.Code, {M}, 'c')`, CodeBlock: `h(A.CodeBlock, {code:'c', M})`, CopyButton: `h(A.CopyButton, {value:'c', M})`, Markdown: `h(A.Markdown, {text:'c', M})`, NodeGraph: `h(A.NodeGraph, {summary:'S', nodes:[], links:[], M})`, Message: `h(A.Message, {title:'T', M})`, Question: `h(A.Question, {title:'T', M})`, Attachment: `h(A.Attachment, {name:'a.pdf', M})`, FoldedActivity: `h(A.Activity, {label:'L', M}, 'c')`, LabelledSeparator: `h(A.Separator, {label:'L', M})`, Empty: `h(A.Empty, {title:'T', M})`,
+  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Writing: `h(A.Writing, {M})`, Code: `h(A.Code, {M}, 'c')`, CodeBlock: `h(A.CodeBlock, {code:'c', M})`, CopyButton: `h(A.CopyButton, {value:'c', M})`, Markdown: `h(A.Markdown, {text:'c', M})`, NodeGraph: `h(A.NodeGraph, {summary:'S', nodes:[], links:[], M})`, Message: `h(A.Message, {title:'T', M})`, Question: `h(A.Question, {title:'T', M})`, Answers: `h(A.Answers, {title:'T', options:[], onAnswer(){}, M})`, Attachment: `h(A.Attachment, {name:'a.pdf', M})`, FoldedActivity: `h(A.Activity, {label:'L', M}, 'c')`, LabelledSeparator: `h(A.Separator, {label:'L', M})`, Empty: `h(A.Empty, {title:'T', M})`,
   Dictation: `h(A.Textarea, {actions:h(A.Dictation, {onStart(){}, onStop(){}, onDiscard(){}, M})})`,
   InputGroup: `h(A.InputGroup, {M}, h(A.InputGroupInput))`, InputGroupAddon: `h(A.InputGroup, null, h(A.InputGroupAddon, {M}, 'kg'), h(A.InputGroupInput))`,
   DatePicker: `h(A.DatePicker, {M})`, DateRangePicker: `h(A.DateRangePicker, {M})`, DataTable: `h(A.DataTable, ${day}, M})`, Chart: `h(A.Chart, ${chart}, M})`,
@@ -989,6 +989,44 @@ await page.getByRole("button", { name: "Answer", exact: true }).click();
 check("question: several go together, in the order they stand", (await last()) === '[{"values":["a","c"],"text":""}]', await last());
 await render("h(A.Question, {title:'What is it for?', onAnswer:() => {}})");
 check("question: without options the box is there from the start", (await page.getByRole("textbox").count()) === 1);
+
+await render("h(A.Question, {title:'Which way?', hideOwnWords:true, onAnswer:(a) => { window.__log.push(a); }, options:[{value:'a', label:'Bring in Sofia', description:'Free from Monday'}, {value:'b', label:'A new date'}]})");
+check("question: without one's own words, only the options are there", (await page.getByRole("button").count()) === 2 && (await page.getByRole("textbox").count()) === 0);
+
+/* The answers above the message box: one place to write, and no way to approve by mistake. */
+await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense;
+  window.Bar = ({ lines = 0 }) => { const [open, set] = useState(true); return h(A.Page, { title: "Talk" }, Array.from({ length: lines }, (_, i) => h(A.Text, { key: i }, `Line ${i}`)), h(A.MessageBar, { label: "Ask", opensAtTop: true, onSend: (t) => { window.__log.push(t); },
+    actionsAbove: open && h(A.Answers, { title: "Send it?", options: [{ value: "no", label: "Don’t send" }, { value: "yes", label: "Send it", accent: true }], onAnswer: (a) => { window.__log.push(a); return new Promise((done, fail) => { window.__done = () => { set(false); done(); }; window.__fail = () => fail(new Error()); }); } }) })); }; });
+await render("h(window.Bar)");
+await page.evaluate(() => { window.__log = []; });
+const option = (name = "Send it") => page.getByRole("group", { name: "Send it?" }).getByRole("button", { name, exact: true });
+const barTall = () => page.$eval("[data-adv-message-bar]", (e) => e.offsetHeight);
+{ const before = await barTall();
+  await page.fill("textarea", "Ask Erik first");
+  check("answers: put away while there is a message, and the bar says how to get them back", (await option().count()) === 0 && (await page.getByText("Clear your message").isVisible()));
+  check("answers: the bar keeps its height when one starts to write", (await barTall()) === before, `${before} → ${await barTall()}`); }
+await page.press("textarea", "Enter");
+check("answers: words go as a message and are not an answer", (await last()) === '["Ask Erik first"]', await last());
+check("answers: they are back once the message is sent", (await option().count()) === 1);
+await page.evaluate(() => { window.__log = []; });
+await option().press("Enter");
+await option("Don’t send").click();
+check("answers: one option is sent, in the form of a Question", (await last()) === '[{"values":["yes"],"text":""}]', await last());
+await page.evaluate(() => window.__fail());
+await page.waitForTimeout(50);
+check("answers: when it fails, they can be chosen again", await option().isEnabled());
+await option().press("Enter");
+await page.evaluate(() => window.__done());
+await page.waitForTimeout(100);
+check("answers: once answered, the focus stays in the bar", await page.evaluate(() => !!document.activeElement.closest("[data-adv-message-bar]")), await page.evaluate(() => document.activeElement.outerHTML.slice(0, 80)));
+await render("h(window.Bar, {key:'long', lines:80})");
+await page.waitForTimeout(200);
+{ const at = () => page.evaluate(() => scrollY);
+  check("message bar: opensAtTop starts at the top", (await at()) === 0, `${await at()}`);
+  await page.fill("textarea", "More");
+  await page.press("textarea", "Enter");
+  await page.waitForTimeout(200);
+  check("message bar: opensAtTop goes to the end with a message of one's own", (await at()) > 500, `${await at()}`); }
 
 await render(`h(A.CodeBlock, {title:'Answer', lines:3, code:Array.from({length:9}, (_, i) => 'line ' + i).join('\\n')})`);
 check("code block: shows the first lines", (await page.locator("pre").innerText()).split("\n").length === 3);

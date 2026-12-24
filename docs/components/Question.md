@@ -19,16 +19,34 @@ One part for every decision an assistant asks for: a step to approve or refuse, 
 - **With a `description` on the options** they are rows instead of buttons: for ways to go on, where each needs a line on what it leads to. `accent` marks the one that is suggested. Set it only if there is a reason to prefer one.
 - **`multiple`:** checkboxes, sent together with one button.
 - **One's own words are always possible.** "In my own words" opens a box, with a [Dictation](Dictation.md) in it if you pass one as `actions`, and "Back" leads to the options again. So don't add an option like "Other". Without options the box is there from the start.
+- **With a [MessageBar](MessageBar.md) under the conversation there is one place to write: the bar.** Then the Question has no box of its own. Which of the two forms depends on the options:
+  - Two or three short ones ("Don’t send", "Send"): give the Question neither `options` nor `onAnswer`, and put `Answers` with them in the bar. They stay in sight while the person reads.
+  - Options with a `description`, or `multiple`: they stay in the Question, with `hideOwnWords`.
 - **`onAnswer`** gets `{ values, text }`. Send both to the assistant as the answer. Words are not a yes: a step that needs approval goes ahead only on the option that approves it. Return a promise, and the option shows that it is on its way. If it fails, everything stays as it was, and the app says why.
 - **Show exactly what will happen** as the children, not a summary: the [Facts](Facts.md) of a message, the [FileDiff](FileDiff.md) of a change, the [CodeBlock](Code.md) of a command.
 - **`answer`** says what was decided, by whom and when. The question then folds to one line, which opens to show what it was about. Set `declined` when the answer was no, or came too late.
-- It stays where it was asked. It does not cover the page, and the person can read on first. If they answer in the [MessageBar](MessageBar.md) instead, set `answer` to what they wrote.
+- It stays where it was asked. It does not cover the page, and the person can read on first. 
+
+## Answers above the message box
+
+```tsx
+const title = "Send the draft to Lars Holm?";
+<Question icon="mail" title={title} answer={sent && `Sent by ${me}, ${time}`}>…</Question>
+…
+<MessageBar label="Ask the assistant" onSend={ask}
+  actionsAbove={!sent && <Answers title={title} options={options} onAnswer={({ values }) => reply(values)} />} />
+```
+
+- **Only a button is an answer.** What is written goes to the bar's `onSend`. The app decides what it means: a question about the draft leaves the Question open; words that settle an open question become its `answer`.
+- **While there is a message in the bar, the buttons are put away,** and a line says how to get them back. Otherwise someone who has written a reply presses "Send" to send it, and sends the draft.
+- The `title` is that of the Question, because the Question may be scrolled away. Take the Answers out when it is answered.
+- One open question at a time stands in the bar.
 
 **Question, [Alert](Alert.md) or [Dialog](Dialog.md)?** A Question waits, and something goes on when it is answered. An Alert tells. A Dialog is for what the person started themselves and has to finish now.
 
 ## Parts and props
 
-<!-- parts: Question -->
+<!-- parts: Question Answers -->
 <!-- Generated from src by npm run reference. Edit the comments there. -->
 
 ### Question
@@ -45,9 +63,24 @@ their own words. Once it is answered, it says what the answer was.
 | `options` | `QuestionOption[]` | The answers to choose from, the main one last. Two to four. Without a description on any of them they are buttons on one line, otherwise rows. |
 | `multiple` | `boolean` | Several can be chosen, and are sent together. |
 | `onAnswer` | `((answer: QuestionAnswer) => void) \| ((answer: QuestionAnswer) => PromiseLike<unknown>)` | Called with the answer: an option, or the person's own words, which they can always give instead. Return a promise to show that it is on its way. |
+| `hideOwnWords` | `boolean` | Leaves out "In my own words". Only where a MessageBar under the same conversation takes them, so that there is one place to write. |
 | `actions` | `React.ReactNode` | In the box for one's own words, under the text: a Dictation. |
 | `answer` | `string` | What was answered, and by whom: "Sent by Anna Lindqvist, 10:06". The question then folds to one line, and opens to show what it was about. |
 | `declined` | `boolean` | The answer was no, or none came in time. |
+
+Also takes `id` and `data-` attributes.
+
+### Answers
+
+The answers to an open Question as buttons, above the box of a MessageBar (`actionsAbove`), where they stay in sight while
+the person reads. While there is a message in the box they are put away, so that nobody approves something when they meant
+to send what they wrote.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `title` (required) | `string` | The question they answer, in the words of the Question: "Send the draft to Lars Holm?". Shown, because the Question itself may be scrolled away. |
+| `options` (required) | `QuestionOption[]` | The answers to choose from, the main one last. Two or three with a short label. A `description` is not shown here. |
+| `onAnswer` (required) | `NonNullable<QuestionProps["onAnswer"]>` | Called with the option, in the same form as from a Question. `text` is always "": words come from the MessageBar's `onSend`. Return a promise to show that it is on its way. |
 
 Also takes `id` and `data-` attributes.
 

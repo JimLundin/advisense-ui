@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, text, longWords, keepDates, datesIn, blocks, innerRhythm, actionRow, firstLine, titleLines, own, type PartProps } from "../recipes";
-import { promised, sendsNow, useKeepPlace, type ElementRef } from "../hooks";
+import { promised, sendsNow, UnsentContext, useKeepPlace, type ElementRef } from "../hooks";
 import { useStrings } from "../provider";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./Accordion";
 import { Button } from "./Button";
@@ -46,6 +46,8 @@ export interface QuestionProps extends PartProps {
   multiple?: boolean;
   /** Called with the answer: an option, or the person's own words, which they can always give instead. Return a promise to show that it is on its way. */
   onAnswer?: ((answer: QuestionAnswer) => void) | ((answer: QuestionAnswer) => PromiseLike<unknown>);
+  /** Leaves out "In my own words". Only where a MessageBar under the same conversation takes them, so that there is one place to write. */
+  hideOwnWords?: boolean;
   /** In the box for one's own words, under the text: a Dictation. */
   actions?: React.ReactNode;
   /** What was answered, and by whom: "Sent by Anna Lindqvist, 10:06". The question then folds to one line, and opens to show what it was about. */
@@ -54,31 +56,42 @@ export interface QuestionProps extends PartProps {
   declined?: boolean;
 }
 
+/** Sends one answer at a time. Gives what is on its way: the value of an option, "" for something else, or undefined. */
+function useAnswering(onAnswer: NonNullable<QuestionProps["onAnswer"]>) {
+  const [sending, setSending] = React.useState<string>();
+  const here = React.useRef(true);
+  React.useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  const send = async (answer: QuestionAnswer, from: string) => {
+    if (sending !== undefined) return;
+    const work = promised(onAnswer(answer));
+    if (!work) return;
+    setSending(from);
+    try { await work; } catch { /* It stays as it was, and the app says why. */ } finally { if (here.current) setSending(undefined); }
+  };
+  return [sending, send] as const;
+}
+
+/** Each option as a button, the main one filled. */
+function OptionButtons({ options, sending, onChoose }: { options: QuestionOption[]; sending: string | undefined; onChoose: (value: string) => void }) {
+  return <>{options.map((o) => <Button key={o.value} size="sm" variant={o.accent ? "primary" : "secondary"} loading={sending === o.value} onClick={() => onChoose(o.value)}>{o.label}</Button>)}</>;
+}
+
 /** The ways to answer. They go when the question is answered, and whoever answered is kept at the question. */
-function Answers({ place, titleId, options = [], multiple, onAnswer, actions }: Pick<QuestionProps, "options" | "multiple" | "actions"> & { place: ElementRef<HTMLElement>; titleId: string; onAnswer: NonNullable<QuestionProps["onAnswer"]> }) {
+function Ways({ place, titleId, options = [], multiple, hideOwnWords, onAnswer, actions }: Pick<QuestionProps, "options" | "multiple" | "hideOwnWords" | "actions"> & { place: ElementRef<HTMLElement>; titleId: string; onAnswer: NonNullable<QuestionProps["onAnswer"]> }) {
   const t = useStrings();
   const root = React.useRef<HTMLDivElement>(null);
   const box = React.useRef<HTMLTextAreaElement>(null);
   const [chosen, setChosen] = React.useState<string[]>([]);
   const [own, setOwn] = React.useState("");
   /* A question without options is answered in words, so the box is there from the start. */
-  const [writing, setWriting] = React.useState(options.length === 0);
-  /* The value that is on its way, or "" for one's own words. */
-  const [sending, setSending] = React.useState<string>();
-  const here = React.useRef(true);
-  React.useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  const [writing, setWriting] = React.useState(options.length === 0 && !hideOwnWords);
+  const [sending, answerWith] = useAnswering(onAnswer);
   useKeepPlace(root, () => place.current, true);
   /* Only what is in sight is sent. */
   const words = writing ? own.trim() : "";
-  const send = async (values: string[], said: string, from: string) => {
-    if (sending !== undefined) return;
-    const work = promised(onAnswer({ values, text: said }));
-    if (!work) return;
-    setSending(from);
-    try { await work; } catch { /* It stays as it was, and the app says why. */ } finally { if (here.current) setSending(undefined); }
-  };
+  const choose = (value: string) => void answerWith({ values: [value], text: "" }, value);
   const ready = words !== "" || (!!multiple && chosen.length > 0);
-  const sendOwn = () => { if (ready) void send(multiple ? options.map((o) => o.value).filter((value) => chosen.includes(value)) : [], words, ""); };
+  const sendOwn = () => { if (ready) void answerWith({ values: multiple ? options.map((o) => o.value).filter((value) => chosen.includes(value)) : [], text: words }, ""); };
   const rows = options.some((o) => o.description);
   const toggle = () => { setWriting(!writing); if (!writing) requestAnimationFrame(() => box.current?.focus()); };
   return (
@@ -90,20 +103,53 @@ function Answers({ place, titleId, options = [], multiple, onAnswer, actions }: 
       ) : rows && (
         <List>
           {options.map((o) => (
-            <ListItem key={o.value} whole title={o.label} description={o.description} onClick={() => void send([o.value], "", o.value)}
+            <ListItem key={o.value} whole title={o.label} description={o.description} onClick={() => choose(o.value)}
               trailing={sending === o.value ? <Spinner label={t.working} /> : o.accent ? <Tag>{t.suggested}</Tag> : undefined} />
           ))}
         </List>
       )}
       {writing && <Textarea ref={box} rows={2} aria-label={t.ownWords} placeholder={t.ownWords} value={own} readOnly={sending !== undefined} actions={actions}
         onChange={(event) => setOwn(event.target.value)} onKeyDown={(event) => { if (sendsNow(event)) { event.preventDefault(); sendOwn(); } }} />}
-      <div className={cx(actionRow, "adv:justify-end")}>
+      {(!rows || multiple || writing || !hideOwnWords) && <div className={cx(actionRow, "adv:justify-end")}>
         {/* At the other side from the answers, so that it is not taken for one of them. One button, so the focus stays on the way back. */}
-        {options.length > 0 && <span className="adv:mr-auto adv:-ml-3"><Button size="sm" variant="ghost" icon={writing ? "arrow_back" : "edit"} disabled={sending !== undefined} onClick={toggle}>{writing ? t.back : t.ownWords}</Button></span>}
+        {options.length > 0 && !hideOwnWords && <span className="adv:mr-auto adv:-ml-3"><Button size="sm" variant="ghost" icon={writing ? "arrow_back" : "edit"} disabled={sending !== undefined} onClick={toggle}>{writing ? t.back : t.ownWords}</Button></span>}
         {/* Not while one writes: a "Send" beside the box would be taken for sending the words. */}
-        {!multiple && !rows && !writing && options.map((o) => <Button key={o.value} size="sm" variant={o.accent ? "primary" : "secondary"} loading={sending === o.value} onClick={() => void send([o.value], "", o.value)}>{o.label}</Button>)}
+        {!multiple && !rows && !writing && <OptionButtons options={options} sending={sending} onChoose={choose} />}
         {(writing || multiple) && <Button size="sm" disabled={!ready} loading={sending === ""} onClick={sendOwn}>{t.answer}</Button>}
-      </div>
+      </div>}
+    </div>
+  );
+}
+
+export interface AnswersProps extends PartProps {
+  /** The question they answer, in the words of the Question: "Send the draft to Lars Holm?". Shown, because the Question itself may be scrolled away. */
+  title: string;
+  /** The answers to choose from, the main one last. Two or three with a short label. A `description` is not shown here. */
+  options: QuestionOption[];
+  /** Called with the option, in the same form as from a Question. `text` is always "": words come from the MessageBar's `onSend`. Return a promise to show that it is on its way. */
+  onAnswer: NonNullable<QuestionProps["onAnswer"]>;
+}
+
+/**
+ * The answers to an open Question as buttons, above the box of a MessageBar (`actionsAbove`), where they stay in sight while
+ * the person reads. While there is a message in the box they are put away, so that nobody approves something when they meant
+ * to send what they wrote.
+ */
+export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
+  const t = useStrings();
+  const id = React.useId();
+  const root = React.useRef<HTMLDivElement>(null);
+  const [sending, answerWith] = useAnswering(onAnswer);
+  const away = React.useContext(UnsentContext) && sending === undefined;
+  useKeepPlace(root, () => root.current?.parentElement);
+  return (
+    <div ref={root} role="group" aria-labelledby={id} className="adv:flex adv:min-w-0 adv:flex-[1_1_auto] adv:flex-wrap adv:items-center adv:gap-x-4 adv:gap-y-2" {...own(rest)}>
+      <span id={id} className={cx(longWords, "adv:line-clamp-2 adv:min-w-0 adv:flex-[1_1_10rem] adv:type-body-sm adv:font-medium")}>{title}</span>
+      {/* Both in one place, and the one that is away keeps its room, so that nothing moves when someone starts to write. */}
+      <span className="adv:grid adv:max-w-full adv:items-center">
+        <span className={cx(actionRow, "adv:col-start-1 adv:row-start-1 adv:@regular:justify-self-end", away && "adv:invisible")}><OptionButtons options={options} sending={sending} onChoose={(value) => void answerWith({ values: [value], text: "" }, value)} /></span>
+        <span className={cx(text.muted, "adv:col-start-1 adv:row-start-1 adv:type-body-sm", !away && "adv:invisible")}>{t.clearToAnswer}</span>
+      </span>
     </div>
   );
 }
@@ -112,7 +158,7 @@ function Answers({ place, titleId, options = [], multiple, onAnswer, actions }: 
  * Work that waits for a person: a step to approve, or something only they know. They choose one of the options, or answer in
  * their own words. Once it is answered, it says what the answer was.
  */
-export function Question({ title, description, icon = "help", children, options, multiple, onAnswer, actions, answer, declined, ...rest }: QuestionProps) {
+export function Question({ title, description, icon = "help", children, options, multiple, hideOwnWords, onAnswer, actions, answer, declined, ...rest }: QuestionProps) {
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   const about = children != null && children !== false && <div className={cx("adv:min-w-0 adv:type-body-ui", blocks(children, innerRhythm))}>{datesIn(children)}</div>;
@@ -140,7 +186,7 @@ export function Question({ title, description, icon = "help", children, options,
             </span>
           </div>
           {about}
-          {onAnswer && <Answers place={root} titleId={id} options={options} multiple={multiple} onAnswer={onAnswer} actions={actions} />}
+          {onAnswer && <Ways place={root} titleId={id} options={options} multiple={multiple} hideOwnWords={hideOwnWords} onAnswer={onAnswer} actions={actions} />}
         </div>
       )}
     </div>

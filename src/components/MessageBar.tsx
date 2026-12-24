@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, actionRow, writeBar, writeBox, own, type PartProps, footBar } from "../recipes";
-import { promised, scrollerOf, sendsNow, type ElementRef, useControlled, useLayout, useRegisterBar, TextBoxContext, type DictationState } from "../hooks";
+import { promised, scrollerOf, sendsNow, type ElementRef, useControlled, useLayout, useRegisterBar, TextBoxContext, UnsentContext, type DictationState } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
 
@@ -18,6 +18,8 @@ export interface MessageBarProps extends PartProps {
   actions?: React.ReactNode;
   /** After the box, before the send button: a Dictation. */
   actionsAfter?: React.ReactNode;
+  /** In a line above the box: the Answers to the question that is open, or a ToggleGroup for whom the message is to. */
+  actionsAbove?: React.ReactNode;
   /** The text, owned by the app: to keep a draft for each conversation. */
   value?: string;
   /** Called with the text on every change, and with "" once it is sent. */
@@ -26,6 +28,8 @@ export interface MessageBarProps extends PartProps {
   attachments?: React.ReactNode;
   /** Given while someone answers (an assistant that works): shows a button that stops them. A message can still be sent. */
   onStop?: () => void;
+  /** Opens the page at its top and not at its newest message: where one thing to read and decide fills the page, and the messages under it are few. A message of one's own still goes to the end. */
+  opensAtTop?: boolean;
 }
 
 /**
@@ -34,14 +38,14 @@ export interface MessageBarProps extends PartProps {
  * the page does. So it is looked up each time, and the place is carried over when it changes or gets another height. Returns a function that goes
  * to the end, wherever the person is (for a message of their own), and whether they are away from it now.
  */
-function useNewest(bar: ElementRef<HTMLElement>): [() => void, boolean] {
+function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => void, boolean] {
   const [away, setAway] = React.useState(false);
   const goToEnd = React.useRef(() => {});
   React.useEffect(() => {
     const foot = bar.current;
     const place = foot?.parentElement;
     if (!foot || !place) return;
-    let scroller: HTMLElement | undefined, atEnd = true, height = 0, view = 0, top = 0;
+    let scroller: HTMLElement | undefined, atEnd = !opensAtTop, height = 0, view = 0, top = 0;
     /* The last message in view above the bar, and how far its end is from the bar. */
     let reading: { message: Element; gap: number } | undefined;
     const gapOf = (message: Element) => foot.getBoundingClientRect().top - message.getBoundingClientRect().bottom;
@@ -55,12 +59,12 @@ function useNewest(bar: ElementRef<HTMLElement>): [() => void, boolean] {
       if (moved) watch(now);
       height = now.scrollHeight;
       view = now.clientHeight;
-      /* All of it is in view: there is no other place to be. */
-      if (height - view < 48) atEnd = true;
+      /* All of it is in view: there is no other place to be. A page that opens at its top may only not have all its content yet. */
+      if (height - view < 48 && !opensAtTop) atEnd = true;
       if (atEnd) now.scrollTop = height;
       else if (resized && reading?.message.isConnected) now.scrollTop += reading.gap - gapOf(reading.message);
       top = now.scrollTop;
-      setAway(!atEnd);
+      setAway(!atEnd && height - view >= 48);
     };
     const observer = new ResizeObserver(settle);
     const watch = (next: HTMLElement | undefined) => {
@@ -90,8 +94,21 @@ function useNewest(bar: ElementRef<HTMLElement>): [() => void, boolean] {
     window.addEventListener("resize", settle);
     document.addEventListener("scroll", follow, { capture: true, passive: true });
     return () => { observer.disconnect(); window.removeEventListener("resize", settle); document.removeEventListener("scroll", follow, true); };
-  }, [bar]);
+  }, [bar, opensAtTop]);
   return [React.useCallback(() => goToEnd.current(), []), away];
+}
+
+/** Tells the Page how tall the bar is, so that what gets the focus is scrolled clear of it (base.css). */
+function useBarHeight(bar: ElementRef<HTMLElement>) {
+  useLayout(() => {
+    const el = bar.current, page = el?.closest<HTMLElement>("[data-adv-page]");
+    if (!el || !page) return;
+    const tell = () => page.style.setProperty("--adv-bar-height", `${el.offsetHeight}px`);
+    const observer = new ResizeObserver(tell);
+    observer.observe(el);
+    tell();
+    return () => { observer.disconnect(); page.style.removeProperty("--adv-bar-height"); };
+  }, [bar]);
 }
 
 /** Browsers without `field-sizing` need the height of the text measured, on every change of the text and of the width. */
@@ -116,14 +133,15 @@ function useTextHeight(box: ElementRef<HTMLTextAreaElement>, value: string) {
  * size, above the navigation bar, and the conversation scrolls behind it. It starts as one line and grows with the text.
  * With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touch screens Enter is a new line.
  */
-export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, value: valueProp, onValueChange, attachments, onStop, ...rest }: MessageBarProps) {
+export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, actionsAbove, value: valueProp, onValueChange, attachments, onStop, opensAtTop = false, ...rest }: MessageBarProps) {
   const t = useStrings();
   const [value, setValue] = useControlled(valueProp, "", onValueChange);
   const [sending, setSending] = React.useState(false);
   const bar = React.useRef<HTMLDivElement>(null);
   const box = React.useRef<HTMLTextAreaElement>(null);
-  const [showNewest, away] = useNewest(bar);
+  const [showNewest, away] = useNewest(bar, opensAtTop);
   useRegisterBar(bar);
+  useBarHeight(bar);
   useTextHeight(box, value);
   const text = value.trim();
   /* While someone speaks, and when that went wrong, the bar is the recording's: it takes the place of an empty box, and stands under one with text in it. */
@@ -152,12 +170,14 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, va
     void send();
   };
   return (
-    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:mt-auto adv:mb-(--adv-foot-room) adv:items-end", (taken || !!attachments) && "adv:flex-wrap")} {...own(rest)}>
+    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:mt-auto adv:mb-(--adv-foot-room) adv:items-end", (taken || !!attachments || !!actionsAbove) && "adv:flex-wrap")} {...own(rest)}>
       {away && (
         <span className="adv:absolute adv:bottom-full adv:left-1/2 adv:mb-3 adv:-translate-x-1/2 adv:rounded-(--adv-shape-action) adv:bg-float adv:shadow-(--adv-shadow-overlay)">
           <Button variant="ghost" icon="arrow_downward" aria-label={t.toNewest} onClick={() => { showNewest(); if (matchMedia("(pointer: fine)").matches) toBox(); }} />
         </span>
       )}
+      {/* Hidden and not removed while someone speaks: an answer may be on its way. */}
+      {actionsAbove && <div className={cx(actionRow, "adv:flex-[1_0_100%] adv:gap-x-4 adv:px-(--adv-write-side) adv:pt-1", taken && "adv:hidden")}><UnsentContext.Provider value={ready}>{actionsAbove}</UnsentContext.Provider></div>}
       {!taken && attachments && <div className={cx(actionRow, "adv:flex-[1_0_100%] adv:pt-1")}>{attachments}</div>}
       {!taken && actions}
       <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}

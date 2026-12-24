@@ -58,6 +58,8 @@ export interface Strings {
   ownWords: string;
   answer: string;
   suggested: string;
+  /** Answers above a MessageBar with a message in it: why the buttons are away, and how to get them back. */
+  clearToAnswer: string;
   /** MessageBar: stops the one who answers, and leads to the newest message. */
   stop: string;
   toNewest: string;
@@ -156,6 +158,7 @@ export const defaultStrings: Strings = {
   ownWords: "In my own words",
   answer: "Answer",
   suggested: "Suggested",
+  clearToAnswer: "Clear your message to choose",
   stop: "Stop",
   toNewest: "To the newest message",
   send: "Send",

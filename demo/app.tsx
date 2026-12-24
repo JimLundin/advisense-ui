@@ -8,7 +8,7 @@ import {
   AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
   Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  Activity, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, NodeGraph, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
+  Activity, Answers, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, NodeGraph, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type QuestionAnswer, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
 import { pretendRecorder } from "./recorder";
 
@@ -245,13 +245,12 @@ function StepsTaken() {
   );
 }
 
-/** Something the assistant wants to do, which the person decides: with a button, or in words. */
-function SendQuestion() {
-  const [answer, setAnswer] = React.useState<{ text: string; declined?: boolean }>();
+/** Something the assistant wants to do, which the person decides. The answers stand above the message box, where they stay in sight. */
+const sendTitle = "Send the draft to Lars Holm at Nordic Bank?";
+const sendOptions = [{ value: "no", label: "Don’t send" }, { value: "send", label: "Send", accent: true }];
+function SendQuestion({ sent }: { sent?: boolean }) {
   return (
-    <Question icon="mail" title="Send the draft to Lars Holm at Nordic Bank?" description="It leaves Advisense. Nothing is sent until you press Send." answer={answer?.text} declined={answer?.declined}
-      options={[{ value: "no", label: "Don’t send" }, { value: "send", label: "Send", accent: true }]} actions={<Dictation {...askAloud} />}
-      onAnswer={({ values: [value], text }) => new Promise<void>((done) => setTimeout(() => { setAnswer(value === "send" ? { text: "Sent by Anna Lindqvist, 10:09" } : { text: text || "Not sent", declined: !text }); done(); }, 900))}>
+    <Question icon="mail" title={sendTitle} description="It leaves Advisense. Nothing is sent until you press Send." answer={sent === undefined ? undefined : sent ? "Sent by Anna Lindqvist, 10:09" : "Not sent"} declined={sent === false}>
       <Facts items={[{ label: "To", value: "lars.holm@nordicbank.example" }, { label: "Subject", value: "Exit plan for cloud hosting" }]} />
       <Attachment name="Exit-plan-cloud.docx" description="24 kB" />
     </Question>
@@ -263,10 +262,9 @@ const ways = [
   { value: "date", label: "Ask Nordic Bank for a new date", description: "Two weeks more. I write the message, you send it." },
   { value: "scope", label: "Leave out the archive", description: "Saves about 20 hours. It has to be done before the summer." },
 ];
-/** Something only the person knows, with ways to go on. */
-function WayQuestion() {
-  const [answer, setAnswer] = React.useState<string>();
-  return <Question title="How do you want to go on?" options={ways} answer={answer} actions={<Dictation {...askAloud} />} onAnswer={({ values: [value], text }) => setAnswer(ways.find((w) => w.value === value)?.label ?? text)} />;
+/** Something only the person knows, with ways to go on. Each needs a line, so they stand here, and other words go in the message box. */
+function WayQuestion({ answer, onAnswer }: { answer?: string; onAnswer: (answer: string) => void }) {
+  return <Question title="How do you want to go on?" options={ways} hideOwnWords answer={answer} onAnswer={({ values: [value] }) => onAnswer(ways.find((w) => w.value === value)!.label)} />;
 }
 
 const jobs = [["search", "Searching the reported hours", "Searched the reported hours"], ["groups", "Checking who is free in January", "Checked who is free in January"], ["calculate", "Working out the new dates", "Worked out the new dates"]];
@@ -286,11 +284,15 @@ flowchart LR
   D[New supplier list] --> C
 \`\`\``;
 
+const look = { jobs, over: "Looked at hours, people and dates", text: reply };
+/** A question beside the open one: a short answer, and nothing new to decide. */
+const aside = { jobs: [["description", "Reading the new clause", "Read the new clause"]], over: "Read the new clause", text: "Yes. The clause gives **180 days** and asks for all data in an open format. The draft is as it was, and has not been sent." };
+
 /** A turn as it comes from an agent: its steps, then the answer word by word, and it can be stopped. */
-function Turn({ onEnd, stopped }: { onEnd: () => void; stopped: boolean }) {
+function Turn({ work: { jobs, over: summary, text }, onEnd, stopped, children }: { work: typeof look; onEnd: () => void; stopped: boolean; children?: React.ReactNode }) {
   const [at, setAt] = React.useState(0);
   const [since] = React.useState(() => new Date());
-  const words = reply.split(/(?<= )/);
+  const words = text.split(/(?<= )/);
   const step = Math.floor(at / 25), written = Math.max(0, at - jobs.length * 25), over = written >= words.length;
   React.useEffect(() => {
     if (stopped) return;
@@ -300,22 +302,25 @@ function Turn({ onEnd, stopped }: { onEnd: () => void; stopped: boolean }) {
   }, [at, over, stopped, onEnd]);
   const working = step < jobs.length;
   return (
-    <Message title="Assistant" busy={!working && !over && !stopped} meta={over ? "Now" : undefined} actions={over && <CopyButton value={reply} label="Copy the answer" />}>
-      <Activity state={!working ? "done" : stopped ? "stopped" : "running"} label={!working ? "Looked at hours, people and dates" : stopped ? "You stopped the work" : jobs[step][1]} since={since} seconds={working ? undefined : 5}>
+    <Message title="Assistant" busy={!working && !over && !stopped} meta={over ? "Now" : undefined} actions={over && <CopyButton value={text} label="Copy the answer" />}>
+      <Activity state={!working ? "done" : stopped ? "stopped" : "running"} label={!working ? summary : stopped ? "You stopped the work" : jobs[step][1]} since={since} seconds={working ? undefined : 5}>
         <Timeline label="Steps">{jobs.slice(0, step + 1).map(([icon, now, done], i) => <TimelineItem key={icon} icon={icon} state={i < step ? "done" : stopped ? "stopped" : "running"} title={i < step ? done : now} />)}</Timeline>
       </Activity>
       {written > 0 && <Markdown text={words.slice(0, written).join("")} busy={!over && !stopped} titleAs="h2" />}
-      {over && <WayQuestion />}
+      {over && children}
     </Message>
   );
 }
 
 function Assistant() {
-  const [asked, setAsked] = React.useState<{ text: string; file?: string; stopped?: boolean }[]>([]);
+  const [asked, setAsked] = React.useState<{ text: string; file?: string; stopped?: boolean; aside?: boolean; way?: string }[]>([]);
+  const [sent, setSent] = React.useState<boolean>();
   const [busy, setBusy] = React.useState(false);
   const [file, setFile] = React.useState<string>();
   const end = React.useCallback(() => setBusy(false), []);
-  const ask = (text: string) => { setAsked([...asked.map((a, i) => (busy && i === asked.length - 1 ? { ...a, stopped: true } : a)), { text, file }]); setFile(undefined); setBusy(true); };
+  /* Words are not a yes: a question about the draft gets its answer, and the draft still waits. */
+  const decide = ({ values: [value] }: QuestionAnswer) => new Promise<void>((done) => setTimeout(() => { setSent(value === "send"); done(); }, 900));
+  const ask = (text: string) => { setAsked([...asked.map((a, i) => (busy && i === asked.length - 1 ? { ...a, stopped: true } : a)), { text, file, aside: sent === undefined }]); setFile(undefined); setBusy(true); };
   return (
     <Page title="Assistant" width="narrow">
       <Separator label="Today" />
@@ -323,15 +328,18 @@ function Assistant() {
       <Message title="Assistant" meta="10:06" actions={<><CopyButton value={finding} label="Copy the answer" /><Button variant="ghost" size="sm" icon="thumb_up" aria-label="Good answer" /><Button variant="ghost" size="sm" icon="thumb_down" aria-label="Bad answer" /><Button variant="ghost" size="sm" icon="refresh" aria-label="Answer again" /></>}>
         <Activity state="done" label="Read 14 contracts and drafted a clause" seconds={67}><StepsTaken /></Activity>
         <Markdown text={finding} />
-        <SendQuestion />
+        <SendQuestion sent={sent} />
       </Message>
       {asked.map((a, i) => (
         <React.Fragment key={i}>
           <Message own title="Anna Lindqvist" meta="Now" attachments={a.file && <Attachment name={a.file} />}>{a.text}</Message>
-          <Turn onEnd={end} stopped={!!a.stopped} />
+          <Turn work={a.aside ? aside : look} onEnd={end} stopped={!!a.stopped}>
+            {!a.aside && <WayQuestion answer={a.way ?? asked[i + 1]?.text} onAnswer={(way) => setAsked((all) => all.map((one, at) => (at === i ? { ...one, way } : one)))} />}
+          </Turn>
         </React.Fragment>
       ))}
       <MessageBar label="Ask the assistant" onSend={ask} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" onClick={() => setFile("Hours-december.xlsx")} />} actionsAfter={<Dictation {...askAloud} />}
+        actionsAbove={sent === undefined && <Answers title={sendTitle} options={sendOptions} onAnswer={decide} />}
         attachments={file && <Attachment name={file} description="31 kB" icon="table" onRemove={() => setFile(undefined)} />}
         onStop={busy ? () => { setAsked(asked.map((a, i) => (i === asked.length - 1 ? { ...a, stopped: true } : a))); setBusy(false); } : undefined} />
     </Page>
