@@ -241,7 +241,8 @@ export function Chart({ type, tone = "blue", data, xKey, series, stacked, horizo
           ? <><XAxis type="number" {...axis} tickFormatter={format} tickCount={valueTicks} interval={0} allowDecimals={!whole} /><YAxis type="category" dataKey={xKey} {...axis} tick={<NameBeside chars={besideChars} />} interval={0} width={besideWidth} /></>
           : <><XAxis {...below} />{values}</>}
         {tooltip}
-        {stacked && corner > 0 ? <BarStack stackId={stackId} radius={round}>{bars}</BarStack> : bars}
+        {/* No stackId here: Recharts makes the ids of the clip paths from it, and they must differ between the charts on a page. */}
+        {stacked && corner > 0 ? <BarStack radius={round}>{bars}</BarStack> : bars}
       </BarChart>
     );
   } else {

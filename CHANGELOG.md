@@ -2,6 +2,11 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.34.1 (2026-12-24)
+
+### Fixed
+- **`Chart`:** with two or more stacked bar charts on one page, bars of the later ones disappeared or were cut off. Found by the Watchtower app. Nothing changes in how the component is used.
+
 ## 0.34.0 (2026-12-24)
 
 Conversations with an agent: its answers, its steps, its questions. Built up in layers from general parts: [docs/conversations.md](docs/conversations.md).

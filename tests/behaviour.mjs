@@ -240,6 +240,21 @@ await page.click("[data-adv-toast] button:text-is('Undo')");
 await page.waitForTimeout(400);
 check("toast: taking its action runs it and closes the toast", same(await log(), [["undo"]]) && (await page.locator("[data-adv-toast]").count()) === 0);
 
+/* ---- Charts on one page keep to themselves ---- */
+const stack = (rows, more = "") => `h(A.Chart, {type:'bar', stacked:true, xKey:'d', series:[{key:'a',label:'A'},{key:'b',label:'B'}], summary:'S', data:${JSON.stringify(rows.map(([a, b], i) => ({ d: `D${i}`, a, b })))}${more}})`;
+await render(`h('div', {style:{width:800}}, ${stack([[1, 1], [9, 1], [1, 1], [1, 1]])}, ${stack([[1, 1], [2, 3], [30, 20], [5, 5], [40, 10], [8, 8], [2, 2]])}, ${stack([[4, 4], [5, 5]], ", horizontal:true")})`);
+const stacks = await page.evaluate(() => {
+  const ids = [...document.querySelectorAll("figure svg [id]")].map((e) => e.id);
+  // The rounded corners of a stack are a clip path: a bar outside the one it names is cut off or gone.
+  const bars = [...document.querySelectorAll(".recharts-bar-rectangle path")].map((bar) => {
+    const by = bar.closest("[clip-path*=stack]")?.getAttribute("clip-path");
+    const b = bar.getBBox(), c = by && document.getElementById(by.slice(5, -1))?.firstElementChild.getBBox();
+    return c && b.x >= c.x - 1 && b.y >= c.y - 1 && b.x + b.width <= c.x + c.width + 1 && b.y + b.height <= c.y + c.height + 1;
+  });
+  return { bars: bars.length, hidden: bars.filter((ok) => !ok).length, twice: ids.length - new Set(ids).size };
+});
+check("chart: stacked charts on one page don't hide each other's bars", byLook(same(stacks, { bars: 26, hidden: 0, twice: 0 }), stacks.twice === 0), JSON.stringify(stacks));
+
 /* ---- 14. Touch targets: small controls get a 44px hit area on touch screens ---- */
 await touch.render(`h('div', {style:{padding:40, display:'flex', flexDirection:'column', gap:40, alignItems:'flex-start'}},
   h(A.Tag, {onRemove(){}}, 'Risk'), h(A.Toggle, null, 'Archived'),
