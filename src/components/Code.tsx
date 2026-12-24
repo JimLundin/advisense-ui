@@ -23,7 +23,7 @@ export interface CopyButtonProps extends PartProps {
 export function CopyButton({ value, label, ...rest }: CopyButtonProps) {
   const t = useStrings();
   const [result, setResult] = React.useState<"copied" | "failed" | undefined>();
-  const timer = React.useRef<ReturnType<typeof setTimeout>>();
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(timer.current), []);
   const copy = async () => {
     let next: "copied" | "failed" = "copied";
