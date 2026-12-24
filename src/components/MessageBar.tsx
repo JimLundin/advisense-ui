@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, writeBar, writeBox, own, type PartProps, footBar } from "../recipes";
-import { promised, scrollerOf, type ElementRef, useControlled, useLayout, useRegisterBar } from "../hooks";
+import { promised, scrollerOf, type ElementRef, useControlled, useLayout, useRegisterBar, TextBoxContext, type DictationState } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
 
@@ -16,6 +16,8 @@ export interface MessageBarProps extends PartProps {
   sendLabel?: string;
   /** Before the box: an icon-only ghost Button, to attach a file. */
   actions?: React.ReactNode;
+  /** After the box, before the send button: a Dictation. */
+  actionsAfter?: React.ReactNode;
   /** The text, owned by the app: to keep a draft for each conversation. */
   value?: string;
   /** Called with the text on every change, and with "" once it is sent. */
@@ -101,7 +103,7 @@ function useTextHeight(box: ElementRef<HTMLTextAreaElement>, value: string) {
  * size, above the navigation bar, and the conversation scrolls behind it. It starts as one line and grows with the text.
  * With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touch screens Enter is a new line.
  */
-export function MessageBar({ label, onSend, sendLabel, actions, value: valueProp, onValueChange, ...rest }: MessageBarProps) {
+export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, value: valueProp, onValueChange, ...rest }: MessageBarProps) {
   const t = useStrings();
   const [value, setValue] = useControlled(valueProp, "", onValueChange);
   const [sending, setSending] = React.useState(false);
@@ -111,8 +113,14 @@ export function MessageBar({ label, onSend, sendLabel, actions, value: valueProp
   useRegisterBar(bar);
   useTextHeight(box, value);
   const text = value.trim();
+  /* While someone speaks, and when that went wrong, the bar is the recording's: it takes the place of an empty box, and stands under one with text in it. */
+  const [speech, setSpeech] = React.useState<DictationState>("ready");
+  const [covers, setCovers] = React.useState(false);
+  const speaking = speech === "busy";
+  const taken = speech !== "ready";
+  const onDictation = (state: DictationState) => { if (state !== "ready" && !taken) setCovers(!box.current?.value); setSpeech(state); };
   const send = async () => {
-    if (!text || sending) return;
+    if (!text || sending || speaking) return;
     const work = promised(onSend(text));
     if (work) {
       setSending(true);
@@ -129,11 +137,12 @@ export function MessageBar({ label, onSend, sendLabel, actions, value: valueProp
     void send();
   };
   return (
-    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:mt-auto adv:mb-(--adv-foot-room) adv:items-end")} {...own(rest)}>
-      {actions}
+    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:mt-auto adv:mb-(--adv-foot-room) adv:items-end", taken && "adv:flex-wrap")} {...own(rest)}>
+      {!taken && actions}
       <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
-        className={cx(writeBox, "adv:block adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:resize-none adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-2 adv:pointer-coarse:py-3 adv:short:max-h-20")} />
-      <Button icon="send" aria-label={sendLabel ?? t.send} disabled={!text} loading={sending} onClick={() => void send()} />
+        className={cx(writeBox, taken ? (covers ? "adv:hidden" : "adv:block adv:flex-[1_0_100%]") : "adv:block adv:flex-1", "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:resize-none adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-2 adv:pointer-coarse:py-3 adv:short:max-h-20")} />
+      <TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider>
+      {!taken && <Button icon="send" aria-label={sendLabel ?? t.send} disabled={!text} loading={sending} onClick={() => void send()} />}
     </div>
   );
 }

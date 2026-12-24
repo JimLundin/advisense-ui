@@ -8,8 +8,9 @@ import {
   AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
   Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, Entry, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
+  CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
+import { pretendRecorder } from "./recorder";
 
 const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
 const go = (path: string) => { window.location.hash = `/${path}`; };
@@ -182,6 +183,7 @@ function Settings({ area }: { area?: string }) {
 }
 
 /* ---------- Assistant ---------- */
+const askAloud = pretendRecorder("Which of them can we still finish on time if Erik gets help for two weeks?");
 function Assistant() {
   const [said, setSaid] = React.useState<string[]>([]);
   return (
@@ -193,7 +195,7 @@ function Assistant() {
         <Alert title="Ask Erik for a new date for DORA readiness?" actions={<><Button size="sm" variant="ghost">Edit</Button><Button size="sm" onClick={say("Sent to Erik")}>Send</Button></>}>Nothing is sent until you press Send.</Alert>
       </Entry>
       {said.map((s, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{s}</Entry>)}
-      <MessageBar label="Ask about your engagements" onSend={(text) => setSaid([...said, text])} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" />} />
+      <MessageBar label="Ask the assistant" onSend={(text) => setSaid([...said, text])} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" />} actionsAfter={<Dictation {...askAloud} />} />
     </Page>
   );
 }
