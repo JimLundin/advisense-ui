@@ -17,6 +17,9 @@ Shows work that is going on, such as an agent that reads, searches or writes. No
 ### Changed
 - `Spinner`, also in a `Button`: with reduced motion it fades in and out. It stood still, which looked as if the work had stopped.
 
+### Fixed
+- `MessageBar`: someone who scrolls up at the moment a message comes in is no longer pulled back to the end.
+
 ## 0.31.0 (2026-12-23)
 
 The glass style is now the app style, and it is what an app gets without asking. New parts for apps, and a guide to how our apps behave: [docs/apps.md](docs/apps.md). The public look is unchanged, apart from one contrast fix in `FileDiff`.

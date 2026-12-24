@@ -15,6 +15,8 @@ const firstCol = () => texts("tbody tr td:first-child");
 const form = (fields) => `h(A.Form, {onSubmit:(e)=>{e.preventDefault(); log('submit')}}, ${fields}, h(A.Button, {type:'submit'}, 'Save'))`;
 
 const wait = (ms) => page.waitForTimeout(ms);
+/** Two frames have been drawn: on a busy machine they come later than any fixed wait. */
+const drawn = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))));
 const modal = "[role=dialog]:not([data-adv-toast])";
 /* ---- 1. Escape closes a list and never clears a choice ---- */
 const combo = (multiple) => `h(A.Combobox, {items:['Sweden','Norway','Finland'], ${multiple ? "multiple:true, defaultValue:['Sweden','Norway']" : "defaultValue:'Sweden'"}, onValueChange:(v)=>log('value', v)}, h(A.${multiple ? "ComboboxChips" : "ComboboxInput"}, {id:'box'}), h(A.ComboboxContent, null, (c) => h(A.ComboboxItem, {key:c, value:c}, c)))`;
@@ -446,6 +448,7 @@ await page.keyboard.press("Shift+Enter");
 await page.keyboard.type("there ");
 await page.keyboard.press("Enter");
 await wait(150);
+await drawn();
 check("message bar: Enter sends once, Shift+Enter is a new line, and the box is ready for the next", same(await log(), [["Hello\nthere"]]) && (await page.inputValue(reply)) === "" && (await foot()).clear >= 0 && await page.evaluate(() => document.activeElement.tagName === "TEXTAREA"));
 await page.keyboard.press("Enter");
 check("message bar: nothing written, nothing sent", same(await log(), []) && (await page.inputValue(reply)) === "");
@@ -454,6 +457,11 @@ await wait(100);
 await page.evaluate(() => window.__add("New"));
 await wait(150);
 check("message bar: someone who reads further up stays there", (await page.evaluate(() => scrollY)) === 200, String(await page.evaluate(() => scrollY)));
+await talk(1280, 800);
+await page.evaluate(() => { scrollTo(0, 200); window.__add("New"); });
+await wait(150);
+await drawn();
+check("message bar: a message that comes just as someone scrolls up does not pull them down", (await page.evaluate(() => scrollY)) === 200, String(await page.evaluate(() => scrollY)));
 await talk(1280, 800, "{start:3, send:() => new Promise((yes, no) => { window.__no = no; })}");
 await page.fill(reply, "Keep me");
 await page.click("button[aria-label=Send]");

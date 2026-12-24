@@ -34,7 +34,7 @@ function useNewest(bar: ElementRef<HTMLElement>): () => void {
     const foot = bar.current;
     const place = foot?.parentElement;
     if (!foot || !place) return;
-    let scroller: HTMLElement | undefined, atEnd = true, height = 0, view = 0;
+    let scroller: HTMLElement | undefined, atEnd = true, height = 0, view = 0, top = 0;
     /* The last message in view above the bar, and how far its end is from the bar. */
     let reading: { message: Element; gap: number } | undefined;
     const gapOf = (message: Element) => foot.getBoundingClientRect().top - message.getBoundingClientRect().bottom;
@@ -50,6 +50,7 @@ function useNewest(bar: ElementRef<HTMLElement>): () => void {
       view = now.clientHeight;
       if (atEnd) now.scrollTop = height;
       else if (resized && reading?.message.isConnected) now.scrollTop += reading.gap - gapOf(reading.message);
+      top = now.scrollTop;
     };
     const observer = new ResizeObserver(settle);
     const watch = (next: HTMLElement | undefined) => {
@@ -57,11 +58,14 @@ function useNewest(bar: ElementRef<HTMLElement>): () => void {
       if (next && next !== document.documentElement) observer.observe(next);
       scroller = next;
     };
-    /* Content that grows and a view that changes move the end away without anyone scrolling, so only a scroll at the same size says where the person is. */
+    /* Content that grows and a view that changes move the end away without anyone scrolling, so only a scroll at the same size says where the person is.
+       One thing is a person's in any case: up, while the content only grew. Without this, a message that comes in the same moment pulls the reader back down. */
     const follow = (event: Event) => {
       if (!scroller || (event.target === document ? document.documentElement : event.target) !== scroller) return;
-      if (scroller.scrollHeight !== height || scroller.clientHeight !== view || scrollerOf(foot) !== scroller) return;
-      atEnd = height - scroller.scrollTop - view < 48;
+      const up = scroller.scrollTop < top - 1 && scroller.scrollHeight >= height;
+      if ((scroller.scrollHeight !== height && !up) || scroller.clientHeight !== view || scrollerOf(foot) !== scroller) return;
+      top = scroller.scrollTop;
+      atEnd = height - top - view < 48;
       if (atEnd) return;
       const edge = foot.getBoundingClientRect().top;
       for (let message = foot.previousElementSibling; message; message = message.previousElementSibling) {
@@ -70,7 +74,7 @@ function useNewest(bar: ElementRef<HTMLElement>): () => void {
         break;
       }
     };
-    goToEnd.current = () => { atEnd = true; if (scroller) scroller.scrollTop = scroller.scrollHeight; };
+    goToEnd.current = () => { atEnd = true; if (scroller) { scroller.scrollTop = scroller.scrollHeight; top = scroller.scrollTop; } };
     observer.observe(place);
     window.addEventListener("resize", settle);
     document.addEventListener("scroll", follow, { capture: true, passive: true });
