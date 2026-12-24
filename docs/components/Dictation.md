@@ -82,7 +82,7 @@ records and turns speech into text; this shows how far it has come. Put it in th
 | `onStart` (required) | `() => PromiseLike<unknown>` | Start recording. Return the promise of the microphone: it is done when recording has begun. If it fails, the person is told why (blocked, none found, or did not start). |
 | `onStop` (required) | `() => PromiseLike<string>` | Stop recording, and return a promise of what was said, as text. Keep the recording until this has worked: if it fails, "Try again" calls it once more. |
 | `onDiscard` (required) | `() => void` | Stop recording and throw it away. Also called when the control leaves the page while it is in use, so the microphone is never left on. |
-| `getLevel` | `() => number` | How loud it is now, from 0 to 1. Read ten times a second while recording, for the moving line that shows the microphone hears something. |
+| `getLevel` | `() => number` | How loud it is now, from 0 to 1. Read ten times a second while recording, for the moving line that shows the microphone hears something. Without it the word "Listening" stands there. |
 | `maxSeconds` | `number` | The longest recording, in seconds. It is shown beside the time, and then the recording stops as if "Done" was pressed. |
 
 Also takes `id` and `data-` attributes.

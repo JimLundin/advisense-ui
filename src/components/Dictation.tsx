@@ -12,7 +12,7 @@ export interface DictationProps extends PartProps {
   onStop: () => PromiseLike<string>;
   /** Stop recording and throw it away. Also called when the control leaves the page while it is in use, so the microphone is never left on. */
   onDiscard: () => void;
-  /** How loud it is now, from 0 to 1. Read ten times a second while recording, for the moving line that shows the microphone hears something. */
+  /** How loud it is now, from 0 to 1. Read ten times a second while recording, for the moving line that shows the microphone hears something. Without it the word "Listening" stands there. */
   getLevel?: () => number;
   /** The longest recording, in seconds. It is shown beside the time, and then the recording stops as if "Done" was pressed. */
   maxSeconds?: number;
@@ -33,7 +33,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 const BARS = 240;
 
 /** The line that moves with the voice, newest at the right, and the time. It keeps its own state, so ten changes a second stay in here. */
-function Listening({ getLevel, maxSeconds, onEnd }: Pick<DictationProps, "getLevel" | "maxSeconds"> & { onEnd: () => void }) {
+function Listening({ words, getLevel, maxSeconds, onEnd }: Pick<DictationProps, "getLevel" | "maxSeconds"> & { words: string; onEnd: () => void }) {
   const [now, setNow] = React.useState<{ seconds: number; levels: number[] }>({ seconds: 0, levels: [] });
   const latest = React.useRef({ getLevel, maxSeconds, onEnd });
   latest.current = { getLevel, maxSeconds, onEnd };
@@ -52,11 +52,13 @@ function Listening({ getLevel, maxSeconds, onEnd }: Pick<DictationProps, "getLev
   }, []);
   return (
     <>
-      <span aria-hidden className="adv:flex adv:h-6 adv:min-w-0 adv:flex-1 adv:items-center adv:justify-end adv:gap-0.5 adv:overflow-hidden">
-        {getLevel && Array.from({ length: BARS }, (_, i) => now.levels[now.levels.length - BARS + i] ?? 0).map((level, i) => (
-          <span key={i} className="adv:w-0.75 adv:flex-none adv:rounded-full adv:bg-chosen adv:fc-mark" style={{ height: `${Math.round(12 + level * 88)}%` }} />
-        ))}
-      </span>
+      {getLevel ? (
+        <span aria-hidden className="adv:flex adv:h-6 adv:min-w-0 adv:flex-1 adv:items-center adv:justify-end adv:gap-0.5 adv:overflow-hidden">
+          {Array.from({ length: BARS }, (_, i) => now.levels[now.levels.length - BARS + i] ?? 0).map((level, i) => (
+            <span key={i} className="adv:w-0.75 adv:flex-none adv:rounded-full adv:bg-chosen adv:fc-mark" style={{ height: `${Math.round(12 + level * 88)}%` }} />
+          ))}
+        </span>
+      ) : <span aria-hidden className={cx(text.muted, "adv:min-w-0 adv:flex-1 adv:type-body-sm")}>{words}</span>}
       <span role="timer" className={cx(text.meta, "adv:flex-none adv:tabular-nums")}>{clock(now.seconds)}{maxSeconds !== undefined && ` / ${clock(maxSeconds)}`}</span>
     </>
   );
@@ -164,9 +166,9 @@ export function Dictation({ onStart, onStop, onDiscard, getLevel, maxSeconds, ..
   const again = problem === "notWritten" ? stop : start;
   return (
     <div ref={root} data-adv-dictation={phase.at} className={cx("adv:flex adv:items-center adv:gap-2",
-      busy ? "adv:min-h-10 adv:min-w-0 adv:flex-[1_1_12rem] adv:pointer-coarse:min-h-(--adv-control-lg)" : problem ? "adv:order-first adv:min-w-0 adv:flex-[1_0_100%] adv:flex-wrap adv:justify-end" : "adv:ml-auto adv:flex-none")} {...own(rest)}>
+      busy ? "adv:min-h-10 adv:min-w-0 adv:flex-[1_1_12rem] adv:pointer-coarse:min-h-(--adv-control-lg)" : problem ? "adv:order-first adv:min-w-0 adv:flex-[1_0_100%] adv:flex-wrap adv:justify-end adv:pb-1" : "adv:ml-auto adv:flex-none")} {...own(rest)}>
       {busy && <Button variant="ghost" icon="close" aria-label={t.discard} onClick={discard} />}
-      {phase.at === "listening" && <Listening getLevel={getLevel} maxSeconds={maxSeconds} onEnd={() => void stop()} />}
+      {phase.at === "listening" && <Listening words={t.listening} getLevel={getLevel} maxSeconds={maxSeconds} onEnd={() => void stop()} />}
       {phase.at === "writing" && <span className={cx(text.muted, "adv:min-w-0 adv:flex-1 adv:type-body-sm")}>{t.writing}</span>}
       {problem && (
         <p role="alert" className={cx(text.error, "adv:flex adv:min-w-0 adv:flex-[1_1_12rem] adv:items-start adv:gap-1.5 adv:pl-2")}>
