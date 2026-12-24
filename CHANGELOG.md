@@ -14,7 +14,7 @@ Conversations with an agent: its answers, its steps, its questions. Built up in 
 - **`Activity`:** `state`, `seconds` and `icon`, for work that is over, and its steps as children, which the line opens and closes.
 - **`TimelineItem`:** `details`, folded behind the title, and the states `asking` and `stopped`.
 - **`MessageBar`:** `attachments`, `onStop`, and a button that leads back to the newest message.
-- **`CollapsibleTrigger`:** `variant="row"`. **`Separator`:** `label`.
+- **`ListItem`:** `whole`, for a row whose text must not be shortened. **`CollapsibleTrigger`:** `variant="row"`. **`Separator`:** `label`.
 - Strings for the provider: `ownWords`, `answer`, `suggested`, `written`, `copy`, `copied`, `copyFailed`, `copyNamed`, `stop`, `toNewest`, `state.asking`, `state.stopped`.
 - A new dependency, `marked` 18.4.4, which reads the Markdown. It has none of its own.
 

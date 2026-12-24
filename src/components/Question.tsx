@@ -90,7 +90,7 @@ function Answers({ place, titleId, options = [], multiple, onAnswer, actions }: 
       ) : rows && (
         <List>
           {options.map((o) => (
-            <ListItem key={o.value} title={o.label} description={o.description} onClick={() => void send([o.value], "", o.value)}
+            <ListItem key={o.value} whole title={o.label} description={o.description} onClick={() => void send([o.value], "", o.value)}
               trailing={sending === o.value ? <Spinner label={t.working} /> : o.accent ? <Tag>{t.suggested}</Tag> : undefined} />
           ))}
         </List>
