@@ -662,7 +662,7 @@ const marked = {
   AppShell: `h(A.AppShell, {title:'T', M})`, SplitView: `h(A.SplitView, {list:'l', onBack(){}, M})`, ActionBar: `h(A.ActionBar, {M}, h(A.Button, null, 'B'))`,
   MessageBar: `h(A.MessageBar, {label:'L', onSend(){}, M})`, List: `h(A.List, {M})`, SideNav: `h(A.SideNav, {sections:[], M})`, Breadcrumb: `h(A.Breadcrumb, {items:[{label:'A'}], M})`,
   Pagination: `h(A.Pagination, {page:1, pageCount:3, onPageChange(){}, M})`, Facts: `h(A.Facts, {items:[], M})`, Footer: `h(A.Footer, {links:[], M})`, ButtonGroup: `h(A.ButtonGroup, {label:'L', M})`,
-  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Empty: `h(A.Empty, {title:'T', M})`,
+  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Empty: `h(A.Empty, {title:'T', M})`,
   Dictation: `h(A.Textarea, {actions:h(A.Dictation, {onStart(){}, onStop(){}, onDiscard(){}, M})})`,
   InputGroup: `h(A.InputGroup, {M}, h(A.InputGroupInput))`, InputGroupAddon: `h(A.InputGroup, null, h(A.InputGroupAddon, {M}, 'kg'), h(A.InputGroupInput))`,
   DatePicker: `h(A.DatePicker, {M})`, DateRangePicker: `h(A.DateRangePicker, {M})`, DataTable: `h(A.DataTable, ${day}, M})`, Chart: `h(A.Chart, ${chart}, M})`,
@@ -839,6 +839,27 @@ for (const width of [900, 320]) {
   await page.getByRole("button", { name: "Scope" }).press("Enter");
   check(`steps: leads back at ${width}px`, same(await log(), [[2]]));
 }
+
+/* ---- Work that is going on ---- */
+await render(`h(A.Activity, {label:'Reading 14 documents', description:'a.pdf', since:new Date(Date.now() - 3725e3), actions:h(A.Button, {size:'sm', onClick:() => log('stop')}, 'Stop')})`);
+{ const first = await page.textContent("#root");
+  check("activity: says what is done and for how long", first.includes("Reading 14 documents") && first.includes("a.pdf") && /1:02:0\d/.test(first), first);
+  await page.waitForTimeout(1300);
+  check("activity: the time counts", (await page.textContent("#root")) !== first);
+  check("activity: only the label is announced", (await page.locator("[role=status]").allInnerTexts()).join() === "Reading 14 documents");
+  await page.getByRole("button", { name: "Stop" }).click();
+  check("activity: its action can be pressed", same(await log(), [["stop"]])); }
+await render(`h(A.Timeline, null, ['done', 'running', 'waiting', 'failed'].map((state) => h(A.TimelineItem, {key:state, state, title:state[0]})))`);
+check("timeline: says in words how far each step is", same(await texts("#root li .adv\\:sr-only"), [", Done", ", In progress", ", Waiting", ", Failed"]), (await page.textContent("#root")));
+check("timeline: one step is the current one, and only it turns", (await page.locator("#root [aria-current=step]").count()) === 1 && (await page.evaluate(() => document.querySelector("#root").getAnimations({ subtree: true }).length)) === 1);
+await render(`h(A.Entry, {leading:null, title:'Assistant', busy:true}, 'Three of')`);
+check("entry: a text that is being written says so", (await page.getByRole("status", { name: "Writing" }).count()) === 1 && (await page.getAttribute("article", "aria-busy")) === "true");
+await render(`h(A.Entry, {leading:null, title:'Assistant'}, 'Three of four.')`);
+check("entry: a finished text has no dots", (await page.locator("[role=status], [aria-busy]").count()) === 0);
+await page.emulateMedia({ reducedMotion: "reduce" });
+await render(`h('div', null, h(A.Spinner), h(A.Activity, {label:'Reading'}), h(A.Status, {level:'info', busy:true}, 'Running'), h(A.Entry, {leading:null, title:'A', busy:true}))`);
+check("work going on: under reduced motion nothing turns or grows", same(await page.evaluate(() => [...new Set(document.querySelector("#root").getAnimations({ subtree: true }).map((a) => a.animationName))]), ["pulse"]), await page.evaluate(() => document.querySelector("#root").getAnimations({ subtree: true }).map((a) => a.animationName).join()));
+await page.emulateMedia({ reducedMotion: null });
 
 await render(`h(A.FileUpload, {label:'Add documents', multiple:true, onFilesAdd:(f) => log(f.map((x) => x.name)), onRemove:(id) => log(id), files:[{id:'a', name:'a.pdf', progress:40}, {id:'b', name:'b.zip', error:'Add a PDF.'}]})`);
 await page.setInputFiles("input[type=file]", [{ name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") }, { name: "y.pdf", mimeType: "application/pdf", buffer: Buffer.from("y") }]);

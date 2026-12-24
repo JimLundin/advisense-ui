@@ -128,6 +128,8 @@ const slot = (w) => `h('div',{id:'slot',style:{width:${w}}},
   h(A.Board,{label:'Work',onMove(){},columns:[{id:'a',label:'To do'},{id:'b',label:'In progress'}],items:[{id:'1',column:'a',title:'Outsourcing register',description:'Skagen Pension',meta:'2027 / 03 / 05'}]}),
   h(A.Steps,{label:'New',step:2,onStepChange(){},items:['Client','Scope and approach','Team','Documents'].map((label)=>({label}))}),
   h(A.Timeline,null,h(A.TimelineItem,{title:'Anna Lindqvist approved the plan for phase 2',meta:'2026 / 12 / 21'},'With a comment.')),
+  h(A.Timeline,null,...['done','running','waiting','failed'].map((state)=>h(A.TimelineItem,{key:state,state,title:'Compare the contracts with the requirements'}))),
+  h(A.Activity,{label:'Comparing with the requirements',description:'Contract-cloud-hosting-2026-final-version.pdf',since:new Date(0),actions:h(A.Button,{size:'sm',icon:'stop'},'Stop')}),
   h(A.FileUpload,{label:'Add documents',description:'PDF or Word, up to 20 MB',onFilesAdd(){},onRemove(){},files:[{id:'a',name:'Outsourcing-register-2027-final-version.pdf',progress:40},{id:'b',name:'b.zip',error:'This type of file is not accepted.'}]}),
   h(A.Card,{title:'DORA one year in: what supervisors expect',description:'A short excerpt of the article.',tags:['Resilience','Regulation']}))`;
 for (const w of [240, 320, 400, 600]) {

@@ -399,3 +399,14 @@ A team that builds with the library asked for a microphone on text fields, so th
 - **On a touch screen the box does not take the focus afterwards:** the keyboard would cover the text one wants to read.
 - **Not in fields of one line.** A phone's keyboard has a microphone for those.
 - **Checked** in Chromium at every size and in both looks and themes, and the main steps in Firefox and WebKitGTK with React 19. The recorder in the guide was run with Chromium's pretend microphone. **Not checked:** a real microphone, real Safari and phones, screen readers, and Undo in Safari (it did nothing in WebKitGTK).
+
+## Work that is going on, 0.33.0 (2026-12-24)
+Jim: "we should have spinners and such in the agent views". Spinner, Progress and Skeleton existed; nothing said what an agent was doing, for how long, or which step it was at.
+
+- **One new part, three new props.** Only the line about the present moment was missing (`Activity`). Steps, lists and conversations had their parts already, so those got a state instead of a second version.
+- **Named for work, not for agents.** An import or a long search shows in the same way.
+- **The time counts by itself.** Nobody knows how far an agent has come, so a bar would be made up. The seconds show that it is alive.
+- **Only the label is announced.** The detail and the seconds change too often for a screen reader.
+- **A ring for the many, a turning sign for the one.** A list with ten turning signs is hard to read. The dot also keeps its colour and place when the work is over.
+- **Timeline follows a job, Steps leads a person.** Steps can be pressed to go back; a job's steps are read.
+- **With reduced motion a spinner fades** instead of standing still.

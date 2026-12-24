@@ -1,0 +1,51 @@
+# Activity
+
+**Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
+
+Work that is going on now and can't say how far it has come: an agent that reads, a search, an import.
+
+```tsx
+<Activity label="Reading 14 contracts" description="Contract-cloud-hosting-2026.pdf" since={run.startedAt}
+  actions={<Button size="sm" variant="secondary" icon="stop" onClick={stop}>Stop</Button>} />
+```
+
+- `label` says what is being done, as "Reading 14 contracts", not "Working…". It is announced when it changes, so change it for each new kind of work and not for each file.
+- `description` is the detail that moves quickly: the file, the search, the command. It is not announced.
+- `since` shows how long it has taken. It counts by itself and tells a person that nothing has stopped.
+- `actions` holds a small Button to stop it. Work that takes more than a few seconds can be stopped.
+- Take it away when the work is over, and say how it went: an [Alert](Alert.md), or what came out of it.
+- In a conversation it goes inside the [Entry](Entry.md) of the one who does the work.
+
+## Which part shows what is going on
+
+| What | Part |
+| --- | --- |
+| What is being done at this moment | Activity |
+| The steps done and to come | [Timeline](Timeline.md), with `state` on its items |
+| That one of many is running, in a list, a table or a header | [Status](Status.md) with `busy` |
+| An answer that is being written | [Entry](Entry.md) with `busy` |
+| How far it has come, when that is known | [Progress](Progress.md) |
+| A button that was pressed | [Button](Button.md) with `loading` |
+| The place where content will be | [Skeleton](Progress.md) |
+
+One turning sign for one piece of work: beside a Timeline with a running step, leave out a Spinner of your own. With reduced motion nothing turns. The signs fade or stand still, and the words say the same.
+
+## Parts and props
+
+<!-- parts: Activity -->
+<!-- Generated from src by npm run reference. Edit the comments there. -->
+
+### Activity
+
+Work that is going on now and can't say how far it has come: what is being done, for how long, and a way to stop it.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` (required) | `string` | What is being done now: "Reading 14 documents". Announced to screen readers when it changes. |
+| `description` | `string` | What exactly, in quiet text: the file, the search, the command. May change often; it is not announced. |
+| `since` | `Date` | When the work began. Shows how long it has taken, counting every second. |
+| `actions` | `React.ReactNode` | What a person can do about it: a small Button that stops it. |
+
+Also takes `id` and `data-` attributes.
+
+<!-- /parts -->
