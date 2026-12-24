@@ -677,7 +677,7 @@ const marked = {
   AppShell: `h(A.AppShell, {title:'T', M})`, SplitView: `h(A.SplitView, {list:'l', onBack(){}, M})`, ActionBar: `h(A.ActionBar, {M}, h(A.Button, null, 'B'))`,
   MessageBar: `h(A.MessageBar, {label:'L', onSend(){}, M})`, List: `h(A.List, {M})`, SideNav: `h(A.SideNav, {sections:[], M})`, Breadcrumb: `h(A.Breadcrumb, {items:[{label:'A'}], M})`,
   Pagination: `h(A.Pagination, {page:1, pageCount:3, onPageChange(){}, M})`, Facts: `h(A.Facts, {items:[], M})`, Footer: `h(A.Footer, {links:[], M})`, ButtonGroup: `h(A.ButtonGroup, {label:'L', M})`,
-  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Writing: `h(A.Writing, {M})`, Code: `h(A.Code, {M}, 'c')`, CodeBlock: `h(A.CodeBlock, {code:'c', M})`, CopyButton: `h(A.CopyButton, {value:'c', M})`, Markdown: `h(A.Markdown, {text:'c', M})`, Message: `h(A.Message, {title:'T', M})`, Question: `h(A.Question, {title:'T', M})`, Attachment: `h(A.Attachment, {name:'a.pdf', M})`, FoldedActivity: `h(A.Activity, {label:'L', M}, 'c')`, LabelledSeparator: `h(A.Separator, {label:'L', M})`, Empty: `h(A.Empty, {title:'T', M})`,
+  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Writing: `h(A.Writing, {M})`, Code: `h(A.Code, {M}, 'c')`, CodeBlock: `h(A.CodeBlock, {code:'c', M})`, CopyButton: `h(A.CopyButton, {value:'c', M})`, Markdown: `h(A.Markdown, {text:'c', M})`, NodeGraph: `h(A.NodeGraph, {summary:'S', nodes:[], links:[], M})`, Message: `h(A.Message, {title:'T', M})`, Question: `h(A.Question, {title:'T', M})`, Attachment: `h(A.Attachment, {name:'a.pdf', M})`, FoldedActivity: `h(A.Activity, {label:'L', M}, 'c')`, LabelledSeparator: `h(A.Separator, {label:'L', M})`, Empty: `h(A.Empty, {title:'T', M})`,
   Dictation: `h(A.Textarea, {actions:h(A.Dictation, {onStart(){}, onStop(){}, onDiscard(){}, M})})`,
   InputGroup: `h(A.InputGroup, {M}, h(A.InputGroupInput))`, InputGroupAddon: `h(A.InputGroup, null, h(A.InputGroupAddon, {M}, 'kg'), h(A.InputGroupInput))`,
   DatePicker: `h(A.DatePicker, {M})`, DateRangePicker: `h(A.DateRangePicker, {M})`, DataTable: `h(A.DataTable, ${day}, M})`, Chart: `h(A.Chart, ${chart}, M})`,
@@ -903,7 +903,36 @@ for (const [text, drawn] of [["Two **of the", "Two of the"], ["Set `max", "Set m
   check(`markdown: half written, ${JSON.stringify(text)} shows no loose signs`, got === drawn, got);
 }
 
-await render(`h(A.Stack, null, h(A.Message, {own:true, title:'Anna', meta:'10:04', id:'mine'}, 'One\\nTwo'), h(A.Message, {title:'Assistant', id:'theirs', actions:h(A.Button, null, 'B')}, h(A.Text, null, 'Answer')))`);
+/* ---- Graphs in Markdown ---- */
+const graph = (body, more) => md("Like this:\n\n```mermaid\n" + body + "\n```", more);
+/** What was drawn: the words of the boxes, the links as screen readers get them, and how many arrowheads. */
+const drawn = () => page.evaluate(() => ({ boxes: [...document.querySelectorAll("#md [data-adv-node]")].map((e) => e.innerText.replace(/^(alt_route|database)\s*/, "")), links: [...document.querySelectorAll("#md figure li")].map((e) => e.textContent), code: document.querySelector("#md pre")?.textContent }));
+await graph("flowchart TD\n  A([Start]) --> B{Is it <b>critical</b>?}\n  B -->|Yes| C[\"Plan; then sign (twice)\"]\n  B -- No --> D[(Archive)]\n  C & D -.-> E:::big; %% a note\n  classDef big fill:#f00\n  click A \"javascript:log(1)\"");
+{ const got = await drawn();
+  check("graph: draws the boxes and lines of a flowchart", same(got.boxes, ["Start", "Is it critical?", "Plan; then sign (twice)", "Archive", "E"]) && same(got.links, ["Start to Is it critical?", "Is it critical? to Plan; then sign (twice): Yes", "Is it critical? to Archive: No", "Plan; then sign (twice) to E", "Archive to E"]), JSON.stringify(got));
+  check("graph: has a name, and dashes for dotted lines", (await page.getByRole("img", { name: "Graph with 5 boxes" }).count()) === 1 && (await page.locator("#md path[stroke-dasharray]").count()) === 2); }
+await graph("---\ntitle: How we sign\n---\ngraph LR\n  subgraph one [Front office]\n    A --> B\n  end\n  one --> C\n  C <--> D\n  D --- A");
+check("graph: takes its title as its name, and draws groups and links to them", (await page.getByRole("img", { name: "How we sign" }).count()) === 1 && (await drawn()).links.includes("Front office to C") && (await page.locator("#md [data-adv-group]").innerText()) === "Front office");
+check("graph: a line has the arrowheads it was given", (await page.locator("#md svg[aria-hidden] path").count()) === 4 + 1 + 1 + 2);
+await graph("flowchart TD\n  A[<img src=x onerror=log(1)>] --> B[\"<script>log(2)</script>\"]");
+check("graph: HTML in a box is text", (await page.locator("#md img, #md script").count()) === 0 && (await drawn()).boxes[0].includes("<img") && same(await log(), []));
+for (const [what, body] of [["another kind of drawing", "sequenceDiagram\n  A->>B: Hi"], ["a fault", "flowchart TD\n  A[Start --> B{Really\n  B --> C"], ["a line that leads nowhere", "flowchart TD\n  A -->"], ["no boxes", "flowchart TD"], ["too many boxes", `flowchart TD\n${Array.from({ length: 61 }, (_, i) => `  n${i}`).join("\n")}`]]) {
+  await graph(body);
+  const got = await drawn();
+  check(`graph: ${what} is shown as its text`, body.startsWith(got.code) && !got.boxes.length, JSON.stringify(got));
+}
+{ const whole = "So:\n\n```mermaid\nflowchart TD\n  A[One] --> B[Two]\n```\n\nDone.";
+  const seen = [];
+  for (let i = 1; i <= whole.length; i++) {
+    await md(whole.slice(0, i), ", busy:true");
+    const now = await page.evaluate(() => (document.querySelector("#md [data-adv-node]") ? "graph" : document.querySelector("#md pre") ? "code" : document.querySelector("#md").innerText.includes("Drawing a graph") ? "coming" : "words"));
+    if (seen[seen.length - 1] !== now) seen.push(now);
+  }
+  check("graph: while it is written there is one line, then the graph", same(seen, ["words", "coming", "graph"]), seen.join()); }
+await md("```mermaid\nflowchart TD\n  A[One] --> B[Two]");
+check("graph: an answer that stopped just before the end is still drawn", (await drawn()).boxes.length === 2);
+
+await render(`h(A.Stack, null, h(A.Message, {own:true, title:'Anna\', meta:'10:04', id:'mine'}, 'One\\nTwo'), h(A.Message, {title:'Assistant', id:'theirs', actions:h(A.Button, null, 'B')}, h(A.Text, null, 'Answer')))`);
 { const [mine, theirs] = [await box(page, "#mine > div"), await box(page, "#theirs > div")];
   check("message: one's own stands at the end, as wide as its words; the answer has the whole width", mine.w < 200 && mine.x > 600 && theirs.x < 10 && theirs.w > 1200, JSON.stringify([mine, theirs]));
   check("message: typed line breaks are kept", mine.h > 55, `${mine.h}`);

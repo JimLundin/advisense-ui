@@ -69,6 +69,7 @@ export * from "./components/DataTable";
 export * from "./components/Chart";
 export * from "./components/Sparkline";
 export * from "./components/Matrix";
+export * from "./components/NodeGraph";
 export * from "./components/FileDiff";
 export * from "./components/Message";
 export * from "./components/MessageBar";

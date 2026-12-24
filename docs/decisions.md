@@ -439,3 +439,15 @@ The first apps asked for a trend in their key figures and table rows, and drew i
 - **No fill under the line.** A filled area says that the foot is zero, and here it is the lowest value.
 - **No colour for good and bad,** as with `delta`.
 - **Nothing to point at.** At 40px a tooltip is hard to hit and does not exist on a phone. A Chart is for reading values.
+
+## NodeGraph, 0.36.0 (2026-12-24)
+Jim, on answers from agents: "We need some markdown rendering", "and possibly also graphs", "no i mean node graphs".
+
+- **We draw it ourselves, and take only the places from a library.** Mermaid draws with its own look, makes HTML and SVG out of text that a stranger may have written, and has had security faults of that kind. It also loads about 187 kB compressed for a first flowchart. dagre only does the sums, in 17 kB. No markup is ever made from the text.
+- **Mermaid's way of writing, not one of our own.** Models already answer with it. We read flowcharts, the kind that is a node graph. compare.mjs, outside the repository, reads 35 texts with Mermaid too: wherever Mermaid can read one, we find the same boxes and lines.
+- **All or nothing.** A text we can't read in full is shown as text. A process with a step missing looks right and is wrong.
+- **A quiet line while it is written.** Boxes that jump with every new line can't be read.
+- **Four kinds of box, no diamonds.** A diamond needs twice the room for the same words, which a phone does not have. An outline and a sign say "decision" too.
+- **It turns before it shrinks, and shrinks before it scrolls.** A row of seven boxes becomes a column; text is never drawn smaller than 85%.
+- **Boxes are HTML, only the lines are SVG,** so words wrap, follow the text size and use the library's own type.
+- **Nothing to press or drag yet.** No app has asked for it.

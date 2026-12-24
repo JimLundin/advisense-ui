@@ -98,6 +98,40 @@ for (const width of [700, 340]) {
 await wide(700, `h(A.List, {label:'L'}, h(A.ListItem, {title:'Payments', trailing:h(A.Sparkline, {summary:'x', values:[1,3,2]})}))`);
 check("sparkline: has a width at the end of a list row", (await lines())[0].line.width === 80);
 
+/* ---- NodeGraph: it fits its place, and nothing lies on anything else ---- */
+const flow = (more = "") => `h(A.NodeGraph, {summary:'x', nodes:[{id:'a', label:'Contract expires', kind:'end'}, {id:'b', label:'Critical function?', kind:'decision'}, {id:'c', label:'Check the exit plan'}, {id:'d', label:'Renew as before'}, {id:'e', label:'Sign the new contract', group:'g'}, {id:'f', label:'File it', kind:'store', group:'g'}], groups:[{id:'g', label:'Nordic Bank'}], links:[{from:'a', to:'b'}, {from:'b', to:'c', label:'Yes'}, {from:'b', to:'d', label:'No'}, {from:'c', to:'e'}, {from:'d', to:'e'}, {from:'e', to:'f'}, {from:'f', to:'f', label:'yearly'}] ${more}})`;
+const fan = `h(A.NodeGraph, {summary:'x', nodes:['Third-party risk','Cloud hosting','Payment messages','Archive','Identity','Backup','Monitoring'].map((label, i) => ({id:String(i), label})), links:[1,2,3,4,5,6].map((i) => ({from:'0', to:String(i)}))})`;
+/** Boxes, words and group names with their places, those that touch, and whether the drawing scrolls. */
+const laid = () => page.evaluate(() => { const frame = document.querySelector("#place [role=img]");
+  const parts = [...frame.querySelectorAll("[data-adv-node], [data-adv-link], [data-adv-group]")].map((e) => { const r = e.getBoundingClientRect(); return { text: e.innerText, left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
+  const touch = parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1).map((b) => `${a.text} / ${b.text}`));
+  return { parts, touch, scrolls: frame.scrollWidth > frame.clientWidth, stop: frame.tabIndex, bad: [...frame.querySelectorAll("path")].filter((p) => /NaN|undefined/.test(p.getAttribute("d"))).length }; });
+for (const [name, code, widths] of [["flow", flow(), [900, 500, 360]], ["flow, sideways", flow(", direction:'right'"), [1000, 500, 360]], ["fan", fan, [900, 500, 340]]]) for (const width of widths) {
+  await wide(width, code);
+  const got = await laid();
+  check(`graph: ${name} fits ${width}px and nothing touches`, !got.scrolls && !got.touch.length && !got.bad && got.parts.every((p) => p.right > p.left), JSON.stringify([got.scrolls, got.touch, got.bad]));
+}
+await wide(900, fan);
+{ const wideOne = (await laid()).parts; await wide(340, fan); const narrow = (await laid()).parts;
+  check("graph: a fan leads down where there is room, and sideways where there is not", wideOne[0].bottom < wideOne[1].top && narrow[0].right < narrow[1].left);
+  check("graph: equals keep the order they were given", narrow.slice(1).every((p, i, all) => !i || p.top > all[i - 1].top)); }
+await wide(338, fan);
+for (let width = 338; width > 200; width -= 6) {
+  await page.evaluate((w) => { document.querySelector("#place").style.width = `${w}px`; }, width);
+  await page.waitForTimeout(40);
+  const got = await page.evaluate(() => { const s = document.querySelector("#place [role=img] > div > div"); return new DOMMatrix(getComputedStyle(s).transform).a; });
+  if (got < 1) { const { scrolls } = await laid(); check("graph: a little too wide, it is drawn smaller and does not scroll", got >= 0.85 && !scrolls, `${width} ${got}`); break; }
+  if (width < 210) check("graph: is drawn smaller at some width", false);
+}
+await wide(900, fan);
+await page.evaluate(() => { document.querySelector("#place").style.width = "340px"; });
+await page.waitForTimeout(150);
+check("graph: follows its place when that gets narrower", !(await laid()).scrolls);
+await wide(240, `h(A.NodeGraph, {summary:'x', direction:'right', nodes:[0,1,2,3,4,5].map((i) => ({id:'n'+i, label:'Outsourcing register '+i})), links:[0,1,2].flatMap((a) => [3,4,5].map((b) => ({from:'n'+a, to:'n'+b})))})`);
+{ const got = await laid(); check("graph: too wide for its place, it scrolls and can be reached with Tab", got.scrolls && got.stop === 0); }
+await wide(500, `h(A.NodeGraph, {summary:'x', nodes:[{id:'a', label:'A', group:'gone'}], links:[{from:'a', to:'nowhere', label:'lost'}, {from:'a', to:'a'}], groups:[{id:'x', label:'X', group:'y'}, {id:'y', label:'Y', group:'x'}]})`);
+check("graph: links and groups that lead nowhere do no harm", (await page.locator("#place [data-adv-node]").isVisible()) && !(await page.locator("#place [data-adv-link]").isVisible()) && (await laid()).bad === 0);
+
 const word = "Informationssicherheitsbeauftragter";
 for (const [name, code] of [
   ["page title", `h(A.Page, {title:'${word}'})`],

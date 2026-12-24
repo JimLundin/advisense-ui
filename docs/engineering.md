@@ -25,7 +25,7 @@ The Advisense components are built as one versioned React package, `@advisense/u
 | Bundle JS (esbuild) and types (tsc) | `src/` | `dist/index.js` plus one module per source file in `dist/components/` and shared `dist/chunks/` (ESM, so an app's bundler keeps only what it imports), `dist/types/`, `dist/advisense-ui.iife.js` (the preview gallery, `npm run gallery`) |
 | Demo apps (`npm run demo`) | `demo/*.tsx`, `demo/lab.html` | `dist/demo/`: the demo apps and the device lab |
 
-Runtime dependencies, pinned: `@base-ui/react` 1.9.0 (behaviour), `@tanstack/react-table` 8.21.3 (DataTable), `react-day-picker` 9.14.0 (Calendar, DatePicker), `recharts` 3.11.3 (Chart).
+Runtime dependencies, pinned: `@base-ui/react` 1.9.0 (behaviour), `@tanstack/react-table` 8.21.3 (DataTable), `react-day-picker` 9.14.0 (Calendar, DatePicker), `recharts` 3.11.3 (Chart), `marked` 18.4.4 (Markdown), `@dagrejs/dagre` 3.1.5 (the places in a NodeGraph).
 
 Tailwind is the authoring tool only: apps receive plain CSS and don't need Tailwind installed.
 
