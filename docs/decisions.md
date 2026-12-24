@@ -440,7 +440,7 @@ The first apps asked for a trend in their key figures and table rows, and drew i
 - **No colour for good and bad,** as with `delta`.
 - **Nothing to point at.** At 40px a tooltip is hard to hit and does not exist on a phone. A Chart is for reading values.
 
-## One place to write, 0.37.0 (2026-12-24)
+## One place to write, 0.36.0 (2026-12-24)
 The task app has the answers right above the one text field at the foot of the page. Our Question brought a box of its own, so with a MessageBar there were two places to write.
 
 - **Answers is a part of its own, in a slot of the bar.** The app asked for `options` and `onAnswer` on MessageBar. That would be Question's props a second time, on a part that knows nothing of questions. Answers takes the same options and gives the same answer, and both draw the same buttons.

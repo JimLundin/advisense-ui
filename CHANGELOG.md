@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.37.0 (2026-12-24)
+## 0.36.0 (2026-12-24)
 
 One place to write under a conversation: the answers to an open question stand above the message box.
 
