@@ -83,7 +83,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         return (
           <div className={cx(controlFrame, "adv:w-full")}>
             <textarea rows={rows} {...input} />
-            <div className="adv:flex adv:flex-wrap adv:items-center adv:gap-1 adv:px-1 adv:pb-1 adv:screen-only">
+            <div className="adv:flex adv:min-h-11 adv:flex-wrap adv:items-center adv:gap-1 adv:px-1 adv:pb-1 adv:screen-only">
               <TextBoxContext.Provider value={{ box, off: !!(input.disabled || input.readOnly), onDictation: nothing }}>{actions}</TextBoxContext.Provider>
             </div>
           </div>

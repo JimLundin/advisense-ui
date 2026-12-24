@@ -17,6 +17,7 @@ Speaking instead of typing. A microphone in the box itself, so that it is as eas
 - **Nothing is sent by itself.** The person reads the text and presses Send. While they speak, a MessageBar has no send button and Enter does nothing.
 - **What was said is not lost.** If `onStop` fails, "Try again" calls it once more, so keep the recording until it has worked, or until `onDiscard`.
 - **The microphone is never left on.** `onDiscard` is also called when the control leaves the page while it is in use. Turn the microphone off in `onStop` and in `onDiscard`, also when `onStart` has not finished yet.
+- **What goes wrong is said in one row,** the one the recording had, so nothing on the page moves. What to do about it follows in the same row where there is room, and is always read to a screen reader. In a MessageBar the row takes the place of an empty box; × gives the box back.
 - **Blocked:** the browser's own error (`NotAllowedError`) is enough for the right message. Pass on the error from `getUserMedia` as it is.
 - In a [Form](Field.md), turn Save off while your recorder runs. What has not become text yet is not in the form.
 - Say in the app where the recording goes and how long it is kept. That is not something the control can know.

@@ -83,6 +83,8 @@ export interface Strings {
   dictation: {
     start: string; done: string; discard: string; again: string; listening: string; writing: string; added: string;
     blocked: string; missing: string; notStarted: string; notWritten: string; nothingHeard: string;
+    /** After "blocked" and "notWritten", where there is room. */
+    allow: string; kept: string;
   };
   tagline: string;
   status: { high: string; medium: string; low: string; info: string; none: string };
@@ -157,8 +159,9 @@ export const defaultStrings: Strings = {
   notInMatrix: (count) => (count === 1 ? "1 more has no row or column here." : `${count} more have no row or column here.`),
   dictation: {
     start: "Dictate", done: "Done", discard: "Discard recording", again: "Try again", listening: "Listening", writing: "Turning speech into text…", added: "Text added",
-    blocked: "The microphone is blocked. Allow it for this page in the browser.", missing: "No microphone was found.", notStarted: "The microphone did not start.",
-    notWritten: "The recording could not be turned into text. It is still here.", nothingHeard: "No words were heard.",
+    blocked: "Microphone blocked.", missing: "No microphone found.", notStarted: "Microphone didn’t start.",
+    notWritten: "Not turned into text.", nothingHeard: "No words heard.",
+    allow: "Allow it in the browser.", kept: "The recording is kept.",
   },
   tagline: "Risk, Resilience & Compliance",
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },

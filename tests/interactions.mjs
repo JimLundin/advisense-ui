@@ -586,8 +586,8 @@ check("dictation: an answer to a recording that was thrown away is ignored", (aw
 await page.click(mic); await tell("__begin"); await page.click(stopIt); await tell("__lost");
 const failed = await page.textContent("[role=alert]");
 await page.click(retry); await tell("__said", "Saved");
-check("dictation: what could not be turned into text is tried again, not spoken again", failed.includes("still here") && (await page.inputValue("#note")) === "Saved" && (await names()) === "start,stop,stop", failed);
-for (const [name, words] of [["NotAllowedError", "blocked"], ["NotFoundError", "No microphone"], ["AbortError", "did not start"]]) {
+check("dictation: what could not be turned into text is tried again, not spoken again", failed.includes("recording is kept") && (await page.inputValue("#note")) === "Saved" && (await names()) === "start,stop,stop", failed);
+for (const [name, words] of [["NotAllowedError", "blocked"], ["NotFoundError", "No microphone"], ["AbortError", "didn’t start"]]) {
   await page.click(mic); await tell("__refuse", name);
   check(`dictation: ${name} is explained`, (await page.textContent("[role=alert]")).includes(words));
   await page.click("button[aria-label=Dismiss]");
@@ -627,6 +627,21 @@ await page.click(mic); await tell("__begin");
 check("dictation in a message bar: an empty box gives its place, and the bar keeps its height", !(await page.isVisible("textarea")) && (await barHeight()) === rest, `${rest} ${await barHeight()}`);
 await page.click(stopIt); await tell("__said", "Hello");
 check("dictation in a message bar: the box is back with the text and the focus", (await page.inputValue("textarea")) === "Hello" && await page.evaluate(() => document.activeElement.tagName === "TEXTAREA"));
+await page.fill("textarea", "");
+await page.click(mic); await tell("__refuse", "NotAllowedError");
+check("dictation in a message bar: a problem takes the place of an empty box", !(await page.isVisible("textarea")) && (await page.isVisible("[role=alert]")));
+await page.click("button[aria-label=Dismiss]");
+check("dictation in a message bar: and the box is back", await page.isVisible("textarea"));
+
+/* What goes wrong is said in the height the box already has, at every width. */
+for (const width of [320, 393, 700, 1000]) for (const [what, code] of [["box", area()], ["bar", bar]]) {
+  await render(`h('div', {id:'slot', style:{width:${width}}}, ${code})`);
+  const height = () => page.$eval("#slot textarea", (e) => (e.closest("[data-adv-message-bar]") ?? e.parentElement).offsetHeight);
+  const before = await height(), heights = [];
+  for (const name of ["NotAllowedError", "NotFoundError", "AbortError"]) { await page.click(mic); await tell("__refuse", name); heights.push(await height()); await page.click("button[aria-label=Dismiss]"); }
+  await page.click(mic); await tell("__begin"); await page.click(stopIt); await tell("__lost"); heights.push(await height());
+  check(`dictation in a ${width}px ${what}: a problem makes nothing taller`, heights.every((h) => h === before), `${before} ${heights}`);
+}
 
 /* Every step fits a narrow place. */
 for (const width of [240, 320]) for (const [what, code] of [["box", area("maxSeconds:120")], ["bar", bar]]) {

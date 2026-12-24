@@ -395,6 +395,7 @@ A team that builds with the library asked for a microphone on text fields, so th
 - **"Done" is a word, not a square.** A stop sign does not say whether the text is kept.
 - **The line that moves is the accent, not red.** Red is a high risk in our apps.
 - **The bar gives its place to the recording.** On a phone there is no room for a box, a line, the time and three buttons. A text that is already written stays in sight, above.
+- **A problem takes the same one row as the recording.** It first stood above the box as a row of its own, and on a phone as two or three. Jim saw it on the canvas and found it strange. So the messages are a few words, and the second sentence shows only where it fits.
 - **On a touch screen the box does not take the focus afterwards:** the keyboard would cover the text one wants to read.
 - **Not in fields of one line.** A phone's keyboard has a microphone for those.
 - **Checked** in Chromium at every size and in both looks and themes, and the main steps in Firefox and WebKitGTK with React 19. The recorder in the guide was run with Chromium's pretend microphone. **Not checked:** a real microphone, real Safari and phones, screen readers, and Undo in Safari (it did nothing in WebKitGTK).

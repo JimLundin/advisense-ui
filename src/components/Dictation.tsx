@@ -1,7 +1,7 @@
 import * as React from "react";
-import { cx, own, text, firstLine, type PartProps } from "../recipes";
+import { cx, own, text, type PartProps } from "../recipes";
 import { TextBoxContext, type TextBox } from "../hooks";
-import { useStrings, type Strings } from "../provider";
+import { useStrings } from "../provider";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 
@@ -18,7 +18,7 @@ export interface DictationProps extends PartProps {
   maxSeconds?: number;
 }
 
-type Problem = Exclude<keyof Strings["dictation"], "start" | "done" | "discard" | "again" | "listening" | "writing" | "added">;
+type Problem = "blocked" | "missing" | "notStarted" | "notWritten" | "nothingHeard";
 type Phase = { at: "ready"; said?: string } | { at: "starting" | "listening" | "writing" } | { at: "problem"; what: Problem };
 
 /** Why the microphone did not start, from the names browsers give to these errors. */
@@ -163,20 +163,21 @@ export function Dictation({ onStart, onStop, onDiscard, getLevel, maxSeconds, ..
 
   const busy = phase.at === "listening" || phase.at === "writing";
   const problem = phase.at === "problem" ? phase.what : undefined;
+  /* What to do about it, or what is not lost. It shows where the row has room for it, so the row never gets taller. */
+  const hint = problem === "blocked" ? t.allow : problem === "notWritten" ? t.kept : undefined;
   const again = problem === "notWritten" ? stop : start;
   return (
     <div ref={root} data-adv-dictation={phase.at} className={cx("adv:flex adv:items-center adv:gap-2",
-      busy ? "adv:min-h-10 adv:min-w-0 adv:flex-[1_1_12rem] adv:pointer-coarse:min-h-(--adv-control-lg)" : problem ? "adv:order-first adv:min-w-0 adv:flex-[1_0_100%] adv:flex-wrap adv:justify-end adv:pb-1" : "adv:ml-auto adv:flex-none")} {...own(rest)}>
-      {busy && <Button variant="ghost" icon="close" aria-label={t.discard} onClick={discard} />}
+      busy || problem ? "adv:@container adv:min-h-10 adv:min-w-0 adv:flex-[1_1_12rem] adv:pointer-coarse:min-h-(--adv-control-lg)" : "adv:ml-auto adv:flex-none")} {...own(rest)}>
+      {(busy || problem) && <Button variant="ghost" icon="close" aria-label={busy || problem === "notWritten" ? t.discard : dismiss} onClick={discard} />}
       {phase.at === "listening" && <Listening words={t.listening} getLevel={getLevel} maxSeconds={maxSeconds} onEnd={() => void stop()} />}
       {phase.at === "writing" && <span className={cx(text.muted, "adv:min-w-0 adv:flex-1 adv:type-body-sm")}>{t.writing}</span>}
       {problem && (
-        <p role="alert" className={cx(text.error, "adv:flex adv:min-w-0 adv:flex-[1_1_12rem] adv:items-start adv:gap-1.5 adv:pl-2")}>
-          <span className={firstLine}><Icon name={problem === "blocked" || problem === "missing" ? "mic_off" : "error"} size={16} /></span>
-          <span className="adv:min-w-0">{t[problem]}</span>
+        <p role="alert" className={cx(text.error, "adv:flex adv:min-w-0 adv:flex-1 adv:items-center adv:gap-1.5")}>
+          <span className="adv:flex adv:flex-none"><Icon name={problem === "blocked" || problem === "missing" ? "mic_off" : "error"} size={16} /></span>
+          <span className="adv:min-w-0">{t[problem]}{hint && <span className="adv:sr-only adv:@regular:not-sr-only"> {hint}</span>}</span>
         </p>
       )}
-      {problem && <Button variant="ghost" icon="close" aria-label={problem === "notWritten" ? t.discard : dismiss} onClick={discard} />}
       {/* One button all the way, so the focus stays on it from the first press to the last. */}
       {phase.at === "listening" ? <Button key="main" ref={main} icon="check" onClick={() => void stop()}>{t.done}</Button>
         : problem ? <Button key="main" ref={main} variant="secondary" onClick={() => void again()}>{t.again}</Button>
