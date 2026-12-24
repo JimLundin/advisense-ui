@@ -26,7 +26,7 @@ Every guide names its layer; see [How components compose](../composition.md). Wh
 
 **Feedback:** [Alert](Alert.md), [Activity](Activity.md), [Progress](Progress.md), [Toast](Toast.md)
 
-**Data:** [Stat](Stat.md), [Facts](Facts.md), [Entry](Entry.md), [FileDiff](FileDiff.md), [Table](Table.md), [DataTable](DataTable.md), [Chart](Chart.md), [Sparkline](Sparkline.md), [Matrix](Matrix.md), [Board](Board.md), [Timeline](Timeline.md)
+**Data:** [Stat](Stat.md), [Facts](Facts.md), [Entry](Entry.md), [FileDiff](FileDiff.md), [Table](Table.md), [DataTable](DataTable.md), [Chart](Chart.md), [Sparkline](Sparkline.md), [Matrix](Matrix.md), [NodeGraph](NodeGraph.md), [Board](Board.md), [Timeline](Timeline.md)
 
 **Conversations and agents:** [Message](Message.md), [MessageBar](MessageBar.md), [Question](Question.md), [Attachment](Attachment.md), [Markdown](Markdown.md), [Code, CodeBlock and CopyButton](Code.md). How they fit together: [Conversations and agents](../conversations.md)
 

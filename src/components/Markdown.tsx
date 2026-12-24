@@ -1,8 +1,11 @@
 import * as React from "react";
 import { cx, text as roles, own, type PartProps } from "../recipes";
 import { decode, mend, readMarkdown, safeHref, type Token, type Tokens } from "../markdown";
+import { readGraph } from "../graph";
+import { useStrings } from "../provider";
 import { Code, CodeBlock } from "./Code";
 import { Icon } from "./Icon";
+import { NodeGraph } from "./NodeGraph";
 import { Link } from "./Button";
 import { Heading, Rule, Text } from "./Typography";
 import { Table } from "./Table";
@@ -44,9 +47,18 @@ function Inline({ tokens }: { tokens: Token[] | undefined }): React.ReactNode {
 
 const bullets = "adv:m-0 adv:flex adv:max-w-180 adv:flex-col adv:gap-1.5 adv:pl-5 adv:type-body-ui adv:marker:text-ink-muted";
 
-interface BlockProps { token: Token; base: number; top: number }
+/** A graph written as text. While its text is on its way there is one quiet line: boxes that move with every word can't be read. */
+function Drawn({ code, whole }: { code: string; whole: boolean }) {
+  const t = useStrings();
+  const graph = React.useMemo(() => (whole ? readGraph(code) : undefined), [code, whole]);
+  if (!whole) return <p className={cx(roles.muted, "adv:m-0 adv:flex adv:items-center adv:gap-2 adv:type-body-ui")}><Icon name="account_tree" size={20} />{t.graphComing}</p>;
+  if (!graph) return <CodeBlock code={code} title="mermaid" />;
+  return <NodeGraph summary={graph.title ?? t.graphOf(graph.nodes.length)} nodes={graph.nodes} links={graph.links} groups={graph.groups} direction={graph.direction} />;
+}
+
+interface BlockProps { token: Token; base: number; top: number; busy?: boolean }
 /** One block. It is drawn again only when its own text changes: an answer that is being written changes its last one. */
-const Block = React.memo(function Block({ token, base, top }: BlockProps): React.ReactNode {
+const Block = React.memo(function Block({ token, base, top, busy }: BlockProps): React.ReactNode {
   switch (token.type) {
     case "heading": {
       const { depth, tokens } = token as Tokens.Heading;
@@ -55,9 +67,12 @@ const Block = React.memo(function Block({ token, base, top }: BlockProps): React
     }
     case "paragraph": return <Text><Inline tokens={token.tokens} /></Text>;
     case "text": return <span className="adv:block adv:min-w-0"><Inline tokens={[token]} /></span>;
-    case "code": return <CodeBlock code={token.text} title={(token.lang as string | undefined)?.split(/\s/)[0] || undefined} />;
+    case "code":
+      if (busy && !token.raw.includes("\n")) return null; // what kind of block it is is still being written
+      if (/^mermaid\b/i.test((token.lang as string | undefined) ?? "")) return <Drawn code={token.text} whole={!busy || /\n {0,3}(?:`{3,}|~{3,})\s*$/.test(token.raw)} />;
+      return <CodeBlock code={token.text} title={(token.lang as string | undefined)?.split(/\s/)[0] || undefined} />;
     case "hr": return <Rule />;
-    case "blockquote": return <blockquote className={cx(roles.muted, "adv:m-0 adv:flex adv:flex-col adv:gap-3 adv:border-l-2 adv:border-hairline adv:pl-4")}><Blocks tokens={token.tokens} base={base} top={top} /></blockquote>;
+    case "blockquote": return <blockquote className={cx(roles.muted, "adv:m-0 adv:flex adv:flex-col adv:gap-3 adv:border-l-2 adv:border-hairline adv:pl-4")}><Blocks tokens={token.tokens} base={base} top={top} busy={busy} /></blockquote>;
     case "list": {
       const { ordered, start, items } = token as Tokens.List;
       const Tag = ordered ? "ol" : "ul";
@@ -67,8 +82,8 @@ const Block = React.memo(function Block({ token, base, top }: BlockProps): React
             <li key={i} className={cx("adv:min-w-0 adv:pl-1 adv:wrap-anywhere", item.task && "adv:list-none")}>
               <div className="adv:flex adv:flex-col adv:gap-1.5">
                 {item.task
-                  ? <div className="adv:-ml-6 adv:flex adv:gap-2"><span role="img" aria-label={item.checked ? "✓" : "–"} className="adv:flex adv:flex-none adv:pt-0.5"><Icon name={item.checked ? "check_box" : "check_box_outline_blank"} size={16} /></span><div className="adv:min-w-0"><Blocks tokens={item.tokens} base={base} top={top} /></div></div>
-                  : <Blocks tokens={item.tokens} base={base} top={top} />}
+                  ? <div className="adv:-ml-6 adv:flex adv:gap-2"><span role="img" aria-label={item.checked ? "✓" : "–"} className="adv:flex adv:flex-none adv:pt-0.5"><Icon name={item.checked ? "check_box" : "check_box_outline_blank"} size={16} /></span><div className="adv:min-w-0"><Blocks tokens={item.tokens} base={base} top={top} busy={busy} /></div></div>
+                  : <Blocks tokens={item.tokens} base={base} top={top} busy={busy} />}
               </div>
             </li>
           ))}
@@ -84,10 +99,12 @@ const Block = React.memo(function Block({ token, base, top }: BlockProps): React
     }
     default: return <Text>{token.raw.trim()}</Text>;
   }
-}, (a, b) => a.token.raw === b.token.raw && a.token.type === b.token.type && a.base === b.base && a.top === b.top);
+}, (a, b) => a.token.raw === b.token.raw && a.token.type === b.token.type && a.base === b.base && a.top === b.top && a.busy === b.busy);
 
-function Blocks({ tokens, base, top }: { tokens: Token[] | undefined; base: number; top: number }): React.ReactNode {
-  return tokens?.filter((token) => token.type !== "space" && token.type !== "checkbox").map((token, i) => <Block key={i} token={token} base={base} top={top} />);
+function Blocks({ tokens, base, top, busy }: { tokens: Token[] | undefined; base: number; top: number; busy?: boolean }): React.ReactNode {
+  const shown = tokens?.filter((token) => token.type !== "space" && token.type !== "checkbox");
+  const last = (shown?.length ?? 0) - 1; // only the last block is still being written
+  return shown?.map((token, i) => <Block key={i} token={token} base={base} top={top} busy={busy && i === last} />);
 }
 
 /**
@@ -97,5 +114,5 @@ function Blocks({ tokens, base, top }: { tokens: Token[] | undefined; base: numb
 export function Markdown({ text, titleAs = "h2", busy, ...rest }: MarkdownProps) {
   const tokens = React.useMemo(() => readMarkdown(busy ? mend(text) : text), [text, busy]);
   const top = Math.min(6, ...tokens.map((token) => (token.type === "heading" ? (token as Tokens.Heading).depth : 6)));
-  return <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3 adv:type-body-ui adv:text-ink" {...own(rest)}><Blocks tokens={tokens} base={Number(titleAs[1])} top={top} /></div>;
+  return <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3 adv:type-body-ui adv:text-ink" {...own(rest)}><Blocks tokens={tokens} base={Number(titleAs[1])} top={top} busy={busy} /></div>;
 }

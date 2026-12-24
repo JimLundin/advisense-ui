@@ -8,7 +8,7 @@ import {
   AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
   Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  Activity, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
+  Activity, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, NodeGraph, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
 import { pretendRecorder } from "./recorder";
 
@@ -200,7 +200,22 @@ const finding = `Three of the 14 contracts have **no exit plan**. DORA asks for 
 
 1. Start with **Cloud hosting**. It can be ended until 2027 / 01 / 31, so there is still time to ask for changes.
 2. Use the wording from [the template for exit plans](#/engagements/E-318), clause \`12.4\`.
-3. Leave the archive until the next review.`;
+3. Leave the archive until the next review.
+
+### How a contract gets its exit plan
+
+\`\`\`mermaid
+flowchart TD
+  A([Contract expires]) --> B{Critical function?}
+  B -->|Yes| C{Exit plan in place?}
+  B -->|No| D[Renew as before]
+  C -->|Yes| E[Check clause 12.4]
+  C -->|No| F[Draft an exit plan]
+  E --> G[Review with the client]
+  F --> G
+  G --> H([Sign])
+  D --> H
+\`\`\``;
 
 const search = `{
   "folder": "Nordic Bank/Outsourcing",
@@ -260,7 +275,16 @@ const reply = `**Two of the four** can still be done on time if Erik gets help f
 - **DORA readiness**, due 2027 / 01 / 29. Sofia Berg is free from 2027 / 01 / 11.
 - **Model validation**, due 2027 / 02 / 12.
 
-The other two are late for reasons that more people don’t change.`;
+The other two are late for reasons that more people don’t change:
+
+\`\`\`mermaid
+flowchart LR
+  subgraph bank [Waits for Nordic Bank]
+    A[Access to the archive] --> B[Data protection]
+  end
+  B -.->|same people| C[Outsourcing register]
+  D[New supplier list] --> C
+\`\`\``;
 
 /** A turn as it comes from an agent: its steps, then the answer word by word, and it can be stopped. */
 function Turn({ onEnd, stopped }: { onEnd: () => void; stopped: boolean }) {
@@ -352,6 +376,19 @@ function Run() {
             {plan.map((p, i) => <TimelineItem key={p.title} state={stateOf(i)} title={p.title}>{i < step ? p.result : i === step && stopped ? "Stopped before it was finished" : undefined}</TimelineItem>)}
           </Timeline>
         </Section>
+        {over
+          ? <Section title="What was found">
+            <NodeGraph summary="Three of 14 contracts have no exit plan, and two of those support a critical function" nodes={[
+              { id: "all", label: "14 contracts", kind: "store" }, { id: "plan", label: "Exit plan in place?", kind: "decision" }, { id: "ok", label: "Meets the requirements", description: "11 contracts" },
+              { id: "critical", label: "Critical function?", kind: "decision" }, { id: "late", label: "Needs an exit plan now", description: "Cloud hosting, Payment messages" }, { id: "later", label: "At the next review", description: "Archive" },
+            ]} links={[{ from: "all", to: "plan" }, { from: "plan", to: "ok", label: "Yes" }, { from: "plan", to: "critical", label: "No" }, { from: "critical", to: "late", label: "Yes" }, { from: "critical", to: "later", label: "No" }]} />
+          </Section>
+          : <Section title="How the work fits together">
+            <NodeGraph summary="The contracts and the DORA requirements are compared, and the findings come from that" groups={[{ id: "in", label: "What it reads" }]} nodes={[
+              { id: "folder", label: "Nordic Bank’s folder", kind: "store", group: "in" }, { id: "dora", label: "DORA, article 28", kind: "store", group: "in" },
+              ...plan.map((p, i) => ({ id: String(i), label: p.title, state: stateOf(i), ...(i < step && { description: p.result }) })), { id: "review", label: "Review by Anna Lindqvist", kind: "end" },
+            ]} links={[{ from: "folder", to: "0" }, { from: "0", to: "1" }, { from: "1", to: "2" }, { from: "dora", to: "2" }, { from: "2", to: "3" }, { from: "3", to: "review" }]} />
+          </Section>}
       </Columns>
     </Page>
   );
