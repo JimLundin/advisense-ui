@@ -439,3 +439,14 @@ The first apps asked for a trend in their key figures and table rows, and drew i
 - **No fill under the line.** A filled area says that the foot is zero, and here it is the lowest value.
 - **No colour for good and bad,** as with `delta`.
 - **Nothing to point at.** At 40px a tooltip is hard to hit and does not exist on a phone. A Chart is for reading values.
+
+## One place to write, 0.37.0 (2026-12-24)
+The task app has the answers right above the one text field at the foot of the page. Our Question brought a box of its own, so with a MessageBar there were two places to write.
+
+- **Answers is a part of its own, in a slot of the bar.** The app asked for `options` and `onAnswer` on MessageBar. That would be Question's props a second time, on a part that knows nothing of questions. Answers takes the same options and gives the same answer, and both draw the same buttons.
+- **The buttons go while there is a message,** as they do in a Question. The app wanted them in sight all the time, but a filled "Send" above one's own words will be pressed to send them. They keep their room, so nothing moves, and a line says how to get them back.
+- **The question is named in the bar.** Buttons that stay while the page scrolls would otherwise approve something out of sight.
+- **Options that need a line each stay in the Question.** Three rows above the box would cover a phone held sideways. `hideOwnWords` takes the box away there. It is off unless set: without a bar, the way to answer in one's own words must not be missing.
+- **No "This question / New task" on the bar.** What a message can be about belongs to the app. `actionsAbove` takes a ToggleGroup, and the Tasks demo shows it.
+- **`opensAtTop`,** because a page with one long question under review opened at its end, past its title.
+- **Checked** in Chromium. **Not checked:** Firefox, Safari, real devices, screen readers.

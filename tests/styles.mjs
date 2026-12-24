@@ -78,7 +78,7 @@ async function contrast(page, where) {
 }
 
 /* ---- 1. The demo apps, at the top and scrolled so that content lies under the bars, and with a surface open over them ---- */
-const routes = ["workspace.html#/overview", "workspace.html#/risks/R-104", "workspace.html#/new", "workspace.html#/controls", "workspace.html#/reports", "workspace.html#/map", "workspace.html#/client", "workspace.html#/inbox/2", "workspace.html#/settings", "review.html#/T-214", "review.html#/T-214/changes", "app.html#/today", "app.html#/work", "app.html#/engagements", "app.html#/engagements/E-318", "app.html#/new/3", "app.html#/settings/look", "app.html#/assistant", "app.html#/assistant/run", "app.html#/states", "app.html#/signin"];
+const routes = ["workspace.html#/overview", "workspace.html#/risks/R-104", "workspace.html#/new", "workspace.html#/controls", "workspace.html#/reports", "workspace.html#/map", "workspace.html#/client", "workspace.html#/inbox/2", "workspace.html#/settings", "review.html#/T-209", "review.html#/T-214", "review.html#/T-214/changes", "app.html#/today", "app.html#/work", "app.html#/engagements", "app.html#/engagements/E-318", "app.html#/new/3", "app.html#/settings/look", "app.html#/assistant", "app.html#/assistant/run", "app.html#/states", "app.html#/signin"];
 const open = { "workspace.html#/client": "tbody tr button", "workspace.html#/overview": "button[aria-label*='Search' i]", "workspace.html#/new": "[role=combobox]" };
 await Promise.all(themes.flatMap((theme) => [[1440, 900], [393, 852]].map(async ([width, height]) => {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce" });

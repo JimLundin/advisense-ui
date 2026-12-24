@@ -2,6 +2,19 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.37.0 (2026-12-24)
+
+One place to write under a conversation: the answers to an open question stand above the message box.
+
+### Added
+- **`Answers`:** the options of an open Question as buttons, for `actionsAbove` of a MessageBar. Put away while there is a message in the box.
+- **`MessageBar`:** `actionsAbove`, a line above the box, and `opensAtTop`, for a page that one question fills.
+- **`Question`:** `hideOwnWords`, where a MessageBar takes them.
+- A string for the provider: `clearToAnswer`.
+
+### Fixed
+- **`MessageBar`:** what gets the focus by keyboard is scrolled clear of the bar at every height of it, also with files or several lines in it.
+
 ## 0.35.0 (2026-12-24)
 
 ### Added

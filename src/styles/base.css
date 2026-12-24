@@ -277,7 +277,7 @@ body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrol
 }
 /* A Page with a sticky ActionBar or MessageBar: clear of that bar too. */
 [data-adv-page]:has([data-adv-action-bar], [data-adv-message-bar]) :is(:focus-visible, :target) {
-  scroll-margin-bottom: calc(var(--adv-shell-bottom, 0px) + var(--adv-control-lg) + var(--adv-space-4));
+  scroll-margin-bottom: calc(var(--adv-shell-bottom, 0px) + var(--adv-bar-height, var(--adv-control-lg)) + var(--adv-space-4));
 }
 /* The box a person writes in is in the bar itself: focus or a new line in it must not scroll the conversation. */
 [data-adv-shell] [data-adv-message-bar] :is(:focus-visible, :target),

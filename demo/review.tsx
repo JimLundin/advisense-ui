@@ -6,7 +6,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, Avatar, Button, FileDiff, Checkbox,
-  Field, Textarea, Dictation, ActionBar, Empty, Toaster, toast, Tabs, TabsList, TabsTrigger, TabsContent, type StatusLevel,
+  Field, Textarea, Dictation, ActionBar, Empty, Toaster, toast, Tabs, Answers, Facts, Message, MessageBar, ToggleGroup, ToggleGroupItem, TabsList, TabsTrigger, TabsContent, type StatusLevel,
 } from "@advisense/ui";
 import { pretendRecorder } from "./recorder";
 
@@ -130,6 +130,44 @@ function Review({ item, tab }: { item: Work; tab: string }) {
   );
 }
 
+const approval = [{ value: "open", label: "Not yet" }, { value: "approve", label: "Approve", accent: true }];
+/**
+ * One question that fills a page. The answers and the one place to write stay at its foot. Whom the words are for is this
+ * app's own choice, so it is a ToggleGroup of its own beside the Answers.
+ */
+function Decision({ item }: { item: Work }) {
+  const [to, setTo] = React.useState("this");
+  const [drafts, setDrafts] = React.useState<Record<string, string>>({});
+  const [said, setSaid] = React.useState<string[]>([]);
+  const [answer, setAnswer] = React.useState<string>();
+  const fresh = to === "new" || answer !== undefined;
+  const at = fresh ? "new" : "this";
+  return (
+    <Page eyebrow={`${item.id} · ${item.repos}`} title={item.title} description="Approve it. The history of a task now says who approved each change, and when. Nothing else is different.">
+      {answer && <Alert tone="success" title={answer} />}
+      <Facts items={[{ label: "Does it work?", value: "All 152 tests pass, 3 of them are new" }, { label: "Who sees it", value: "Everyone who can open the task" }, { label: "Not checked", value: "Tasks that were approved before November" }]} />
+      <FileDiff titleAs="h2" name="task-app/src/history.ts" diff={`@@ -4,3 +4,3 @@
+ export function line(change: Change) {
+-  return change.title;
++  return \`\${change.title}, approved by \${change.approvedBy}\`;
+ }`} />
+      {said.map((text, i) => (
+        <React.Fragment key={i}>
+          <Message own title="Anna Lindqvist" meta="Now">{text}</Message>
+          <Message title="Agent" meta="Now">For those the history says “Approved” without a name. I can look the names up, which takes about an hour. The change waits for you as before.</Message>
+        </React.Fragment>
+      ))}
+      <MessageBar opensAtTop label={fresh ? "What do you need done?" : "Ask, or say what to change"} actionsAfter={<Dictation {...sayWhy} />}
+        value={drafts[at] ?? ""} onValueChange={(text) => setDrafts({ ...drafts, [at]: text })}
+        onSend={(text) => { if (fresh) toast.add({ title: "An agent is on it", description: text, type: "success" }); else setSaid([...said, text]); }}
+        actionsAbove={!answer && <>
+          {!fresh && <Answers title="Approve this change?" options={approval} onAnswer={({ values: [value] }) => setAnswer(value === "approve" ? "Approved by Anna Lindqvist" : "Not approved yet")} />}
+          <ToggleGroup aria-label="Your message is about" value={[to]} onValueChange={(v) => { if (v[0]) setTo(v[0] as string); }}><ToggleGroupItem value="this">This change</ToggleGroupItem><ToggleGroupItem value="new">New task</ToggleGroupItem></ToggleGroup>
+        </>} />
+    </Page>
+  );
+}
+
 function App() {
   const [id, tab = "evidence"] = useRoute().split("/");
   const item = work.find((w) => w.id === id);
@@ -144,7 +182,7 @@ function App() {
       ] }]}>
       <SplitView listLabel="Work" onBack={() => { window.location.hash = "/"; }} backLabel="All work"
         list={<><Page title="Review" description="3 wait for you" /><List label="Waiting for you">{rows("you")}{rows("working")}</List></>}
-        detail={item && <Review key={item.id} item={item} tab={tab} />}
+        detail={item && (item.id === "T-209" ? <Decision key={item.id} item={item} /> : <Review key={item.id} item={item} tab={tab} />)}
         placeholder={<Empty icon="rate_review" title="Select a piece of work" />} />
       <Toaster />
     </AppShell>

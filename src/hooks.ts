@@ -282,6 +282,9 @@ export interface TextBox {
 export type DictationState = "ready" | "busy" | "problem";
 export const TextBoxContext = React.createContext<TextBox | null>(null);
 
+/** True above the box of a MessageBar while there is something in it to send. Answers put their buttons away then. */
+export const UnsentContext = React.createContext(false);
+
 /** True inside a ButtonGroup: each Button joins its neighbours. */
 export const JoinedContext = React.createContext(false);
 
