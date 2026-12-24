@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.36.0 (2026-12-24)
+## 0.37.0 (2026-12-24)
 
 One place to write under a conversation: the answers to an open question stand above the message box.
 
@@ -14,6 +14,14 @@ One place to write under a conversation: the answers to an open question stand a
 
 ### Fixed
 - **`MessageBar`:** what gets the focus by keyboard is scrolled clear of the bar at every height of it, also with files or several lines in it.
+
+## 0.36.0 (2026-12-24)
+
+### Added
+- **`NodeGraph`:** boxes joined by lines, for a process, a dependency or where data comes from. The app gives boxes and links; the graph finds their places and fits itself to the width it has.
+- **`Markdown`:** draws a Mermaid flowchart as a `NodeGraph`. Until now its text was shown as code. Other Mermaid drawings still are.
+- Strings for the provider: `linkedTo`, `graphOf`, `graphComing`.
+- A new dependency, `@dagrejs/dagre` 3.1.5, which works out the places. About 17 kB compressed.
 
 ## 0.35.0 (2026-12-24)
 

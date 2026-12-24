@@ -93,6 +93,10 @@ export interface Strings {
   fileUnchanged: string;
   fileCutOff: string;
   showAllLines: (count: string) => string;
+  /** NodeGraph: a link, for screen readers. Markdown: a graph without a title, and one that is still being written. */
+  linkedTo: (from: string, to: string, label?: string) => string;
+  graphOf: (count: number) => string;
+  graphComing: string;
   /** Matrix: the rating in a square, and the line about what has no place in it. */
   rating: { high: string; medium: string; low: string };
   notInMatrix: (count: number) => string;
@@ -186,6 +190,9 @@ export const defaultStrings: Strings = {
   fileUnchanged: "No lines changed.",
   fileCutOff: "The text of this change ends too early. Some changed lines are missing here.",
   showAllLines: (count) => `Show all ${count} lines`,
+  linkedTo: (from, to, label) => `${from} to ${to}${label ? `: ${label}` : ""}`,
+  graphOf: (count) => (count === 1 ? "Graph with 1 box" : `Graph with ${count} boxes`),
+  graphComing: "Drawing a graph…",
   rating: { high: "High", medium: "Medium", low: "Low" },
   notInMatrix: (count) => (count === 1 ? "1 more has no row or column here." : `${count} more have no row or column here.`),
   dictation: {

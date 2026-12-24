@@ -23,7 +23,7 @@ const external = [...Object.keys(pkg.peerDependencies), ...Object.keys(pkg.depen
 // ESM for apps: one module per source file (plus shared chunks), not one bundle, so an app's bundler drops the
 // components it does not import. package.json marks every JS module free of side effects.
 for (const dir of ["dist/components", "dist/chunks"]) rmSync(dir, { recursive: true, force: true });
-const modules = ["src/index.ts", "src/recipes.ts", "src/hooks.ts", "src/diff.ts", "src/markdown.ts", "src/provider.tsx", "src/surface.tsx", ...readdirSync("src/components").map((f) => `src/components/${f}`)];
+const modules = ["src/index.ts", "src/recipes.ts", "src/hooks.ts", "src/diff.ts", "src/markdown.ts", "src/graph.ts", "src/provider.tsx", "src/surface.tsx", ...readdirSync("src/components").map((f) => `src/components/${f}`)];
 await build({ ...common, entryPoints: modules, format: "esm", splitting: true, banner: { js: '"use client";' }, outdir: "dist", outbase: "src", chunkNames: "chunks/[name]-[hash]", external });
 
 // IIFE for the design system previews: every dependency is bundled, React comes from the page's globals.

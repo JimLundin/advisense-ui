@@ -20,6 +20,8 @@ A part only knows the ones below it, and only by their props. A Message doesn't 
 | What comes | Part |
 | --- | --- |
 | Text | `Markdown`, with `busy` while it grows |
+| A graph of boxes and lines | Nothing extra: `Markdown` draws a Mermaid flowchart with [NodeGraph](components/NodeGraph.md). Tell the model that it may write one |
+| A plan whose parts depend on each other | [NodeGraph](components/NodeGraph.md), with a `state` on each box. When the steps only follow each other, the Timeline is enough |
 | A tool call | `TimelineItem` with a `state`. Its title says what is done in the person's words. What went in and came out goes in `details` |
 | Several calls after each other | An `Activity` around the `Timeline`. While it works, its `label` is what is being done now. Afterwards it is one quiet line: "Read 14 contracts" |
 | Thinking | An `Activity` with the text inside |

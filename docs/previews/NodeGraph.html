@@ -1,0 +1,9 @@
+<!-- @dsCard group="Data" height=520 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.NodeGraph, { summary: 'Where the DORA report gets its data',
+ groups: [{ id: 'sources', label: 'Sources' }],
+ nodes: [{ id: 'crm', label: 'Contracts', kind: 'store', group: 'sources' }, { id: 'erp', label: 'Invoices', kind: 'store', group: 'sources' }, { id: 'in', label: 'Nightly import' }, { id: 'ok', label: 'All suppliers known?', kind: 'decision' }, { id: 'ask', label: 'Ask the owner' }, { id: 'out', label: 'DORA report', kind: 'end' }],
+ links: [{ from: 'crm', to: 'in' }, { from: 'erp', to: 'in' }, { from: 'in', to: 'ok' }, { from: 'ok', to: 'out', label: 'Yes' }, { from: 'ok', to: 'ask', label: 'No' }, { from: 'ask', to: 'in', dashed: true }] }));
+</script>
