@@ -17,6 +17,8 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 - **It grows with the text,** from one line to 160px (80px on a short screen), and then scrolls.
 - **Enter sends** where there is a mouse, and Shift+Enter starts a new line. On touch screens Enter is a new line and the button sends.
 - **Return a promise from `onSend`** to show that the message is being sent. The text leaves the box when the promise is done. If it fails, the text stays and nothing is lost: say why in a [toast](Toast.md).
+- **Speaking instead of typing:** put a [Dictation](Dictation.md) in `actionsAfter`. While someone speaks the bar belongs to the recording: it takes the place of an empty box, and a line of its own under one with text in it.
+- **Keep the `label` short,** two to four words: it stands in one line on a phone beside up to three buttons.
 - **Drafts:** the bar keeps the text itself, and loses it when it leaves the screen. To keep a draft for each conversation, own it with `value` and `onValueChange`.
 - A page with a MessageBar has its main action already: leave out AppShell's `primaryAction` there, as with an [ActionBar](ActionBar.md). They don't go in the same Page.
 - It is not printed.
@@ -40,6 +42,7 @@ With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touc
 | `onSend` (required) | `((text: string) => void) \| ((text: string) => PromiseLike<unknown>)` | Called with the text, without the space around it. Return a promise to show that it is being sent; if it fails, the text stays in the box and the app says why, in a toast for example. |
 | `sendLabel` | `string` | Accessible name of the send button. Default: the provider's "Send". |
 | `actions` | `React.ReactNode` | Before the box: an icon-only ghost Button, to attach a file. |
+| `actionsAfter` | `React.ReactNode` | After the box, before the send button: a Dictation. |
 | `value` | `string` | The text, owned by the app: to keep a draft for each conversation. |
 | `onValueChange` | `(value: string) => void` | Called with the text on every change, and with "" once it is sent. |
 

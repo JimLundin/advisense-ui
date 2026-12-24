@@ -79,6 +79,11 @@ export interface Strings {
   /** Matrix: the rating in a square, and the line about what has no place in it. */
   rating: { high: string; medium: string; low: string };
   notInMatrix: (count: number) => string;
+  /** Dictation: its buttons, what it is doing, and what went wrong. */
+  dictation: {
+    start: string; done: string; discard: string; again: string; listening: string; writing: string; added: string;
+    blocked: string; missing: string; notStarted: string; notWritten: string; nothingHeard: string;
+  };
   tagline: string;
   status: { high: string; medium: string; low: string; info: string; none: string };
 }
@@ -150,6 +155,11 @@ export const defaultStrings: Strings = {
   showAllLines: (count) => `Show all ${count} lines`,
   rating: { high: "High", medium: "Medium", low: "Low" },
   notInMatrix: (count) => (count === 1 ? "1 more has no row or column here." : `${count} more have no row or column here.`),
+  dictation: {
+    start: "Dictate", done: "Done", discard: "Discard recording", again: "Try again", listening: "Listening", writing: "Turning speech into text…", added: "Text added",
+    blocked: "The microphone is blocked. Allow it for this page in the browser.", missing: "No microphone was found.", notStarted: "The microphone did not start.",
+    notWritten: "The recording could not be turned into text. It is still here.", nothingHeard: "No words were heard.",
+  },
   tagline: "Risk, Resilience & Compliance",
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };
@@ -164,7 +174,7 @@ export interface AdvisenseProviderProps {
    */
   link?: LinkComponent;
   /** Translations or other wording. Give only the strings that change; the rest stay English. */
-  strings?: Partial<Omit<Strings, "status" | "rating">> & { status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]> };
+  strings?: Partial<Omit<Strings, "status" | "rating" | "dictation">> & { status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]>; dictation?: Partial<Strings["dictation"]> };
   children: React.ReactNode;
 }
 
@@ -173,7 +183,7 @@ export function AdvisenseProvider({ link, strings, children }: AdvisenseProvider
   const parent = React.useContext(SettingsContext);
   const value = React.useMemo<Settings>(() => ({
     link: link ?? parent.link,
-    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status }, rating: { ...parent.strings.rating, ...strings.rating } } : parent.strings,
+    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status }, rating: { ...parent.strings.rating, ...strings.rating }, dictation: { ...parent.strings.dictation, ...strings.dictation } } : parent.strings,
   }), [parent, link, strings]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

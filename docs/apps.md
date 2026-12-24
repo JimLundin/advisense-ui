@@ -99,6 +99,7 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 
 ## Assistants
 
+- One can speak to an assistant as easily as type: a [Dictation](components/Dictation.md) in the [MessageBar](components/MessageBar.md). What was said becomes text that the person reads, and sends themselves.
 - An answer shows what it builds on, as a [List](components/List.md) of the records it used, each of them a link.
 - An assistant sends, changes and deletes nothing by itself. It shows exactly what it would do, in an Alert or a dialog, and the person presses the button.
 - It says when it does not know. What a person wrote and what the assistant wrote can always be told apart.

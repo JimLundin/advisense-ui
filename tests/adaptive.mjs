@@ -41,7 +41,7 @@ function inspect(min) {
     let w = r.width, h = r.height;
     const after = getComputedStyle(e, "::after");
     if (after.content !== "none" && after.position === "absolute") { w = Math.max(w, px(after.width)); h = Math.max(h, px(after.height)); }
-    const box = e.closest("label") || (e.matches("input,textarea") && px(cs.borderTopWidth) === 0 ? e.closest("[class*='has-[input']") : null);
+    const box = e.closest("label") || (e.matches("input,textarea") && px(cs.borderTopWidth) === 0 ? e.closest("[class*='has-[input'], [class*='has-[:is(input']") : null);
     if (box) { const b = box.getBoundingClientRect(); w = Math.max(w, b.width); h = Math.max(h, b.height); }
     if (w < min || h < min) out.small.push(`${name(e)} is ${Math.round(w)}×${Math.round(h)}px`);
   }
