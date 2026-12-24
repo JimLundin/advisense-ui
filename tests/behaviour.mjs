@@ -662,7 +662,7 @@ const marked = {
   AppShell: `h(A.AppShell, {title:'T', M})`, SplitView: `h(A.SplitView, {list:'l', onBack(){}, M})`, ActionBar: `h(A.ActionBar, {M}, h(A.Button, null, 'B'))`,
   MessageBar: `h(A.MessageBar, {label:'L', onSend(){}, M})`, List: `h(A.List, {M})`, SideNav: `h(A.SideNav, {sections:[], M})`, Breadcrumb: `h(A.Breadcrumb, {items:[{label:'A'}], M})`,
   Pagination: `h(A.Pagination, {page:1, pageCount:3, onPageChange(){}, M})`, Facts: `h(A.Facts, {items:[], M})`, Footer: `h(A.Footer, {links:[], M})`, ButtonGroup: `h(A.ButtonGroup, {label:'L', M})`,
-  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Empty: `h(A.Empty, {title:'T', M})`,
+  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Writing: `h(A.Writing, {M})`, Code: `h(A.Code, {M}, 'c')`, CodeBlock: `h(A.CodeBlock, {code:'c', M})`, CopyButton: `h(A.CopyButton, {value:'c', M})`, Markdown: `h(A.Markdown, {text:'c', M})`, Message: `h(A.Message, {title:'T', M})`, Question: `h(A.Question, {title:'T', M})`, Attachment: `h(A.Attachment, {name:'a.pdf', M})`, FoldedActivity: `h(A.Activity, {label:'L', M}, 'c')`, LabelledSeparator: `h(A.Separator, {label:'L', M})`, Empty: `h(A.Empty, {title:'T', M})`,
   Dictation: `h(A.Textarea, {actions:h(A.Dictation, {onStart(){}, onStop(){}, onDiscard(){}, M})})`,
   InputGroup: `h(A.InputGroup, {M}, h(A.InputGroupInput))`, InputGroupAddon: `h(A.InputGroup, null, h(A.InputGroupAddon, {M}, 'kg'), h(A.InputGroupInput))`,
   DatePicker: `h(A.DatePicker, {M})`, DateRangePicker: `h(A.DateRangePicker, {M})`, DataTable: `h(A.DataTable, ${day}, M})`, Chart: `h(A.Chart, ${chart}, M})`,
@@ -860,6 +860,115 @@ await page.emulateMedia({ reducedMotion: "reduce" });
 await render(`h('div', null, h(A.Spinner), h(A.Activity, {label:'Reading'}), h(A.Status, {level:'info', busy:true}, 'Running'), h(A.Entry, {leading:null, title:'A', busy:true}))`);
 check("work going on: under reduced motion nothing turns or grows", same(await page.evaluate(() => [...new Set(document.querySelector("#root").getAnimations({ subtree: true }).map((a) => a.animationName))]), ["pulse"]), await page.evaluate(() => document.querySelector("#root").getAnimations({ subtree: true }).map((a) => a.animationName).join()));
 await page.emulateMedia({ reducedMotion: null });
+
+/* ---- Conversations and agents ---- */
+await render(`h(A.Activity, {label:'Read 14 documents', state:'done', seconds:67.4, actions:h(A.Button, {onClick:() => log('again')}, 'Again')}, h(A.Timeline, null, h(A.TimelineItem, {state:'done', icon:'search', title:'Searched', details:h(A.CodeBlock, {code:'exit'})}, '14 found')))`);
+check("activity: work that is over says how long it took, and nothing turns", (await page.innerText("#root")).includes("1:07") && (await page.evaluate(() => document.querySelector("#root").getAnimations({ subtree: true }).length)) === 0);
+check("activity: its steps are folded away at first", !(await page.getByText("14 found").isVisible()));
+await page.getByRole("button", { name: "Read 14 documents" }).press("Enter");
+await page.waitForTimeout(500);
+check("activity: the line opens its steps, with their results in sight and their details folded", (await page.getByText("14 found").isVisible()) && !(await page.locator("pre").isVisible()));
+await page.getByRole("button", { name: "Searched" }).click();
+await page.waitForTimeout(500);
+check("timeline: the title of a step opens its details", await page.locator("pre").isVisible());
+await page.getByRole("button", { name: "Again" }).click();
+check("activity: its action does not open or close it", same(await log(), [["again"]]) && (await page.getByText("14 found").isVisible()));
+
+const md = (text, more = "") => render(`h(A.Markdown, {id:'md', text:${JSON.stringify(text)}${more}})`);
+await md("## One\n\nA **bold** `x < 1` &amp; *it* [in](#a) [bad](javascript:alert(1)) [odd](java&#115;cript:alert(1)) <img src=x onerror=log(1)>\n\n#### Two\n\n<script>log(2)</script>\n\n3. three\n4. four\n   - [x] done\n\n![a chart](https://evil.example/p.png?q=secret)\n\n| a | b |\n|---|--:|\n| 1 | **2** |\n\n```json\n{}\n```", ", titleAs:'h3'");
+check("markdown: headings follow titleAs", same(await page.locator("#md :is(h1,h2,h3,h4,h5,h6)").evaluateAll((all) => all.map((e) => e.tagName + e.textContent)), ["H3One", "H5Two"]));
+check("markdown: draws words, code and entities", same(await page.evaluate(() => [document.querySelector("#md strong").textContent, document.querySelector("#md p code").textContent, document.querySelector("#md em").textContent, document.querySelector("#md p").textContent.includes("1 & it")]), ["bold", "x < 1", "it", true]));
+check("markdown: HTML is text, and nothing is fetched or run", (await page.locator("#md img, #md script").count()) === 0 && (await page.innerText("#md")).includes("<script>log(2)</script>") && same(await log(), []));
+check("markdown: only safe links are links", same(await page.locator("#md a").evaluateAll((all) => all.map((a) => a.getAttribute("href"))), ["#a", "https://evil.example/p.png?q=secret"]));
+check("markdown: lists keep their numbers and their ticks", (await page.locator("#md ol").getAttribute("start")) === "3" && (await page.locator("#md ol ul li [role=img]").count()) === 1);
+check("markdown: tables and code are the library's", (await page.locator("#md td").count()) === 2 && (await page.locator("#md pre").innerText()) === "{}" && (await page.getByRole("button", { name: "Copy: json" }).count()) === 1);
+for (const [text, drawn] of [["Two **of the", "Two of the"], ["Set `max", "Set max"], ["See [the regi", "See the regi"], ["See [the register](https://a", "See the register"], ["A **bold *and", "A bold and"], ["2 * 3 is", "2 * 3 is"], ["One **", "One"], ["Ends. *", "Ends."], ["```js\nlet a = `b", "let a = `b"]]) {
+  await md(text, ", busy:true");
+  const got = await page.evaluate(() => (document.querySelector("#md pre") ?? document.querySelector("#md")).textContent.trim());
+  check(`markdown: half written, ${JSON.stringify(text)} shows no loose signs`, got === drawn, got);
+}
+
+await render(`h(A.Stack, null, h(A.Message, {own:true, title:'Anna', meta:'10:04', id:'mine'}, 'One\\nTwo'), h(A.Message, {title:'Assistant', id:'theirs', actions:h(A.Button, null, 'B')}, h(A.Text, null, 'Answer')))`);
+{ const [mine, theirs] = [await box(page, "#mine > div"), await box(page, "#theirs > div")];
+  check("message: one's own stands at the end, as wide as its words; the answer has the whole width", mine.w < 200 && mine.x > 600 && theirs.x < 10 && theirs.w > 1200, JSON.stringify([mine, theirs]));
+  check("message: typed line breaks are kept", mine.h > 55, `${mine.h}`);
+  check("message: says who it is from", (await page.getByRole("article", { name: "Assistant" }).count()) === 1); }
+await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense;
+  window.Reply = () => { const [busy, set] = useState(true); window.__whole = () => set(false); return h(A.Message, { title: "Assistant", busy, meta: "10:06" }, "Three"); };
+  window.Ask = () => { const [answer, set] = useState(); return h(A.Question, { id: "q", title: "Send it?", answer, options: [{ value: "no", label: "Don’t send" }, { value: "yes", label: "Send", accent: true }], onAnswer: (a) => { window.__log.push(a); return new Promise((done, fail) => { window.__done = () => { set("Sent by Anna"); done(); }; window.__fail = () => fail(new Error()); }); } }, "The draft"); }; });
+await render("h(window.Reply)");
+check("message: while it is written it has dots and no time", (await page.getByRole("status", { name: "Writing" }).count()) === 1 && !(await page.innerText("#root")).includes("10:06"));
+await page.evaluate(() => window.__whole());
+await page.waitForTimeout(100);
+check("message: says when it is whole", (await texts("[role=status]")).includes("The answer is complete") && (await page.innerText("#root")).includes("10:06"));
+await render("h(window.Ask)");
+await page.evaluate(() => { window.__log = []; });
+const last = () => page.evaluate(() => JSON.stringify(window.__log));
+await page.getByRole("button", { name: "Send", exact: true }).press("Enter");
+await page.getByRole("button", { name: "Don’t send" }).click();
+check("question: an option is the answer, and only one is sent", (await last()) === '[{"values":["yes"],"text":""}]', await last());
+await page.evaluate(() => { window.__fail(); window.__log = []; });
+await page.getByRole("button", { name: "In my own words" }).click();
+await page.waitForTimeout(100);
+check("question: one's own words get a box with the focus in it, and no Send beside it that means something else", (await page.evaluate(() => document.activeElement.tagName)) === "TEXTAREA" && (await page.getByRole("button", { name: "Send", exact: true }).count()) === 0);
+await page.keyboard.press("Enter");
+check("question: nothing written is no answer", (await last()) === "[]" && (await page.getByRole("button", { name: "Answer", exact: true }).isDisabled()));
+await page.keyboard.type(" Ask Erik first ");
+await page.keyboard.press("Enter");
+check("question: what one writes is the answer", (await last()) === '[{"values":[],"text":"Ask Erik first"}]', await last());
+await page.evaluate(() => window.__fail());
+await page.waitForTimeout(100);
+check("question: when it fails, the words are still there", (await page.locator("textarea").inputValue()) === " Ask Erik first " && (await page.getByRole("button", { name: "Answer", exact: true }).isEnabled()));
+await page.getByRole("button", { name: "Back" }).press("Enter");
+check("question: the way back leads to the options, and the focus stays", (await page.evaluate(() => document.activeElement.textContent)).includes("In my own words"));
+await page.getByRole("button", { name: "Send", exact: true }).press("Enter");
+await page.evaluate(() => window.__done());
+await page.waitForTimeout(100);
+check("question: answered, it is one line, announced, and the focus stays with it", (await texts("[role=status]")).includes("Sent by Anna") && !(await page.getByText("The draft").isVisible()) && (await page.evaluate(() => document.activeElement.id)) === "q", await page.evaluate(() => document.activeElement.outerHTML.slice(0, 80)));
+await page.getByRole("button", { name: "Send it?" }).click();
+await page.waitForTimeout(500);
+check("question: what it was about can be opened", await page.getByText("The draft").isVisible());
+await render("h(A.Question, {title:'Which way?', onAnswer:(a) => { window.__log.push(a); }, options:[{value:'a', label:'Bring in Sofia', description:'Free from Monday', accent:true}, {value:'b', label:'A new date'}]})");
+await page.evaluate(() => { window.__log = []; });
+check("question: options with a description are rows, and the suggested one says so", (await page.getByRole("listitem").count()) === 2 && (await page.getByText("Suggested").count()) === 1);
+await page.getByRole("button", { name: /A new date/ }).click();
+check("question: a row is an answer", (await last()) === '[{"values":["b"],"text":""}]', await last());
+await page.setViewportSize({ width: 320, height: 700 });
+await render("h(A.Question, {title:'Which way?', onAnswer:() => {}, options:[{value:'a', label:'Bring in Sofia', description:'Free from 2027 / 01 / 11. Both can be done on time, and the client does not have to be asked.', accent:true}]})");
+check("question: what an option leads to is never cut off", await page.getByText("Free from").evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.clientHeight > 50));
+await page.setViewportSize({ width: 1280, height: 800 });
+await render("h(A.Question, {title:'Which ones?', multiple:true, onAnswer:(a) => { window.__log.push(a); }, options:[{value:'a', label:'One'}, {value:'b', label:'Two'}, {value:'c', label:'Three'}]})");
+await page.evaluate(() => { window.__log = []; });
+await page.getByRole("checkbox", { name: "Three" }).click();
+await page.getByRole("checkbox", { name: "One" }).click();
+await page.getByRole("button", { name: "Answer", exact: true }).click();
+check("question: several go together, in the order they stand", (await last()) === '[{"values":["a","c"],"text":""}]', await last());
+await render("h(A.Question, {title:'What is it for?', onAnswer:() => {}})");
+check("question: without options the box is there from the start", (await page.getByRole("textbox").count()) === 1);
+
+await render(`h(A.CodeBlock, {title:'Answer', lines:3, code:Array.from({length:9}, (_, i) => 'line ' + i).join('\\n')})`);
+check("code block: shows the first lines", (await page.locator("pre").innerText()).split("\n").length === 3);
+await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { if (window.__refuse) throw new Error(); window.__log.push([t.split("\n").length]); } } }); });
+await page.getByRole("button", { name: "Copy: Answer" }).click();
+await page.waitForTimeout(100);
+check("copy button: copies all of it, and says so", same(await log(), [[9]]) && (await texts("[role=status]")).includes("Copied"));
+await page.evaluate(() => { window.__refuse = true; });
+await page.getByRole("button", { name: "Copy: Answer" }).click();
+await page.waitForTimeout(100);
+check("copy button: says when the browser refused", (await texts("[role=status]")).includes("Could not copy"));
+await page.getByRole("button", { name: "Show all 9 lines" }).click();
+check("code block: the button shows the rest", (await page.locator("pre").innerText()).split("\n").length === 9);
+
+await render(`h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend:(t) => log(t), onStop:() => log('stop')}))`);
+check("message bar: while someone answers, stop is in the place of send", (await page.getByRole("button", { name: "Stop" }).count()) === 1 && (await page.getByRole("button", { name: "Send" }).count()) === 0);
+await page.fill("textarea", "More");
+await page.getByRole("button", { name: "Send" }).click();
+await page.getByRole("button", { name: "Stop" }).click();
+check("message bar: one can still send, and stop", same(await log(), [["More"], ["stop"]]) && (await page.evaluate(() => document.activeElement.tagName)) === "TEXTAREA");
+await render(`h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend:(t) => log(t), attachments:h(A.Attachment, {name:'a.pdf', onRemove:() => log('off')})}))`);
+await page.getByRole("button", { name: "Remove a.pdf" }).click();
+await page.getByRole("button", { name: "Send" }).click();
+check("message bar: a file can go without words", same(await log(), [["off"], [""]]));
 
 await render(`h(A.FileUpload, {label:'Add documents', multiple:true, onFilesAdd:(f) => log(f.map((x) => x.name)), onRemove:(id) => log(id), files:[{id:'a', name:'a.pdf', progress:40}, {id:'b', name:'b.zip', error:'Add a PDF.'}]})`);
 await page.setInputFiles("input[type=file]", [{ name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") }, { name: "y.pdf", mimeType: "application/pdf", buffer: Buffer.from("y") }]);

@@ -410,3 +410,20 @@ Jim: "we should have spinners and such in the agent views". Spinner, Progress an
 - **A ring for the many, a turning sign for the one.** A list with ten turning signs is hard to read. The dot also keeps its colour and place when the work is over.
 - **Timeline follows a job, Steps leads a person.** Steps can be pressed to go back; a job's steps are read.
 - **With reduced motion a spinner fades** instead of standing still.
+
+## Conversations and agents, 0.34.0 (2026-12-24)
+Jim: "we need components for an agent chat and agent tool calls and such [...] make sure we are building within our design principles. and that our components are composable. we want to build in layers. we have base components, which then get composed to higher level components".
+
+- **No AgentChat and no ToolCall.** A tool call is a step with a state and something behind it, and Timeline had steps with a state. It got `details`. The same row then serves an import or a nightly job. A chat is a Page of Messages.
+- **Four new parts where nothing existed:** Message, Markdown, Question, Attachment. Under them the small ones they are made of, exported too: Code, CodeBlock, CopyButton, Writing.
+- **Message beside Entry.** Entry shows a picture and a name on every turn. Between two that says nothing new, and on a phone it takes 56px from every table and step. The two share Writing.
+- **Work that is over stays as one quiet line.** People want the answer, and now and then how it came about. So Activity folds its steps, closed from the start. Vercel's AI Elements and assistant-ui fold their tool calls as well.
+- **A question is never inside the fold.** An agent that waits for a person must be seen.
+- **Question, not Approval.** Approving a step and choosing between three periods are the same thing to the person: work waits for an answer.
+- **Suggested actions are questions too.** Jim: "you kind of generate like a decision with a list of options, and then you just allow the user to answer whatever they want. You don't actually have to have like a suggested list of suggested responses to not muddy the UI perhaps." So there are options in the one part, no separate row of suggestions, and the way to answer in one's own words belongs to the part and cannot be left out.
+- **Options are data, not Buttons passed in.** An agent sends a list. The part then chooses the form, and the same list works on a phone. The box for one's own words is closed at first: with options in sight most people press one.
+- **Markdown is the library's.** Without it every app would style the answers itself, and there would be as many looks as apps. We read with `marked`, which is small, has no dependencies and gives a list of tokens, so no HTML is ever made from the text.
+- **Pictures in an answer are not loaded.** A page that the model has read can make it write a picture address with the conversation in it. Loading it would send that to a stranger.
+- **No colours in code.** A highlighter is larger than the rest of the library together, and our readers are seldom programmers.
+- **Stop takes the place of Send, and both show when there is text,** so that one can write on while the answer comes.
+- **No format of a vendor in the library.** docs/conversations.md says which part shows which event; the app maps them.

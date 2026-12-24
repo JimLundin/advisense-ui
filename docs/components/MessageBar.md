@@ -2,7 +2,7 @@
 
 **Layer:** content. Adapts to the Page (the slot) it is in, not the window. See [How components compose](../composition.md).
 
-The box to write in under a conversation: messages, comments, a chat with an assistant. Put it last in the [Page](Page.md) that holds the conversation, directly in it, and show the messages as [Entries](Entry.md).
+The box to write in under a conversation: messages, comments, a chat with an assistant. Put it last in the [Page](Page.md) that holds the conversation, directly in it, and show the messages as [Messages](Message.md), or as [Entries](Entry.md) when several people write.
 
 ```tsx
 <Page titleAs="h2" title="Missing board resolution">
@@ -17,6 +17,9 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 - **It grows with the text,** from one line to 160px (80px on a short screen), and then scrolls.
 - **Enter sends** where there is a mouse, and Shift+Enter starts a new line. On touch screens Enter is a new line and the button sends.
 - **Return a promise from `onSend`** to show that the message is being sent. The text leaves the box when the promise is done. If it fails, the text stays and nothing is lost: say why in a [toast](Toast.md).
+- **Back to the newest:** a round button above the bar shows while someone reads further up.
+- **Files:** `attachments` holds an [Attachment](Attachment.md) for each file that goes along, in a line above the box. With one of them a message can be sent without words. Empty it when `onSend` is called.
+- **Stopping an answer:** give `onStop` while an assistant works. A stop button takes the place of the send button, and stands beside it once there is text: someone can write on without waiting.
 - **Speaking instead of typing:** put a [Dictation](Dictation.md) in `actionsAfter`. While someone speaks the bar belongs to the recording: it takes the place of an empty box, and a line of its own under one with text in it.
 - **Keep the `label` short,** two to four words: it stands in one line on a phone beside up to three buttons.
 - **Drafts:** the bar keeps the text itself, and loses it when it leaves the screen. To keep a draft for each conversation, own it with `value` and `onValueChange`.
@@ -45,6 +48,8 @@ With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touc
 | `actionsAfter` | `React.ReactNode` | After the box, before the send button: a Dictation. |
 | `value` | `string` | The text, owned by the app: to keep a draft for each conversation. |
 | `onValueChange` | `(value: string) => void` | Called with the text on every change, and with "" once it is sent. |
+| `attachments` | `React.ReactNode` | Files that go along with the next message: Attachments with `onRemove`, in a line above the box. With one of them, a message can be sent without words. |
+| `onStop` | `() => void` | Given while someone answers (an assistant that works): shows a button that stops them. A message can still be sent. |
 
 Also takes `id` and `data-` attributes.
 

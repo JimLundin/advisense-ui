@@ -42,16 +42,19 @@ export interface ListItemProps extends Omit<PressableProps, "className" | "style
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   /** The item shown in the detail pane. Light-green, like the current page in navigation. */
   selected?: boolean;
+  /** Never shortens the text. For a row that does something instead of opening something: the rest of it can be read nowhere else. */
+  whole?: boolean;
 }
 
 /**
  * One row: optional icon or avatar, title, a line of description, meta and a status, and controls of its own.
  * With `href` or `onClick` everything but the `actions` is one target; without either the row is plain text.
  */
-export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function ListItem({ title, description, meta, icon, leading, trailing, actions, href, onClick, selected, ...rest }, ref) {
+export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function ListItem({ title, description, meta, icon, leading, trailing, actions, href, onClick, selected, whole, ...rest }, ref) {
   const edge = React.useContext(EdgeRowsContext);
   const pressable = href !== undefined || onClick !== undefined;
   const on = pressable && selected;
+  const shortened = pressable && !whole;
   /* The text lines up with the edge of the place it is in; the hover and selected fills reach a little past it on both sides. */
   const gutter = edge ? slotGutter : pressable ? "adv:px-3" : undefined;
   const row = cx("adv:flex adv:min-w-0 adv:flex-1 adv:gap-4 adv:py-(--adv-row-space) adv:text-left", actions ? "adv:items-center" : "adv:items-start", gutter);
@@ -60,8 +63,8 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
       {leading ?? (icon && <span className={firstLine}><Icon name={icon} /></span>)}
       <span className={titleLines}>
         {/* A target is shortened to keep the rhythm: opening it shows the rest. Plain text has nowhere else to be read. */}
-        <span className={cx("adv:type-body-ui adv:font-medium", pressable && "adv:line-clamp-2")}>{title}</span>
-        {description && <span className={cx(text.muted, "adv:type-body-sm", pressable && "adv:line-clamp-2")}>{keepDates(description)}</span>}
+        <span className={cx("adv:type-body-ui adv:font-medium", shortened && "adv:line-clamp-2")}>{title}</span>
+        {description && <span className={cx(text.muted, "adv:type-body-sm", shortened && "adv:line-clamp-2")}>{keepDates(description)}</span>}
       </span>
       {(meta || trailing) && (
         <span className="adv:flex adv:flex-none adv:flex-col adv:items-end adv:gap-1.5">

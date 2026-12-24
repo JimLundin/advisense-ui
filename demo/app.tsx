@@ -6,9 +6,9 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
-  Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, Entry, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
+  Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  Activity, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
+  Activity, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
 import { pretendRecorder } from "./recorder";
 
@@ -184,36 +184,131 @@ function Settings({ area }: { area?: string }) {
 
 /* ---------- Assistant ---------- */
 const askAloud = pretendRecorder("Which of them can we still finish on time if Erik gets help for two weeks?");
-function Assistant() {
-  const [said, setSaid] = React.useState<string[]>([]);
-  const [run] = React.useState(() => new Date(Date.now() - 74e3));
+
+const finding = `Three of the 14 contracts have **no exit plan**. DORA asks for one where the service supports a critical function, and that is the case for two of them.
+
+| Contract | Supplier | Critical | Renewal |
+| --- | --- | --- | --- |
+| Cloud hosting | Norrsken Drift | Yes | 2027 / 03 / 31 |
+| Payment messages | Baltic Switch | Yes | 2027 / 06 / 30 |
+| Archive | Papperslösa | No | 2028 / 01 / 31 |
+
+### What I suggest
+
+1. Start with **Cloud hosting**. It can be ended until 2027 / 01 / 31, so there is still time to ask for changes.
+2. Use the wording from [the template for exit plans](#/engagements/E-318), clause \`12.4\`.
+3. Leave the archive until the next review.`;
+
+const search = `{
+  "folder": "Nordic Bank/Outsourcing",
+  "words": ["exit", "termination", "transition"]
+}`;
+const hits = Array.from({ length: 24 }, (_, i) => `Contract-${String(i + 1).padStart(2, "0")}.pdf  clause ${8 + (i % 6)}.${1 + (i % 4)}  ${["exit plan", "termination", "transition support"][i % 3]}`).join("\n");
+const clause = `diff --git a/Exit-plan-cloud.md b/Exit-plan-cloud.md
+--- a/Exit-plan-cloud.md
++++ b/Exit-plan-cloud.md
+@@ -3,3 +3,4 @@
+ 12.4 Exit
+-The supplier helps with the move for 30 days.
++The supplier helps with the move for 180 days,
++and hands over all data in an open format.
+ 12.5 Costs
+`;
+
+/** The steps of the first answer, as the app got them from its agent. */
+function StepsTaken() {
   return (
-    <Page title="Assistant" width="narrow">
-      <Entry leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="10:04">Which engagements will miss their date in January, and why?</Entry>
-      <Entry leading={<Avatar name="Assistant" />} title="Assistant" meta="10:04">
-        <Text>Two of four. DORA readiness is four days behind, because the outsourcing register came in late. Interim risk manager has used 610 of 600 planned hours.</Text>
-        <List label="Sources"><ListItem icon="work" title="DORA readiness" description="Nordic Bank · due 2027 / 01 / 29" trailing={<Status level="medium">At risk</Status>} href="#/engagements/E-318" /><ListItem icon="work" title="Interim risk manager" description="Öresund Kredit · due 2027 / 01 / 31" trailing={<Status level="medium">At risk</Status>} href="#/engagements/E-289" /></List>
-        <Alert title="Ask Erik for a new date for DORA readiness?" actions={<><Button size="sm" variant="ghost">Edit</Button><Button size="sm" onClick={say("Sent to Erik")}>Send</Button></>}>Nothing is sent until you press Send.</Alert>
-      </Entry>
-      {said.map((s, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{s}</Entry>).flatMap((asked, i) => [asked, <Answer key={`a${i}`} />])}
-      {said.length === 0 && <Entry leading={<Avatar name="Assistant" />} title="Assistant" meta="10:06"><Activity label="Checking the outsourcing register" description="Reading contract 9 of 14" since={run} actions={<Button size="sm" variant="secondary" onClick={() => go("assistant/run")}>Open</Button>} /></Entry>}
-      <MessageBar label="Ask the assistant" onSend={(text) => setSaid([...said, text])} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" />} actionsAfter={<Dictation {...askAloud} />} />
-    </Page>
+    <Timeline label="Steps">
+      <TimelineItem state="done" icon="search" title="Searched the client’s documents" meta="0:04" details={<><CodeBlock title="Asked for" code={search} /><CodeBlock title="Found" lines={6} code={hits} /></>}>14 contracts in 3 folders</TimelineItem>
+      <TimelineItem state="failed" title="Opened the old archive" meta="0:10" details={<CodeBlock code="503 The archive is closed for maintenance until 12:00." />}>The archive did not answer. Two contracts from 2019 are not in this answer.</TimelineItem>
+      <TimelineItem state="done" icon="description" title="Read 14 contracts" meta="0:41">212 pages</TimelineItem>
+      <TimelineItem state="done" icon="edit" title="Drafted a new clause 12.4" meta="0:12" details={<FileDiff diff={clause} titleAs="h2" />} />
+    </Timeline>
   );
 }
 
-const answer = "I looked at the four engagements you lead. The outsourcing register is the one to start with: 3 of 14 contracts have no exit plan, and Nordic Bank wants to see them on 2027 / 01 / 15.";
-/** An answer as it comes: first a wait, then word by word. */
-function Answer() {
-  const words = answer.split(" ");
-  const [count, setCount] = React.useState(0);
-  const ready = count >= words.length;
+/** Something the assistant wants to do, which the person decides: with a button, or in words. */
+function SendQuestion() {
+  const [answer, setAnswer] = React.useState<{ text: string; declined?: boolean }>();
+  return (
+    <Question icon="mail" title="Send the draft to Lars Holm at Nordic Bank?" description="It leaves Advisense. Nothing is sent until you press Send." answer={answer?.text} declined={answer?.declined}
+      options={[{ value: "no", label: "Don’t send" }, { value: "send", label: "Send", accent: true }]} actions={<Dictation {...askAloud} />}
+      onAnswer={({ values: [value], text }) => new Promise<void>((done) => setTimeout(() => { setAnswer(value === "send" ? { text: "Sent by Anna Lindqvist, 10:09" } : { text: text || "Not sent", declined: !text }); done(); }, 900))}>
+      <Facts items={[{ label: "To", value: "lars.holm@nordicbank.example" }, { label: "Subject", value: "Exit plan for cloud hosting" }]} />
+      <Attachment name="Exit-plan-cloud.docx" description="24 kB" />
+    </Question>
+  );
+}
+
+const ways = [
+  { value: "sofia", label: "Bring in Sofia Berg", description: "Free from 2027 / 01 / 11. Both can be done on time.", accent: true },
+  { value: "date", label: "Ask Nordic Bank for a new date", description: "Two weeks more. I write the message, you send it." },
+  { value: "scope", label: "Leave out the archive", description: "Saves about 20 hours. It has to be done before the summer." },
+];
+/** Something only the person knows, with ways to go on. */
+function WayQuestion() {
+  const [answer, setAnswer] = React.useState<string>();
+  return <Question title="How do you want to go on?" options={ways} answer={answer} actions={<Dictation {...askAloud} />} onAnswer={({ values: [value], text }) => setAnswer(ways.find((w) => w.value === value)?.label ?? text)} />;
+}
+
+const jobs = [["search", "Searching the reported hours", "Searched the reported hours"], ["groups", "Checking who is free in January", "Checked who is free in January"], ["calculate", "Working out the new dates", "Worked out the new dates"]];
+const reply = `**Two of the four** can still be done on time if Erik gets help for two weeks:
+
+- **DORA readiness**, due 2027 / 01 / 29. Sofia Berg is free from 2027 / 01 / 11.
+- **Model validation**, due 2027 / 02 / 12.
+
+The other two are late for reasons that more people don’t change.`;
+
+/** A turn as it comes from an agent: its steps, then the answer word by word, and it can be stopped. */
+function Turn({ onEnd, stopped }: { onEnd: () => void; stopped: boolean }) {
+  const [at, setAt] = React.useState(0);
+  const [since] = React.useState(() => new Date());
+  const words = reply.split(/(?<= )/);
+  const step = Math.floor(at / 25), written = Math.max(0, at - jobs.length * 25), over = written >= words.length;
   React.useEffect(() => {
-    if (ready) return;
-    const timer = setTimeout(() => setCount(count + 1), count === 0 ? 1600 : 70);
+    if (stopped) return;
+    if (over) { onEnd(); return; }
+    const timer = setTimeout(() => setAt(at + 1), 60);
     return () => clearTimeout(timer);
-  }, [count, ready]);
-  return <Entry leading={<Avatar name="Assistant" />} title="Assistant" meta="Now" busy={!ready}>{words.slice(0, count).join(" ")}</Entry>;
+  }, [at, over, stopped, onEnd]);
+  const working = step < jobs.length;
+  return (
+    <Message title="Assistant" busy={!working && !over && !stopped} meta={over ? "Now" : undefined} actions={over && <CopyButton value={reply} label="Copy the answer" />}>
+      <Activity state={!working ? "done" : stopped ? "stopped" : "running"} label={!working ? "Looked at hours, people and dates" : stopped ? "You stopped the work" : jobs[step][1]} since={since} seconds={working ? undefined : 5}>
+        <Timeline label="Steps">{jobs.slice(0, step + 1).map(([icon, now, done], i) => <TimelineItem key={icon} icon={icon} state={i < step ? "done" : stopped ? "stopped" : "running"} title={i < step ? done : now} />)}</Timeline>
+      </Activity>
+      {written > 0 && <Markdown text={words.slice(0, written).join("")} busy={!over && !stopped} titleAs="h2" />}
+      {over && <WayQuestion />}
+    </Message>
+  );
+}
+
+function Assistant() {
+  const [asked, setAsked] = React.useState<{ text: string; file?: string; stopped?: boolean }[]>([]);
+  const [busy, setBusy] = React.useState(false);
+  const [file, setFile] = React.useState<string>();
+  const end = React.useCallback(() => setBusy(false), []);
+  const ask = (text: string) => { setAsked([...asked.map((a, i) => (busy && i === asked.length - 1 ? { ...a, stopped: true } : a)), { text, file }]); setFile(undefined); setBusy(true); };
+  return (
+    <Page title="Assistant" width="narrow">
+      <Separator label="Today" />
+      <Message own title="Anna Lindqvist" meta="10:04" attachments={<Attachment name="Outsourcing-register.xlsx" description="48 kB" icon="table" />}>Which contracts in the register have no exit plan? Draft one for the most urgent.</Message>
+      <Message title="Assistant" meta="10:06" actions={<><CopyButton value={finding} label="Copy the answer" /><Button variant="ghost" size="sm" icon="thumb_up" aria-label="Good answer" /><Button variant="ghost" size="sm" icon="thumb_down" aria-label="Bad answer" /><Button variant="ghost" size="sm" icon="refresh" aria-label="Answer again" /></>}>
+        <Activity state="done" label="Read 14 contracts and drafted a clause" seconds={67}><StepsTaken /></Activity>
+        <Markdown text={finding} />
+        <SendQuestion />
+      </Message>
+      {asked.map((a, i) => (
+        <React.Fragment key={i}>
+          <Message own title="Anna Lindqvist" meta="Now" attachments={a.file && <Attachment name={a.file} />}>{a.text}</Message>
+          <Turn onEnd={end} stopped={!!a.stopped} />
+        </React.Fragment>
+      ))}
+      <MessageBar label="Ask the assistant" onSend={ask} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" onClick={() => setFile("Hours-december.xlsx")} />} actionsAfter={<Dictation {...askAloud} />}
+        attachments={file && <Attachment name={file} description="31 kB" icon="table" onRemove={() => setFile(undefined)} />}
+        onStop={busy ? () => { setAsked(asked.map((a, i) => (i === asked.length - 1 ? { ...a, stopped: true } : a))); setBusy(false); } : undefined} />
+    </Page>
+  );
 }
 
 /* ---------- An agent at work ---------- */

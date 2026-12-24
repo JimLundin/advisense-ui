@@ -15,7 +15,7 @@
 
 ## Parts and props
 
-<!-- parts: Progress Meter Spinner Skeleton Kbd -->
+<!-- parts: Progress Meter Spinner Writing Skeleton Kbd -->
 <!-- Generated from src by npm run reference. Edit the comments there. -->
 
 ### Progress
@@ -48,6 +48,12 @@ Busy indicator for work that has no measurable progress.
 | --- | --- | --- |
 | `label` | `string` | Accessible name. Default: the provider's "Loading". |
 | `size` | `16 \| 20 \| 24` | Size in px. Default 20. |
+
+Also takes `id` and `data-` attributes.
+
+### Writing
+
+Three dots that light up one after the other: a text is still being written. Entry and Message show it with `busy`.
 
 Also takes `id` and `data-` attributes.
 

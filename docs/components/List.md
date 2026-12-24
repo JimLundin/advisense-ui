@@ -16,7 +16,7 @@ Rows for list panes and simple collections: an optional icon, a title, one or tw
 - `leading` takes an Avatar in place of the icon. `trailing` is for a Status or Tag and belongs to the row's target.
 - A settings row is a title with a Switch in `actions`; leave out the switch's `label` and give it an `aria-label`.
 - `selected` marks the item open in the detail pane. It sits on the half-strength green with a black bar on its leading edge, so it is quieter than the current page in navigation, which has the full green.
-- In a row that opens something, the title and the description take at most two lines each, so rows keep a steady rhythm. Plain rows show their full text.
+- In a row that opens something, the title and the description take at most two lines each, so rows keep a steady rhythm. Plain rows show their full text, and so does a row with `whole`: a choice, which has to be read before it is pressed.
 - Rows line up with the title of the place they are in: a Page, a Section, a dialog, a tab. The hover and selected fill reaches 12px past the text on both sides. Straight in AppShell and in the list pane of a SplitView, rows reach the edges instead.
 
 For comments and notes, use an [Entry](Entry.md).
@@ -57,6 +57,7 @@ With `href` or `onClick` everything but the `actions` is one target; without eit
 | `href` | `string` | Makes the row a link. |
 | `onClick` | `(event: React.MouseEvent<HTMLElement>) => void` | Called on a press; makes the row a button. |
 | `selected` | `boolean` | The item shown in the detail pane. Light-green, like the current page in navigation. |
+| `whole` | `boolean` | Never shortens the text. For a row that does something instead of opening something: the rest of it can be read nowhere else. |
 
 Also takes its element's HTML attributes.
 

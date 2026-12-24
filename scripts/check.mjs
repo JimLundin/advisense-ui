@@ -5,7 +5,7 @@ import { execSync } from "node:child_process";
 import { reference } from "./reference.mjs";
 
 const components = readdirSync("src/components").filter((f) => f.endsWith(".tsx")).map((f) => `src/components/${f}`);
-const sources = [...components, "src/recipes.ts", "src/hooks.ts", "src/diff.ts", "src/surface.tsx"];
+const sources = [...components, "src/recipes.ts", "src/hooks.ts", "src/diff.ts", "src/markdown.ts", "src/surface.tsx"];
 const problems = [];
 const scan = (files, pattern, message, allow = () => false) => {
   for (const file of files) {

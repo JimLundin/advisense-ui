@@ -36,6 +36,8 @@ function inspect(min) {
     if (cs.visibility === "hidden") continue;
     if ((r.right > vw + 1 || r.left < -1) && !clipped(e)) out.outside.push(`${name(e)} spans ${Math.round(r.left)}–${Math.round(r.right)}px`);
     if (!coarse || !e.matches("a,button,input,select,textarea,[role=button],[role=tab],[role=checkbox],[role=switch],[role=radio]")) continue;
+    // A link in the middle of a sentence is as high as its line: a larger target would lie over the lines around it (WCAG 2.5.8, "inline").
+    if (e.matches("a") && cs.display === "inline" && [...e.parentElement.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;
     if (r.width <= 1 || cs.opacity === "0") continue; // the hidden native input behind a custom control
     // The target is the element, or the invisible hit area it carries (::after), or the label or field box around it.
     let w = r.width, h = r.height;

@@ -1,0 +1,9 @@
+<!-- @dsCard group="Data" height=330 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack, null,
+  h(A.Text, null, 'Set ', h(A.Code, null, 'max_age'), ' to 30.'),
+  h(A.CodeBlock, { code: 'npm install @advisense/ui' }),
+  h(A.CodeBlock, { title: 'Answer', code: '{\n  "contracts": 14,\n  "without_exit_plan": 3\n}' })));
+</script>

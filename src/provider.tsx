@@ -46,8 +46,21 @@ export interface Strings {
   toClose: string;
   working: string;
   loading: string;
-  /** Entry: its text is still being written. */
+  /** Entry and Message: the text is still being written; Message: it is whole. */
   writing: string;
+  written: string;
+  /** CopyButton: its name, what a screen reader hears after a press, and its name on a titled CodeBlock. */
+  copy: string;
+  copied: string;
+  copyFailed: string;
+  copyNamed: (title: string) => string;
+  /** Question (with `back`): the box for an answer that is not one of the options, the button that sends it, and the mark on the option to prefer. */
+  ownWords: string;
+  answer: string;
+  suggested: string;
+  /** MessageBar: stops the one who answers, and leads to the newest message. */
+  stop: string;
+  toNewest: string;
   send: string;
   failed: string;
   tableTools: string;
@@ -90,7 +103,7 @@ export interface Strings {
   };
   tagline: string;
   /** TimelineItem: how far a step has come, for screen readers. */
-  state: { waiting: string; running: string; done: string; failed: string };
+  state: { waiting: string; asking: string; running: string; done: string; failed: string; stopped: string };
   status: { high: string; medium: string; low: string; info: string; none: string };
 }
 
@@ -131,6 +144,16 @@ export const defaultStrings: Strings = {
   working: "Working",
   loading: "Loading",
   writing: "Writing",
+  written: "The answer is complete",
+  copy: "Copy",
+  copied: "Copied",
+  copyFailed: "Could not copy",
+  copyNamed: (title) => `Copy: ${title}`,
+  ownWords: "In my own words",
+  answer: "Answer",
+  suggested: "Suggested",
+  stop: "Stop",
+  toNewest: "To the newest message",
   send: "Send",
   failed: "That did not work. Try again.",
   tableTools: "Table tools",
@@ -169,7 +192,7 @@ export const defaultStrings: Strings = {
     allow: "Allow it in the browser.", kept: "The recording is kept.",
   },
   tagline: "Risk, Resilience & Compliance",
-  state: { waiting: "Waiting", running: "In progress", done: "Done", failed: "Failed" },
+  state: { waiting: "Waiting", asking: "Needs an answer", running: "In progress", done: "Done", failed: "Failed", stopped: "Stopped" },
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };
 

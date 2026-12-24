@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
-import { cx, focusRing, type Locked, own } from "../recipes";
+import { cx, focusRing, keepDates, text, type Locked, own } from "../recipes";
 
 /* ---------- Scroll area ---------- */
 
@@ -29,8 +29,16 @@ export function ScrollArea({ maxHeight, children, ...rest }: ScrollAreaProps) {
 
 /* ---------- Separator ---------- */
 
-/** Hairline rule between groups of content. Vertical in toolbars. */
-export function Separator(props: Locked<BaseSeparator.Props>) {
+export type SeparatorProps = Locked<BaseSeparator.Props> & {
+  /** Words in the middle of the line: a day in a conversation, "New", "Or". */
+  label?: string;
+};
+
+/** Hairline rule between groups of content, with a label in it if it says something. Vertical in toolbars. */
+export function Separator({ label, ...props }: SeparatorProps) {
+  if (label) return (
+    <BaseSeparator aria-label={label} className={cx(text.meta, "adv:flex adv:w-full adv:items-center adv:gap-3 adv:before:h-px adv:before:flex-1 adv:before:bg-hairline adv:before:content-[''] adv:after:h-px adv:after:flex-1 adv:after:bg-hairline adv:after:content-['']")} {...own(props)}>{keepDates(label)}</BaseSeparator>
+  );
   return <BaseSeparator className="adv:shrink-0 adv:bg-hairline adv:data-[orientation=horizontal]:h-px adv:data-[orientation=horizontal]:w-full adv:data-[orientation=vertical]:w-px adv:data-[orientation=vertical]:self-stretch" {...own(props)} />;
 }
 

@@ -102,7 +102,8 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 
 - One can speak to an assistant as easily as type: a [Dictation](components/Dictation.md) in the [MessageBar](components/MessageBar.md). What was said becomes text that the person reads, and sends themselves.
 - An answer shows what it builds on, as a [List](components/List.md) of the records it used, each of them a link.
-- An assistant sends, changes and deletes nothing by itself. It shows exactly what it would do, in an Alert or a dialog, and the person presses the button.
+- An assistant sends, changes and deletes nothing by itself. It shows exactly what it would do, in a [Question](components/Question.md), and the person presses the button.
+- What it did to get there can be opened, step by step. How to build it all: [Conversations and agents](conversations.md).
 - It says when it does not know. What a person wrote and what the assistant wrote can always be told apart.
 - Everything the assistant can do, one can also do without it.
 

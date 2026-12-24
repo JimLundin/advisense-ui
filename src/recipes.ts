@@ -420,6 +420,10 @@ export const barMoving = "adv:w-1/3 adv:animate-[adv-indeterminate_1.2s_ease-in-
 /** What turns while work goes on. Under reduced motion it fades in and out in its place, so it never looks as if the work has stopped. */
 export const spinning = "adv:inline-flex adv:flex-none adv:animate-spin adv:motion-reduce:animate-pulse";
 
+/** How far a piece of work has come, on its own (Activity) or as one of several (TimelineItem), and the sign for each. */
+export type WorkState = "waiting" | "asking" | "running" | "done" | "failed" | "stopped";
+export const workIcon: Record<WorkState, string> = { waiting: "schedule", asking: "front_hand", running: "progress_activity", done: "check", failed: "error", stopped: "stop_circle" };
+
 /** A list without bullets or space of its own, its items one under the other. */
 export const listPlain = "adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0";
 

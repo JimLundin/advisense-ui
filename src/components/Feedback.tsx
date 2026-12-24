@@ -35,6 +35,16 @@ export function Spinner({ label, size = 20, ...rest }: SpinnerProps) {
   );
 }
 
+/** Three dots that light up one after the other: a text is still being written. Entry and Message show it with `busy`. */
+export function Writing(rest: PartProps) {
+  const t = useStrings();
+  return (
+    <span role="status" aria-label={t.writing} className="adv:inline-flex adv:h-[1lh] adv:items-center adv:gap-1 adv:align-bottom" {...own(rest)}>
+      {["", "adv:[animation-delay:200ms]", "adv:[animation-delay:400ms]"].map((delay, i) => <span key={i} aria-hidden className={cx("adv:size-1.5 adv:animate-pulse adv:rounded-full adv:bg-ink adv:fc-mark adv:motion-reduce:animate-none", delay)} />)}
+    </span>
+  );
+}
+
 /** A key or shortcut, set in mono on a hairline box. */
 export function Kbd({ children, ...rest }: PartProps & { children: string }) {
   return <kbd className="adv:inline-flex adv:h-5 adv:w-fit adv:min-w-5 adv:items-center adv:justify-center adv:rounded-(--adv-shape-mark) adv:border adv:border-hairline adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink" {...own(rest)}>{children}</kbd>;

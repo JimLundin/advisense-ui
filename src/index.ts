@@ -5,6 +5,8 @@ export { AdvisenseProvider, type AdvisenseProviderProps, type Strings, type Link
 export * from "./components/Icon";
 export * from "./components/Logo";
 export * from "./components/Typography";
+export * from "./components/Code";
+export * from "./components/Markdown";
 export type { ControlSize } from "./recipes";
 
 /* Actions and labels */
@@ -67,7 +69,10 @@ export * from "./components/DataTable";
 export * from "./components/Chart";
 export * from "./components/Matrix";
 export * from "./components/FileDiff";
+export * from "./components/Message";
 export * from "./components/MessageBar";
+export * from "./components/Question";
+export * from "./components/Attachment";
 export * from "./components/Board";
 export * from "./components/Timeline";
 export * from "./components/Steps";
