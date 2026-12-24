@@ -16,7 +16,7 @@ const views = [
   ["workspace", "#/client"], ["workspace", "#/inbox"], ["workspace", "#/inbox/2"], ["workspace", "#/team"], ["workspace", "#/settings"], ["website", "#"],
   // The public style has its own sizes and spacing. The website demo is in it already.
   ["workspace", "#/overview", "public"], ["workspace", "#/risks/R-104", "public"], ["workspace", "#/new", "public"], ["workspace", "#/controls", "public"], ["workspace", "#/client", "public"], ["workspace", "#/map", "public"], ["workspace", "#/reports", "public"],
-  ["app", "#/today"], ["app", "#/work"], ["app", "#/engagements"], ["app", "#/engagements/E-318"], ["app", "#/new/3"], ["app", "#/settings/look"], ["app", "#/assistant"], ["app", "#/states"], ["app", "#/signin"],
+  ["app", "#/today"], ["app", "#/work"], ["app", "#/engagements"], ["app", "#/engagements/E-318"], ["app", "#/new/3"], ["app", "#/settings/look"], ["app", "#/assistant"], ["app", "#/assistant/run"], ["app", "#/states"], ["app", "#/signin"],
   ["review", "#/"], ["review", "#/T-214"], ["review", "#/T-214/changes"],
 ];
 const MIN_TARGET = 44;

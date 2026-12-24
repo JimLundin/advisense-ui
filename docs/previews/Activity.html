@@ -1,0 +1,14 @@
+<!-- @dsCard group="Feedback" height=420 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack, null,
+  h(A.Activity, { label: 'Reading 14 contracts', description: 'Contract-cloud-hosting-2026.pdf', since: new Date(Date.now() - 74e3), actions: h(A.Button, { size: 'sm', variant: 'secondary', icon: 'stop' }, 'Stop') }),
+  h(A.Timeline, { label: 'Steps' },
+    h(A.TimelineItem, { state: 'done', title: 'Find the contracts' }, '14 contracts in 3 folders'),
+    h(A.TimelineItem, { state: 'failed', title: 'Read the archive' }, 'The archive did not answer.'),
+    h(A.TimelineItem, { state: 'running', title: 'Read the contracts' }),
+    h(A.TimelineItem, { state: 'waiting', title: 'Write the findings' })),
+  h(A.Status, { level: 'info', busy: true }, 'Running'),
+  h(A.Entry, { leading: h(A.Avatar, { name: 'Assistant' }), title: 'Assistant', busy: true }, 'Three of the contracts have no')));
+</script>

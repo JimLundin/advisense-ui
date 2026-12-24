@@ -46,6 +46,8 @@ export interface Strings {
   toClose: string;
   working: string;
   loading: string;
+  /** Entry: its text is still being written. */
+  writing: string;
   send: string;
   failed: string;
   tableTools: string;
@@ -80,6 +82,8 @@ export interface Strings {
   rating: { high: string; medium: string; low: string };
   notInMatrix: (count: number) => string;
   tagline: string;
+  /** TimelineItem: how far a step has come, for screen readers. */
+  state: { waiting: string; running: string; done: string; failed: string };
   status: { high: string; medium: string; low: string; info: string; none: string };
 }
 
@@ -119,6 +123,7 @@ export const defaultStrings: Strings = {
   toClose: "to close",
   working: "Working",
   loading: "Loading",
+  writing: "Writing",
   send: "Send",
   failed: "That did not work. Try again.",
   tableTools: "Table tools",
@@ -151,6 +156,7 @@ export const defaultStrings: Strings = {
   rating: { high: "High", medium: "Medium", low: "Low" },
   notInMatrix: (count) => (count === 1 ? "1 more has no row or column here." : `${count} more have no row or column here.`),
   tagline: "Risk, Resilience & Compliance",
+  state: { waiting: "Waiting", running: "In progress", done: "Done", failed: "Failed" },
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };
 
@@ -164,7 +170,7 @@ export interface AdvisenseProviderProps {
    */
   link?: LinkComponent;
   /** Translations or other wording. Give only the strings that change; the rest stay English. */
-  strings?: Partial<Omit<Strings, "status" | "rating">> & { status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]> };
+  strings?: Partial<Omit<Strings, "status" | "rating" | "state">> & { state?: Partial<Strings["state"]>; status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]> };
   children: React.ReactNode;
 }
 
@@ -173,7 +179,7 @@ export function AdvisenseProvider({ link, strings, children }: AdvisenseProvider
   const parent = React.useContext(SettingsContext);
   const value = React.useMemo<Settings>(() => ({
     link: link ?? parent.link,
-    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status }, rating: { ...parent.strings.rating, ...strings.rating } } : parent.strings,
+    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status }, rating: { ...parent.strings.rating, ...strings.rating }, state: { ...parent.strings.state, ...strings.state } } : parent.strings,
   }), [parent, link, strings]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

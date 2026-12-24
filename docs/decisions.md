@@ -384,3 +384,14 @@ Jim: "for the 'internal' design we should promote it to be our app design. and w
 - **Compact changes space, not letters,** and never on a touch screen.
 - **The rules for behaviour are a page, not code.** They say which part to use when. The parts already do the rest.
 - **Checked** in Chromium, at every size and in both looks and themes. The public look was compared with 0.30.0 picture by picture. It is the same, apart from the line numbers in a `FileDiff`, which were too weak on their tint. That came out when the accessibility check first ran on the review demo in the public look. **Not checked:** Firefox, Safari, real devices, screen readers.
+
+## Work that is going on, 0.33.0 (2026-12-24)
+Jim: "we should have spinners and such in the agent views". Spinner, Progress and Skeleton existed; nothing said what an agent was doing, for how long, or which step it was at.
+
+- **One new part, three new props.** Only the line about the present moment was missing (`Activity`). Steps, lists and conversations had their parts already, so those got a state instead of a second version.
+- **Named for work, not for agents.** An import or a long search shows in the same way.
+- **The time counts by itself.** Nobody knows how far an agent has come, so a bar would be made up. The seconds show that it is alive.
+- **Only the label is announced.** The detail and the seconds change too often for a screen reader.
+- **A ring for the many, a turning sign for the one.** A list with ten turning signs is hard to read. The dot also keeps its colour and place when the work is over.
+- **Timeline follows a job, Steps leads a person.** Steps can be pressed to go back; a job's steps are read.
+- **With reduced motion a spinner fades** instead of standing still.

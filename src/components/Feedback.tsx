@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, keepDates, own, type PartProps } from "../recipes";
+import { cx, text, keepDates, own, spinning, type PartProps } from "../recipes";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 
@@ -29,7 +29,7 @@ export interface SpinnerProps extends PartProps {
 export function Spinner({ label, size = 20, ...rest }: SpinnerProps) {
   const t = useStrings();
   return (
-    <span role="status" aria-label={label ?? t.loading} className="adv:inline-flex adv:w-fit adv:animate-spin adv:text-current adv:motion-reduce:animate-none" {...own(rest)}>
+    <span role="status" aria-label={label ?? t.loading} className={cx(spinning, "adv:w-fit adv:text-current")} {...own(rest)}>
       <Icon name="progress_activity" size={size} />
     </span>
   );

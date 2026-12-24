@@ -2,6 +2,21 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.33.0 (2026-12-24)
+
+Shows work that is going on, such as an agent that reads, searches or writes. Nothing changes for an app that does not use the new props, apart from the spinner under reduced motion.
+
+### Added
+- **`Activity`:** what is being done now, in what detail, for how long, and a way to stop it.
+- **`TimelineItem`:** `state` (`waiting`, `running`, `done`, `failed`), to follow a job through its steps.
+- **`Status` and `StatusDot`:** `busy`, a ring that spreads from the dot of what is running.
+- **`Entry`:** `busy`, three dots after an answer that is still being written.
+- Strings for the provider: `writing`, `state`.
+- The demo app "Engagements" has an agent at work, and an assistant that answers.
+
+### Changed
+- `Spinner`, also in a `Button`: with reduced motion it fades in and out. It stood still, which looked as if the work had stopped.
+
 ## 0.31.0 (2026-12-23)
 
 The glass style is now the app style, and it is what an app gets without asking. New parts for apps, and a guide to how our apps behave: [docs/apps.md](docs/apps.md). The public look is unchanged, apart from one contrast fix in `FileDiff`.

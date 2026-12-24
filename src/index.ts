@@ -57,6 +57,7 @@ export * from "./components/Alert";
 export * from "./components/Accordion";
 export * from "./components/ScrollArea";
 export * from "./components/Progress";
+export * from "./components/Activity";
 export * from "./components/Avatar";
 export * from "./components/Feedback";
 

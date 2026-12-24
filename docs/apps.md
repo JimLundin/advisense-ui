@@ -52,6 +52,7 @@ Every rule can be tried in the "Engagements" demo: `npm run demo`, then open `di
 - Up to about a third of a second: show nothing.
 - The place where content will be: [Skeleton](components/Progress.md), in the shape of what is coming. In a DataTable, `loading`.
 - A button that works: its handler returns the promise and the button shows it.
+- Work that goes on for a while, such as an agent: say what is being done and for how long ([Activity](components/Activity.md)), with a way to stop it. Its steps are a [Timeline](components/Timeline.md) with `state`; in a list, a [Status](components/Status.md) with `busy`. *Demo: Agent at work.*
 - Longer than a few seconds, and it is known how far it has come: Progress with a number. If it takes minutes, let the person leave and tell them when it is done.
 - Never cover the whole page. What does not depend on the wait stays usable.
 

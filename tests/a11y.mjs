@@ -16,7 +16,7 @@ const report = reporter("a11y");
 if (!existsSync(resolve(root, "dist/gallery/index.html"))) throw new Error('dist/gallery is missing: run "npm run gallery" first');
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const previews = readdirSync(resolve(root, "docs/previews")).filter((f) => f.endsWith(".html")).map((f) => f.replace(/\.html$/, ""));
-const routes = { workspace: ["#/overview", "#/risks", "#/risks/R-104", "#/new", "#/controls", "#/reports", "#/map", "#/client", "#/inbox/2", "#/team", "#/settings"], website: ["#"], review: ["#/T-214", "#/T-214/changes"], app: ["#/today", "#/work", "#/engagements", "#/engagements/E-318", "#/new/3", "#/settings/look", "#/assistant", "#/states", "#/signin"] };
+const routes = { workspace: ["#/overview", "#/risks", "#/risks/R-104", "#/new", "#/controls", "#/reports", "#/map", "#/client", "#/inbox/2", "#/team", "#/settings"], website: ["#"], review: ["#/T-214", "#/T-214/changes"], app: ["#/today", "#/work", "#/engagements", "#/engagements/E-318", "#/new/3", "#/settings/look", "#/assistant", "#/assistant/run", "#/states", "#/signin"] };
 const sizes = [["desktop", { width: 1440, height: 900 }], ["phone", { width: 390, height: 844 }]];
 
 // Rules that do not apply. The previews are fragments, not pages, so the page-level rules are off for them.

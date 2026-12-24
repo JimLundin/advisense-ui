@@ -43,27 +43,34 @@ export interface StatusProps extends Locked<React.HTMLAttributes<HTMLSpanElement
   level: StatusLevel;
   /** Label beside the dot. Defaults to the level's name; colour alone never carries the meaning. */
   children?: string;
-  /** Pill ground, for busy tables and cards. */
+  /** Pill ground, for crowded tables and cards. */
   pill?: boolean;
+  /** Something is being done right now: a ring spreads from the dot. Say what in the label: "Running". */
+  busy?: boolean;
 }
 
 /** Risk and status indicator from the status reporting palette: a coloured dot plus a mono label. */
-export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function Status({ level, pill: asPill, children, ...rest }, ref) {
+export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function Status({ level, pill: asPill, busy, children, ...rest }, ref) {
   const t = useStrings();
   return (
     <span ref={ref} className={cx(ownWidth, "adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...own(rest)}>
-      <StatusDot level={level} />
+      <StatusDot level={level} busy={busy} />
       {children ?? t.status[level]}
     </span>
   );
 });
 
+/** A ring in the colour of the dot that grows and fades. Still under reduced motion, where the label says it alone. */
+const spreading = "adv:relative adv:after:absolute adv:after:inset-0 adv:after:animate-ping adv:after:rounded-full adv:after:bg-inherit adv:after:content-[''] adv:motion-reduce:after:hidden";
+
 export interface StatusDotProps extends PartProps {
   /** How serious it is. */
   level: StatusLevel;
+  /** Something is being done right now: a ring spreads from the dot. */
+  busy?: boolean;
 }
 
 /** The status dot alone, for alerts and dense views. Decorative: pair it with text. */
-export function StatusDot({ level, ...rest }: StatusDotProps) {
-  return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:rounded-full adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] adv:fc-mark", dot[level])} {...own(rest)} />;
+export function StatusDot({ level, busy, ...rest }: StatusDotProps) {
+  return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:rounded-full adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] adv:fc-mark", dot[level], busy && spreading)} {...own(rest)} />;
 }

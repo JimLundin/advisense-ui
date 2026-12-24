@@ -1,0 +1,46 @@
+import * as React from "react";
+import { cx, text, firstLine, titleLines, keepDates, own, spinning, type PartProps } from "../recipes";
+import { Icon } from "./Icon";
+
+export interface ActivityProps extends PartProps {
+  /** What is being done now: "Reading 14 documents". Announced to screen readers when it changes. */
+  label: string;
+  /** What exactly, in quiet text: the file, the search, the command. May change often; it is not announced. */
+  description?: string;
+  /** When the work began. Shows how long it has taken, counting every second. */
+  since?: Date;
+  /** What a person can do about it: a small Button that stops it. */
+  actions?: React.ReactNode;
+}
+
+/** Whole seconds as 0:07, 12:05 or 1:02:05. */
+function clock(seconds: number): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  const h = Math.floor(seconds / 3600), m = Math.floor(seconds / 60) % 60, s = seconds % 60;
+  return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+}
+
+/** The time since a moment. On its own, so that only these figures are drawn again each second. */
+function Elapsed({ since }: { since: number }) {
+  const read = () => Math.max(0, Math.floor((Date.now() - since) / 1000));
+  const [, tick] = React.useReducer((n: number) => n + 1, 0);
+  React.useEffect(() => { const timer = setInterval(tick, 1000); return () => clearInterval(timer); }, []);
+  return <span suppressHydrationWarning className={cx(text.meta, "adv:tabular-nums adv:whitespace-nowrap")}>{clock(read())}</span>;
+}
+
+/** Work that is going on now and can't say how far it has come: what is being done, for how long, and a way to stop it. */
+export function Activity({ label, description, since, actions, ...rest }: ActivityProps) {
+  return (
+    <div className="adv:flex adv:w-full adv:min-w-0 adv:items-center adv:gap-3 adv:type-body-ui adv:text-ink" {...own(rest)}>
+      <span className="adv:flex adv:min-w-0 adv:flex-1 adv:items-start adv:gap-3">
+        <span aria-hidden className={firstLine}><span className={spinning}><Icon name="progress_activity" /></span></span>
+        <span className={titleLines}>
+          <span role="status" className="adv:wrap-anywhere">{label}</span>
+          {description && <span className={cx(text.muted, "adv:type-body-sm adv:wrap-anywhere")}>{keepDates(description)}</span>}
+        </span>
+        {since && <span className={firstLine}><Elapsed since={since.getTime()} /></span>}
+      </span>
+      {actions && <span className="adv:flex adv:flex-none adv:gap-2">{actions}</span>}
+    </div>
+  );
+}

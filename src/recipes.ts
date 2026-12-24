@@ -416,6 +416,9 @@ export const barFill = "adv:block adv:h-full adv:bg-chosen adv:fc-mark adv:trans
 /** A bar with no value to show: a third of the track, moving; under reduced motion the whole track pulses. */
 export const barMoving = "adv:w-1/3 adv:animate-[adv-indeterminate_1.2s_ease-in-out_infinite] adv:motion-reduce:w-full adv:motion-reduce:animate-pulse";
 
+/** What turns while work goes on. Under reduced motion it fades in and out in its place, so it never looks as if the work has stopped. */
+export const spinning = "adv:inline-flex adv:flex-none adv:animate-spin adv:motion-reduce:animate-pulse";
+
 /** A list without bullets or space of its own, its items one under the other. */
 export const listPlain = "adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0";
 

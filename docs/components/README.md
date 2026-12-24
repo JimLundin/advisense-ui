@@ -24,7 +24,7 @@ Every guide names its layer; see [How components compose](../composition.md). Wh
 
 **Layout:** [Accordion](Accordion.md), [ScrollArea and Separator](ScrollArea.md), [Empty](Empty.md)
 
-**Feedback:** [Alert](Alert.md), [Progress](Progress.md), [Toast](Toast.md)
+**Feedback:** [Alert](Alert.md), [Activity](Activity.md), [Progress](Progress.md), [Toast](Toast.md)
 
 **Data:** [Stat](Stat.md), [Facts](Facts.md), [Entry](Entry.md), [MessageBar](MessageBar.md), [FileDiff](FileDiff.md), [Table](Table.md), [DataTable](DataTable.md), [Chart](Chart.md), [Matrix](Matrix.md), [Board](Board.md), [Timeline](Timeline.md)
 

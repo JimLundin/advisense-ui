@@ -17,6 +17,7 @@ A person beside what they wrote: a comment, a note, a step in a log. The text ke
 - `leading` is an Avatar, or an Icon for something that happened by itself.
 - Entries have no lines or boxes. A Section or a Stack spaces them.
 - A conversation is a Page of Entries that ends with a [MessageBar](MessageBar.md).
+- `busy` is for an answer that is still being written: three dots stand alone until there is text, and then follow it. Take it away when the text is whole. What is done before the writing starts goes inside as an [Activity](Activity.md).
 - The children are text, or blocks (a Text, an Alert, a List), which are spaced as in a Section.
 - It is an article named by its title, so screen readers can move from one to the next.
 
@@ -37,6 +38,7 @@ A person beside what they wrote: a comment, a note, a step in a log. The text ke
 | `title` (required) | `string` | The person's name, or what happened. |
 | `meta` | `string` | When: a time or a date. |
 | `actions` | `React.ReactNode` | The entry's own controls, at the end of its first line: a ghost Button or a menu. |
+| `busy` | `boolean` | The text is still being written: three dots follow it, or stand alone until there is some. |
 | `children` | `React.ReactNode` | What they wrote. Text, or blocks, which are spaced as in a Section. |
 
 Also takes its element's HTML attributes.

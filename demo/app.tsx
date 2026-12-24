@@ -8,7 +8,7 @@ import {
   AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
   Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, Entry, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
+  Activity, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
 
 const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
@@ -184,6 +184,7 @@ function Settings({ area }: { area?: string }) {
 /* ---------- Assistant ---------- */
 function Assistant() {
   const [said, setSaid] = React.useState<string[]>([]);
+  const [run] = React.useState(() => new Date(Date.now() - 74e3));
   return (
     <Page title="Assistant" width="narrow">
       <Entry leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="10:04">Which engagements will miss their date in January, and why?</Entry>
@@ -192,8 +193,66 @@ function Assistant() {
         <List label="Sources"><ListItem icon="work" title="DORA readiness" description="Nordic Bank · due 2027 / 01 / 29" trailing={<Status level="medium">At risk</Status>} href="#/engagements/E-318" /><ListItem icon="work" title="Interim risk manager" description="Öresund Kredit · due 2027 / 01 / 31" trailing={<Status level="medium">At risk</Status>} href="#/engagements/E-289" /></List>
         <Alert title="Ask Erik for a new date for DORA readiness?" actions={<><Button size="sm" variant="ghost">Edit</Button><Button size="sm" onClick={say("Sent to Erik")}>Send</Button></>}>Nothing is sent until you press Send.</Alert>
       </Entry>
-      {said.map((s, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{s}</Entry>)}
+      {said.map((s, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{s}</Entry>).flatMap((asked, i) => [asked, <Answer key={`a${i}`} />])}
+      {said.length === 0 && <Entry leading={<Avatar name="Assistant" />} title="Assistant" meta="10:06"><Activity label="Checking the outsourcing register" description="Reading contract 9 of 14" since={run} actions={<Button size="sm" variant="secondary" onClick={() => go("assistant/run")}>Open</Button>} /></Entry>}
       <MessageBar label="Ask about your engagements" onSend={(text) => setSaid([...said, text])} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" />} />
+    </Page>
+  );
+}
+
+const answer = "I looked at the four engagements you lead. The outsourcing register is the one to start with: 3 of 14 contracts have no exit plan, and Nordic Bank wants to see them on 2027 / 01 / 15.";
+/** An answer as it comes: first a wait, then word by word. */
+function Answer() {
+  const words = answer.split(" ");
+  const [count, setCount] = React.useState(0);
+  const ready = count >= words.length;
+  React.useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setCount(count + 1), count === 0 ? 1600 : 70);
+    return () => clearTimeout(timer);
+  }, [count, ready]);
+  return <Entry leading={<Avatar name="Assistant" />} title="Assistant" meta="Now" busy={!ready}>{words.slice(0, count).join(" ")}</Entry>;
+}
+
+/* ---------- An agent at work ---------- */
+const plan = [
+  { title: "Find the contracts", now: "Searching the client’s documents", about: "outsourcing, supplier, SLA", result: "14 contracts in 3 folders" },
+  { title: "Read the contracts", now: "Reading 14 contracts", about: "Contract-cloud-hosting-2026.pdf", result: "212 pages" },
+  { title: "Compare with the DORA requirements", now: "Comparing with the DORA requirements", about: "Article 28, exit strategies", result: "3 contracts have no exit plan" },
+  { title: "Write the findings", now: "Writing 3 findings", about: "Draft for Anna Lindqvist", result: "3 findings to review" },
+];
+function Run() {
+  const [step, setStep] = React.useState(1);
+  const [stopped, setStopped] = React.useState(false);
+  const [since, setSince] = React.useState(() => new Date(Date.now() - 74e3));
+  const over = step >= plan.length;
+  const working = !over && !stopped;
+  React.useEffect(() => {
+    if (!working) return;
+    const timer = setTimeout(() => setStep(step + 1), 6000);
+    return () => clearTimeout(timer);
+  }, [step, working]);
+  const again = () => { setStep(0); setStopped(false); setSince(new Date()); };
+  const stateOf = (i: number): TimelineState => (i < step ? "done" : i > step ? "waiting" : stopped ? "waiting" : "running");
+  return (
+    <Page title="Check the outsourcing register" description="Nordic Bank · asked by Anna Lindqvist" actions={<Button variant="secondary" size="sm" icon="arrow_back" onClick={() => go("assistant")}>Assistant</Button>}>
+      <Columns side={<Section title="Other agents">
+        <List label="Other agents">
+          <ListItem title="Weekly status report" description="Collecting reported hours" trailing={<Status level="info" busy>Running</Status>} />
+          <ListItem title="Sanctions list update" description="Waits for Sofia Berg’s approval" trailing={<Status level="medium">Needs you</Status>} />
+          <ListItem title="Minutes from Tuesday" description="Sent to 6 people" trailing={<Status level="low">Done</Status>} />
+        </List>
+      </Section>}>
+        <Section title="Now">
+          {working ? <Activity label={plan[step].now} description={plan[step].about} since={since} actions={<Button size="sm" variant="secondary" icon="stop" onClick={() => setStopped(true)}>Stop</Button>} />
+            : <Alert tone={over ? "success" : "info"} title={over ? "The check is done" : "You stopped the check"} actions={<Button size="sm" variant="secondary" onClick={again}>Run again</Button>}>{over ? "3 findings wait for your review." : "What was found so far is kept."}</Alert>}
+        </Section>
+        <Section title="Steps">
+          <Timeline>
+            {plan.map((p, i) => <TimelineItem key={p.title} state={stateOf(i)} title={p.title}>{i < step ? p.result : i === step && stopped ? "Stopped before it was finished" : undefined}</TimelineItem>)}
+          </Timeline>
+        </Section>
+      </Columns>
     </Page>
   );
 }
@@ -236,7 +295,7 @@ function App() {
       titleMenu={<DropdownMenuRadioGroup value={client} onValueChange={(v) => setClient(v as string)}><DropdownMenuRadioItem value="all">All clients</DropdownMenuRadioItem>{["Nordic Bank", "Fjord Invest", "Baltic Lending"].map((c) => <DropdownMenuRadioItem key={c} value={c}>{c}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>}
       actions={<><Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
         <DropdownMenu><DropdownMenuTrigger render={<Avatar name="Anna Lindqvist" size="sm" />} /><DropdownMenuContent align="end"><DropdownMenuGroup label="Anna Lindqvist"><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator /><DropdownMenuItem icon="logout" onClick={() => go("signin")}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
-      {at("work") ? <Work /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("assistant") ? <Assistant /> : at("states") ? <States /> : <Today />}
+      {at("work") ? <Work /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("assistant") ? (sub === "run" ? <Run /> : <Assistant />) : at("states") ? <States /> : <Today />}
       <CommandDialog open={search} onOpenChange={setSearch} placeholder="Search engagements and pages…" groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "Do", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />
       <Toaster />
     </AppShell>
