@@ -442,6 +442,13 @@ for (const [width, height] of [[390, 844], [844, 390], [1280, 800]]) {
   check(`message bar at ${width}px: at the foot with one message too, and nothing scrolls`, same(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), spare) && (await foot()).under === stands, JSON.stringify(await foot()));
 }
 await talk(1280, 800);
+const newest = page.getByRole("button", { name: "To the newest message" });
+check("message bar: no button to the newest message for who is there", (await newest.count()) === 0);
+await page.evaluate(() => window.scrollTo(0, 100));
+await wait(150);
+await newest.click();
+await wait(150);
+{ const f = await foot(); check("message bar: the button leads to the newest message and goes away", f.clear >= 0 && f.clear < 80 && (await newest.count()) === 0, JSON.stringify(f)); }
 await page.click(reply);
 await page.keyboard.type("Hello");
 await page.keyboard.press("Shift+Enter");

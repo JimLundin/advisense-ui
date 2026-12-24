@@ -2,6 +2,26 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.34.0 (2026-12-24)
+
+Conversations with an agent: its answers, its steps, its questions. Built up in layers from general parts: [docs/conversations.md](docs/conversations.md).
+
+### Added
+- **`Message`:** one turn in a conversation between two. One's own words stand in a box at the end side; the answer has the whole width.
+- **`Markdown`:** text from a model, drawn with the library's own parts, also while it is being written. HTML is shown as text, pictures are not fetched, and links lead only to the web, mail, a phone number or into the app.
+- **`Question`:** work that waits for a person. It folds to one line once it is answered.
+- **`Code`, `CodeBlock`, `CopyButton`, `Attachment`, `Writing`.**
+- **`Activity`:** `state`, `seconds` and `icon`, for work that is over, and its steps as children, which the line opens and closes.
+- **`TimelineItem`:** `details`, folded behind the title, and the states `asking` and `stopped`.
+- **`MessageBar`:** `attachments`, `onStop`, and a button that leads back to the newest message.
+- **`CollapsibleTrigger`:** `variant="row"`. **`Separator`:** `label`.
+- Strings for the provider: `written`, `copy`, `copied`, `copyFailed`, `copyNamed`, `stop`, `toNewest`, `state.asking`, `state.stopped`.
+- A new dependency, `marked` 18.4.4, which reads the Markdown. It has none of its own.
+
+### Changed
+- `TimelineItem`: a step that is done shows its `icon`, if it has one, instead of the tick.
+- `FileUpload` shows its files with `Attachment`. It looks the same.
+
 ## 0.33.0 (2026-12-24)
 
 Shows work that is going on, such as an agent that reads, searches or writes. Nothing changes for an app that does not use the new props, apart from the spinner under reduced motion.

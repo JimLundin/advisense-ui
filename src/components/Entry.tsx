@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, text, blocks, innerRhythm, titleLines, keepDates, datesIn, type Locked, own } from "../recipes";
-import { useStrings } from "../provider";
+import { Writing } from "./Feedback";
 
 
 /* ---------- Entry ---------- */
@@ -18,16 +18,6 @@ export interface EntryProps extends Locked<Omit<React.HTMLAttributes<HTMLElement
   busy?: boolean;
   /** What they wrote. Text, or blocks, which are spaced as in a Section. */
   children?: React.ReactNode;
-}
-
-/** Three dots that light up one after the other, at the end of a text that is still being written. */
-function Writing() {
-  const t = useStrings();
-  return (
-    <span role="status" aria-label={t.writing} className="adv:inline-flex adv:h-[1lh] adv:items-center adv:gap-1 adv:align-bottom">
-      {["", "adv:[animation-delay:200ms]", "adv:[animation-delay:400ms]"].map((delay, i) => <span key={i} aria-hidden className={cx("adv:size-1.5 adv:animate-pulse adv:rounded-full adv:bg-ink adv:fc-mark adv:motion-reduce:animate-none", delay)} />)}
-    </span>
-  );
 }
 
 /** A person beside what they wrote: a comment, a note, a step in a log. The text keeps clear of the picture at every width. */

@@ -4,7 +4,7 @@
 
 **Accordion** stacks sections in Playfair headings with a black line on top and hairline rules between rows. The + turns into × when a section is open. One section opens at a time, or several with `multiple`.
 
-**Collapsible** shows and hides one region under a text trigger with a turning chevron.
+**Collapsible** shows and hides one region under a text trigger with a turning chevron. `CollapsibleTrigger` with `variant="row"` makes a whole line the target, whatever is in it, with the chevron at its end.
 
 - Panels animate their height.
 - Blocks in an AccordionContent are spaced as in a Section. Loose text stays one paragraph.
@@ -51,7 +51,11 @@ Also takes the props of Base UI's `Collapsible.Root`.
 
 ### CollapsibleTrigger
 
-Text trigger with a chevron that turns when open. Pass `render={<Button …/>}` for a button trigger.
+What one presses to open and close: a label with a chevron that turns, or a whole line. Pass `render={<Button …/>}` for a button trigger.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `variant` | `"text" \| "row"` | "text" (default) is a short label after a chevron. "row" makes a whole line the target, whatever is in it, with the chevron after it. |
 
 Also takes the props of Base UI's `Collapsible.Trigger`.
 

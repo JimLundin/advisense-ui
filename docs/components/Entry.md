@@ -21,6 +21,8 @@ A person beside what they wrote: a comment, a note, a step in a log. The text ke
 - The children are text, or blocks (a Text, an Alert, a List), which are spaced as in a Section.
 - It is an article named by its title, so screen readers can move from one to the next.
 
+**Entry or [Message](Message.md)?** In a conversation between two, with an assistant for example, a Message tells them apart by side and shape and leaves more room. With several people, use Entries.
+
 **Entry or [ListItem](List.md)?** An Entry is read where it stands and shows its whole text. A ListItem is a short row, usually opened.
 
 ## Parts and props

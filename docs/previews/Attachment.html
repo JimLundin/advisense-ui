@@ -1,0 +1,7 @@
+<!-- @dsCard group="Data" height=160 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Stack, { direction: 'row', gap: 'xs' },
+  h(A.Attachment, { name: 'Contract-cloud.pdf', description: '1.2 MB', href: '#' }), h(A.Attachment, { name: 'Register.xlsx', icon: 'table', progress: 60, onRemove() {} }), h(A.Attachment, { name: 'Archive.zip', error: 'Add a PDF or a Word file.', onRemove() {} })));
+</script>

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { cx, focusRing, motion, panelMotion, text, touchTarget, type Locked, own, ownWidth, blocks, innerRhythm } from "../recipes";
+import { cx, focusRing, focusRingEdge, motion, panelMotion, text, touchTarget, type Locked, own, ownWidth, blocks, innerRhythm } from "../recipes";
 import { pressLabel, useMergedRef, useReveal } from "../hooks";
 import { Icon } from "./Icon";
 
@@ -51,13 +51,24 @@ export const Collapsible = React.forwardRef<HTMLDivElement, Locked<BaseCollapsib
   return <TriggerContext.Provider value={trigger}><BaseCollapsible.Root {...own(props)} ref={ref} /></TriggerContext.Provider>;
 });
 
-/** Text trigger with a chevron that turns when open. Pass `render={<Button …/>}` for a button trigger. */
-export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseCollapsible.Trigger.Props>>(function CollapsibleTrigger({ children, ...rest }, appRef) {
+export type CollapsibleTriggerProps = Locked<BaseCollapsible.Trigger.Props> & {
+  /** "text" (default) is a short label after a chevron. "row" makes a whole line the target, whatever is in it, with the chevron after it. */
+  variant?: "text" | "row";
+};
+/** What one presses to open and close: a label with a chevron that turns, or a whole line. Pass `render={<Button …/>}` for a button trigger. */
+export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, CollapsibleTriggerProps>(function CollapsibleTrigger({ variant = "text", children, ...rest }, appRef) {
   const ref = useMergedRef<HTMLButtonElement>(React.useContext(TriggerContext) as React.Ref<HTMLButtonElement>, appRef);
   if (rest.render) return <BaseCollapsible.Trigger ref={ref} {...own(rest)}>{children}</BaseCollapsible.Trigger>;
+  const chevron = (name: string, turn: string) => <span className={cx("adv:flex adv:flex-none adv:transition-transform adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none", turn)}><Icon name={name} /></span>;
+  if (variant === "row") return (
+    <BaseCollapsible.Trigger ref={ref} className={cx(focusRingEdge, motion, touchTarget, "adv:group adv:flex adv:w-full adv:min-w-0 adv:cursor-pointer adv:items-start adv:gap-3 adv:rounded-(--adv-shape-mark) adv:text-left adv:text-ink adv:hover:text-ink-muted")} {...own(rest)}>
+      {children}
+      {chevron("expand_more", "adv:group-data-panel-open:rotate-180")}
+    </BaseCollapsible.Trigger>
+  );
   return (
     <BaseCollapsible.Trigger ref={ref} className={cx(focusRing, text.action, touchTarget, ownWidth, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
-      <span className="adv:flex adv:transition-transform adv:duration-(--adv-duration-fast) adv:group-data-panel-open:rotate-90 adv:motion-reduce:transition-none"><Icon name="chevron_right" /></span>
+      {chevron("chevron_right", "adv:group-data-panel-open:rotate-90")}
       {children}
     </BaseCollapsible.Trigger>
   );

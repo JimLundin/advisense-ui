@@ -1,7 +1,6 @@
 import * as React from "react";
-import { cx, text, focusRingWithin, motion, own, titleLines, listPlain, barFill, barTrack, type PartProps } from "../recipes";
-import { useStrings } from "../provider";
-import { Button } from "./Button";
+import { cx, text, focusRingWithin, motion, own, listPlain, type PartProps } from "../recipes";
+import { Attachment } from "./Attachment";
 import { Icon } from "./Icon";
 
 /** A file in the list of a FileUpload. */
@@ -36,7 +35,6 @@ export interface FileUploadProps extends PartProps {
 
 /** Adds files by choosing or dropping them, and shows how far each has come. */
 export function FileUpload({ label, description, accept, multiple, onFilesAdd, files = [], onRemove, ...rest }: FileUploadProps) {
-  const t = useStrings();
   const [over, setOver] = React.useState(false);
   const take = (list: FileList | null) => { if (list?.length) onFilesAdd(multiple ? [...list] : [list[0]]); };
   return (
@@ -51,15 +49,8 @@ export function FileUpload({ label, description, accept, multiple, onFilesAdd, f
       {files.length > 0 && (
         <ul className={listPlain}>
           {files.map((f) => (
-            <li key={f.id} className="adv:flex adv:items-center adv:gap-3 adv:border-0 adv:border-b adv:border-hairline adv:py-(--adv-row-space) adv:last:border-b-0">
-              <Icon name={f.error ? "error" : "description"} />
-              <span className={titleLines}>
-                <span className="adv:truncate adv:type-body-sm adv:font-medium">{f.name}</span>
-                {f.error ? <span role="alert" className={text.error}>{f.error}</span>
-                  : f.progress !== undefined ? <span role="progressbar" aria-label={f.name} aria-valuenow={f.progress} className={cx(barTrack, "adv:mt-1.5 adv:block adv:h-1")}><span className={barFill} style={{ width: `${f.progress}%` }} /></span>
-                  : f.description && <span className={text.help}>{f.description}</span>}
-              </span>
-              {onRemove && <Button variant="ghost" size="sm" icon="close" aria-label={t.remove(f.name)} onClick={() => onRemove(f.id)} />}
+            <li key={f.id} className="adv:border-0 adv:border-b adv:border-hairline adv:py-(--adv-row-space) adv:last:border-b-0">
+              <Attachment surface="none" name={f.name} description={f.description} progress={f.progress} error={f.error} onRemove={onRemove && (() => onRemove(f.id))} />
             </li>
           ))}
         </ul>

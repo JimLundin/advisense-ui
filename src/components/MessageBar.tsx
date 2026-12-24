@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, writeBar, writeBox, own, type PartProps, footBar } from "../recipes";
+import { cx, actionRow, writeBar, writeBox, own, type PartProps, footBar } from "../recipes";
 import { promised, scrollerOf, type ElementRef, useControlled, useLayout, useRegisterBar, TextBoxContext, type DictationState } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
@@ -22,15 +22,20 @@ export interface MessageBarProps extends PartProps {
   value?: string;
   /** Called with the text on every change, and with "" once it is sent. */
   onValueChange?: (value: string) => void;
+  /** Files that go along with the next message: Attachments with `onRemove`, in a line above the box. With one of them, a message can be sent without words. */
+  attachments?: React.ReactNode;
+  /** Given while someone answers (an assistant that works): shows a button that stops them. A message can still be sent. */
+  onStop?: () => void;
 }
 
 /**
  * A conversation opens at its newest message, and follows it as long as the person is at the end. Someone reading further
  * up stays there. What scrolls is not always the same: a SplitView's pane scrolls by itself, and with one pane at a time
  * the page does. So it is looked up each time, and the place is carried over when it changes or gets another height. Returns a function that goes
- * to the end, wherever the person is: for a message of their own.
+ * to the end, wherever the person is (for a message of their own), and whether they are away from it now.
  */
-function useNewest(bar: ElementRef<HTMLElement>): () => void {
+function useNewest(bar: ElementRef<HTMLElement>): [() => void, boolean] {
+  const [away, setAway] = React.useState(false);
   const goToEnd = React.useRef(() => {});
   React.useEffect(() => {
     const foot = bar.current;
@@ -50,9 +55,12 @@ function useNewest(bar: ElementRef<HTMLElement>): () => void {
       if (moved) watch(now);
       height = now.scrollHeight;
       view = now.clientHeight;
+      /* All of it is in view: there is no other place to be. */
+      if (height - view < 48) atEnd = true;
       if (atEnd) now.scrollTop = height;
       else if (resized && reading?.message.isConnected) now.scrollTop += reading.gap - gapOf(reading.message);
       top = now.scrollTop;
+      setAway(!atEnd);
     };
     const observer = new ResizeObserver(settle);
     const watch = (next: HTMLElement | undefined) => {
@@ -68,6 +76,7 @@ function useNewest(bar: ElementRef<HTMLElement>): () => void {
       if ((scroller.scrollHeight !== height && !up) || scroller.clientHeight !== view || scrollerOf(foot) !== scroller) return;
       top = scroller.scrollTop;
       atEnd = height - top - view < 48;
+      setAway(!atEnd);
       if (atEnd) return;
       const edge = foot.getBoundingClientRect().top;
       for (let message = foot.previousElementSibling; message; message = message.previousElementSibling) {
@@ -76,13 +85,13 @@ function useNewest(bar: ElementRef<HTMLElement>): () => void {
         break;
       }
     };
-    goToEnd.current = () => { atEnd = true; if (scroller) { scroller.scrollTop = scroller.scrollHeight; top = scroller.scrollTop; } };
+    goToEnd.current = () => { atEnd = true; setAway(false); if (scroller) { scroller.scrollTop = scroller.scrollHeight; top = scroller.scrollTop; } };
     observer.observe(place);
     window.addEventListener("resize", settle);
     document.addEventListener("scroll", follow, { capture: true, passive: true });
     return () => { observer.disconnect(); window.removeEventListener("resize", settle); document.removeEventListener("scroll", follow, true); };
   }, [bar]);
-  return React.useCallback(() => goToEnd.current(), []);
+  return [React.useCallback(() => goToEnd.current(), []), away];
 }
 
 /** Browsers without `field-sizing` need the height of the text measured, on every change of the text and of the width. */
@@ -107,13 +116,13 @@ function useTextHeight(box: ElementRef<HTMLTextAreaElement>, value: string) {
  * size, above the navigation bar, and the conversation scrolls behind it. It starts as one line and grows with the text.
  * With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touch screens Enter is a new line.
  */
-export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, value: valueProp, onValueChange, ...rest }: MessageBarProps) {
+export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, value: valueProp, onValueChange, attachments, onStop, ...rest }: MessageBarProps) {
   const t = useStrings();
   const [value, setValue] = useControlled(valueProp, "", onValueChange);
   const [sending, setSending] = React.useState(false);
   const bar = React.useRef<HTMLDivElement>(null);
   const box = React.useRef<HTMLTextAreaElement>(null);
-  const showNewest = useNewest(bar);
+  const [showNewest, away] = useNewest(bar);
   useRegisterBar(bar);
   useTextHeight(box, value);
   const text = value.trim();
@@ -123,8 +132,10 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, va
   const speaking = speech === "busy";
   const taken = speech !== "ready";
   const onDictation = (state: DictationState) => { if (state !== "ready" && !taken) setCovers(!box.current?.value); setSpeech(state); };
+  const ready = text !== "" || (attachments != null && attachments !== false);
+  const toBox = () => box.current?.focus({ preventScroll: true });
   const send = async () => {
-    if (!text || sending || speaking) return;
+    if (!ready || sending || speaking) return;
     const work = promised(onSend(text));
     if (work) {
       setSending(true);
@@ -133,7 +144,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, va
     setValue("");
     showNewest();
     /* The button that was pressed is off now that the box is empty. */
-    if (bar.current?.contains(document.activeElement) || document.activeElement === document.body) box.current?.focus({ preventScroll: true });
+    if (bar.current?.contains(document.activeElement) || document.activeElement === document.body) toBox();
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || !matchMedia("(pointer: fine)").matches) return;
@@ -141,12 +152,19 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, va
     void send();
   };
   return (
-    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:mt-auto adv:mb-(--adv-foot-room) adv:items-end", taken && "adv:flex-wrap")} {...own(rest)}>
+    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:mt-auto adv:mb-(--adv-foot-room) adv:items-end", (taken || !!attachments) && "adv:flex-wrap")} {...own(rest)}>
+      {away && (
+        <span className="adv:absolute adv:bottom-full adv:left-1/2 adv:mb-3 adv:-translate-x-1/2 adv:rounded-(--adv-shape-action) adv:bg-float adv:shadow-(--adv-shadow-overlay)">
+          <Button variant="ghost" icon="arrow_downward" aria-label={t.toNewest} onClick={() => { showNewest(); if (matchMedia("(pointer: fine)").matches) toBox(); }} />
+        </span>
+      )}
+      {!taken && attachments && <div className={cx(actionRow, "adv:flex-[1_0_100%] adv:pt-1")}>{attachments}</div>}
       {!taken && actions}
       <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
         className={cx(writeBox, taken ? (covers ? "adv:hidden" : "adv:block adv:flex-[1_0_100%]") : "adv:block adv:flex-1", "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:resize-none adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-2 adv:pointer-coarse:py-3 adv:short:max-h-20")} />
       <TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider>
-      {!taken && <Button icon="send" aria-label={sendLabel ?? t.send} disabled={!text} loading={sending} onClick={() => void send()} />}
+      {!taken && onStop && <Button variant={ready ? "ghost" : "primary"} icon="stop" aria-label={t.stop} onClick={() => { onStop(); toBox(); }} />}
+      {!taken && (!onStop || ready) && <Button icon="send" aria-label={sendLabel ?? t.send} disabled={!ready} loading={sending} onClick={() => void send()} />}
     </div>
   );
 }

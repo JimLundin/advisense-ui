@@ -5,6 +5,8 @@
 - **ScrollArea**: content in a fixed height that scrolls inside its place, with the library's scrollbar. Page, SplitView, Dialog and menus scroll by themselves and don't need one.
 - **Separator**: a line between two groups in a menu, a toolbar or a row, announced as a separator. Between blocks of text use Rule (see [Heading](Heading.md)); most parts already draw the lines they need.
 
+A `label` on a horizontal Separator stands in the middle of the line: a day in a conversation, "New".
+
 ## Parts and props
 
 <!-- parts: ScrollArea Separator -->
@@ -22,7 +24,11 @@ Also takes the props of Base UI's `ScrollArea.Root`.
 
 ### Separator
 
-Hairline rule between groups of content. Vertical in toolbars.
+Hairline rule between groups of content, with a label in it if it says something. Vertical in toolbars.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` | `string` | Words in the middle of the line: a day in a conversation, "New", "Or". |
 
 Also takes the props of Base UI's `Separator`.
 
