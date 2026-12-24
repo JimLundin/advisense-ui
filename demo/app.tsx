@@ -222,21 +222,33 @@ function StepsTaken() {
       <TimelineItem state="done" icon="search" title="Searched the client’s documents" meta="0:04" details={<><CodeBlock title="Asked for" code={search} /><CodeBlock title="Found" lines={6} code={hits} /></>}>14 contracts in 3 folders</TimelineItem>
       <TimelineItem state="failed" title="Opened the old archive" meta="0:10" details={<CodeBlock code="503 The archive is closed for maintenance until 12:00." />}>The archive did not answer. Two contracts from 2019 are not in this answer.</TimelineItem>
       <TimelineItem state="done" icon="description" title="Read 14 contracts" meta="0:41">212 pages</TimelineItem>
-      <TimelineItem state="done" icon="edit" title="Drafted a new clause 12.4" meta="0:12" details={<FileDiff diff={clause} titleAs="h4" />} />
+      <TimelineItem state="done" icon="edit" title="Drafted a new clause 12.4" meta="0:12" details={<FileDiff diff={clause} titleAs="h2" />} />
     </Timeline>
   );
 }
 
-/** Something the assistant wants to do, which the person decides. */
+/** Something the assistant wants to do, which the person decides: with a button, or in words. */
 function SendQuestion() {
   const [answer, setAnswer] = React.useState<{ text: string; declined?: boolean }>();
   return (
     <Question icon="mail" title="Send the draft to Lars Holm at Nordic Bank?" description="It leaves Advisense. Nothing is sent until you press Send." answer={answer?.text} declined={answer?.declined}
-      actions={<><Button size="sm" variant="ghost" onClick={() => setAnswer({ text: "Not sent", declined: true })}>Don’t send</Button><Button size="sm" variant="secondary">Edit</Button><Button size="sm" onClick={() => new Promise<void>((done) => setTimeout(() => { setAnswer({ text: "Sent by Anna Lindqvist, 10:09" }); done(); }, 900))}>Send</Button></>}>
+      options={[{ value: "no", label: "Don’t send" }, { value: "send", label: "Send", accent: true }]} actions={<Dictation {...askAloud} />}
+      onAnswer={({ values: [value], text }) => new Promise<void>((done) => setTimeout(() => { setAnswer(value === "send" ? { text: "Sent by Anna Lindqvist, 10:09" } : { text: text || "Not sent", declined: !text }); done(); }, 900))}>
       <Facts items={[{ label: "To", value: "lars.holm@nordicbank.example" }, { label: "Subject", value: "Exit plan for cloud hosting" }]} />
       <Attachment name="Exit-plan-cloud.docx" description="24 kB" />
     </Question>
   );
+}
+
+const ways = [
+  { value: "sofia", label: "Bring in Sofia Berg", description: "Free from 2027 / 01 / 11. Both can be done on time.", accent: true },
+  { value: "date", label: "Ask Nordic Bank for a new date", description: "Two weeks more. I write the message, you send it." },
+  { value: "scope", label: "Leave out the archive", description: "Saves about 20 hours. It has to be done before the summer." },
+];
+/** Something only the person knows, with ways to go on. */
+function WayQuestion() {
+  const [answer, setAnswer] = React.useState<string>();
+  return <Question title="How do you want to go on?" options={ways} answer={answer} actions={<Dictation {...askAloud} />} onAnswer={({ values: [value], text }) => setAnswer(ways.find((w) => w.value === value)?.label ?? text)} />;
 }
 
 const jobs = [["search", "Searching the reported hours", "Searched the reported hours"], ["groups", "Checking who is free in January", "Checked who is free in January"], ["calculate", "Working out the new dates", "Worked out the new dates"]];
@@ -266,6 +278,7 @@ function Turn({ onEnd, stopped }: { onEnd: () => void; stopped: boolean }) {
         <Timeline label="Steps">{jobs.slice(0, step + 1).map(([icon, now, done], i) => <TimelineItem key={icon} icon={icon} state={i < step ? "done" : stopped ? "stopped" : "running"} title={i < step ? done : now} />)}</Timeline>
       </Activity>
       {written > 0 && <Markdown text={words.slice(0, written).join("")} busy={!over && !stopped} titleAs="h2" />}
+      {over && <WayQuestion />}
     </Message>
   );
 }
@@ -291,7 +304,6 @@ function Assistant() {
           <Turn onEnd={end} stopped={!!a.stopped} />
         </React.Fragment>
       ))}
-      {!asked.length && <Stack direction="row" gap="xs"><Button size="sm" variant="secondary" onClick={() => ask("Can we finish on time if Erik gets help?")}>Can we finish on time if Erik gets help?</Button><Button size="sm" variant="secondary" onClick={() => go("assistant/run")}>Check the whole register</Button></Stack>}
       <MessageBar label="Ask the assistant" onSend={ask} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" onClick={() => setFile("Hours-december.xlsx")} />} actionsAfter={<Dictation {...askAloud} />}
         attachments={file && <Attachment name={file} description="31 kB" icon="table" onRemove={() => setFile(undefined)} />}
         onStop={busy ? () => { setAsked(asked.map((a, i) => (i === asked.length - 1 ? { ...a, stopped: true } : a))); setBusy(false); } : undefined} />

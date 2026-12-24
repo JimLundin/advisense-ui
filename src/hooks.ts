@@ -218,6 +218,9 @@ export function promised(result: unknown): PromiseLike<unknown> | undefined {
   return typeof (result as PromiseLike<unknown> | undefined)?.then === "function" ? (result as PromiseLike<unknown>) : undefined;
 }
 
+/** Whether a key pressed in a box of text sends it: Enter, where there is a mouse. On a touch screen it is a new line, as Shift+Enter is everywhere. */
+export const sendsNow = (event: React.KeyboardEvent): boolean => event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && matchMedia("(pointer: fine)").matches;
+
 /** One ref callback for several refs: a component that needs the element itself and also takes a ref from the app. */
 export function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
   const latest = React.useRef(refs);

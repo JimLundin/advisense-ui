@@ -54,6 +54,10 @@ export interface Strings {
   copied: string;
   copyFailed: string;
   copyNamed: (title: string) => string;
+  /** Question (with `back`): the box for an answer that is not one of the options, the button that sends it, and the mark on the option to prefer. */
+  ownWords: string;
+  answer: string;
+  suggested: string;
   /** MessageBar: stops the one who answers, and leads to the newest message. */
   stop: string;
   toNewest: string;
@@ -145,6 +149,9 @@ export const defaultStrings: Strings = {
   copied: "Copied",
   copyFailed: "Could not copy",
   copyNamed: (title) => `Copy: ${title}`,
+  ownWords: "In my own words",
+  answer: "Answer",
+  suggested: "Suggested",
   stop: "Stop",
   toNewest: "To the newest message",
   send: "Send",

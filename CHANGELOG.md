@@ -9,13 +9,13 @@ Conversations with an agent: its answers, its steps, its questions. Built up in 
 ### Added
 - **`Message`:** one turn in a conversation between two. One's own words stand in a box at the end side; the answer has the whole width.
 - **`Markdown`:** text from a model, drawn with the library's own parts, also while it is being written. HTML is shown as text, pictures are not fetched, and links lead only to the web, mail, a phone number or into the app.
-- **`Question`:** work that waits for a person. It folds to one line once it is answered.
+- **`Question`:** work that waits for a person: a list of options, to approve, to choose or to go on with, or an answer in their own words. It folds to one line once it is answered.
 - **`Code`, `CodeBlock`, `CopyButton`, `Attachment`, `Writing`.**
 - **`Activity`:** `state`, `seconds` and `icon`, for work that is over, and its steps as children, which the line opens and closes.
 - **`TimelineItem`:** `details`, folded behind the title, and the states `asking` and `stopped`.
 - **`MessageBar`:** `attachments`, `onStop`, and a button that leads back to the newest message.
 - **`CollapsibleTrigger`:** `variant="row"`. **`Separator`:** `label`.
-- Strings for the provider: `written`, `copy`, `copied`, `copyFailed`, `copyNamed`, `stop`, `toNewest`, `state.asking`, `state.stopped`.
+- Strings for the provider: `ownWords`, `answer`, `suggested`, `written`, `copy`, `copied`, `copyFailed`, `copyNamed`, `stop`, `toNewest`, `state.asking`, `state.stopped`.
 - A new dependency, `marked` 18.4.4, which reads the Markdown. It has none of its own.
 
 ### Changed

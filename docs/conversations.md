@@ -23,8 +23,8 @@ A part only knows the ones below it, and only by their props. A Message doesn't 
 | A tool call | `TimelineItem` with a `state`. Its title says what is done in the person's words. What went in and came out goes in `details` |
 | Several calls after each other | An `Activity` around the `Timeline`. While it works, its `label` is what is being done now. Afterwards it is one quiet line: "Read 14 contracts" |
 | Thinking | An `Activity` with the text inside |
-| A call that needs approval | The step gets `state="asking"`, and a `Question` with `actions` stands under the Activity, in plain sight |
-| A question to the person | `Question` with a RadioGroup or an Input |
+| A call that needs approval | The step gets `state="asking"`, and a `Question` stands under the Activity, in plain sight. Its `options` are to do it or not |
+| A question to the person, or suggested next steps | The same `Question`, with the ways to go on as its `options`. The person can always answer in their own words |
 | A changed file | `FileDiff` |
 | A call that failed | `state="failed"`, and in the step's text what it means for the answer |
 | Another agent that was started | An `Activity` with its own `Timeline`, inside the `details` of the step |
@@ -32,11 +32,11 @@ A part only knows the ones below it, and only by their props. A Message doesn't 
 | Files | `Attachment` |
 | The run was stopped | `state="stopped"` on the Activity and on the step it was at |
 | A new day, a shortened history | `Separator` with a `label` |
-| Suggestions for what to ask | Small secondary Buttons in a `Stack` with `direction="row"` |
 
 ## Rules
 
 - **The answer comes first.** Steps are folded and quiet once the work is over. What must not be missed never stands only in a folded part: a question, a failure that changes the answer.
+- **One question at a time, and no row of suggested replies.** Something to approve, something to choose and something suggested look the same: a Question with options, at the end of the answer. Ask only when the work depends on it.
 - **Words, not names of functions.** "Searched the client's documents", not `search_documents`. The name can stand in the details.
 - **One thing turns at a time,** the work that is going on now.
 - **It can be stopped.** Give [MessageBar](components/MessageBar.md) `onStop` as long as something is being done. What has come so far stays.

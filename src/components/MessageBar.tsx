@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cx, actionRow, writeBar, writeBox, own, type PartProps, footBar } from "../recipes";
-import { promised, scrollerOf, type ElementRef, useControlled, useLayout, useRegisterBar, TextBoxContext, type DictationState } from "../hooks";
+import { promised, scrollerOf, sendsNow, type ElementRef, useControlled, useLayout, useRegisterBar, TextBoxContext, type DictationState } from "../hooks";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
 
@@ -147,7 +147,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, va
     if (bar.current?.contains(document.activeElement) || document.activeElement === document.body) toBox();
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || !matchMedia("(pointer: fine)").matches) return;
+    if (!sendsNow(event)) return;
     event.preventDefault();
     void send();
   };
