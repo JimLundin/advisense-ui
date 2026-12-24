@@ -7,7 +7,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, Page, Section, Columns, Toolbar, Grid, Stack, SplitView, List, ListItem, ActionBar,
-  Button, ButtonGroup, Tile, Stat, Chart, Matrix, Alert, Status, Avatar, Meta, Empty, Text,
+  Button, ButtonGroup, Tile, Stat, Sparkline, Chart, Matrix, Alert, Status, Avatar, Meta, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Checkbox, CheckboxGroup, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
@@ -88,10 +88,10 @@ function Overview() {
         Control C-12 failed its last test. Screening may miss recently listed parties.
       </Alert>
       <Grid tile="sm">
-        <Stat label="Open risks" value="37" delta="+4 vs Q3" trend="up" accent />
-        <Stat label="High" value="6" delta="+2 vs Q3" trend="up" />
-        <Stat label="Controls tested" value="82%" delta="+9 pts" trend="up" />
-        <Stat label="Overdue actions" value="5" delta="−3 vs Q3" trend="down" />
+        <Stat label="Open risks" value="37" delta="+4 vs Q3" trend="up" accent><Sparkline summary="Open risks rose from 29 to 37 in twelve weeks" values={[29, 31, 30, 33, 33, 32, 34, 36, 35, 35, 36, 37]} /></Stat>
+        <Stat label="High" value="6" delta="+2 vs Q3" trend="up"><Sparkline summary="High risks rose from 4 to 6 in twelve weeks" values={[4, 4, 4, 5, 5, 4, 4, 5, 5, 6, 6, 6]} /></Stat>
+        <Stat label="Controls tested" value="82%" delta="+9 pts" trend="up"><Sparkline summary="Controls tested rose from 41 to 82 percent in twelve weeks" values={[41, 44, 49, 52, 58, 61, 63, 68, 73, 75, 79, 82]} /></Stat>
+        <Stat label="Overdue actions" value="5" delta="−3 vs Q3" trend="down"><Sparkline summary="Overdue actions fell from 11 to 5 in twelve weeks" values={[8, 9, 11, 11, 10, 8, 9, 7, 7, 6, 4, 5]} /></Stat>
       </Grid>
       <Grid tile="sm" gap="sm">
         <Tile icon="fact_check" title="Control tests" description="4 due this week" href="#/controls" />

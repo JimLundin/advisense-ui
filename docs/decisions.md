@@ -427,3 +427,15 @@ Jim: "we need components for an agent chat and agent tool calls and such [...] m
 - **No colours in code.** A highlighter is larger than the rest of the library together, and our readers are seldom programmers.
 - **Stop takes the place of Send, and both show when there is text,** so that one can write on while the answer comes.
 - **No format of a vendor in the library.** docs/conversations.md says which part shows which event; the app maps them.
+
+## Sparkline, 0.35.0 (2026-12-24)
+The first apps asked for a trend in their key figures and table rows, and drew it with a small Chart whose axes they hid. Jim: "We are here to provide ui. But we get to decide how it is done. As long as it follows our principles".
+
+- **A part of its own, not a small form of Chart.** Without axes, legend, names and tooltip nothing of Chart is left, and Recharts for every row of a table is heavy. It is one SVG path that the page stretches, so it needs no measuring and is there in the first paint.
+- **Stat takes content, not a list of numbers.** A `values` prop on Stat would have been the Sparkline's props a second time. The slot also takes a Meter, for the share of a limit, and whatever comes next.
+- **At the foot of the tile,** so the lines of a row of tiles stand level whatever is written above them.
+- **The place decides the height.** Nobody chooses a size: a line of text in a table, more in a Stat, which publishes it as `--adv-line-height`.
+- **A line only.** The apps also asked for bars. Two forms for one job would be a choice without a reason.
+- **No fill under the line.** A filled area says that the foot is zero, and here it is the lowest value.
+- **No colour for good and bad,** as with `delta`.
+- **Nothing to point at.** At 40px a tooltip is hard to hit and does not exist on a phone. A Chart is for reading values.

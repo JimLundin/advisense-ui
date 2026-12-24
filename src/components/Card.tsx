@@ -65,10 +65,12 @@ export interface StatProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
   description?: string;
   /** Light-green block instead of the black top rule, for the one key figure. */
   accent?: boolean;
+  /** The figure drawn, along the foot of the tile: a Sparkline of its course, or a Meter of how much of a limit is used. */
+  children?: React.ReactNode;
 }
 
 /** Key figure: mono label, large Playfair number, optional change and description. A long value breaks between words and gets smaller before it breaks inside one. */
-export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ label, value, delta, trend, description, accent, ...rest }, ref) {
+export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ label, value, delta, trend, description, accent, children, ...rest }, ref) {
   const fitted = useFitText<HTMLSpanElement>(value);
   return (
     <div ref={ref} className={cx("adv:flex adv:min-w-0 adv:flex-col adv:gap-2 adv:rounded-(--adv-shape-surface)", accent ? cx(groundMarked, "adv:border-t adv:border-(--adv-panel-top) adv:p-4") : "adv:border-t adv:border-(--adv-panel-top) adv:bg-figure adv:px-(--adv-figure-inset) adv:py-4 adv:text-ink adv:shadow-(--adv-shadow-panel)")} {...own(rest)}>
@@ -81,6 +83,8 @@ export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ 
         </span>
       )}
       {description && <p className={text.help}>{keepDates(description)}</p>}
+      {/* At the foot, so that the drawings of a row of tiles stand on one line whatever is written above them. */}
+      {children != null && <div className="adv:mt-auto adv:pt-1 adv:[--adv-line-height:--spacing(10)]">{children}</div>}
     </div>
   );
 });
