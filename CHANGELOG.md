@@ -2,11 +2,16 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.35.0
+## 0.35.0 (2026-12-24)
 
 ### Added
 - **`Sparkline`:** the course of one figure as a small line, for a key figure, a table cell or a list row.
 - **`Stat`:** takes content, drawn along the foot of the tile: a `Sparkline` or a `Meter`. A small `Chart` under a Stat can go.
+
+## 0.34.1 (2026-12-24)
+
+### Fixed
+- **`Chart`:** with two or more stacked bar charts on one page, bars of the later ones disappeared or were cut off. Found by the Watchtower app. Nothing changes in how the component is used.
 
 ## 0.34.0 (2026-12-24)
 
