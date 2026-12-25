@@ -493,3 +493,12 @@ An app that builds with the library got a severity above High, called Critical. 
 - **No pattern in a chart.** Stripes are noise in a thin bar. The weakest pair is white and the bright yellow of the public dark look for the rare people who don't see blue and yellow (tritan); a line parts the bars, and the legend and tooltip name them.
 - **An empty critical square has a line around it.** Pale black is grey, as is a square without a rating.
 - **Alert and toast have no critical.** They say what happened to the user's action, not how serious a finding is.
+
+## Phones in the task app, 0.38.1 (2026-12-25)
+Jim, on the task app in a phone's browser: "We have the double row for approval button. We have the top right corner selector being entirely broken and its highlight is not the right size".
+
+- **One answer shares the line with the box.** A line of its own for one word made the bar twice as high. What gives up its room is Send, which does nothing in an empty box.
+- **The answer and Send are never there together, and never in the same place.** The answer is at the start and Send at the end, so a second press on Send can't approve.
+- **The answer goes with the first letter, not when the box gets the focus.** Android can put the keyboard away without taking the focus from the box, and the answer would then stay away from someone who wrote nothing.
+- **Two answers keep their line.** With the question and two labels there is no room for the box, and a menu would hide what is asked.
+- **The top bar keeps its room on touch screens.** It was taken out because the controls are 48px there. A plain icon shows no difference, but a filled button became as large as the ground. Now the button is 40px in a ground of 48px, and what can be pressed reaches to the edge.
