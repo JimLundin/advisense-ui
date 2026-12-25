@@ -6,6 +6,7 @@ import { EdgeRowsContext } from "../../contexts";
 import { createJoining, JoiningContext } from "../../joining";
 import { useReveal } from "../../focus";
 import { useRegisterBar } from "../../presence";
+import { useRooms, useSmoothHeight } from "../../motion";
 import { Icon } from "./Icon";
 import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
 
@@ -41,8 +42,9 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
 export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", description, actions, width = "default", spacing = "working", position = "start", children, ...rest }: PageProps) {
   /* The questions of a conversation and the box under it find each other here. */
   const [joining] = React.useState(createJoining);
+  const rooms = useRooms<HTMLDivElement>();
   return (
-    <div data-adv-page className={slot}>
+    <div ref={rooms} data-adv-page className={slot}>
       <div className={cx(pageGutter, width === "default" && position === "start" && talkColumn, "adv:mx-(--adv-page-margin,auto) adv:w-full adv:type-body-ui adv:text-ink",
         spacing === "reading" ? "adv:flex adv:flex-col adv:gap-12 adv:[--adv-gutter-block:--spacing(12)] adv:@medium/slot:gap-16 adv:@medium/slot:[--adv-gutter-block:--spacing(16)] adv:@large/slot:gap-20 adv:@large/slot:[--adv-gutter-block:--spacing(20)]"
           : cx(rhythm, "adv:[--adv-gutter-block:--spacing(6)] adv:@medium/slot:[--adv-gutter-block:--spacing(8)] adv:@large/slot:[--adv-gutter-block:--spacing(12)] adv:short:[--adv-gutter-block:--spacing(4)]"),
@@ -150,16 +152,17 @@ function SideStart({ label, note, children }: { label: string; note?: string; ch
   const id = React.useId();
   /* Folding is a matter of width, so it is done in CSS and only the browser knows whether the panel shows. */
   const panel = useReveal<HTMLDivElement>(() => setOpen(true), (el) => el.getClientRects().length === 0);
+  const fold = useSmoothHeight<HTMLDivElement>();
   const line = "adv:w-full adv:items-center adv:gap-3 adv:py-3 adv:text-ink";
   const words = <><span className={cx(text.action, "adv:min-w-0")}>{label}</span>{note && <span className={cx(text.meta, "adv:flex-none")}>{note}</span>}</>;
   return (
-    <div role="group" aria-label={label} className={cx(noGutter, "adv:min-w-0 adv:border-t adv:border-rule adv:border-b adv:border-b-hairline adv:@columns/columns:border-b-0")}>
+    <div ref={fold} role="group" aria-label={label} className={cx(noGutter, "adv:min-w-0 adv:border-t adv:border-rule adv:border-b adv:border-b-hairline adv:@columns/columns:border-b-0")}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
         className={cx(line, focusRing, touchTarget, "adv:flex adv:cursor-pointer adv:border-0 adv:bg-transparent adv:px-0 adv:text-left adv:@columns/columns:hidden")}>
         <Icon name={open ? "remove" : "add"} />{words}
       </button>
       <div className={cx(line, "adv:hidden adv:@columns/columns:flex")}>{words}</div>
-      <div id={id} ref={panel} className={cx(innerRhythm, "adv:pt-1 adv:pb-6 adv:@columns/columns:pb-0", !open && "adv:@max-columns/columns:hidden")}>{children}</div>
+      <div id={id} ref={panel} data-adv-folded={open ? undefined : ""} className={cx(innerRhythm, "adv:pt-1 adv:pb-6 adv:@columns/columns:pb-0", !open && "adv:@max-columns/columns:hidden")}>{children}</div>
     </div>
   );
 }
@@ -177,9 +180,9 @@ export function ActionBar({ children, ...rest }: PartProps & { children: React.R
   useRegisterBar(bar);
   return (
     <div ref={bar} data-adv-action-bar className={cx(
-      footBar, "adv:has-[>*>[data-adv-small=button]:only-child]:[--adv-bar-pad:var(--adv-bar-pad-single)] adv:[--adv-button-grow:1] adv:[--adv-button-basis:0%] adv:short:static adv:short:after:hidden",
+      footBar, "adv:has-[>*>[data-adv-small=button]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:[--adv-bar-pad:var(--adv-bar-pad-single)] adv:[--adv-button-grow:1] adv:[--adv-button-basis:0%] adv:short:static adv:short:after:hidden",
       "adv:@medium/slot:rounded-none adv:@medium/slot:border-hairline adv:@medium/slot:bg-transparent adv:@medium/slot:shadow-none adv:@medium/slot:no-glass adv:@medium/slot:after:hidden adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:[--adv-button-grow:0] adv:@medium/slot:[--adv-button-basis:auto]")} {...own(rest)}>
-      <div className={cx(actionRow, looseEnds, "adv:not-has-[>[data-adv-small=button]:only-child]:min-h-(--adv-control-md) adv:flex-1 adv:@max-medium/slot:[--adv-control-sm:var(--adv-control-md)] adv:@medium/slot:justify-end adv:@medium/slot:[--adv-write-side:0px]")}>{wordsIn(children)}</div>
+      <div className={cx(actionRow, looseEnds, "adv:not-has-[>[data-adv-small=button]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:min-h-(--adv-control-md) adv:flex-1 adv:@max-medium/slot:[--adv-control-sm:var(--adv-control-md)] adv:@medium/slot:justify-end adv:@medium/slot:[--adv-write-side:0px]")}>{wordsIn(children)}</div>
     </div>
   );
 }

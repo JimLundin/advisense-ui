@@ -1,5 +1,11 @@
 /* Hand-written base. Kept tiny: everything else is generated or a utility. */
 
+/* First and last in a row. Not :first-child and :last-child: beside the trigger of an open menu or popover Base UI puts empty
+   parts that hold the focus, and motion.ts leaves some of its own for a moment. With those counted, a button that opens
+   something stops being the last one, loses what belongs to an end, and jumps aside under the finger. */
+@custom-variant begins (&:nth-child(1 of :not([data-base-ui-focus-guard], [aria-owns]:empty, [data-adv-passing])));
+@custom-variant ends (&:nth-last-child(1 of :not([data-base-ui-focus-guard], [aria-owns]:empty, [data-adv-passing])));
+
 /* Neutralise app-level styles on library elements only. The selector is given the weight of two ids (the
    :not(#adv) pairs match everything and only add weight), so an app selector such as `button`, `.app button` or
    `#save` loses to it. The declarations are deliberately not important: the utilities are, so they always win over
@@ -317,6 +323,8 @@ body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrol
   scroll-margin-top: calc(var(--adv-shell-top, 0px) + var(--adv-space-1));
   scroll-margin-bottom: calc(var(--adv-shell-clear, var(--adv-shell-bottom, 0px)) + var(--adv-space-1));
 }
+/* A form that finds a fault goes to the field, and its label comes along. */
+[data-adv-shell] [data-adv-field] :is(:focus, :target) { scroll-margin-top: calc(var(--adv-shell-top, 0px) + var(--adv-space-4)); }
 /* A Page with a sticky ActionBar or MessageBar: clear of that bar too. */
 [data-adv-page]:has([data-adv-action-bar], [data-adv-message-bar]) :is(:focus-visible, :target) {
   scroll-margin-bottom: calc(var(--adv-shell-bottom, 0px) + var(--adv-bar-height, var(--adv-control-lg)) + var(--adv-space-4));

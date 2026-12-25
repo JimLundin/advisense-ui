@@ -332,11 +332,11 @@ const quietLine: Record<ButtonSize, string> = {
   lg: "adv:[--adv-quiet-height:var(--adv-control-lg)]",
   xl: "adv:[--adv-quiet-height:var(--adv-fab-size)]",
 };
-const quietMargins = "adv:my-[calc(var(--adv-in-line,0)*(var(--adv-space-half)*5.5*var(--adv-text-scale)-var(--adv-quiet-height))/2)] adv:first:ml-[calc(var(--adv-quiet-start,0)*-1*var(--adv-quiet-room))] adv:last:mr-[calc(var(--adv-quiet-end,0)*-1*var(--adv-quiet-room))]";
+const quietMargins = "adv:my-[calc(var(--adv-in-line,0)*(var(--adv-space-half)*5.5*var(--adv-text-scale)-var(--adv-quiet-height))/2)] adv:begins:ml-[calc(var(--adv-quiet-start,0)*-1*var(--adv-quiet-room))] adv:ends:mr-[calc(var(--adv-quiet-end,0)*-1*var(--adv-quiet-room))]";
 /** For what stands around a ghost button and is the part of the row in its place (CopyButton): the button inside then says plainEdge. */
 export const quiet = (size: ButtonSize, sign: boolean) => cx(quietMargins, quietLine[size], sign ? quietSign[size] : quietSide[size]);
 /** The same in a small popup, which can also hold a title and text: only what begins with a small part is a row of them. */
-export const looseParts = "adv:has-[>[data-adv-small]:first-child]:flex adv:has-[>[data-adv-small]:first-child]:flex-wrap adv:has-[>[data-adv-small]:first-child]:items-center adv:has-[>[data-adv-small]:first-child]:gap-2";
+export const looseParts = "adv:has-[>[data-adv-small]:nth-child(1_of_:not(:empty))]:flex adv:has-[>[data-adv-small]:nth-child(1_of_:not(:empty))]:flex-wrap adv:has-[>[data-adv-small]:nth-child(1_of_:not(:empty))]:items-center adv:has-[>[data-adv-small]:nth-child(1_of_:not(:empty))]:gap-2";
 /** A place for a value (a fact, a table cell): several small parts in it stand in a row with space between them. */
 export const smallParts = "adv:has-[>[data-adv-small]~[data-adv-small]]:flex adv:has-[>[data-adv-small]~[data-adv-small]]:flex-wrap adv:has-[>[data-adv-small]~[data-adv-small]]:items-center adv:has-[>[data-adv-small]~[data-adv-small]]:gap-2";
 /** Holds an icon on the first line of the text beside it. */

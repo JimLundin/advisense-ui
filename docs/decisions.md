@@ -562,3 +562,11 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **A row that leaves is React's own element, put back for a moment.** A copy would answer twice for its ids and radio buttons.
 - **`Sheet` followed the finger late** because our utilities are important and so beat Base UI's `transition: none`. It is now said in our own styles.
 - **`MessageBar`, `Question` and `Answers`** are not part of it yet: they were being redesigned at the same time. The scrolling that joins a question to the field is their own.
+
+## Nothing jumps, 0.44.1 (2026-12-25)
+Jim: "Several elements jump around when interacted with". All demo views and previews were used at a phone and a desktop size, with the place of every element read in every frame, in Chromium and partly in WebKit.
+
+- **The main cause was `:first-child` and `:last-child`.** Base UI puts empty parts that hold the focus beside the trigger of an open menu, so a button at the end of a row was no longer the last one and lost the margin that lines it up. Now `begins:` and `ends:` leave those parts out.
+- **A conversation follows its end only for what comes by itself.** What a person opens in it stays where it was pressed.
+- **Room is held where the need for it is known** (the line for a selection, a sixth week, seven places for page numbers, the main action of an app), and **made smoothly where it isn't** (`useRooms` in `src/motion.ts`). It animates a margin, which costs a layout in each frame, but everything below follows by itself in whatever it stands.
+- **Left as it is:** closing something at the very end of a page makes the page shorter, so what is above comes down with it. Columns of a table still take the width their content needs, so they can shift when rows are filtered.

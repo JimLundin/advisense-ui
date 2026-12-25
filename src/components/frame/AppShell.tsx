@@ -155,6 +155,10 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
   const [bottomBar, setBottomBar] = React.useState<HTMLElement | null>(null);
   useWhenHidden([rail, bottomBar], moreOpen, () => setMoreOpen(false));
   const mainId = React.useId();
+  /* It stands above the destinations. On a page without one (a form) its place stays, so they don't move away from the pointer that chose one. */
+  const lastAction = React.useRef(primaryAction);
+  if (primaryAction) lastAction.current = primaryAction;
+  const mainAction = lastAction.current;
   const sections = navigation ?? [];
   const all = sections.flatMap((s) => s.items);
   const hasNav = all.length > 0;
@@ -195,14 +199,14 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
               <DropdownMenuContent>{titleMenu}</DropdownMenuContent>
             </DropdownMenu></span>
           ) : <span className={cx(text.action, "adv:min-w-0 adv:shrink-999 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>)}
-          {actions && <div data-adv-actions className={cx(looseEnds, "adv:screen-only adv:ml-auto adv:flex adv:min-h-[calc(var(--adv-control-sm)+2*var(--adv-group-inset))] adv:pointer-coarse:min-h-12 adv:shrink adv:min-w-[min(calc(var(--adv-control-sm)+2*var(--adv-group-inset)),var(--adv-group-inset)*999)] adv:pointer-coarse:min-w-[min(--spacing(12),var(--adv-group-inset)*999)] adv:[justify-content:safe_center] adv:[--adv-write-side:--spacing(2)] adv:pointer-coarse:[&>label]:-my-3 adv:max-medium:overflow-x-auto adv:max-medium:overflow-y-hidden adv:max-medium:[scrollbar-width:none] adv:items-center adv:relative adv:gap-1 adv:rounded-[calc(var(--adv-group-inset)*999)] adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:[&>[data-adv-size=sm]:last-child]:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]:last-child]:mr-[calc(var(--adv-group-end)-var(--adv-group-inset))] adv:shadow-(--adv-shadow-bar)",
+          {actions && <div data-adv-actions className={cx(looseEnds, "adv:screen-only adv:ml-auto adv:flex adv:min-h-[calc(var(--adv-control-sm)+2*var(--adv-group-inset))] adv:pointer-coarse:min-h-12 adv:shrink adv:min-w-[min(calc(var(--adv-control-sm)+2*var(--adv-group-inset)),var(--adv-group-inset)*999)] adv:pointer-coarse:min-w-[min(--spacing(12),var(--adv-group-inset)*999)] adv:[justify-content:safe_center] adv:[--adv-write-side:--spacing(2)] adv:pointer-coarse:[&>label]:-my-3 adv:max-medium:overflow-x-auto adv:max-medium:overflow-y-hidden adv:max-medium:[scrollbar-width:none] adv:items-center adv:relative adv:gap-1 adv:rounded-[calc(var(--adv-group-inset)*999)] adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:[&>[data-adv-size=sm]]:ends:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]]:ends:mr-[calc(var(--adv-group-end)-var(--adv-group-inset))] adv:shadow-(--adv-shadow-bar)",
             /* Round only where the ground is drawn (it has an inset there): what scrolls sideways is cut at this edge, and round ends would take the corners off a square field. */
             /* On touch screens the ground is as tall as one control, and a button in it stands inside that by the same room as elsewhere: a filled one would cover its end. What is pressed reaches to the edge. */
             "adv:pointer-coarse:[--adv-control-lg:calc(--spacing(12)-2*var(--adv-group-inset))] adv:[&>[data-adv-segmented]]:[--adv-control-lg:--spacing(12)] adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:absolute adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:-inset-x-0.75 adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:inset-y-[calc(-1px-var(--adv-group-inset))]",
             /* Words beside the buttons (what is going on) end in an ellipsis before they make the page wider than the screen. The app name gives up its room first. */
             "adv:[&>:is(a,button)]:whitespace-nowrap adv:[&_p]:mx-1 adv:[&_p]:line-clamp-1 adv:[&_p]:break-all",
             /* A ToggleGroup has its own ground. Alone here it needs no second one around it. */
-            "adv:has-[>[data-adv-segmented]:only-child]:rounded-none adv:has-[>[data-adv-segmented]:only-child]:bg-transparent adv:has-[>[data-adv-segmented]:only-child]:no-glass adv:has-[>[data-adv-segmented]:only-child]:p-0 adv:has-[>[data-adv-segmented]:only-child]:shadow-none adv:has-[>[data-adv-segmented]:only-child]:after:hidden")}>{wordsIn(actions)}</div>}
+            "adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:rounded-none adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:bg-transparent adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:no-glass adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:p-0 adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:shadow-none adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:after:hidden")}>{wordsIn(actions)}</div>}
         </header>
       )}
 
@@ -211,15 +215,15 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
           <nav ref={setRail} aria-label={navLabel} className={cx(edge, shows.rail, "adv:w-[calc(var(--adv-rail-width)+var(--adv-safe-left))] adv:items-center adv:gap-2 adv:pt-3 adv:pb-[max(var(--adv-space-1)*1.5,var(--adv-safe-bottom))] adv:pl-(--adv-safe-left) adv:short:gap-1 adv:short:pt-2 adv:short:pb-[max(var(--adv-space-1),var(--adv-safe-bottom))]",
             /* Very low screens (a phone sideways with the browser's own bars showing): the pills give up height before a destination is cut off. */
             "adv:short:*:min-h-[calc(var(--adv-space-half)*7+var(--adv-space-2)*var(--adv-text-scale))]", !header && "adv:side-nav:short:z-(--adv-layer-rail) adv:side-nav:short:-mt-[calc(var(--adv-app-bar-height)+var(--adv-safe-top))]")}>
-            {primaryAction && <div className="adv:mb-2 adv:flex-none adv:short:mb-0"><PrimaryActionButton action={primaryAction} extended={false} /></div>}
+            {mainAction && <div className={cx("adv:mb-2 adv:flex-none adv:short:mb-0", !primaryAction && "adv:invisible")}><PrimaryActionButton action={mainAction} extended={false} /></div>}
             {destinations}
           </nav>
         )}
         {hasNav && (
           <aside aria-label={sidebarLabel ?? t.sidebar} className={cx(edge, shows.sideColumn, "adv:w-(--adv-sidenav-width) adv:p-4")}>
-            {primaryAction && (
-              <div className="adv:mb-4 adv:flex">
-                <Button icon={primaryAction.icon} onClick={primaryAction.onClick} {...linkOrButton(primaryAction.href)}>{primaryAction.label}</Button>
+            {mainAction && (
+              <div className={cx("adv:mb-4 adv:flex", !primaryAction && "adv:invisible")}>
+                <Button icon={mainAction.icon} onClick={mainAction.onClick} {...linkOrButton(mainAction.href)}>{mainAction.label}</Button>
               </div>
             )}
             <SideNav sections={sections} label={navLabel} />

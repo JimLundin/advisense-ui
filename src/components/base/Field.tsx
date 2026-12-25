@@ -120,12 +120,15 @@ export function Field({ label, description, error, optional, invalid, children, 
       <InFieldContext.Provider value>{children}</InFieldContext.Provider>
       {description && <BaseField.Description className={text.help}>{description}</BaseField.Description>}
       {/* The message is Base UI's (native constraint, `validate`, the Form's `errors`) unless `error` is given.
+          The outer part has no margin of its own: it is where the message makes its room (useRooms).
           It goes through `render`: children here would replace the message instead of joining it. */}
-      <BaseField.Error className={cx(text.error, "adv:flex adv:items-start adv:gap-1.5")} match={error ? true : undefined}
+      <BaseField.Error data-adv-room="" className="adv:min-w-0" match={error ? true : undefined}
         render={({ children: message, ...box }) => (
           <div {...box}>
-            <span className="adv:flex adv:h-lh adv:flex-none adv:items-center"><Icon name="error" size={16} /></span>
-            <span className="adv:min-w-0">{error ?? message}</span>
+            <div className={cx(text.error, "adv:flex adv:items-start adv:gap-1.5")}>
+              <span className="adv:flex adv:h-lh adv:flex-none adv:items-center"><Icon name="error" size={16} /></span>
+              <span className="adv:min-w-0">{error ?? message}</span>
+            </div>
           </div>
         )} />
     </BaseField.Root>

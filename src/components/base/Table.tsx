@@ -32,7 +32,7 @@ const actionsPad = "adv:py-[calc(var(--adv-cell-space)+(1lh-var(--adv-control-sm
 const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:items-center adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-rule";
 const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
 /** A control that is drawn, or starts with a sign, has no line of words of its own to stand on: it goes to the middle of the cell's first line. */
-const onLine = "adv:[--adv-in-line:1] adv:[&>:is(button,a[data-adv-small],span[data-adv-small=button],label:has([role=switch]))]:align-middle adv:[&>span[data-adv-small=button]:only-child:not([role])]:inline-flex";
+const onLine = "adv:[--adv-in-line:1] adv:[&>:is(button,a[data-adv-small],span[data-adv-small=button],label:has([role=switch]))]:align-middle adv:[&>span[data-adv-small=button]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty)):not([role])]:inline-flex";
 /** On touch screens a row action is far taller than a line of text: the row's text goes to the middle of it, also in a row that has no action. */
 const actionsLine = "adv:@regular:pointer-coarse:has-[>[data-adv-actions]]:[--adv-cell-space:calc((--spacing(12)-1lh)/2)]";
 /** A control cell when stacked: in a column of its own at the right, beside the sort row or the top of the card. */

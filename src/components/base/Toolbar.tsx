@@ -29,7 +29,8 @@ export function Toolbar({ label, search, actions, children, ...rest }: ToolbarPr
         {flatChildren(children).map(({ key, node }) => (
           <div key={key} className="adv:max-w-full adv:min-w-min adv:has-[[data-adv-segmented]]:min-w-0 adv:flex-[0_0_10rem] adv:@max-regular:flex-[1_1_40%] adv:has-[>[data-adv-segmented]]:basis-auto adv:has-[>:is([role=status],[role=alert],[aria-live]):empty]:absolute">{node}</div>
         ))}
-        {actions && <div className={cx("adv:ml-auto adv:justify-end", actionRow, quietEnd)}>{actions}</div>}
+        {/* Buttons that come and go with a selection (DataTable) don't push down what one selects in: the line is there and as tall as them from the start. */}
+        {actions && <div className={cx("adv:ml-auto adv:justify-end adv:has-[>[data-adv-steady]]:min-h-(--adv-control-sm) adv:pointer-coarse:has-[>[data-adv-steady]]:min-h-(--adv-control-lg) adv:@max-regular:has-[>[data-adv-steady]]:basis-full", actionRow, quietEnd)}>{actions}</div>}
       </div>
     </div>
   );
