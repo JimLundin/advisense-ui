@@ -8,6 +8,7 @@ import { own, type PartProps } from "../../lock";
 import { titleColumn } from "../../content";
 import { useControlled } from "../../hooks";
 import { useStrings } from "../../provider";
+import { FormControlsContext } from "../../filling";
 import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort, type TableStacked } from "../base/Table";
 import { Checkbox } from "../base/Choice";
 import { Input } from "../base/Input";
@@ -198,74 +199,77 @@ export function DataTable<Row>({
   const shownActions = (chosen.length > 0 && selectionActions?.(chosen)) || actions;
 
   return (
-    <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3" {...own(rest)}>
-      {searchPlaceholder || filters || shownActions ? (
-        <Toolbar label={caption ?? t.tableTools} actions={(count || shownActions) && <>{count}{shownActions}</>}
-          search={searchPlaceholder && (
-            <Input icon="search" type="search" placeholder={searchPlaceholder} aria-label={searchPlaceholder}
-              value={search} onChange={(e) => { setSearch(e.target.value); if (page !== 1) setPage(1); }} />
-          )}>
-          {filters}
-        </Toolbar>
-      ) : count}
-      <span role="status" className="adv:sr-only">{loading ? t.loading : ""}</span>
-      <TableRoot variant="data" aria-busy={loading || undefined}>
-        {caption && <TableCaption>{caption}</TableCaption>}
-        <TableHeader>
-          {table.getHeaderGroups().map((hg) => (
-            <TableRow header key={hg.id}>
-              {selectable && (
-                <TableHead control>
-                  <Checkbox aria-label={t.selectAllRows} checked={table.getIsAllPageRowsSelected()}
-                    indeterminate={table.getIsSomePageRowsSelected()} onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)} />
-                </TableHead>
-              )}
-              {hg.headers.map((h) => {
-                const dir = h.column.getIsSorted();
-                const ariaDir = dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined;
-                const label = h.isPlaceholder ? null : drawn(h.column.columnDef.header, h.getContext());
-                return (
-                  <TableHead key={h.id} numeric={h.column.columnDef.meta?.numeric} actions={h.column.columnDef.meta?.actions} stacked={h.column.columnDef.meta?.stacked} aria-sort={h.column.getCanSort() ? ariaDir ?? "none" : undefined}>
-                    {h.column.getCanSort() ? <TableSortButton direction={ariaDir} onClick={() => h.column.toggleSorting()}>{label}</TableSortButton> : label}
+    /* Its search and its row marks are tools, not fields of a Form around it. */
+    <FormControlsContext.Provider value={null}>
+      <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3" {...own(rest)}>
+        {searchPlaceholder || filters || shownActions ? (
+          <Toolbar label={caption ?? t.tableTools} actions={(count || shownActions) && <>{count}{shownActions}</>}
+            search={searchPlaceholder && (
+              <Input icon="search" type="search" placeholder={searchPlaceholder} aria-label={searchPlaceholder}
+                value={search} onChange={(e) => { setSearch(e.target.value); if (page !== 1) setPage(1); }} />
+            )}>
+            {filters}
+          </Toolbar>
+        ) : count}
+        <span role="status" className="adv:sr-only">{loading ? t.loading : ""}</span>
+        <TableRoot variant="data" aria-busy={loading || undefined}>
+          {caption && <TableCaption>{caption}</TableCaption>}
+          <TableHeader>
+            {table.getHeaderGroups().map((hg) => (
+              <TableRow header key={hg.id}>
+                {selectable && (
+                  <TableHead control>
+                    <Checkbox aria-label={t.selectAllRows} checked={table.getIsAllPageRowsSelected()}
+                      indeterminate={table.getIsSomePageRowsSelected()} onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)} />
                   </TableHead>
-                );
-              })}
-            </TableRow>
-          ))}
-          {refreshing && <LoadingLine colSpan={colCount} />}
-        </TableHeader>
-        <TableBody faded={refreshing}>
-          {starting ? Array.from({ length: pageSize || 5 }, (_, i) => (
-            <TableRow key={`loading-${i}`} aria-hidden>
-              {selectable && <TableCell control><span className={cx(choiceLine, "adv:pointer-coarse:py-3 adv:pointer-coarse:-my-3")}><span className="adv:mt-0.5 adv:grid adv:size-4.5 adv:items-end"><Skeleton /></span></span></TableCell>}
-              {table.getVisibleLeafColumns().map((c, j) => {
-                const { header, meta } = c.columnDef;
-                return (
-                  <TableCell key={c.id} numeric={meta?.numeric} actions={meta?.actions} stacked={meta?.stacked} label={typeof header === "string" ? header : c.id}>
-                    {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}>{"\u200b"}<Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
+                )}
+                {hg.headers.map((h) => {
+                  const dir = h.column.getIsSorted();
+                  const ariaDir = dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined;
+                  const label = h.isPlaceholder ? null : drawn(h.column.columnDef.header, h.getContext());
+                  return (
+                    <TableHead key={h.id} numeric={h.column.columnDef.meta?.numeric} actions={h.column.columnDef.meta?.actions} stacked={h.column.columnDef.meta?.stacked} aria-sort={h.column.getCanSort() ? ariaDir ?? "none" : undefined}>
+                      {h.column.getCanSort() ? <TableSortButton direction={ariaDir} onClick={() => h.column.toggleSorting()}>{label}</TableSortButton> : label}
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            ))}
+            {refreshing && <LoadingLine colSpan={colCount} />}
+          </TableHeader>
+          <TableBody faded={refreshing}>
+            {starting ? Array.from({ length: pageSize || 5 }, (_, i) => (
+              <TableRow key={`loading-${i}`} aria-hidden>
+                {selectable && <TableCell control><span className={cx(choiceLine, "adv:pointer-coarse:py-3 adv:pointer-coarse:-my-3")}><span className="adv:mt-0.5 adv:grid adv:size-4.5 adv:items-end"><Skeleton /></span></span></TableCell>}
+                {table.getVisibleLeafColumns().map((c, j) => {
+                  const { header, meta } = c.columnDef;
+                  return (
+                    <TableCell key={c.id} numeric={meta?.numeric} actions={meta?.actions} stacked={meta?.stacked} label={typeof header === "string" ? header : c.id}>
+                      {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}>{"\u200b"}<Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            )) : rows.length ? rows.map((r) => (
+              <TableRow key={r.id} selected={r.getIsSelected()}>
+                {selectable && (
+                  <TableCell control>
+                    <Checkbox aria-label={`${t.selectRow}: ${getRowLabel ? getRowLabel(r.original) : String(r.getVisibleCells()[0]?.getValue() ?? r.id)}`} checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} />
                   </TableCell>
-                );
-              })}
-            </TableRow>
-          )) : rows.length ? rows.map((r) => (
-            <TableRow key={r.id} selected={r.getIsSelected()}>
-              {selectable && (
-                <TableCell control>
-                  <Checkbox aria-label={`${t.selectRow}: ${getRowLabel ? getRowLabel(r.original) : String(r.getVisibleCells()[0]?.getValue() ?? r.id)}`} checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} />
-                </TableCell>
-              )}
-              {r.getVisibleCells().map((c, i) => (
-                <TableCell key={c.id} numeric={c.column.columnDef.meta?.numeric} actions={c.column.columnDef.meta?.actions} stacked={c.column.columnDef.meta?.stacked} label={typeof c.column.columnDef.header === "string" ? c.column.columnDef.header : c.column.id} href={i === title ? getRowHref?.(r.original) : undefined}>{drawn(c.column.columnDef.cell, c.getContext())}</TableCell>
-              ))}
-            </TableRow>
-          )) : (
-            <tr className={stackBlock}><td colSpan={colCount} className={cx("adv:pt-3", stackBlock)}><Empty icon="search_off" title={emptyText ?? t.noResults} /></td></tr>
-          )}
-        </TableBody>
-      </TableRoot>
-      {pageCount > 1 && (
-        <Pagination page={shownPage} pageCount={pageCount} onPageChange={setPage} />
-      )}
-    </div>
+                )}
+                {r.getVisibleCells().map((c, i) => (
+                  <TableCell key={c.id} numeric={c.column.columnDef.meta?.numeric} actions={c.column.columnDef.meta?.actions} stacked={c.column.columnDef.meta?.stacked} label={typeof c.column.columnDef.header === "string" ? c.column.columnDef.header : c.column.id} href={i === title ? getRowHref?.(r.original) : undefined}>{drawn(c.column.columnDef.cell, c.getContext())}</TableCell>
+                ))}
+              </TableRow>
+            )) : (
+              <tr className={stackBlock}><td colSpan={colCount} className={cx("adv:pt-3", stackBlock)}><Empty icon="search_off" title={emptyText ?? t.noResults} /></td></tr>
+            )}
+          </TableBody>
+        </TableRoot>
+        {pageCount > 1 && (
+          <Pagination page={shownPage} pageCount={pageCount} onPageChange={setPage} />
+        )}
+      </div>
+    </FormControlsContext.Provider>
   );
 }

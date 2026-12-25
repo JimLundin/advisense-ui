@@ -1,10 +1,11 @@
 import * as React from "react";
 import { Field as BaseField } from "@base-ui/react/field";
-import { DayPicker, rangeContainsModifiers, type DayPickerProps } from "react-day-picker";
+import { DayPicker, dateMatchModifiers, rangeContainsModifiers, type DayPickerProps } from "react-day-picker";
 import { cx, controlHeight, controlSquare, text, focusRing, pickerTrigger, iconButton, focusRingWithin } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { twoDigits } from "../../format";
 import { useStrings, type Strings } from "../../provider";
+import { useFillable, type FillControl } from "../../filling";
 import { Icon } from "../base/Icon";
 import { Button } from "../base/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../base/Popover";
@@ -120,6 +121,15 @@ function isoDate(d: Date): string {
   return `${d.getFullYear()}-${twoDigits(d.getMonth() + 1)}-${twoDigits(d.getDate())}`;
 }
 
+/** The same read back. Undefined for a day that is not in the calendar ("2026-02-30"). */
+function dayFrom(text: unknown): Date | undefined {
+  const [, y, m, d] = (typeof text === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(text.trim())) || [];
+  const day = new Date(Number(y), Number(m) - 1, Number(d));
+  return y && isoDate(day) === `${y}-${m}-${d}` ? day : undefined;
+}
+/** What a picker tells the Form around it, besides its value. */
+const asField = ({ name, required, disabled, "aria-label": label }: PickerFieldProps, type: FillControl["type"]) => ({ type, name, required, label, off: disabled });
+
 /** What both pickers take as a form control. */
 interface PickerFieldProps extends PartProps {
   /** Shown when no date is chosen. Default: the provider's text. */
@@ -228,8 +238,17 @@ export function DatePicker(props: DatePickerProps) {
   const t = useStrings();
   const [value, setValue] = usePickerValue<Date>(props);
   const [open, setOpen] = React.useState(false);
+  const { touched } = useFillable({
+    ...asField(props, "date"), read: () => (value ? isoDate(value) : null),
+    write: (answer) => {
+      const day = dayFrom(answer);
+      if (answer !== null && (!day || (disabledDays && dateMatchModifiers(day, disabledDays)))) return false;
+      setValue(day);
+      return true;
+    },
+  });
   /* The chosen day again changes nothing: the picker just closes. Only Clear empties it. */
-  const pick = (d: Date | undefined) => { if (!(d && value && isoDate(d) === isoDate(value))) setValue(d); setOpen(false); };
+  const pick = (d: Date | undefined) => { if (!(d && value && isoDate(d) === isoDate(value))) { touched(); setValue(d); } setOpen(false); };
   return (
     <PickerFrame {...frame} formValue={value ? isoDate(value) : ""} label={value ? formatDate(value) : placeholder ?? t.datePlaceholder}
       icon="calendar_today" open={open} onOpenChange={setOpen} onClear={value && !props.required ? () => pick(undefined) : undefined}>
@@ -272,6 +291,17 @@ export function DateRangePicker(props: DateRangePickerProps) {
   /** The first end of the range being picked, until the second press. */
   const [start, setStart] = React.useState<Date>();
   const complete = value?.from && value.to ? value : undefined;
+  const formValue = complete ? `${isoDate(complete.from!)}/${isoDate(complete.to!)}` : "";
+  const { touched } = useFillable({
+    ...asField(props, "dateRange"), read: () => formValue || null,
+    write: (answer) => {
+      if (answer === null) { setValue(undefined); return true; }
+      const [from, to] = String(answer).split("/").map(dayFrom);
+      if (!from || !to || to < from || (disabledDays && rangeContainsModifiers({ from, to }, disabledDays))) return false;
+      setValue({ from, to });
+      return true;
+    },
+  });
   const shown = start ? { from: start, to: undefined } : complete;
   const label = shown?.from ? `${formatDate(shown.from)} – ${shown.to ? formatDate(shown.to) : "…"}` : placeholder ?? t.dateRangePlaceholder;
   const close = () => { setStart(undefined); setOpen(false); };
@@ -280,13 +310,14 @@ export function DateRangePicker(props: DateRangePickerProps) {
     const range = day < start ? { from: day, to: start } : { from: start, to: day };
     /* A day that can't be picked lies between: the range can't be, either, so this press is a new start. */
     if (disabledDays && rangeContainsModifiers(range, disabledDays)) return setStart(day);
+    touched();
     setValue(range);
     close();
   };
   return (
-    <PickerFrame {...frame} formValue={complete ? `${isoDate(complete.from!)}/${isoDate(complete.to!)}` : ""} label={label} icon="date_range"
+    <PickerFrame {...frame} formValue={formValue} label={label} icon="date_range"
       open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}
-      onClear={complete && !start && !props.required ? () => { setValue(undefined); close(); } : undefined}>
+      onClear={complete && !start && !props.required ? () => { touched(); setValue(undefined); close(); } : undefined}>
       <Calendar mode="range" numberOfMonths={2} selected={shown} defaultMonth={shown?.from} disabled={disabledDays}
         onSelect={(_range: DateRange | undefined, day: Date) => press(day)} autoFocus />
     </PickerFrame>

@@ -5,12 +5,13 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
-  AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
+  AdvisenseProvider, AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
   Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   Activity, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, NodeGraph, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type QuestionAnswer, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
 import { pretendRecorder } from "./recorder";
+import { pretendFill, pretendVoice } from "./filler";
 
 const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
 const go = (path: string) => { window.location.hash = `/${path}`; };
@@ -446,4 +447,6 @@ function App() {
     </AppShell>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const fill = pretendFill({ Client: "Fjord Invest", "Contact at the client": "Ingrid Solberg", Name: "AML model validation", Lead: "e", Due: "2027-02-12", Scope: "Validate the transaction monitoring model, and report to the board in March." });
+const voice = pretendVoice("AML model validation for Fjord Invest, Erik leads it, due 12 February.");
+createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><App /></AdvisenseProvider>);

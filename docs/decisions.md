@@ -562,3 +562,17 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **A row that leaves is React's own element, put back for a moment.** A copy would answer twice for its ids and radio buttons.
 - **`Sheet` followed the finger late** because our utilities are important and so beat Base UI's `transition: none`. It is now said in our own styles.
 - **`MessageBar`, `Question` and `Answers`** are not part of it yet: they were being redesigned at the same time. The scrolling that joins a question to the field is their own.
+
+## Forms filled in from words, 0.44.0 (2026-12-25)
+Jim: "We should make sure that any form we present to a user also has an ai integration so that the use can write to the ai for it to populate the form or talk to it to populate the form".
+
+- **Connected once, there in every form.** A part to place in each form would be forgotten in some. So the Form has the box itself, and the provider has the AI.
+- **The controls describe themselves.** The app writes no second list of its fields for the AI, which would soon differ from the form. What a control says is what it can hold.
+- **The library calls nothing.** Which model, where the text goes and what it may see is the app's to decide, as with Dictation.
+- **Values go in as if the person had put them there:** through the control's own change, one at a time, each drawn before the next. An app that owns the values hears of them as always.
+- **The answer is checked against the control, not trusted.** An option that isn't there is left out and named, never guessed.
+- **Speech fills in at once,** where a Dictation elsewhere only writes. Here it can be undone and nothing is sent.
+- **The line under the box is always there,** so that nothing moves when it changes: first what to expect, then what happened. Only a longer word from the AI takes more room.
+- **Not over one field,** nor where `hideFill` says so.
+- **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
+- **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.

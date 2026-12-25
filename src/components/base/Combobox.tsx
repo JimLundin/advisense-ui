@@ -5,6 +5,7 @@ import { own, locked, type Locked, type PartProps } from "../../lock";
 import type { ElementRef } from "../../hooks";
 import { SurfacePortal } from "../../surface";
 import { useStrings } from "../../provider";
+import { choiceFor, choicesFor, itemKey, toOptions, useFillable, useOwnValue, type Choice } from "../../filling";
 import { Icon } from "./Icon";
 
 /* ---------- Combobox: pick from a long list by typing ---------- */
@@ -12,13 +13,36 @@ import { Icon } from "./Icon";
 /** The frame the list opens under: the input row, or the chips box of a multi-select. */
 const AnchorContext = React.createContext<ElementRef<HTMLDivElement> | null>(null);
 
+/** The items to choose from, also those in groups. */
+const choicesIn = (items: unknown, label: (item: unknown) => string = labelOf): Choice<unknown>[] => (Array.isArray(items) ? items : [])
+  .flatMap((item: { items?: unknown }) => (item?.items ? choicesIn(item.items, label) : [{ item, value: itemKey(item), label: label(item) }]));
+
 /**
  * Root. Pass `items` (strings or {value,label}) and render ComboboxInput (one value) or ComboboxChips
  * (`multiple`), then ComboboxContent. The first match is highlighted while typing, so Enter picks it.
  */
 export function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(props: BaseCombobox.Root.Props<Value, Multiple, Item>) {
   const anchor = React.useRef<HTMLDivElement>(null);
-  return <AnchorContext.Provider value={anchor}><BaseCombobox.Root autoHighlight {...own(props)} /></AnchorContext.Provider>;
+  const { value: given, defaultValue, onValueChange, items, multiple, name, disabled, readOnly, required, itemToStringLabel } = props;
+  const { value, set, fill } = useOwnValue<unknown>(given, defaultValue ?? (multiple ? [] : null), onValueChange);
+  const choices = () => choicesIn(items, itemToStringLabel as ((item: unknown) => string) | undefined);
+  const { touched } = useFillable({
+    type: multiple ? "choices" : "choice", name, required, off: disabled || readOnly || !items,
+    options: () => toOptions(choices()),
+    read: () => (Array.isArray(value) ? value.map(itemKey) : value === null ? null : itemKey(value)),
+    write: (answer) => {
+      if (answer === null) { fill(multiple ? [] : null); return true; }
+      const found = multiple ? choicesFor(choices(), answer)?.map((c) => c.item) : choiceFor(choices(), answer)?.item;
+      if (found === undefined) return false;
+      fill(found);
+      return true;
+    },
+  });
+  return (
+    <AnchorContext.Provider value={anchor}>
+      <BaseCombobox.Root autoHighlight {...own(props)} defaultValue={undefined} value={value as typeof given} onValueChange={(next, details) => { touched(); set(next, details); }} />
+    </AnchorContext.Provider>
+  );
 }
 
 /**

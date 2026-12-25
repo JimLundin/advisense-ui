@@ -25,6 +25,8 @@ export interface TextBox {
   off: boolean;
   /** Tells the box what the control in it needs: its place while someone speaks ("busy"), a line for a message ("problem"). */
   onDictation: (state: DictationState) => void;
+  /** Called with the whole text once something was said and written in it: for a box where that is the end of it (FormFill). */
+  onSaid?: (text: string) => void;
 }
 export type DictationState = "ready" | "busy" | "problem";
 export const TextBoxContext = React.createContext<TextBox | null>(null);
@@ -46,6 +48,9 @@ export const PagesContext = React.createContext(false);
  * A Form there wraps the body and the footer, so it has to pass the frame's height on to them.
  */
 export const OverlayFrameContext = React.createContext(false);
+
+/** What a Form around a dialog's body and footer puts first in the body: the box that fills it in. */
+export const FormFillContext = React.createContext<React.ReactNode>(null);
 
 /** What went wrong with the answer to an AlertDialog. Its footer says so above the buttons. */
 export const FailedContext = React.createContext<string | undefined>(undefined);

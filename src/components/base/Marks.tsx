@@ -4,7 +4,14 @@ import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { cx, choiceBox } from "../../recipes";
 import { own, type Locked } from "../../lock";
+import { useStrings } from "../../provider";
 import { Icon } from "./Icon";
+
+/** After a label: this was filled in from what the person said. It goes when they change it. */
+export function FilledMark() {
+  const { fill: t } = useStrings();
+  return <span title={t.mark} data-adv-filled="" className="adv:relative adv:ml-1.5 adv:inline-flex adv:h-0 adv:items-center adv:align-middle adv:move-in"><Icon name="auto_awesome" size={16} /><span className="adv:sr-only"> ({t.mark})</span></span>;
+}
 
 export const CheckMark = React.forwardRef<HTMLElement, Locked<BaseCheckbox.Root.Props>>(function CheckMark(props, ref) {
   return (

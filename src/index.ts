@@ -15,6 +15,8 @@ export * from "./components/base/Tag";
 export * from "./components/base/Toggle";
 
 /* Forms */
+export * from "./components/composed/Form";
+export type { FillHandler, FillRequest, FillAnswer, FillField, FillOption, Recorder } from "./filling";
 export * from "./components/base/Field";
 export * from "./components/base/Input";
 export * from "./components/base/Select";

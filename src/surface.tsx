@@ -11,6 +11,7 @@ import { useLayout } from "./hooks";
 import { InFieldContext, EdgeRowsContext, JoinedContext, OverlayFrameContext, TextBoxContext } from "./contexts";
 import { JoiningContext } from "./joining";
 import { useKeepPlace } from "./focus";
+import { FillPlaceContext, FormControlsContext } from "./filling";
 
 /** Elements an app pinned to a theme. The library's own accent grounds (which carry `adv:` classes too) don't count: a menu opened from a green panel follows the page. */
 const PINNED = '[data-adv-theme], :is(.adv-dark, .adv-light):not([class*="adv:"])';
@@ -61,7 +62,7 @@ function Boundary({ place, onTheme, children }: { place: { current: Element | nu
     <JoinedContext.Provider value={false}>
       <InFieldContext.Provider value={false}>
         <EdgeRowsContext.Provider value={false}>
-          <OverlayFrameContext.Provider value={false}><TextBoxContext.Provider value={null}><JoiningContext.Provider value={null}>{children}</JoiningContext.Provider></TextBoxContext.Provider></OverlayFrameContext.Provider>
+          <OverlayFrameContext.Provider value={false}><TextBoxContext.Provider value={null}><JoiningContext.Provider value={null}><FormControlsContext.Provider value={null}><FillPlaceContext.Provider value={null}>{children}</FillPlaceContext.Provider></FormControlsContext.Provider></JoiningContext.Provider></TextBoxContext.Provider></OverlayFrameContext.Provider>
         </EdgeRowsContext.Provider>
       </InFieldContext.Provider>
     </JoinedContext.Provider>

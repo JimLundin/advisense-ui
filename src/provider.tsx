@@ -3,6 +3,7 @@
  * itself puts on screen. Both have defaults (a plain <a>, English), so the provider is optional.
  */
 import * as React from "react";
+import type { FillHandler, Recorder } from "./filling";
 
 /** A link as the app's router draws it. It receives `href` and every anchor prop, and must pass them all on. */
 export type LinkComponent = React.ElementType<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
@@ -113,6 +114,11 @@ export interface Strings {
     /** After "blocked" and "notWritten", where there is room. */
     allow: string; kept: string;
   };
+  /** Form with `onFill`: the box one writes or talks to, what happened, and the mark on a field that was filled in. */
+  fill: {
+    label: string; more: string; hint: string; start: string; working: string; undo: string; undone: string; mark: string;
+    filled: (count: number) => string; nothing: string; leftOut: (labels: string[]) => string; failed: string;
+  };
   tagline: string;
   /** TimelineItem: how far a step has come, for screen readers. */
   state: { waiting: string; asking: string; running: string; done: string; failed: string; stopped: string };
@@ -212,6 +218,12 @@ export const defaultStrings: Strings = {
     notWritten: "Not turned into text.", nothingHeard: "No words heard.",
     allow: "Allow it in the browser.", kept: "The recording is kept.",
   },
+  fill: {
+    label: "Describe it to fill in the form", more: "What to change?", hint: "You check the fields before you save.", start: "Fill in the form", working: "Filling in the form…",
+    undo: "Undo", undone: "Undone.", mark: "Filled in for you",
+    filled: (count) => (count === 1 ? "1 field filled in. Check it before you save." : `${count} fields filled in. Check them before you save.`),
+    nothing: "Nothing in it matched a field.", leftOut: (labels) => `Not filled in: ${labels.join(", ")}.`, failed: "That did not work. Your text is still here: try again.",
+  },
   tagline: "Risk, Resilience & Compliance",
   state: { waiting: "Waiting", asking: "Needs an answer", running: "In progress", done: "Done", failed: "Failed", stopped: "Stopped" },
   status: { critical: "Critical risk", high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
@@ -226,7 +238,7 @@ function withStrings(all: Strings, given: GivenStrings): Strings {
   return { ...all, ...given, ...Object.fromEntries(groups.map(([key, value]) => [key, { ...value, ...(given[key as keyof Strings] as object | undefined) }])) } as Strings;
 }
 
-interface Settings { link: LinkComponent; strings: Strings }
+interface Settings { link: LinkComponent; strings: Strings; onFill?: FillHandler; createRecorder?: () => Recorder | undefined }
 const SettingsContext = React.createContext<Settings>({ link: "a", strings: defaultStrings });
 
 export interface AdvisenseProviderProps {
@@ -235,23 +247,31 @@ export interface AdvisenseProviderProps {
    * `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain `<a>`.
    */
   link?: LinkComponent;
-  /** Translations or other wording: any of the words in `Strings`, and any part of a group in it (`status`, `rating`, `state`, `dictation`). The rest stay English. */
+  /** Translations or other wording: any of the words in `Strings`, and any part of a group in it (`status`, `rating`, `state`, `dictation`, `fill`). The rest stay English. */
   strings?: GivenStrings;
+  /** The app's AI, connected once: every Form then has a box to write or talk to, and is filled in from it. See the guide of Form. Keep it outside the component, or in `useCallback`. */
+  onFill?: FillHandler;
+  /** Makes a recorder (what a Dictation takes), so that one can talk to the forms too. Called once for each form. Return undefined where the browser can't record. */
+  createRecorder?: () => Recorder | undefined;
   children: React.ReactNode;
 }
 
 /** Put once around the app. Nested providers inherit what they don't set. */
-export function AdvisenseProvider({ link, strings, children }: AdvisenseProviderProps) {
+export function AdvisenseProvider({ link, strings, onFill, createRecorder, children }: AdvisenseProviderProps) {
   const parent = React.useContext(SettingsContext);
   const value = React.useMemo<Settings>(() => ({
     link: link ?? parent.link,
     strings: strings ? withStrings(parent.strings, strings) : parent.strings,
-  }), [parent, link, strings]);
+    onFill: onFill ?? parent.onFill,
+    createRecorder: createRecorder ?? parent.createRecorder,
+  }), [parent, link, strings, onFill, createRecorder]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
 /** Internal: the words to use. */
 export const useStrings = () => React.useContext(SettingsContext).strings;
+/** Internal: what forms are filled in with. */
+export const useFillSettings = () => React.useContext(SettingsContext);
 /** Internal: the link component to render. */
 export const useLink = () => React.useContext(SettingsContext).link;
 

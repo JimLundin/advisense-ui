@@ -31,13 +31,8 @@ A text box with parts attached inside one frame: icons, units, prefixes and butt
 - `InputGroupAddon` takes an Icon, a short text (`https://`, `SEK`, `kg`) or ghost Buttons at size `sm`. `align` is `start` (default) or `end`.
 - Pressing an icon or a unit puts the cursor in the input; Buttons in an addon keep their own press.
 - One InputGroupInput per group. Combobox uses the same frame.
-- Use **Form** around fields to get Base UI's submit-time validation.
-
-## Form
-- An invalid form is not submitted; focus goes to the first invalid control. If that control is in a closed tab, accordion section or collapsible, it is opened first.
-- Server `errors` that arrive after the submit are treated the same way: the first field with one gets focus, and its tab or section opens.
-- A form in a Dialog, Sheet or Popover is its own form, also when that overlay is written inside another Form. Submitting or resetting it does nothing to the outer one.
-- **Reset** (a `type="reset"` button or `form.reset()`) returns every control that keeps its own value to its `defaultValue`: Input, Textarea, Select, Combobox, Checkbox, RadioGroup, Switch, Slider, NumberField, InputOTP and the date pickers. It also clears the messages. To do this the form mounts its content afresh, so state kept inside components within the form is reset too. Values the app owns (`value` props) are the app's to reset, in `onReset`; call `event.preventDefault()` there to stop the form's own reset.
+- Use [Form](Form.md) around fields to get submit-time validation, reset, and fields that are filled in from what the person says.
+- `hideFill` on a Field keeps it from the AI that fills in forms.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
@@ -45,7 +40,7 @@ A text box with parts attached inside one frame: icons, units, prefixes and butt
 
 ## Parts and props
 
-<!-- parts: Field Input InputGroup InputGroupInput InputGroupAddon Fieldset Label Form -->
+<!-- parts: Field Input InputGroup InputGroupInput InputGroupAddon Fieldset Label -->
 <!-- Generated from src by npm run reference. Edit the comments there. -->
 
 ### Field
@@ -58,6 +53,7 @@ The one layout every form control uses: mono label, control, help text, error. W
 | `description` | `string` | Help text under the control. |
 | `error` | `string` | Error message to show now (e.g. from the server). Validation messages from `validate` or native constraints show automatically. |
 | `optional` | `boolean` | Adds "(optional)" to the label. Mark the optional fields, not the required ones. |
+| `hideFill` | `boolean` | Keeps it from the AI that fills in forms (`onFill`): its value is not sent, and only the person changes it. |
 
 Also takes the props of Base UI's `Field.Root`.
 
@@ -112,14 +108,5 @@ Also takes the props of Base UI's `Fieldset.Root`.
 A label for a control outside Field.
 
 Also takes its element's HTML attributes.
-
-### Form
-
-Form with Base UI validation: fields validate on submit, then live; `errors` shows server errors by field name.
-If the first field at fault is in a closed tab, accordion section or collapsible, a failed submit opens it.
-Around the body and footer of a dialog or sheet it takes the frame's height, so the body scrolls and the footer stays.
-A reset (a `type="reset"` button, or `form.reset()`) returns every control that keeps its own value to its
-`defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
-form's content is mounted afresh instead, and the focus stays on the control that had it. Values the app owns (`value` props) are the app's to reset, in `onReset`.
 
 <!-- /parts -->

@@ -4,21 +4,11 @@ import { own, type PartProps } from "../../lock";
 import { TextBoxContext, type TextBox } from "../../contexts";
 import { clock } from "../../format";
 import { useStrings } from "../../provider";
+import type { Recorder } from "../../filling";
 import { Button } from "../base/Button";
 import { Icon } from "../base/Icon";
 
-export interface DictationProps extends PartProps {
-  /** Start recording. Return the promise of the microphone: it is done when recording has begun. If it fails, the person is told why (blocked, none found, or did not start). */
-  onStart: () => PromiseLike<unknown>;
-  /** Stop recording, and return a promise of what was said, as text. Keep the recording until this has worked: if it fails, "Try again" calls it once more. */
-  onStop: () => PromiseLike<string>;
-  /** Stop recording and throw it away. Also called when the control leaves the page while it is in use, so the microphone is never left on. */
-  onDiscard: () => void;
-  /** How loud it is now, from 0 to 1. Read ten times a second while recording, for the moving line that shows the microphone hears something. Without it the word "Listening" stands there. */
-  getLevel?: () => number;
-  /** The longest recording, in seconds. It is shown beside the time, and then the recording stops as if "Done" was pressed. */
-  maxSeconds?: number;
-}
+export interface DictationProps extends PartProps, Recorder {}
 
 type Problem = "blocked" | "missing" | "notStarted" | "notWritten" | "nothingHeard";
 type Phase = { at: "ready"; said?: string } | { at: "starting" | "listening" | "writing" } | { at: "problem"; what: Problem };
@@ -65,19 +55,21 @@ function Listening({ words, getLevel, maxSeconds, onEnd }: Pick<DictationProps, 
   );
 }
 
-/** Adds text where the cursor is, or at the end of a box nobody has been in. A selection stays: speaking never replaces what is written. */
-function write(box: HTMLTextAreaElement, said: string, visited: boolean, takeFocus: boolean) {
+/** Adds text where the cursor is, or at the end of a box nobody has been in. A selection stays: speaking never replaces what is written. Returns the whole text: React can put the old one back for a moment. */
+function write(box: HTMLTextAreaElement, said: string, visited: boolean, takeFocus: boolean): string {
   const at = visited ? box.selectionEnd : box.value.length;
   const before = box.value.slice(0, at), after = box.value.slice(at);
   const words = `${/[^\s([{"“‘]$/.test(before) ? " " : ""}${said}${/^[^\s.,;:!?)\]}"”’]/.test(after) ? " " : ""}`;
+  const whole = `${before}${words}${after}`;
   if (takeFocus) {
     box.focus({ preventScroll: true });
     box.setSelectionRange(at, at);
     /* The one way that Undo knows of. Browsers without it get the text the other way. */
-    if (document.execCommand?.("insertText", false, words)) return;
+    if (document.execCommand?.("insertText", false, words)) return whole;
   }
   box.setRangeText(words, at, at, "end");
   box.dispatchEvent(new Event("input", { bubbles: true }));
+  return whole;
 }
 
 function useTextBox(): TextBox {
@@ -93,7 +85,9 @@ function useTextBox(): TextBox {
  */
 export function Dictation({ onStart, onStop, onDiscard, getLevel, maxSeconds, ...rest }: DictationProps) {
   const { dictation: t, dismiss } = useStrings();
-  const { box, off, onDictation } = useTextBox();
+  const { box, off, onDictation, onSaid } = useTextBox();
+  const saidIn = React.useRef(onSaid);
+  saidIn.current = onSaid;
   const [phase, setPhase] = React.useState<Phase>({ at: "ready" });
   const root = React.useRef<HTMLDivElement>(null);
   const main = React.useRef<HTMLButtonElement>(null);
@@ -158,8 +152,9 @@ export function Dictation({ onStart, onStop, onDiscard, getLevel, maxSeconds, ..
     const active = document.activeElement;
     /* The next thing is to read it and put a word right. On a touch screen that would open the keyboard over it, so there the person decides. */
     const near = !active || active === document.body || active === box.current || root.current?.contains(active) === true;
-    write(box.current, phase.said, visited.current, near && matchMedia("(pointer: fine)").matches);
+    const whole = write(box.current, phase.said, visited.current, near && matchMedia("(pointer: fine)").matches);
     visited.current = true;
+    saidIn.current?.(whole);
   }, [phase, box]);
 
   const busy = phase.at === "listening" || phase.at === "writing";

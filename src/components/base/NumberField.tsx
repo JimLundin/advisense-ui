@@ -3,6 +3,7 @@ import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { cx, controlGroup, groupInput, controlHeight, focusRingInset } from "../../recipes";
 import { own, type Locked } from "../../lock";
 import { useStrings } from "../../provider";
+import { inputAfter, numberFrom, typeInto, useFillable } from "../../filling";
 import { Icon } from "./Icon";
 
 /** A stepper inside the control frame: full height, ruled off from the number. */
@@ -23,9 +24,23 @@ function commitOnEnter(event: React.KeyboardEvent<HTMLInputElement>) {
  */
 export function NumberField(props: Locked<BaseNumberField.Root.Props>) {
   const t = useStrings();
+  const { name, min, max, disabled, readOnly, required, onValueChange } = props;
+  const group = React.useRef<HTMLDivElement>(null);
+  /* Base UI keeps the number in an input of its own, beside the one that shows it as a person writes it. */
+  const number = () => inputAfter(group.current?.parentElement, "number");
+  const { touched } = useFillable({
+    type: "number", name, min, max, required, off: disabled || readOnly,
+    read: () => { const value = number()?.value; return value ? Number(value) : null; },
+    write: (answer) => {
+      const input = number(), n = answer === null ? "" : numberFrom(answer, min, max);
+      if (!input || n === undefined) return false;
+      typeInto(input, String(n));
+      return true;
+    },
+  });
   return (
-    <BaseNumberField.Root locale={t.locale} {...own(props)}>
-      <BaseNumberField.Group className={cx(controlGroup, controlHeight.md)}>
+    <BaseNumberField.Root locale={t.locale} {...own(props)} onValueChange={(value, details) => { touched(); onValueChange?.(value, details); }}>
+      <BaseNumberField.Group ref={group} className={cx(controlGroup, controlHeight.md)}>
         <BaseNumberField.Decrement className={cx(stepButton, "adv:border-r")} aria-label={t.decrease}><Icon name="remove" /></BaseNumberField.Decrement>
         <BaseNumberField.Input className={cx(groupInput, "adv:text-center adv:tabular-nums")} onKeyDown={commitOnEnter} />
         <BaseNumberField.Increment className={cx(stepButton, "adv:border-l")} aria-label={t.increase}><Icon name="add" /></BaseNumberField.Increment>
