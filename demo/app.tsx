@@ -75,7 +75,7 @@ function StageBoard() {
   const [rows, setRows] = React.useState(engagements);
   const items: BoardItem[] = rows.map((e) => ({ id: e.id, column: e.stage, title: e.title, description: e.client, meta: e.due, href: `#/engagements/${e.id}`, trailing: <Avatar name={e.lead} size="sm" /> }));
   return (
-    <Page title="Engagements" actions={<ViewToggle view="board" />}>
+    <Page title="Register" actions={<ViewToggle view="board" />}>
       <Board label="Engagements by stage" columns={stages.map((s) => ({ id: s, label: s }))} items={items}
         onMove={(id, column) => { const before = rows; setRows(rows.map((r) => (r.id === id ? { ...r, stage: column } : r))); toast.add({ title: `Moved to ${column}`, actionProps: { children: "Undo", onClick: () => setRows(before) } }); }} />
     </Page>
@@ -96,7 +96,7 @@ function Register() {
   const [tab, setTab] = React.useState("all");
   const shown = tab === "attention" ? engagements.filter((e) => health.includes(e.health)) : tab === "mine" ? engagements.filter((e) => e.lead === "Anna Lindqvist") : engagements;
   return (
-    <Page title="Engagements" actions={<><ViewToggle view="list" />
+    <Page title="Register" actions={<><ViewToggle view="list" />
       <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" icon="more_horiz" aria-label="More actions" />} /><DropdownMenuContent align="end"><DropdownMenuItem icon="add" onClick={() => go("new")}>New engagement, by hand</DropdownMenuItem><DropdownMenuItem icon="bookmark_add" onClick={say("View saved")}>Save view</DropdownMenuItem><DropdownMenuItem icon="download" onClick={say("List exported")}>Export</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
       <Tabs value={tab} onValueChange={(v) => setTab(v as string)}>
         <TabsList aria-label="Saved views"><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="mine">Mine</TabsTrigger><TabsTrigger value="attention">Needs attention</TabsTrigger></TabsList>
@@ -114,7 +114,7 @@ function Register() {
 function Record({ item }: { item: Engagement }) {
   const here = useDesk().all.filter((w) => w.about?.id === item.id);
   return (
-    <Page breadcrumb={[{ label: "Engagements", href: "#/engagements" }, { label: item.title }]} title={item.title} description={`${item.client} · ${item.id}`}
+    <Page breadcrumb={[{ label: "Register", href: "#/engagements" }, { label: item.title }]} title={item.title} description={`${item.client} · ${item.id}`}
       actions={<><Status level={item.level} pill>{item.health}</Status>
         <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" icon="more_horiz" aria-label="More actions" />} /><DropdownMenuContent align="end"><DropdownMenuItem icon="edit">Edit by hand</DropdownMenuItem><DropdownMenuItem icon="content_copy">Duplicate</DropdownMenuItem><DropdownMenuItem icon="archive">Archive</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
       <Columns side={<>
@@ -388,7 +388,7 @@ function App() {
   const navigation: SideNavSection[] = [
     { items: [
       { label: "For you", href: "#/today", icon: "inbox", current: at("today") || view === "", count: all.filter(waits).length || undefined }, { label: "Work", href: "#/work", icon: "rate_review", current: at("work") || at("give") },
-      { label: "Engagements", href: "#/engagements", icon: "work", current: at("engagements") || at("board") || at("new") }, { label: "Agents", href: "#/agents", icon: "smart_toy", current: at("agents") },
+      { label: "Register", href: "#/engagements", icon: "work", current: at("engagements") || at("board") || at("new") }, { label: "Agents", href: "#/agents", icon: "smart_toy", current: at("agents") },
     ] },
   ];
   const item = engagements.find((e) => e.id === sub);

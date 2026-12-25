@@ -76,7 +76,7 @@ A person gives work, reviews it and approves it. They don't do it. Design for th
 - Filters stand above what they change and can be taken away one by one. Views that people come back to are [Tabs](components/Tabs.md).
 - Someone who works in long lists all day can choose compact rows. See [Density](styles.md#density).
 
-*Demo: Engagements, as a list and as a board.*
+*Demo: Register, as a list and as a board.*
 
 ## Saving
 
