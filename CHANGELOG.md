@@ -2,6 +2,20 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.39.0 (2026-12-25)
+
+A question and the message box are one box. No code has to change.
+
+### Changed
+- **`MessageBar` with `Answers`:** one box along the bottom, with the question, its answers and, last, the field for one's own words. The question is shown on phones too, also with a single answer. Where they fit, the question and its answers share a line.
+- **`Answers`** are off while there is a message or someone speaks, and for a second after a message is sent. They were taken away before.
+- **`Page` with a `MessageBar`:** its content is one column, as wide as the box (896px at most).
+- **`AppShell`, app look:** the top bar is 64px high instead of 56px, so its actions keep clear of the top of the screen.
+
+### Fixed
+- **`MessageBar`, app look:** the page fades out behind the box. Text showed in the gap under it.
+- **`MessageBar`, app look:** 8px between the microphone and Send or Stop. They touched.
+
 ## 0.38.2 (2026-12-25)
 
 The stylesheet survives an app's own minifier. No code has to change, and a workaround such as `build.cssMinify: false` in Vite can go.
