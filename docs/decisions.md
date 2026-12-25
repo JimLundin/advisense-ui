@@ -563,7 +563,7 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **`Sheet` followed the finger late** because our utilities are important and so beat Base UI's `transition: none`. It is now said in our own styles.
 - **`MessageBar`, `Question` and `Answers`** are not part of it yet: they were being redesigned at the same time. The scrolling that joins a question to the field is their own.
 
-## Nothing jumps, 0.44.1 (2026-12-25)
+## Nothing jumps, 0.43.1 (2026-12-25)
 Jim: "Several elements jump around when interacted with". All demo views and previews were used at a phone and a desktop size, with the place of every element read in every frame, in Chromium and partly in WebKit.
 
 - **The main cause was `:first-child` and `:last-child`.** Base UI puts empty parts that hold the focus beside the trigger of an open menu, so a button at the end of a row was no longer the last one and lost the margin that lines it up. Now `begins:` and `ends:` leave those parts out.

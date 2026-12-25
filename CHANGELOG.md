@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.44.1 (2026-12-25)
+## 0.43.1 (2026-12-25)
 
 What one presses stays under the finger. Every component and example app was used at a phone and a desktop size and recorded frame by frame. An app changes nothing.
 
