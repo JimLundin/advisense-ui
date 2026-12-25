@@ -43,10 +43,11 @@ export const pill = cx(centred, "adv:rounded-pill adv:whitespace-nowrap");
 
 /**
  * Touch target. On touch screens, a small or text-only target (an inline link, the × on a tag) gets an invisible
- * hit area the height of the large control (48px) and at least as wide, centred on it. The visible size is unchanged.
+ * hit area of 48px, the height of the large control, and at least as wide, centred on it, also in a bar that makes its
+ * controls smaller. The visible size is unchanged.
  */
 export const touchTarget =
-  "adv:pointer-coarse:relative adv:pointer-coarse:after:absolute adv:pointer-coarse:after:top-1/2 adv:pointer-coarse:after:left-1/2 adv:pointer-coarse:after:h-(--adv-control-lg) adv:pointer-coarse:after:w-full adv:pointer-coarse:after:min-w-(--adv-control-lg) adv:pointer-coarse:after:-translate-1/2 adv:pointer-coarse:after:content-['']";
+  "adv:pointer-coarse:relative adv:pointer-coarse:after:absolute adv:pointer-coarse:after:top-1/2 adv:pointer-coarse:after:left-1/2 adv:pointer-coarse:after:h-12 adv:pointer-coarse:after:w-full adv:pointer-coarse:after:min-w-12 adv:pointer-coarse:after:-translate-1/2 adv:pointer-coarse:after:content-['']";
 
 /** Tag shape: small pill with a mono label. Tags and the chips of a multi-select. */
 export const tagShape = cx(pill, "adv:type-label adv:min-h-6.5 adv:max-w-full adv:gap-1 adv:px-3");
@@ -176,7 +177,7 @@ export const popMotion =
 
 /** Every floating surface: menus, popovers, select and combobox lists, hover cards. Square, hairline, overlay shadow. */
 export const popup = cx(
-  "adv:z-(--adv-layer-overlay) adv:min-w-(--anchor-width) adv:border adv:border-edge adv:bg-float adv:glass adv:rounded-(--adv-shape-surface) adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none",
+  "adv:z-(--adv-layer-overlay) adv:min-w-(--anchor-width) adv:max-w-(--available-width) adv:border adv:border-edge adv:bg-float adv:glass adv:rounded-(--adv-shape-surface) adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none",
   "adv:origin-(--transform-origin) adv:data-starting-style:scale-97 adv:data-ending-style:scale-97",
   popMotion,
 );
@@ -195,7 +196,7 @@ export const backdrop = cx("adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) ad
 
 /** A row in any list of choices: menu items, select options, combobox and command items, navigation links. */
 export const listItem = cx(
-  "adv:relative adv:mx-(--adv-item-inset) adv:rounded-(--adv-shape-item) adv:flex adv:min-h-(--adv-control-sm) adv:pointer-coarse:min-h-(--adv-control-lg) adv:cursor-default adv:select-none adv:items-center adv:gap-2 adv:px-3 adv:py-1.5 adv:type-body-sm adv:text-ink adv:outline-none",
+  "adv:relative adv:mx-(--adv-item-inset) adv:rounded-(--adv-shape-item) adv:flex adv:min-h-(--adv-control-sm) adv:pointer-coarse:min-h-(--adv-control-lg) adv:cursor-default adv:select-none adv:items-center adv:gap-2 adv:px-3 adv:py-1.5 adv:type-body-sm adv:wrap-anywhere adv:text-ink adv:outline-none",
   "adv:data-highlighted:bg-surface-subtle adv:data-highlighted:[--adv-muted:var(--adv-ink)] adv:data-disabled:pointer-events-none adv:data-disabled:text-ink-muted",
 );
 
@@ -229,7 +230,8 @@ export const choiceBox = cx(
   focusRing,
 );
 /** Label beside a checkbox, radio or switch. The whole label is the target: on touch screens it is padded to 48px. */
-export const choiceLabel = "adv:pointer-coarse:py-3 adv:inline-flex adv:cursor-pointer adv:items-start adv:gap-2.5 adv:type-body-ui adv:text-ink adv:has-data-disabled:cursor-not-allowed adv:has-data-disabled:text-ink-muted";
+export const choiceLine = "adv:inline-flex adv:align-top adv:cursor-pointer adv:items-start adv:gap-2.5 adv:type-body-ui adv:text-ink adv:has-data-disabled:cursor-not-allowed adv:has-data-disabled:text-ink-muted";
+export const choiceLabel = cx(choiceLine, "adv:pointer-coarse:py-3 adv:pointer-coarse:my-[calc(var(--adv-in-line,0)*--spacing(-3))]");
 
 /* ---------- Lists of options (Select, Combobox) ---------- */
 
@@ -246,7 +248,7 @@ export const iconButton = cx(focusRing, motion, hoverQuiet, "adv:grid adv:flex-n
 
 /** Height transition of everything that folds: Accordion, Collapsible, FileDiff (Base UI measures the height). */
 export const panelMotion = cx(
-  "adv:overflow-hidden adv:transition-[height] adv:duration-(--adv-duration-base) adv:ease-out adv:motion-reduce:transition-none",
+  "adv:flow-root adv:overflow-y-clip adv:transition-[height] adv:duration-(--adv-duration-base) adv:ease-out adv:motion-reduce:transition-none",
   "adv:data-starting-style:h-0 adv:data-ending-style:h-0 adv:[&[hidden]:not([hidden='until-found'])]:hidden",
 );
 
@@ -278,10 +280,52 @@ export const scrollFade = {
  * Section are columns that stretch what is in them, which is right for a field or a table and wrong for these.
  */
 export const ownWidth = "adv:w-fit adv:max-w-full";
-/** A row of buttons and other small controls: page and section actions, a toolbar. */
-export const actionRow = "adv:flex adv:max-w-full adv:flex-wrap adv:items-center adv:gap-2";
+/** A live region with nothing to say takes no place in a row, and no gap. */
+const silent = "adv:[&>:is([role=status],[role=alert],[aria-live]):empty]:absolute";
+/** A row of buttons and other small controls: page and section actions, a toolbar. Words in it have the text of an app. */
+export const actionRow = cx("adv:flex adv:max-w-full adv:min-w-0 adv:flex-wrap adv:items-center adv:gap-2 adv:type-body-ui", silent);
+/**
+ * For a row that ends at the edge of its place, or stands on a line of text. A ghost button has no edge of its own until it is
+ * pointed at, so there its sign or words are what lines up (quietStart, quietEnd), and its room above and below does not make the line
+ * taller (inLine). The place says so and the control does it (Button, choiceLabel); a box in the row says 0 again (plainEdge).
+ */
+export const quietStart = "adv:[--adv-quiet-start:1]";
+export const quietEnd = "adv:[--adv-quiet-end:1]";
+export const inLine = "adv:[--adv-in-line:1]";
+export const plainEdge = "adv:[--adv-quiet-start:0] adv:[--adv-quiet-end:0] adv:[--adv-in-line:0]";
+/**
+ * A row in a frame that buttons stand close to. What has no ground of its own (words, a status, a checkbox, a link) keeps the
+ * distance of the text in the frame, on the side where it comes first or last.
+ */
+export const looseEnds = cx("adv:has-[>:nth-child(1_of_:not(:empty)):is(span,label,p,div[role=status],a):not([data-adv-small=button])]:pl-(--adv-write-side)",
+  "adv:has-[>:nth-last-child(1_of_:not(:empty)):is(span,label,p,div[role=status],a):not([data-adv-small=button])]:pr-(--adv-write-side)");
+/** sm, md, lg share the control heights with inputs; xl (56px, fab-size) is the floating primary action. */
+export type ButtonSize = ControlSize | "xl";
+/* A ghost button in a place that asks for it: the room around its sign or words reaches out of the row's ends, and out of the line it stands on. */
+const quietSide: Record<ButtonSize, string> = { sm: "adv:[--adv-quiet-room:--spacing(3.5)]", md: "adv:[--adv-quiet-room:--spacing(4)]", lg: "adv:[--adv-quiet-room:--spacing(4)]", xl: "adv:[--adv-quiet-room:--spacing(4)]" };
+const quietSign: Record<ButtonSize, string> = {
+  sm: "adv:[--adv-quiet-room:calc((var(--adv-control-sm)+--spacing(-4))/2)] adv:pointer-coarse:[--adv-quiet-room:calc((var(--adv-control-lg)+--spacing(-4))/2)]",
+  md: "adv:[--adv-quiet-room:calc((var(--adv-control-md)+--spacing(-5))/2)] adv:pointer-coarse:[--adv-quiet-room:calc((var(--adv-control-lg)+--spacing(-5))/2)]",
+  lg: "adv:[--adv-quiet-room:calc((var(--adv-control-lg)+--spacing(-5))/2)]",
+  xl: "adv:[--adv-quiet-room:calc((var(--adv-fab-size)+--spacing(-5))/2)]",
+};
+const quietLine: Record<ButtonSize, string> = {
+  sm: "adv:[--adv-quiet-height:var(--adv-control-sm)] adv:pointer-coarse:[--adv-quiet-height:var(--adv-control-lg)]",
+  md: "adv:[--adv-quiet-height:var(--adv-control-md)] adv:pointer-coarse:[--adv-quiet-height:var(--adv-control-lg)]",
+  lg: "adv:[--adv-quiet-height:var(--adv-control-lg)]",
+  xl: "adv:[--adv-quiet-height:var(--adv-fab-size)]",
+};
+const quietMargins = "adv:my-[calc(var(--adv-in-line,0)*(var(--adv-space-half)*5.5*var(--adv-text-scale)-var(--adv-quiet-height))/2)] adv:first:ml-[calc(var(--adv-quiet-start,0)*-1*var(--adv-quiet-room))] adv:last:mr-[calc(var(--adv-quiet-end,0)*-1*var(--adv-quiet-room))]";
+/** For what stands around a ghost button and is the part of the row in its place (CopyButton): the button inside then says plainEdge. */
+export const quiet = (size: ButtonSize, sign: boolean) => cx(quietMargins, quietLine[size], sign ? quietSign[size] : quietSide[size]);
+/** The same in a small popup, which can also hold a title and text: only what begins with a small part is a row of them. */
+export const looseParts = "adv:has-[>[data-adv-small]:first-child]:flex adv:has-[>[data-adv-small]:first-child]:flex-wrap adv:has-[>[data-adv-small]:first-child]:items-center adv:has-[>[data-adv-small]:first-child]:gap-2";
+/** A place for a value (a fact, a table cell): several small parts in it stand in a row with space between them. */
+export const smallParts = "adv:has-[>[data-adv-small]~[data-adv-small]]:flex adv:has-[>[data-adv-small]~[data-adv-small]]:flex-wrap adv:has-[>[data-adv-small]~[data-adv-small]]:items-center adv:has-[>[data-adv-small]~[data-adv-small]]:gap-2";
 /** Holds an icon on the first line of the text beside it. */
 export const firstLine = "adv:flex adv:h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))] adv:flex-none adv:items-center";
+/** The same for what an app puts there: an Avatar is taller than the line and starts with it, a small sign stands on it. */
+export const firstLineSlot = "adv:flex adv:min-h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))] adv:max-w-2/5 adv:flex-none adv:items-center adv:gap-2";
 /** A name with its text under it, beside a picture or an icon. */
 export const titleLines = "adv:flex adv:min-w-0 adv:flex-1 adv:flex-col adv:gap-0.5";
 /** Table parts and what stands in for rows leave the table layout when the table stacks. */
@@ -333,8 +377,8 @@ export const bandGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/sl
 /** Title and description of a dialog, sheet or popover. */
 export const overlayTitle = "adv:m-0 adv:type-headline-xs adv:text-ink";
 export const overlayDescription = cx(text.muted, "adv:m-0 adv:type-body-sm");
-/** Where the close button of a dialog or sheet sits. */
-export const closeCorner = "adv:absolute adv:top-4 adv:right-4";
+/** Where the close button of a dialog or sheet sits: on the line of the title, its cross as far from the side as the text. */
+export const closeCorner = "adv:absolute adv:top-6 adv:right-4 adv:pointer-coarse:right-2 adv:flex adv:h-[1lh] adv:items-center adv:type-headline-xs";
 /** "Nothing matches" line of a filtered list (Combobox, Command). */
 export const emptyState = cx(text.muted, "adv:px-3 adv:py-6 adv:text-center adv:type-body-sm adv:empty:hidden");
 

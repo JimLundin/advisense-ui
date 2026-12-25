@@ -81,7 +81,7 @@ export const Stat = React.forwardRef<HTMLDivElement, StatProps>(function Stat({ 
       {delta && (
         <span className={cx(text.fieldLabel, "adv:inline-flex adv:items-center adv:gap-1")}>
           {trend && <Icon name={trend === "up" ? "arrow_upward" : "arrow_downward"} size={16} />}
-          {delta}
+          <span className="adv:min-w-0">{delta}</span>
         </span>
       )}
       {description && <p className={text.help}>{keepDates(description)}</p>}

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
-import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, innerRhythm } from "../recipes";
+import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, innerRhythm, actionRow } from "../recipes";
 import { own, locked, type Locked, type PartProps } from "../lock";
 import { datesIn, blocks } from "../content";
 import { promised } from "../hooks";
@@ -27,7 +27,8 @@ export function DialogFooter({ children, ...rest }: PartProps & { children: Reac
   return (
     <>
       {failed && <div className="adv:px-6 adv:pt-5"><Alert tone="error" title={failed} /></div>}
-      <div className="adv:flex adv:flex-col-reverse adv:gap-2 adv:px-6 adv:pt-6 adv:pb-6 adv:[[data-adv-dialog-body]+&]:pt-2 adv:*:w-full adv:medium:flex-row adv:medium:flex-wrap adv:medium:justify-end adv:medium:*:w-auto" {...own(rest)}>{children}</div>
+      {/* On phones each button has a line of its own, the last one on top. What is not a button keeps its size and comes before them. */}
+      <div className={cx(actionRow, "adv:p-6 adv:[[data-adv-dialog-body]+&]:pt-2 adv:max-medium:flex-wrap-reverse adv:max-medium:[--adv-button-basis:100%] adv:max-medium:[&>:not(button,a,[data-adv-small=button])]:order-1 adv:medium:justify-end")} {...own(rest)}>{children}</div>
     </>
   );
 }
@@ -52,7 +53,7 @@ export interface DialogContentProps extends Locked<BaseDialog.Popup.Props> {
 }
 const dialogWidth = { sm: "adv:medium:max-w-100", md: "adv:medium:max-w-130", lg: "adv:medium:max-w-180" } as const;
 /** Phones: a bottom sheet across the full width. From medium up: centred over the scrim. One component, two shapes. */
-const centered = "adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:grid adv:items-end adv:medium:place-items-center adv:medium:py-6 adv:medium:pr-[max(var(--adv-space-3),var(--adv-safe-right))] adv:medium:pl-[max(var(--adv-space-3),var(--adv-safe-left))]";
+const centered = "adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:grid adv:grid-cols-[minmax(0,1fr)] adv:items-end adv:medium:place-items-center adv:medium:py-6 adv:medium:pr-[max(var(--adv-space-3),var(--adv-safe-right))] adv:medium:pl-[max(var(--adv-space-3),var(--adv-safe-left))]";
 const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-sheet) adv:max-medium:rounded-b-none adv:max-medium:border-x-0 adv:max-medium:border-b-0 adv:max-medium:max-h-[90dvh] adv:max-medium:pb-(--adv-safe-bottom) adv:medium:max-h-[calc(100dvh-3rem)]", overlaySurface,
   popMotion, "adv:max-medium:data-starting-style:translate-y-full adv:max-medium:data-ending-style:translate-y-full adv:medium:data-starting-style:translate-y-2 adv:medium:data-ending-style:translate-y-2");
 

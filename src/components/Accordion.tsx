@@ -26,7 +26,7 @@ export const AccordionTrigger = React.forwardRef<HTMLElement, Locked<BaseAccordi
     <BaseAccordion.Header className="adv:m-0">
       <BaseAccordion.Trigger ref={ref} className={cx(focusRing, motion,
         "adv:group adv:flex adv:w-full adv:cursor-pointer adv:items-center adv:justify-between adv:gap-4 adv:px-0 adv:py-4 adv:text-left adv:type-headline-xs adv:text-ink adv:hover:text-ink-muted adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted")} {...own(rest)}>
-        {children}
+        <span className="adv:min-w-0 adv:wrap-anywhere">{children}</span>
         <span className="adv:flex adv:flex-none adv:transition-transform adv:duration-(--adv-duration-base) adv:group-data-panel-open:rotate-45 adv:motion-reduce:transition-none"><Icon name="add" /></span>
       </BaseAccordion.Trigger>
     </BaseAccordion.Header>
@@ -70,9 +70,9 @@ export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Collapsibl
     </BaseCollapsible.Trigger>
   );
   return (
-    <BaseCollapsible.Trigger ref={ref} className={cx(focusRing, text.action, touchTarget, ownWidth, "adv:group adv:inline-flex adv:cursor-pointer adv:items-center adv:gap-1 adv:text-ink")} {...own(rest)}>
+    <BaseCollapsible.Trigger ref={ref} className={cx(focusRing, text.action, touchTarget, ownWidth, "adv:group adv:inline-flex adv:max-w-full adv:cursor-pointer adv:items-center adv:gap-1 adv:text-left adv:text-ink")} {...own(rest)}>
       {chevron("chevron_right", "adv:group-data-panel-open:rotate-90")}
-      {children}
+      <span className="adv:min-w-0 adv:wrap-anywhere">{children}</span>
     </BaseCollapsible.Trigger>
   );
 });

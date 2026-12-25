@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
-import { cx, focusRing, motion, text, pill, ownWidth, disabled, touchTarget, segmentedScroll, scrollFade, segmentedTrack, segmentedItem, segmentedOn } from "../recipes";
+import { cx, focusRing, motion, text, pill, tagText, ownWidth, disabled, touchTarget, segmentedScroll, scrollFade, segmentedTrack, segmentedItem, segmentedOn } from "../recipes";
 import { own, type Locked } from "../lock";
 import { useControlled } from "../hooks";
 import { useScrollEdges } from "../measure";
@@ -18,10 +18,10 @@ export interface ToggleProps extends Locked<BaseToggle.Props> {
 /** A pill that stays pressed: filter chips, "Show archived". Pressed = black. */
 export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({ icon, children, ...rest }, ref) {
   return (
-    <BaseToggle ref={ref} className={cx(pill, ownWidth, text.fieldLabel, focusRing, motion, touchTarget, "adv:min-h-6.5 adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
+    <BaseToggle ref={ref} data-adv-small="" className={cx(pill, ownWidth, text.fieldLabel, focusRing, motion, touchTarget, "adv:min-h-6.5 adv:max-w-full adv:cursor-pointer adv:gap-1 adv:border adv:border-control-border adv:px-3 adv:hover:border-ink",
       "adv:data-pressed:border-chosen adv:data-pressed:bg-chosen adv:data-pressed:text-chosen-ink adv:data-pressed:fc-selected", disabled)} {...own(rest)}>
       {icon && <Icon name={icon} size={16} />}
-      {children}
+      <span className={tagText}>{children}</span>
     </BaseToggle>
   );
 });

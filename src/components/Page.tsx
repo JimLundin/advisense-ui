@@ -1,7 +1,7 @@
 import * as React from "react";
-import { cx, text, longWords, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, focusRing, touchTarget, footBar } from "../recipes";
+import { cx, text, longWords, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, quietEnd, looseEnds, focusRing, touchTarget, footBar } from "../recipes";
 import { own, type Locked, type PartProps } from "../lock";
-import { datesIn } from "../content";
+import { datesIn, wordsIn } from "../content";
 import { EdgeRowsContext } from "../contexts";
 import { useReveal } from "../focus";
 import { useRegisterBar } from "../presence";
@@ -49,14 +49,14 @@ export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", descri
         position === "center" && "adv:min-h-(--adv-fill,calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px))) adv:justify-center",
         position === "center" ? "adv:max-w-110" : width === "narrow" ? "adv:max-w-180" : "adv:max-w-(--adv-content-max)")} {...own(rest)}>
         {(title || eyebrow || actions || breadcrumb) && (
-          <header className="adv:flex adv:flex-wrap adv:items-end adv:justify-between adv:gap-4">
+          <header className={cx("adv:flex adv:flex-wrap adv:justify-between adv:gap-4", breadcrumb || eyebrow || description ? "adv:items-end" : "adv:items-center")}>
             <div className="adv:flex adv:max-w-full adv:min-w-0 adv:flex-col adv:gap-2">
               {breadcrumb && <Breadcrumb items={breadcrumb} />}
               {eyebrow && <p className={text.eyebrow}>{eyebrow}</p>}
               {title && <Title className={cx(longWords, "adv:m-0 adv:type-headline-sm adv:text-ink adv:@medium/slot:type-headline adv:@large/slot:type-headline-lg adv:short:type-headline-sm adv:[&_em]:italic")}>{title}</Title>}
               {description && <p className={text.body}>{datesIn(description)}</p>}
             </div>
-            {actions && <div className={actionRow}>{actions}</div>}
+            {actions && <div className={cx(actionRow, quietEnd)}>{actions}</div>}
           </header>
         )}
         <EdgeRowsContext.Provider value={false}>{children}</EdgeRowsContext.Provider>
@@ -148,7 +148,7 @@ function SideStart({ label, note, children }: { label: string; note?: string; ch
   /* Folding is a matter of width, so it is done in CSS and only the browser knows whether the panel shows. */
   const panel = useReveal<HTMLDivElement>(() => setOpen(true), (el) => el.getClientRects().length === 0);
   const line = "adv:w-full adv:items-center adv:gap-3 adv:py-3 adv:text-ink";
-  const words = <><span className={text.action}>{label}</span>{note && <span className={text.meta}>{note}</span>}</>;
+  const words = <><span className={cx(text.action, "adv:min-w-0")}>{label}</span>{note && <span className={cx(text.meta, "adv:flex-none")}>{note}</span>}</>;
   return (
     <div role="group" aria-label={label} className={cx(noGutter, "adv:min-w-0 adv:border-t adv:border-rule adv:border-b adv:border-b-hairline adv:@columns/columns:border-b-0")}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
@@ -167,16 +167,16 @@ function SideStart({ label, note, children }: { label: string; note?: string; ch
  * The actions that finish a task page (Save, Submit). In a narrow slot (a phone, a narrow pane) it sticks to the
  * bottom of the screen, above the navigation bar, with full-width buttons within thumb reach, and reaches the
  * slot's edges through the Page gutter; on a short screen (or a page zoomed in far) it stays at the end of the page. From container-medium up it is a right-aligned row under the content.
- * Put the primary action last.
+ * Put the primary action last. The buttons share the width; a status, a checkbox or words beside them keep their own.
  */
 export function ActionBar({ children, ...rest }: PartProps & { children: React.ReactNode }) {
   const bar = React.useRef<HTMLDivElement>(null);
   useRegisterBar(bar);
   return (
     <div ref={bar} data-adv-action-bar className={cx(
-      footBar, "adv:has-[>:only-child]:[--adv-bar-pad:var(--adv-bar-pad-single)] adv:gap-2 adv:*:min-w-0 adv:*:flex-1 adv:short:static adv:short:after:hidden",
-      "adv:@medium/slot:rounded-none adv:@medium/slot:border-hairline adv:@medium/slot:bg-transparent adv:@medium/slot:shadow-none adv:@medium/slot:no-glass adv:@medium/slot:after:hidden adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:justify-end adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:*:flex-none")} {...own(rest)}>
-      {children}
+      footBar, "adv:has-[>*>[data-adv-small=button]:only-child]:[--adv-bar-pad:var(--adv-bar-pad-single)] adv:[--adv-button-grow:1] adv:[--adv-button-basis:0%] adv:short:static adv:short:after:hidden",
+      "adv:@medium/slot:rounded-none adv:@medium/slot:border-hairline adv:@medium/slot:bg-transparent adv:@medium/slot:shadow-none adv:@medium/slot:no-glass adv:@medium/slot:after:hidden adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:[--adv-button-grow:0] adv:@medium/slot:[--adv-button-basis:auto]")} {...own(rest)}>
+      <div className={cx(actionRow, looseEnds, "adv:not-has-[>[data-adv-small=button]:only-child]:min-h-(--adv-control-md) adv:flex-1 adv:@max-medium/slot:[--adv-control-sm:var(--adv-control-md)] adv:@medium/slot:justify-end adv:@medium/slot:[--adv-write-side:0px]")}>{wordsIn(children)}</div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, innerRhythm, titleLines } from "../recipes";
+import { cx, text, innerRhythm, titleLines, firstLineSlot, actionRow, quietEnd, inLine } from "../recipes";
 import { own, type Locked } from "../lock";
 import { blocks, keepDates, datesIn } from "../content";
 import { Writing } from "./Feedback";
@@ -26,15 +26,15 @@ export const Entry = React.forwardRef<HTMLElement, EntryProps>(function Entry({ 
   const id = React.useId();
   return (
     <article ref={ref} aria-busy={busy || undefined} aria-labelledby={id} className="adv:flex adv:w-full adv:min-w-0 adv:items-start adv:gap-4 adv:type-body-ui adv:text-ink" {...own(rest)}>
-      {leading}
+      <span className={firstLineSlot}>{leading}</span>
       <div className={titleLines}>
-        <div className="adv:flex adv:items-start adv:justify-between adv:gap-3">
-          <p className="adv:m-0 adv:flex adv:min-w-0 adv:flex-wrap adv:items-baseline adv:gap-x-3">
+        <div className="adv:flex adv:flex-wrap adv:items-center adv:justify-end adv:gap-x-3 adv:gap-y-1">
+          <p className="adv:m-0 adv:flex adv:min-w-0 adv:flex-[1_1_8rem] adv:flex-wrap adv:items-baseline adv:gap-x-3">
             <span id={id} className="adv:min-w-0 adv:font-medium adv:wrap-anywhere">{title}</span>
             {meta && <span className={text.meta}>{keepDates(meta)}</span>}
           </p>
-          {/* Centred on the first line without making it taller. */}
-          {actions && <div className="adv:-my-1.5 adv:flex adv:flex-none adv:items-center adv:gap-2 adv:pointer-coarse:-my-3">{actions}</div>}
+          {/* On the line of the name, and under it when there is no room beside it. */}
+          {actions && <div className={cx(actionRow, quietEnd, inLine, "adv:justify-end")}>{actions}</div>}
         </div>
         <div className={cx("adv:min-w-0 adv:wrap-anywhere", blocks(children, innerRhythm))}>{datesIn(children)}{busy && <>{" "}<Writing /></>}</div>
       </div>

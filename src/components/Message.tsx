@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, ground, innerRhythm, actionRow } from "../recipes";
+import { cx, text, ground, innerRhythm, actionRow, quietStart, quietEnd } from "../recipes";
 import { own, type Locked } from "../lock";
 import { blocks, datesIn, keepDates } from "../content";
 import { useStrings } from "../provider";
@@ -38,18 +38,18 @@ export const Message = React.forwardRef<HTMLElement, MessageProps>(function Mess
   const id = React.useId();
   /* Line breaks that someone typed are theirs to keep. */
   const typed = typeof children === "string";
+  /* What is own is as wide as its words. A part that follows the width of its place has none to give, so with one inside it takes what there is. */
   const said = children != null && children !== false && children !== "";
   return (
     <article ref={ref} aria-labelledby={id} aria-busy={busy || undefined} className={cx("adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-2 adv:type-body-ui adv:text-ink", mine && "adv:items-end")} {...own(rest)}>
       <span id={id} className="adv:sr-only">{title}</span>
       {attachments && <div className={cx(actionRow, mine && "adv:justify-end")}>{attachments}</div>}
       {said && <div className={cx("adv:min-w-0 adv:wrap-anywhere", typed && "adv:whitespace-pre-wrap", blocks(children, innerRhythm),
-        mine ? cx(ground.subtle, "adv:max-w-[min(85%,36rem)] adv:rounded-(--adv-shape-surface) adv:px-4 adv:py-2.5") : cx("adv:w-full", typed && "adv:max-w-180"))}>{datesIn(children)}</div>}
+        mine ? cx(ground.subtle, "adv:has-[[class*='@container']]:w-full adv:has-[>[class*='adv:w-full']]:w-full adv:max-w-[min(85%,36rem)] adv:rounded-(--adv-shape-surface) adv:px-4 adv:py-2.5") : cx("adv:w-full", typed && "adv:max-w-180"))}>{datesIn(children)}</div>}
       {busy && <Writing />}
       <Whole busy={busy} />
       {(meta || actions) && !busy && (
-        /* The first button's sign lines up with the text; its hover ground reaches out to the side. */
-        <div className={cx(actionRow, "adv:gap-x-1", !mine && !!actions && "adv:-ml-2 adv:pointer-coarse:-ml-3.5")}>{actions}{meta && <span className={cx(text.meta, "adv:px-2")}>{keepDates(meta)}</span>}</div>
+        <div className={cx(actionRow, mine ? cx(quietEnd, "adv:justify-end") : quietStart)}>{actions}{meta && <span className={cx(text.meta, "adv:min-w-0 adv:wrap-anywhere")}>{keepDates(meta)}</span>}</div>
       )}
     </article>
   );

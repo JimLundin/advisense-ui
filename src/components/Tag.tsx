@@ -18,7 +18,7 @@ export interface TagProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> 
 export const Tag = React.forwardRef<HTMLSpanElement, TagProps>(function Tag({ tone = "neutral", onRemove, children, ...rest }, ref) {
   const t = useStrings();
   return (
-    <span ref={ref} className={cx(tagShape, ownWidth, tones[tone])} {...own(rest)}>
+    <span ref={ref} data-adv-small="" className={cx(tagShape, ownWidth, tones[tone])} {...own(rest)}>
       <span className={tagText}>{children}</span>
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={t.remove(children)}
@@ -56,9 +56,9 @@ export interface StatusProps extends Locked<React.HTMLAttributes<HTMLSpanElement
 export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function Status({ level, pill: asPill, busy, children, ...rest }, ref) {
   const t = useStrings();
   return (
-    <span ref={ref} className={cx(ownWidth, "adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...own(rest)}>
+    <span ref={ref} data-adv-small="" className={cx(ownWidth, "adv:inline-flex adv:items-center adv:gap-2 adv:text-ink", text.fieldLabel, asPill && cx(tagShape, ground.subtle, "adv:pl-2.5"))} {...own(rest)}>
       <StatusDot level={level} busy={busy} />
-      {children ?? t.status[level]}
+      <span className={asPill ? tagText : "adv:min-w-0"}>{children ?? t.status[level]}</span>
     </span>
   );
 });

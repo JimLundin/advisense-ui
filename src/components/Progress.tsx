@@ -8,7 +8,7 @@ import { useStrings } from "../provider";
 /* ---------- Progress and Meter ---------- */
 
 /** The line over the bar: its label and value. */
-const barHead = "adv:flex adv:justify-between adv:gap-4 adv:type-label adv:text-ink";
+const barHead = "adv:*:min-w-0 adv:*:last:flex-none adv:flex adv:justify-between adv:gap-4 adv:type-label adv:text-ink";
 
 export interface ProgressProps extends Locked<BaseProgress.Root.Props> {
   /** What is in progress, shown above the bar. */

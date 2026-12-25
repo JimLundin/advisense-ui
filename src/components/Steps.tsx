@@ -21,7 +21,7 @@ export function Steps({ label, items, step, onStepChange, ...rest }: StepsProps)
   return (
     <nav aria-label={label} className="adv:@container adv:w-full adv:text-ink" {...own(rest)}>
       <p aria-hidden className="adv:m-0 adv:mb-2 adv:flex adv:items-baseline adv:justify-between adv:gap-3 adv:@wide:hidden">
-        <span className={text.action}>{items[step - 1]?.label}</span><span className={text.meta}>{t.pageOf(step, items.length)}</span>
+        <span className={cx(text.action, "adv:min-w-0")}>{items[step - 1]?.label}</span><span className={cx(text.meta, "adv:flex-none")}>{t.pageOf(step, items.length)}</span>
       </p>
       <ol className="adv:m-0 adv:flex adv:list-none adv:gap-2 adv:p-0 adv:@wide:gap-4">
         {items.map((it, i) => {
@@ -30,7 +30,7 @@ export function Steps({ label, items, step, onStepChange, ...rest }: StepsProps)
             <span className="adv:flex adv:flex-col adv:gap-2">
               <span className={cx("adv:h-1 adv:w-full adv:rounded-pill adv:fc-mark", done || now ? "adv:bg-chosen" : "adv:bg-surface-subtle")} />
               <span className={cx("adv:hidden adv:items-center adv:gap-1.5 adv:type-label adv:@wide:flex", now ? "adv:text-ink" : text.muted)}>
-                {done && <Icon name="check" size={16} />}{it.label}
+                {done && <Icon name="check" size={16} />}<span className="adv:min-w-0">{it.label}</span>
               </span>
             </span>
           );

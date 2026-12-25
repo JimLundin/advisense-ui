@@ -44,8 +44,8 @@ export function FileUpload({ label, description, accept, multiple, onFilesAdd, f
         className={cx(focusRingWithin, motion, "adv:relative adv:flex adv:cursor-pointer adv:flex-col adv:items-center adv:gap-1 adv:rounded-(--adv-shape-surface) adv:border adv:border-dashed adv:border-control-border adv:px-4 adv:py-6 adv:text-center adv:hover:border-ink", over ? "adv:bg-marked" : "adv:bg-field")}>
         <input type="file" accept={accept} multiple={multiple} className="adv:absolute adv:inset-0 adv:size-full adv:cursor-pointer adv:opacity-0" onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
         <Icon name="upload" size={24} />
-        <span className={text.action}>{label}</span>
-        {description && <span className={text.help}>{description}</span>}
+        <span className={cx(text.action, "adv:max-w-full")}>{label}</span>
+        {description && <span className={cx(text.help, "adv:max-w-full")}>{description}</span>}
       </label>
       {files.length > 0 && (
         <ul className={listPlain}>

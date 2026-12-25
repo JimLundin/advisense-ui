@@ -11,6 +11,9 @@ export function datesIn(children: React.ReactNode): React.ReactNode {
   return Array.isArray(children) ? React.Children.map(children, keepDates) : keepDates(children);
 }
 
+/** Words given on their own, as an element: a row can only tell elements apart (recipes, looseEnds). */
+export const wordsIn = (children: React.ReactNode): React.ReactNode => (typeof children === "string" ? React.createElement("span", null, keepDates(children)) : children);
+
 /** Children one by one, also those inside fragments, each with a stable key. */
 export function flatChildren(children: React.ReactNode, path = ""): Array<{ key: string; node: Exclude<React.ReactNode, boolean | null | undefined> }> {
   return React.Children.toArray(children).flatMap((node, i) => {

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, focusRing, motion } from "../recipes";
+import { cx, text, focusRing, motion, actionRow, quietEnd, inLine } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { keepDates } from "../content";
 import { Anchor, useStrings } from "../provider";
@@ -79,7 +79,7 @@ export function Board({ label, columns, items, onMove, ...rest }: BoardProps) {
               onDragOver={(e) => { if (held !== null) { e.preventDefault(); setOver(c.id); } }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
               onDrop={() => { if (held !== null) move(held, c.id); setHeld(null); setOver(null); }}
               className={cx(motion, "adv:flex adv:min-w-0 adv:flex-none adv:basis-[86%] adv:snap-start adv:flex-col adv:gap-2 adv:rounded-(--adv-shape-surface) adv:p-2 adv:@regular:basis-64 adv:@wide:flex-1 adv:@wide:basis-56", over === c.id ? "adv:bg-marked" : "adv:bg-surface-subtle/60")}>
-              <h2 className={cx(text.action, "adv:m-0 adv:flex adv:items-center adv:gap-2 adv:px-2 adv:pt-1")}>{c.label}<span className={text.meta}>{here.length}</span></h2>
+              <h2 className={cx(text.action, "adv:m-0 adv:flex adv:items-center adv:gap-2 adv:px-2 adv:pt-1")}><span className="adv:min-w-0 adv:wrap-anywhere">{c.label}</span><span className={cx(text.meta, "adv:flex-none")}>{here.length}</span></h2>
               <ul className="adv:m-0 adv:flex adv:min-h-16 adv:list-none adv:flex-col adv:gap-2 adv:p-0">
                 {here.map((i) => (
                   <li key={i.id} data-adv-card={i.id} draggable={!!onMove} onDragStart={() => setHeld(i.id)} onDragEnd={() => { setHeld(null); setOver(null); }}
@@ -87,14 +87,14 @@ export function Board({ label, columns, items, onMove, ...rest }: BoardProps) {
                     <span className="adv:flex adv:items-start adv:gap-2">
                       <span className="adv:min-w-0 adv:flex-1 adv:type-body-sm adv:font-medium">{i.href ? <Anchor href={i.href} draggable={false} className={cx(focusRing, "adv:text-current adv:no-underline adv:after:absolute adv:after:inset-0 adv:after:rounded-(--adv-shape-item)")}>{i.title}</Anchor> : i.title}</span>
                       {onMove && (
-                        <span className="adv:relative adv:-my-1.5 adv:-mr-1.5 adv:pointer-coarse:-my-3.5 adv:pointer-coarse:-mr-3"><DropdownMenu>
+                        <span className={cx("adv:relative adv:flex", quietEnd, inLine)}><DropdownMenu>
                           <DropdownMenuTrigger render={<Button variant="ghost" size="sm" icon="more_horiz" aria-label={`${t.more}: ${i.title}`} />} />
                           <DropdownMenuContent align="end"><DropdownMenuGroup label={t.moveTo}>{columns.filter((x) => x.id !== c.id).map((x) => <DropdownMenuItem key={x.id} onClick={() => { follow.current = i.id; move(i.id, x.id); }}>{x.label}</DropdownMenuItem>)}</DropdownMenuGroup></DropdownMenuContent>
                         </DropdownMenu></span>
                       )}
                     </span>
                     {i.description && <span className={text.help}>{i.description}</span>}
-                    {(i.meta || i.trailing) && <span className="adv:mt-1 adv:flex adv:items-center adv:justify-between adv:gap-2"><span className={text.meta}>{i.meta && keepDates(i.meta)}</span>{i.trailing}</span>}
+                    {(i.meta || i.trailing) && <span className="adv:mt-1 adv:flex adv:flex-wrap adv:items-center adv:justify-between adv:gap-2"><span className={cx(text.meta, "adv:min-w-0 adv:wrap-anywhere")}>{i.meta && keepDates(i.meta)}</span>{i.trailing && <span className={cx(actionRow, "adv:type-body-sm")}>{i.trailing}</span>}</span>}
                   </li>
                 ))}
               </ul>

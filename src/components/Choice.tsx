@@ -5,7 +5,7 @@ import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Field as BaseField } from "@base-ui/react/field";
-import { cx, focusRing, motion, text, choiceBox, choiceLabel, ownWidth } from "../recipes";
+import { cx, focusRing, motion, text, choiceBox, choiceLabel, choiceLine, touchTarget, ownWidth } from "../recipes";
 import { own, type Locked } from "../lock";
 import { InFieldContext } from "../contexts";
 import { Icon } from "./Icon";
@@ -26,14 +26,14 @@ interface ChoiceText {
 function ChoiceLabel({ own: hasText, children }: { own: boolean; children: React.ReactNode }) {
   const inField = React.useContext(InFieldContext);
   /* Without text the box alone is the target: on touch screens the label around it is made large enough, on the side its place names, without moving the box off the line it is on. */
-  if (!hasText) return <label className={cx(choiceLabel, ownWidth, "adv:[justify-content:var(--adv-choice-side,start)] adv:pointer-coarse:-my-3 adv:pointer-coarse:min-w-11")}>{children}</label>;
+  if (!hasText) return <label className={cx(choiceLine, ownWidth, "adv:[justify-content:var(--adv-choice-side,start)] adv:pointer-coarse:py-3 adv:pointer-coarse:-my-3 adv:pointer-coarse:min-w-11")}>{children}</label>;
   if (!inField) return <label className={cx(choiceLabel, ownWidth)}>{children}</label>;
   return <BaseField.Item className={cx(choiceLabel, ownWidth)} render={<label />}>{children}</BaseField.Item>;
 }
 function ChoiceText({ label, description }: ChoiceText) {
   if (!label) return null;
   return (
-    <span>
+    <span className="adv:min-w-0">
       {label}
       {description && <span className={cx("adv:block", text.help)}>{description}</span>}
     </span>
@@ -85,12 +85,12 @@ export interface SwitchProps extends Locked<BaseSwitch.Root.Props> {
  *  theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it. */
 export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch({ label, ...rest }, ref) {
   return (
-    <label className={cx(choiceLabel, ownWidth, "adv:items-center", !label && "adv:justify-end adv:pointer-coarse:min-w-(--adv-control-lg)")}>
+    <label className={cx(label ? choiceLabel : cx(choiceLine, touchTarget), ownWidth, "adv:items-center")}>
       <BaseSwitch.Root ref={ref} className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-field adv:p-[calc((22px-var(--adv-switch-knob-size))/2)]", motion,
         "adv:data-checked:border-switch-on-line adv:data-checked:bg-switch-on adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
         <BaseSwitch.Thumb className="adv:size-(--adv-switch-knob-size) adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:transition-transform adv:duration-(--adv-duration-fast) adv:data-checked:translate-x-4 adv:data-checked:bg-switch-knob adv:data-checked:fc-mark-selected adv:motion-reduce:transition-none" />
       </BaseSwitch.Root>
-      {label}
+      {label && <span className="adv:min-w-0 adv:wrap-anywhere">{label}</span>}
     </label>
   );
 });

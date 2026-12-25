@@ -2,7 +2,7 @@ import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { cx, overlayTitle, overlayDescription, popup, popupFits, positioner, popMotion } from "../recipes";
+import { cx, overlayTitle, overlayDescription, popup, popupFits, looseParts, positioner, popMotion } from "../recipes";
 import { own, locked, type Locked } from "../lock";
 import { datesIn } from "../content";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
@@ -39,7 +39,7 @@ export function PopoverContent({ side = "bottom", align = "center", sideOffset =
   return (
     <SurfacePortal popup part={BasePopover.Portal}>
       <BasePopover.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BasePopover.Popup className={cx(popup, popupFits, "adv:w-72 adv:p-4 adv:type-body-sm")} {...own(rest)}><ModalPopups value={popups}>{children}</ModalPopups></BasePopover.Popup>
+        <BasePopover.Popup className={cx(popup, popupFits, looseParts, "adv:w-72 adv:p-4 adv:type-body-sm")} {...own(rest)}><ModalPopups value={popups}>{children}</ModalPopups></BasePopover.Popup>
       </BasePopover.Positioner>
     </SurfacePortal>
   );
@@ -65,7 +65,7 @@ export function HoverCardContent({ side = "bottom", align = "center", sideOffset
   return (
     <SurfacePortal part={BasePreviewCard.Portal}>
       <BasePreviewCard.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BasePreviewCard.Popup className={cx(popup, popupFits, "adv:w-80 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePreviewCard.Popup>
+        <BasePreviewCard.Popup className={cx(popup, popupFits, looseParts, "adv:w-80 adv:p-4 adv:type-body-sm")} {...own(rest)}>{children}</BasePreviewCard.Popup>
       </BasePreviewCard.Positioner>
     </SurfacePortal>
   );

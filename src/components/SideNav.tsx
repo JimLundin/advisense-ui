@@ -43,11 +43,11 @@ export function SideNav({ sections, label, onNavigate, ...rest }: SideNavProps) 
           {s.label && <p className={cx(text.eyebrow, "adv:mx-3 adv:mt-4 adv:mb-1")}>{s.label}</p>}
           {s.items.map((it, i) => (
             <Anchor key={i} href={it.href} onClick={onNavigate && ((e: React.MouseEvent<HTMLElement>) => onNavigate(e, it))} aria-current={it.current ? "page" : undefined}
-              className={cx("adv:flex adv:rounded-(--adv-shape-item) adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:items-center adv:gap-3 adv:px-3 adv:type-body-sm adv:no-underline", it.current ? focusRingInset : focusRing,
+              className={cx("adv:flex adv:rounded-(--adv-shape-item) adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:items-center adv:gap-3 adv:px-3 adv:py-1.5 adv:type-body-sm adv:no-underline", it.current ? focusRingInset : focusRing,
                 it.current ? cx(groundMarked, "adv:font-medium adv:fc-current") : cx("adv:text-ink", hoverQuiet))}>
               {it.icon && <Icon name={it.icon} />}
-              {it.label}
-              {it.count !== undefined && <span className={cx("adv:ml-auto", text.meta)}>{it.count}</span>}
+              <span className="adv:min-w-0 adv:wrap-anywhere">{it.label}</span>
+              {it.count !== undefined && <span className={cx("adv:ml-auto adv:flex-none", text.meta)}>{it.count}</span>}
             </Anchor>
           ))}
         </div>

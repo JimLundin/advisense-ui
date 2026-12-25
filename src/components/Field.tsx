@@ -146,7 +146,7 @@ export interface FieldsetProps extends Locked<BaseFieldset.Root.Props> {
 /** A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields, which it spaces. */
 export function Fieldset({ legend, description, children, ...rest }: FieldsetProps) {
   return (
-    <BaseFieldset.Root className="adv:m-0 adv:flex adv:flex-col adv:gap-2 adv:border-0 adv:p-0" {...own(rest)}>
+    <BaseFieldset.Root className="adv:m-0 adv:flex adv:min-w-0 adv:flex-col adv:gap-2 adv:border-0 adv:p-0" {...own(rest)}>
       <BaseFieldset.Legend className={cx(text.fieldLabel, "adv:mb-1 adv:p-0")}>{legend}</BaseFieldset.Legend>
       {description && <p className={cx(text.help, "adv:-mt-1")}>{description}</p>}
       {/* Fields stand as far apart as in a Section; options (checkboxes, radios) stay close. */}

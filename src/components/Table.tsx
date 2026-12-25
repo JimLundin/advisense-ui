@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, scrollFade, focusRing, groundSelected, groundTableHead, groundTableRow, currentBar, mutedBefore, stackBlock, text, touchTarget } from "../recipes";
+import { cx, scrollFade, focusRing, groundSelected, groundTableHead, groundTableRow, currentBar, mutedBefore, stackBlock, smallParts, text, touchTarget } from "../recipes";
 import { own, type Locked, type PartProps } from "../lock";
 import { titleColumn } from "../content";
 import { useLayout } from "../hooks";
@@ -18,9 +18,10 @@ const TableVariantContext = React.createContext<TableVariant>("report");
 const useVariant = () => React.useContext(TableVariantContext);
 
 const cellBase = "adv:px-3.5 adv:text-left";
-const cellPad = "adv:py-(--adv-cell-space) adv:align-top";
-/** Row actions are taller than a line of text: with less padding and centred, they sit on the text's line and leave the row its height. */
-const actionsPad = "adv:py-1 adv:pointer-coarse:py-0 adv:align-middle";
+/** By the first line of its words, whatever stands around them: a tag, a button and an avatar with a name are higher than plain text. */
+const cellPad = "adv:py-(--adv-cell-space) adv:align-baseline adv:has-[>div>[role=img]>span>svg]:align-top";
+/** Row actions are taller than a line of text: with less padding, their middle on the text's line, they leave the row its height. */
+const actionsPad = "adv:py-1 adv:pointer-coarse:py-0 adv:align-baseline";
 
 /*
  * Stacked layout. A table responds to its own width: under 36rem every row becomes a card of label/value pairs,
@@ -30,14 +31,19 @@ const actionsPad = "adv:py-1 adv:pointer-coarse:py-0 adv:align-middle";
  */
 const stackHeadRow = "adv:@max-regular:flex adv:@max-regular:flex-wrap adv:@max-regular:items-center adv:@max-regular:gap-x-4 adv:@max-regular:border-b adv:@max-regular:border-rule";
 const stackHead = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:bg-transparent adv:@max-regular:px-0 adv:@max-regular:text-ink-muted";
+/** A control that is drawn, or starts with a sign, has no line of words of its own to stand on: it goes to the middle of the cell's first line. */
+const onLine = "adv:[--adv-in-line:1] adv:[&>:is(button,a[data-adv-small],span[data-adv-small=button],label:has([role=switch]))]:align-middle adv:[&>span[data-adv-small=button]:only-child:not([role])]:inline-flex";
+/** On touch screens a row action is far taller than a line of text: the row's text goes to the middle of it, also in a row that has no action. */
+const actionsLine = "adv:@regular:pointer-coarse:has-[>[data-adv-actions]]:[--adv-cell-space:calc((--spacing(12)-1lh)/2)]";
 /** A control cell when stacked: in a column of its own at the right, beside the sort row or the top of the card. */
-const stackControl = "adv:@max-regular:[--adv-choice-side:end] adv:@max-regular:absolute adv:@max-regular:right-0 adv:@max-regular:w-auto adv:@max-regular:border-0 adv:@max-regular:p-0";
+const stackControl = "adv:@max-regular:[--adv-choice-side:end] adv:@max-regular:absolute adv:@max-regular:right-3 adv:@max-regular:w-auto adv:@max-regular:border-0 adv:@max-regular:p-0";
 const stackHeadControl = cx(stackControl, "adv:@max-regular:top-1/2 adv:@max-regular:-translate-y-1/2");
-const stackCellControl = cx(stackControl, "adv:@max-regular:top-3 adv:@max-regular:z-(--adv-layer-raised)");
-/** A row that holds a control cell keeps the right-hand column free for it. */
-const stackControlRoom = "adv:@max-regular:relative adv:@max-regular:has-[>[data-adv-control]]:pr-10 adv:@max-regular:has-[>[data-adv-corner]]:pr-12 adv:@max-regular:has-[>[data-adv-control]]:has-[>[data-adv-corner]]:pr-22";
+/** In the middle of the first line of the card, also where its target is taller than that line. */
+const stackCellControl = cx(stackControl, "adv:@max-regular:flex adv:@max-regular:h-[1lh] adv:@max-regular:items-center adv:@max-regular:top-4 adv:@max-regular:in-[tr:has(>[data-adv-stacked])]:top-3 adv:@max-regular:z-(--adv-layer-raised)");
+/** A row that holds a control cell keeps the right-hand column free for it. It can be chosen, and then has a ground of its own: nothing in it stands against the edge of that. */
+const stackControlRoom = "adv:@max-regular:relative adv:@max-regular:has-[>[data-adv-control]]:pl-3 adv:@max-regular:has-[>[data-adv-control]]:pr-13 adv:@max-regular:has-[>[data-adv-corner]]:pr-12 adv:@max-regular:has-[>[data-adv-control]]:has-[>[data-adv-corner]]:pr-25";
 const stackRow = "adv:@max-regular:block adv:@max-regular:border-b adv:@max-regular:border-hairline adv:@max-regular:py-3";
-const stackCell = cx("adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
+const stackCell = cx("adv:@max-regular:before:pt-0.5 adv:@max-regular:has-[button,input]:before:pt-0 adv:@max-regular:has-[button,input]:items-center adv:@max-regular:grid adv:@max-regular:grid-cols-[minmax(0,2fr)_3fr] adv:@max-regular:gap-3 adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1 adv:@max-regular:text-left",
   "adv:@max-regular:before:break-words adv:@max-regular:before:content-[attr(data-label)] adv:@max-regular:before:type-eyebrow adv:@max-regular:before:capitals", mutedBefore);
 
 /**
@@ -64,7 +70,7 @@ const aboveRowLink = "adv:@max-regular:in-[tr:has([data-adv-row-link])]:relative
 /** Row actions when stacked: a line of their own at the end of the card, right-aligned, without a label. */
 const stackCellActions = "adv:@max-regular:block adv:@max-regular:border-0 adv:@max-regular:px-0 adv:@max-regular:py-1";
 /** A single small button (the ⋮ of a menu) needs no line: it goes to the top corner of the card, left of the row's checkbox if there is one. */
-const stackCorner = "adv:@max-regular:data-adv-corner:z-(--adv-layer-raised) adv:@max-regular:data-adv-corner:absolute adv:@max-regular:data-adv-corner:top-[calc(--spacing(5)-var(--adv-control-sm)/2)] adv:@max-regular:pointer-coarse:data-adv-corner:top-1 adv:@max-regular:data-adv-corner:right-0 adv:@max-regular:data-adv-corner:w-auto adv:@max-regular:data-adv-corner:p-0 adv:@max-regular:in-[tr:has(>[data-adv-control])]:data-adv-corner:right-10";
+const stackCorner = "adv:@max-regular:data-adv-corner:z-(--adv-layer-raised) adv:@max-regular:data-adv-corner:absolute adv:@max-regular:data-adv-corner:top-[calc(--spacing(5)-var(--adv-control-sm)/2)] adv:@max-regular:pointer-coarse:data-adv-corner:top-1 adv:@max-regular:data-adv-corner:right-0 adv:@max-regular:data-adv-corner:w-auto adv:@max-regular:data-adv-corner:p-0 adv:@max-regular:in-[tr:has(>[data-adv-control])]:data-adv-corner:right-13";
 /** Widest single action that counts as small: the touch size of an icon button. */
 const CORNER = 48;
 
@@ -114,7 +120,7 @@ export function TableRow({ selected, header, ...rest }: TableRowProps) {
   /* A row can go some time after the dialog that deleted it closed and gave the focus back to the row's menu. */
   const row = React.useRef<HTMLTableRowElement>(null);
   useKeepPlace(row, () => row.current?.parentElement, true);
-  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, shortRow, stackControlRoom, report ? groundTableRow : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, shortRow, stackControlRoom, actionsLine, report ? groundTableRow : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
   return <tr ref={row} aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
@@ -144,7 +150,7 @@ export interface TableHeadProps extends CellOwn, Locked<React.ThHTMLAttributes<H
 export function TableHead({ numeric, keyColumn, control, actions, stacked, children, ...rest }: TableHeadProps) {
   const report = useVariant() === "report";
   return (
-    <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, cellPad, "adv:type-eyebrow adv:whitespace-nowrap adv:capitals", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
+    <th scope="col" data-adv-control={control ? "" : undefined} className={cx(cellBase, "adv:py-(--adv-cell-space) adv:align-middle adv:type-eyebrow adv:whitespace-nowrap adv:capitals", numeric && "adv:text-right", control && "adv:w-10 adv:pr-0",
       report ? cx(groundTableHead, "adv:first:rounded-tl-(--adv-shape-surface) adv:last:rounded-tr-(--adv-shape-surface)") : "adv:border-b adv:border-rule adv:text-ink",
       report && keyColumn && "adv:border-r adv:border-table-key-head", stackHead, control && stackHeadControl, stacked === "hidden" && shortCell.hidden)} {...own(rest)}>{actions ? <span className="adv:sr-only">{children}</span> : children}</th>
   );
@@ -174,10 +180,10 @@ export function TableCell({ numeric, keyColumn, control, actions, stacked, label
   const report = useVariant() === "report";
   const shape = useCellShape(numeric, actions);
   return (
-    <td ref={shape} data-adv-stacked={actions || control ? undefined : stacked} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, stackCorner) : cx(stacked ? shortCell[stacked] : cx(stackCell, aboveRowLink), "adv:group/cell"),
+    <td ref={shape} data-adv-actions={actions ? "" : undefined} data-adv-stacked={actions || control ? undefined : stacked} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, stackCorner) : cx(stacked ? shortCell[stacked] : cx(stackCell, aboveRowLink), "adv:group/cell"),
       report ? cx("adv:@max-regular:px-4", keyColumn && "adv:border-r adv:border-r-table-key adv:font-bold") : "adv:border-b adv:border-hairline")} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
-      {control ? children : <div className={"adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40"}>{href === undefined ? children : <Anchor href={href} data-adv-row-link="" className={rowLink}>{children}</Anchor>}</div>}
+      {control ? children : <div className={cx("adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40", !actions && cx(smallParts, onLine), numeric && "adv:@regular:justify-end")}>{actions ? <span className="adv:inline-flex adv:max-w-full adv:flex-wrap adv:items-center adv:justify-end adv:gap-2 adv:align-middle">{children}</span> : href === undefined ? children : <Anchor href={href} data-adv-row-link="" className={rowLink}>{children}</Anchor>}</div>}
     </td>
   );
 }
