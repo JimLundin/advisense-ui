@@ -64,6 +64,26 @@
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
 }
+/* The same at the foot, under a MessageBar: down to the edge of the screen, until the end of the page is in view. */
+@utility foot-cover {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -28px calc(var(--adv-gutter-right, 0px) * (var(--adv-bar-reach) - 1)) calc((var(--adv-foot-room) + var(--adv-shell-bottom, 0px)) * -1) calc(var(--adv-gutter-left, 0px) * (var(--adv-bar-reach) - 1));
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(transparent, var(--adv-top-cover) 36px);
+  }
+  @supports (animation-timeline: scroll()) {
+    &::before {
+      opacity: var(--adv-covered);
+      animation: adv-cover linear both reverse;
+      --adv-cover-timeline: scroll(nearest);
+      animation-timeline: var(--adv-cover-timeline);
+      animation-range: calc(100% - 24px) 100%;
+    }
+  }
+}
 /* What stays at the top of the page without a ground of its own (tokens top and top-cover): the content that scrolls under it
    blurs and fades out, a little below it already. At the start of the page nothing is under it, so there is no cover yet. A
    browser that can't follow the scrolling gets a plain cover that ends where the bar ends. */

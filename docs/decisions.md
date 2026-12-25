@@ -510,7 +510,17 @@ Foundry Admin, on their task app: the bottom bar was 9px high on phones, in a bu
 - **A check, not a list of forbidden forms.** `npm run test:minified` lets the browser read the stylesheet before and after. It found a second fault that nobody had reported: with lightningcss the cover under the top bar was gone.
 - **`bottom-nav` is written out.** It must stay the exact opposite of `side-nav`: change the two together.
 
-## What stands in our places, 0.38.3 (2026-12-25)
+## One box for the question, the answers and one's own words, 0.39.0 (2026-12-25)
+Jim, on the task app with 0.38.1: "the approve button now appears in the middle almost of the text field. we should try and design something that flows better with the layout [...] and we want it to stick along the bottom." Shown three designs: "i would join the question section into the text bar as a bigger box. with the text field at the bottom as the free option."
+
+- **One box, read from the top:** what is asked, the answers, and the field for everything else. The field is one more way to answer, not a bar that buttons were put into. This replaces the rule of 0.38.1 that one answer shares the line with the field.
+- **It has to stay low.** The same morning a box with a button above a wide field was "very large". Question and answers share one line where they fit, so it is two lines high with one answer on a phone and with four on a computer.
+- **Nothing moves, and the answers go off instead of away.** They stand above the field and Send in it, so the two are never in one place. For a second after a message is sent they stay off.
+- **The page has the edges of the box.** A conversation is one column of 896px at most. Before, the box was centred under a wider page and stood by itself.
+- **What scrolls under the box fades out,** down to the edge of the screen, as it does at the top. Text showed under the box before.
+- **The top bar is 64px high in the app look.** At 56px the ground of its actions stood 4px from the top of the window.
+
+## What stands in our places, 0.39.1 (2026-12-25)
 Jim, after three faults of one kind in the task app: "Clearly we need to do some quality passes on our components to make sure we clean up any of these sorts of bugs and issues." Each of them came from contents that we had not tried in a place that takes any part.
 
 - **A place gives the line, the part puts itself on it.** `actionRow`, `quietEnd`, `quietStart` and `inLine` in `src/recipes.ts` say where the line and the edges are, as variables. A Button, a Switch, a CopyButton read them. A place never has to know which part is in it, and a new part has one thing to read.

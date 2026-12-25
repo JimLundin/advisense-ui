@@ -96,10 +96,10 @@ export const controlBox = cx(controlSurface,
   disabled,
 );
 
-/** The box in a MessageBar. In a style where the whole bar is the box, it has no line, ground or ring of its own (tokens write…), and writeBar draws the ring. */
+/** The box in a MessageBar. In a style where the whole bar is the box, it has no line, ground or ring of its own (tokens write…), and writeRing draws the ring. */
 export const writeBox = cx("adv:rounded-(--adv-shape-control) adv:border adv:border-write-line adv:bg-write adv:px-(--adv-write-side) adv:hover:border-write-line-on adv:focus-visible:border-write-line-on", controlText,
   "adv:placeholder:text-ink-muted adv:outline-none adv:focus-visible:outline-solid adv:focus-visible:outline-(length:--adv-write-ring) adv:focus-visible:outline-offset-0 adv:focus-visible:outline-focus-ring");
-export const writeBar = "adv:gap-(--adv-write-gap) adv:has-[textarea:focus-visible]:outline-solid adv:has-[textarea:focus-visible]:outline-[length:calc(2px-var(--adv-write-ring))] adv:has-[textarea:focus-visible]:outline-focus-ring";
+export const writeRing = "adv:has-[textarea:focus-visible]:outline-solid adv:has-[textarea:focus-visible]:outline-[length:calc(2px-var(--adv-write-ring))] adv:has-[textarea:focus-visible]:outline-focus-ring";
 
 /**
  * The same box around several parts: the frame takes focus, invalid and disabled from the input inside it.
@@ -259,11 +259,20 @@ export const panelMotion = cx(
  * down over what the device covers (bar-reach 1), or is as wide as the content and stands clear of both (bar-reach 0).
  * Its line at the top counts as part of the room above, so what is in it stands in the middle.
  */
-export const footBar = cx(
+const footPlace = cx(
   "adv:[--adv-foot-safe:var(--adv-shell-safe-bottom,var(--adv-safe-bottom))] adv:[--adv-foot-room:calc(var(--adv-bar-inset)+var(--adv-foot-safe)*(1-var(--adv-bar-reach)))]",
   "adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-foot-room))] adv:z-(--adv-layer-bar) adv:mr-[calc(var(--adv-foot-side,0px)*(1-var(--adv-bar-reach))-var(--adv-gutter-right,0px)*var(--adv-bar-reach))] adv:ml-[calc(var(--adv-foot-side,0px)*(1-var(--adv-bar-reach))-var(--adv-gutter-left,0px)*var(--adv-bar-reach))] adv:flex adv:screen-only",
+);
+export const footBar = cx(footPlace,
   "adv:rounded-(--adv-shape-bar) adv:border-t adv:border-bar-line adv:bg-bar adv:glass adv:rim adv:shadow-(--adv-shadow-bar) adv:pt-[calc(var(--adv-bar-pad)-1px)] adv:pr-[calc(max(var(--adv-gutter-right,0px)*var(--adv-bar-reach),var(--adv-bar-pad)*(1-var(--adv-bar-reach)))+var(--adv-foot-side,0px)*var(--adv-bar-reach))] adv:pb-[calc(var(--adv-bar-pad)+var(--adv-foot-safe)*var(--adv-bar-reach))] adv:pl-[calc(max(var(--adv-gutter-left,0px)*var(--adv-bar-reach),var(--adv-bar-pad)*(1-var(--adv-bar-reach)))+var(--adv-foot-side,0px)*var(--adv-bar-reach))]",
 );
+/**
+ * The foot of a conversation (MessageBar). Where bars reach the edges it is one band, as above. Where they stand clear, the band has no
+ * ground: the box (footBox) lies on the page by itself, and what scrolls under it fades out (foot-cover).
+ */
+export const footBand = cx(footPlace, "adv:foot-cover adv:border-t-[length:calc(var(--adv-bar-reach)*1px)] adv:border-bar-line adv:bg-foot",
+  "adv:pt-[max(0px,calc(var(--adv-bar-pad)*var(--adv-bar-reach)-1px))] adv:pb-[calc((var(--adv-bar-pad)+var(--adv-foot-safe))*var(--adv-bar-reach))] adv:pr-[calc((var(--adv-gutter-right,0px)+var(--adv-foot-side,0px))*var(--adv-bar-reach))] adv:pl-[calc((var(--adv-gutter-left,0px)+var(--adv-foot-side,0px))*var(--adv-bar-reach))]");
+export const footBox = "adv:relative adv:rounded-(--adv-shape-bar) adv:bg-write-ground adv:glass adv:rim adv:shadow-(--adv-shadow-bar) adv:p-(--adv-foot-pad)";
 
 /** Fades the end of a horizontally scrolling row that has more behind it (see useScrollEdges). */
 export const scrollFade = {
@@ -363,6 +372,9 @@ export const slotGutter = "adv:[--adv-row-side:var(--adv-space-2)] adv:@medium/s
 export const pageGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/slot:[--adv-side:var(--adv-space-3)] adv:@large/slot:[--adv-side:var(--adv-gutter-large)]",
   "adv:[--adv-gutter-left:max(var(--adv-side),var(--adv-edge-left))] adv:[--adv-gutter-right:max(var(--adv-side),var(--adv-edge-right),var(--adv-end-gutter,0px))] adv:pl-(--adv-gutter-left) adv:pr-(--adv-gutter-right)",
   "adv:*:[--adv-edge-left:0px] adv:*:[--adv-edge-right:0px]");
+/** The page of a conversation is one column, as wide as what one writes in: the message bar has the edges of what stands above it. */
+export const talkColumn = cx("adv:@medium/slot:has-[>[data-adv-message-bar]]:[--adv-side:max(var(--adv-space-3),calc((min(100cqw,var(--adv-content-max))-56rem)/2))]",
+  "adv:@large/slot:has-[>[data-adv-message-bar]]:[--adv-side:max(var(--adv-gutter-large),calc((min(100cqw,var(--adv-content-max))-56rem)/2))]");
 /** A box in a page (a column, an outlined Section): its sides are not the page's, so what reaches the gutter stops at them. */
 export const noGutter = "adv:[--adv-gutter-left:0px] adv:[--adv-gutter-right:0px] adv:[--adv-gutter-block:0px]";
 /**

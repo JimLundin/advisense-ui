@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, longWords, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, quietEnd, looseEnds, focusRing, touchTarget, footBar } from "../recipes";
+import { cx, text, longWords, slot, pageGutter, talkColumn, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, quietEnd, looseEnds, focusRing, touchTarget, footBar } from "../recipes";
 import { own, type Locked, type PartProps } from "../lock";
 import { datesIn, wordsIn } from "../content";
 import { EdgeRowsContext } from "../contexts";
@@ -40,7 +40,7 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
 export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", description, actions, width = "default", spacing = "working", position = "start", children, ...rest }: PageProps) {
   return (
     <div data-adv-page className={slot}>
-      <div className={cx(pageGutter, "adv:mx-(--adv-page-margin,auto) adv:w-full adv:type-body-ui adv:text-ink",
+      <div className={cx(pageGutter, width === "default" && position === "start" && talkColumn, "adv:mx-(--adv-page-margin,auto) adv:w-full adv:type-body-ui adv:text-ink",
         spacing === "reading" ? "adv:flex adv:flex-col adv:gap-12 adv:[--adv-gutter-block:--spacing(12)] adv:@medium/slot:gap-16 adv:@medium/slot:[--adv-gutter-block:--spacing(16)] adv:@large/slot:gap-20 adv:@large/slot:[--adv-gutter-block:--spacing(20)]"
           : cx(rhythm, "adv:[--adv-gutter-block:--spacing(6)] adv:@medium/slot:[--adv-gutter-block:--spacing(8)] adv:@large/slot:[--adv-gutter-block:--spacing(12)] adv:short:[--adv-gutter-block:--spacing(4)]"),
         "adv:py-(--adv-gutter-block)",

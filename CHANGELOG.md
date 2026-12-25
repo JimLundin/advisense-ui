@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.38.3 (2026-12-25)
+## 0.39.1 (2026-12-25)
 
 A quality pass over every place that takes other parts or free text: what stands in it is on its line, inside its place and clear of its neighbours, on touch screens and with a mouse, from 320px up. No code has to change.
 
@@ -21,6 +21,20 @@ A quality pass over every place that takes other parts or free text: what stands
 
 ### Added
 - `npm run test:slots`: about 2,100 combinations of places and contents. It finds 340 faults in 0.38.2 and none in this version.
+
+## 0.39.0 (2026-12-25)
+
+A question and the message box are one box. No code has to change.
+
+### Changed
+- **`MessageBar` with `Answers`:** one box along the bottom, with the question, its answers and, last, the field for one's own words. The question is shown on phones too, also with a single answer. Where they fit, the question and its answers share a line.
+- **`Answers`** are off while there is a message or someone speaks, and for a second after a message is sent. They were taken away before.
+- **`Page` with a `MessageBar`:** its content is one column, as wide as the box (896px at most).
+- **`AppShell`, app look:** the top bar is 64px high instead of 56px, so its actions keep clear of the top of the screen.
+
+### Fixed
+- **`MessageBar`, app look:** the page fades out behind the box. Text showed in the gap under it.
+- **`MessageBar`, app look:** 8px between the microphone and Send or Stop. They touched.
 
 ## 0.38.2 (2026-12-25)
 

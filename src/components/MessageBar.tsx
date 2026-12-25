@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, actionRow, looseEnds, writeBar, writeBox, footBar } from "../recipes";
+import { cx, actionRow, looseEnds, writeRing, writeBox, footBand, footBox } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { promised, sendsNow, useControlled, useLayout, type ElementRef } from "../hooks";
 import { TextBoxContext, UnsentContext, type DictationState } from "../contexts";
@@ -22,7 +22,7 @@ export interface MessageBarProps extends PartProps {
   actions?: React.ReactNode;
   /** After the box, before the send button: a Dictation. */
   actionsAfter?: React.ReactNode;
-  /** Beside the box where both have room, else in a line above it: the Answers to the question that is open, or a ToggleGroup for whom the message is to. One answer stands beside the box on a phone too, and goes while there is a message. */
+  /** At the top of the box, with the field under it: the Answers to the question that is open, or a ToggleGroup for whom the message is to. */
   actionsAbove?: React.ReactNode;
   /** The text, owned by the app: to keep a draft for each conversation. */
   value?: string;
@@ -132,12 +132,16 @@ function useTextHeight(box: ElementRef<HTMLTextAreaElement>, value: string) {
   }, [box, fit]);
 }
 
-/** What stands before and after the box: on its last line, in the middle of it, and never wider than the words need. */
+/** What stands before and after the field: on its last line, in the middle of it, and never wider than the words need. */
 const barActions = cx(looseEnds, "adv:flex adv:flex-wrap adv:min-h-(--adv-control-md) adv:max-w-1/2 adv:flex-none adv:items-center adv:gap-1 adv:pointer-coarse:min-h-(--adv-control-lg)");
+
+/** Send and Stop have a ground, so they keep 8px from what stands before them, also where the parts of the box have no gap. */
+const sendRoom = "adv:flex adv:flex-none adv:pl-[calc(--spacing(2)-var(--adv-write-gap))]";
 
 /**
  * The box to write in under a conversation, as the last thing in a Page. It stays at the foot of the Page's place at every
  * size, above the navigation bar, and the conversation scrolls behind it. It starts as one line and grows with the text.
+ * With a question that is open it is one bigger box: the question, its answers, and the field as the free one.
  * With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touch screens Enter is a new line.
  */
 export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, actionsAbove, value: valueProp, onValueChange, attachments, onStop, opensAtTop = false, ...rest }: MessageBarProps) {
@@ -157,7 +161,11 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
   const speaking = speech === "busy";
   const taken = speech !== "ready";
   const onDictation = (state: DictationState) => { if (state !== "ready" && !taken) setCovers(!box.current?.value); setSpeech(state); };
+  /* For a second after a message is sent the answers stay off: a second press is not a yes. */
+  const [justSent, setJustSent] = React.useState(false);
+  React.useEffect(() => { if (!justSent) return; const timer = setTimeout(() => setJustSent(false), 1000); return () => clearTimeout(timer); }, [justSent]);
   const ready = text !== "" || (attachments != null && attachments !== false);
+  const held = ready || taken || justSent;
   const toBox = () => box.current?.focus({ preventScroll: true });
   const send = async () => {
     if (!ready || sending || speaking) return;
@@ -167,6 +175,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
       try { await work; } catch { return; } finally { setSending(false); }
     }
     setValue("");
+    setJustSent(true);
     showNewest();
     /* The button that was pressed is off now that the box is empty. */
     if (bar.current?.contains(document.activeElement) || document.activeElement === document.body) toBox();
@@ -177,26 +186,26 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
     void send();
   };
   return (
-    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:group/bar adv:mt-auto adv:mb-(--adv-foot-room) adv:flex-wrap adv:gap-x-2 adv:@max-panes:has-[[data-adv-above]>:is(button,a[data-adv-small=button],[data-adv-one]):nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:gap-x-(--adv-write-gap) adv:gap-y-[max(var(--adv-write-gap),var(--adv-space-half)*2)] adv:pointer-coarse:gap-y-2 adv:items-end adv:[--adv-foot-side:max(0px,(100%-56rem)/2)]")} {...own(rest)}>
+    <div ref={bar} data-adv-message-bar className={cx(footBand, "adv:group/bar adv:mt-auto adv:mb-(--adv-foot-room) adv:[--adv-foot-side:max(0px,(100%-56rem)/2)] adv:[--adv-foot-pad:calc(var(--adv-bar-pad)*(1-var(--adv-bar-reach)))] adv:has-[[data-adv-above]:not(:empty)]:[--adv-foot-pad:calc(--spacing(2)*(1-var(--adv-bar-reach)))]")} {...own(rest)}>
       {away && (
         <span className="adv:absolute adv:bottom-full adv:left-1/2 adv:mb-3 adv:-translate-x-1/2 adv:rounded-(--adv-shape-action) adv:bg-float adv:shadow-(--adv-shadow-overlay)">
           <Button variant="ghost" icon="arrow_downward" aria-label={t.toNewest} onClick={() => { showNewest(); if (matchMedia("(pointer: fine)").matches) toBox(); }} />
         </span>
       )}
-      {/* Beside the box where both have room, on a line of its own where they don't: the box takes all the room there is left, and wraps under this when that is too little.
-          A button in it is as far from the side as from the top, as Send is at the other end, so text in it keeps its own distance (Answers).
-          In a narrow place one answer shares the line with the box, and is put away while there is a message: the text gets the whole line, and is not taken for what is approved.
-          Hidden and not removed, also while someone speaks: an answer may be on its way. */}
-      {actionsAbove && <div data-adv-above data-unsent={ready ? "" : undefined} className={cx(actionRow, looseEnds, "adv:has-[>[data-adv-segmented]]:-my-[calc((--spacing(10)-var(--adv-control-md))/2)] adv:pointer-coarse:has-[>[data-adv-segmented]]:my-0 adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:flex-[1_1_auto] adv:gap-x-4 adv:@max-panes:data-unsent:has-[>:is(button,a[data-adv-small=button],[data-adv-one]):nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:hidden", taken && "adv:hidden")}><UnsentContext.Provider value={ready}>{wordsIn(actionsAbove)}</UnsentContext.Provider></div>}
-      <div className={cx("adv:flex adv:min-w-0 adv:flex-[999_1_22rem] adv:@max-panes:group-has-[[data-adv-above]>:is(button,a[data-adv-small=button],[data-adv-one]):nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]/bar:basis-40 adv:items-end adv:gap-(--adv-write-gap)", (taken || !!attachments) && "adv:flex-wrap")}>
-        {!taken && attachments && <div className={cx(actionRow, looseEnds, "adv:flex-[1_0_100%] adv:px-[calc(--spacing(1)-var(--adv-write-gap)/2)] adv:pt-1 adv:pb-2")}>{attachments}</div>}
-        {!taken && actions && <div className={barActions}>{actions}</div>}
-        <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
-          className={cx(writeBox, taken ? (covers ? "adv:hidden" : "adv:block adv:flex-[1_0_100%]") : "adv:block adv:flex-1", "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:resize-none adv:placeholder:whitespace-nowrap adv:placeholder:-mr-(--adv-write-side) adv:placeholder:mask-r-from-[calc(100%-var(--adv-write-side))] adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20")} />
-        {actionsAfter && <div className={taken ? "adv:contents" : cx(barActions, "adv:not-has-[[data-adv-dictation]]:pr-1")}><TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider></div>}
-        {!taken && onStop && <Button variant={ready ? "ghost" : "primary"} icon="stop" aria-label={t.stop} onClick={() => { onStop(); toBox(); }} />}
-        {/* Beside one answer in a narrow place it comes with the message: with nothing to send, its room is the box's. */}
-        {!taken && (!onStop || ready) && <span className={cx("adv:contents", !ready && "adv:@max-panes:group-has-[[data-adv-above]>:is(button,a[data-adv-small=button],[data-adv-one]):nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]/bar:hidden")}><Button icon="send" aria-label={sendLabel ?? t.send} disabled={!ready} loading={sending} onClick={() => void send()} /></span>}
+      {/* One box. Alone it is the field. With a question it holds, from the top, the question, its answers, and the field as the free one. */}
+      <div className={cx(footBox, writeRing, "adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-2 adv:has-[[data-adv-above]:not(:empty)]:outline-none")}>
+        {/* Nothing moves when someone writes or speaks: the answers are off until the field is empty again. */}
+        {actionsAbove && <div data-adv-above className={cx(actionRow, looseEnds, "adv:empty:hidden adv:gap-x-4 adv:has-[>button]:justify-end")}><UnsentContext.Provider value={held}>{wordsIn(actionsAbove)}</UnsentContext.Provider></div>}
+        <div className={cx(writeRing, "adv:flex adv:min-w-0 adv:items-end adv:gap-(--adv-write-gap) adv:rounded-[calc(var(--adv-shape-bar)-var(--adv-foot-pad))] adv:group-has-[[data-adv-above]:not(:empty)]/bar:bg-write-well adv:group-not-has-[[data-adv-above]:not(:empty)]/bar:outline-none", (taken || !!attachments) && "adv:flex-wrap")}>
+          {!taken && attachments && <div className={cx(actionRow, looseEnds, "adv:flex-[1_0_100%] adv:px-[calc(--spacing(1)-var(--adv-write-gap)/2)] adv:pt-1 adv:pb-2")}>{attachments}</div>}
+          {!taken && actions && <div className={barActions}>{actions}</div>}
+          <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
+            className={cx(writeBox, taken ? (covers ? "adv:hidden" : "adv:block adv:flex-[1_0_100%]") : "adv:block adv:flex-1", "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:resize-none adv:placeholder:whitespace-nowrap adv:placeholder:-mr-(--adv-write-side) adv:placeholder:mask-r-from-[calc(100%-var(--adv-write-side))] adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20")} />
+          {actionsAfter && <div className={taken ? "adv:contents" : cx(barActions, "adv:not-has-[[data-adv-dictation]]:pr-1")}><TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider></div>}
+          {!taken && onStop && <span className={sendRoom}><Button variant={ready ? "ghost" : "primary"} icon="stop" aria-label={t.stop} onClick={() => { onStop(); toBox(); }} /></span>}
+          {/* Under answers it comes with the message: with nothing to send, what can be pressed is an answer. */}
+          {!taken && (!onStop || ready) && <span className={cx(sendRoom, !ready && "adv:group-has-[[data-adv-above]>:is(button,a,[data-adv-answers])]/bar:hidden")}><Button icon="send" aria-label={sendLabel ?? t.send} disabled={!ready} loading={sending} onClick={() => void send()} /></span>}
+        </div>
       </div>
     </div>
   );
