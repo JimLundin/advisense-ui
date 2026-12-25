@@ -57,7 +57,7 @@ Content components use a second, smaller scale of **container sizes** (`containe
 
 ## Trying it
 
-- `npm run build && npm run demo`, then open `dist/demo/index.html`: the **device lab** shows each demo app at phone, foldable, both foldable shapes folded and open, sideways phone, tablet, laptop and desktop sizes side by side, with the size class each one falls into. Pick a view at the top; *open* shows one size on its own.
+- `npm run build && npm run demo`, then open `dist/demo/index.html`: the **device lab**. On a phone it shows a demo app as the whole screen, on anything larger at phone, foldable, both foldable shapes folded and open, sideways phone, tablet, laptop and desktop sizes side by side, with the size class each one falls into. **Lab options**, the button with the sliders in the top bar (in the website's menu on a phone), changes the app, the page, the theme, the look, and whether you see this screen or all sizes. Moving to another page in one size moves them all. *open* shows the app on its own.
 - Open `dist/demo/workspace.html` or `website.html` on a real phone or tablet (serve the folder, for example `npx serve dist/demo`) and rotate it.
 
 The demos import `@advisense/ui` exactly as an app does. They contain no CSS, no inline styles and no breakpoints: every change between sizes comes from the library.

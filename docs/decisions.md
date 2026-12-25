@@ -267,7 +267,7 @@ Jim saw that the scrollbar in dark looked the same as in light and stuck out. Th
 - **The page's bar has a track in the page's ground.** It had none, and behind that one bar is the browser's canvas, not the page: a white strip beside a black page inside a frame, and #121212 in a window. Bars inside the page still have no track, because what they lie on shows through.
 - **A scrollbar is not text, so it has its own colour.** Muted ink is light on black to be read (10:1). A bar only has to be found: 3.1:1, the value `track` already had. Light is unchanged.
 - **A page is pinned on `<html>`.** The page's bar belongs to that element. A theme set on an element further in leaves the page's bar on the device's setting, by design: a dark panel says nothing about the page around it.
-- **The device lab follows its own Dark theme switch**, on the library's tokens. It was light, with the browser's scrollbars, around dark frames.
+- **The device lab follows its own theme choice**, on the library's tokens. It was light, with the browser's scrollbars, around dark frames.
 
 ## The four missing pieces, 0.24.0 (2026-12-22)
 The third architecture review found four things that no part could do. Jim saw the first three in example screens on a canvas and chose to build all four.
@@ -562,3 +562,10 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **A row that leaves is React's own element, put back for a moment.** A copy would answer twice for its ids and radio buttons.
 - **`Sheet` followed the finger late** because our utilities are important and so beat Base UI's `transition: none`. It is now said in our own styles.
 - **`MessageBar`, `Question` and `Answers`** are not part of it yet: they were being redesigned at the same time. The scrolling that joins a question to the field is their own.
+
+## The device lab's options (2026-12-25)
+- Jim: the section at the top "is now way too big. It would be better if those options were just integrated into the lab app itself". On a phone it took much of the screen.
+- **The options are a sheet of the library's own parts**, opened from a button in the demo's top bar. The section at the top is gone, and the lab is built with the library like the demos.
+- **A phone starts with the app as the whole screen**, because that is the size one holds. Larger windows start with all sizes, under a normal top bar.
+- **The button is only there inside the lab.** A demo opened on its own has the top bar an app would have.
+- **All sizes go to the same page together**, so the app's own navigation does what the row of views did.
