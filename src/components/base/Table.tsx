@@ -63,8 +63,8 @@ const shortCell: Record<TableStacked, string> = {
 };
 /** In such a row, what has no place in the short form comes after it, each on a line of its own: label and value first, row actions last. */
 const afterShort = "adv:@max-regular:order-4 adv:@max-regular:w-full";
-/** A total under one that stands at the end of the first line ends there too, as figures do. */
-const underTrailing = "adv:@max-regular:in-[tr:has(>[data-adv-stacked=trailing])]:justify-items-end adv:@max-regular:in-[tr:has(>[data-adv-stacked=trailing])]:before:justify-self-start";
+/** A total ends at the right when the rows above have a value there. */
+const underTrailing = "adv:@max-regular:in-[table:has(>tbody>tr>[data-adv-stacked=trailing])]:justify-items-end adv:@max-regular:in-[table:has(>tbody>tr>[data-adv-stacked=trailing])]:before:justify-self-start";
 /** The totals end where the values above them end, also where those make room for the menu in the corner of their row. */
 const totalRow = "adv:font-medium adv:@max-regular:in-[table:has(>tbody>tr>[data-adv-corner])]:pr-12 adv:@max-regular:in-[table:has(>tbody>tr>[data-adv-corner])]:has-[>[data-adv-control]]:pr-25";
 /** An empty cell, and the place that a loading row holds for its actions, take no line. */
@@ -254,13 +254,14 @@ export interface TotalColumn { id: string; label?: string; numeric?: boolean; ac
 /** A total is there unless a column says nothing. 0 is one. */
 const isTotal = (total: React.ReactNode) => total !== undefined && total !== null && total !== false;
 /**
- * The total row of Table and DataTable. The column that names the rows holds its name. Stacked, a total stays beside that name if
- * its values do, and the others follow with their label: also those whose values are hidden or have no label there.
+ * The total row of Table and DataTable. The column that names the rows holds its name. Stacked, the totals follow it with their
+ * labels, also those whose values are hidden or have no label there. One alone stands beside the name if its values do.
  */
 export function TotalRow({ columns, name, control, faded }: { columns: TotalColumn[]; name: string; control?: boolean; faded?: boolean }) {
   const report = useVariant() === "report";
   if (!columns.some((c) => isTotal(c.total))) return null;
   const title = titleColumn(columns.map((c) => c.stacked));
+  const alone = columns.filter((c, i) => i !== title && isTotal(c.total)).length === 1;
   /* The name may be longer than the values above it, and takes the empty places after it, so that no column changes its width. A report has a line there. */
   let span = 1;
   if (!report) while (title + span < columns.length && !isTotal(columns[title + span].total) && !columns[title + span].actions) span++;
@@ -270,7 +271,7 @@ export function TotalRow({ columns, name, control, faded }: { columns: TotalColu
         {control && <TableCell control />}
         {columns.map((c, i) => i > title && i < title + span ? null : (
           <TableCell key={c.id} numeric={c.numeric && (i !== title || isTotal(c.total))} label={c.label} keyColumn={i === 0} colSpan={i === title && span > 1 ? span : undefined}
-            stacked={i === title ? "title" : !isTotal(c.total) ? "hidden" : c.stacked === "trailing" ? "trailing" : undefined}>{i === title && !isTotal(c.total) ? name : c.total}</TableCell>
+            stacked={i === title ? "title" : !isTotal(c.total) ? "hidden" : alone && c.stacked === "trailing" ? "trailing" : undefined}>{i === title && !isTotal(c.total) ? name : c.total}</TableCell>
         ))}
       </TableRow>
     </TableFooter>

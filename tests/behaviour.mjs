@@ -1153,6 +1153,43 @@ await render(cases(360));
 await render(cases(360).replace("selectable:true,", "selectable:true, loading:true, pageSize:2,").replace(/data:\[.*?\], columns/, "data:[], columns"));
 check("data table: on a phone a loading row is as high as a row", Math.abs((await box(page, "tbody tr")).h - await (async () => { await render(cases(360)); return (await box(page, "tbody tr")).h; })()) < 2);
 
+/* Totals: of what matches, on every page, and named for it. */
+await page.evaluate(() => {
+  const h = React.createElement, A = window.Advisense, sum = (key) => (rows) => String(rows.reduce((all, r) => all + r[key], 0));
+  const data = [["Fees", "Open", 10, 11], ["Travel", "Open", 20, 21], ["Licences", "Closed", 30, 31]].map(([n, s, b, a]) => ({ n, s, b, a }));
+  window.Cost = ({ width = 900, budget = sum("b"), ...more }) => h("div", { style: { width } }, h(A.DataTable, { selectable: true, searchPlaceholder: "Search", getRowId: (r) => r.n, data, columns: [
+    { accessorKey: "n", header: "Account", meta: { stacked: "title" } }, { accessorKey: "s", header: "Period", meta: { stacked: "description" } },
+    { accessorKey: "b", header: "Budget", meta: { numeric: true, stacked: "hidden", total: budget } }, { accessorKey: "a", header: "Actual", meta: { numeric: true, stacked: "trailing", total: sum("a") } }], ...more }));
+});
+{
+  const foot = () => page.evaluate(() => [...document.querySelectorAll("tfoot :is(th, td)")].map((c) => c.innerText.trim()).filter(Boolean));
+  await render("h(Cost)");
+  check("data table: a total row under the rows", same(await foot(), ["Total", "60", "63"]) && (await page.locator("tfoot th[scope=row]").count()) === 1, JSON.stringify(await foot()));
+  const edges = await page.evaluate(() => { const right = (e) => { const r = document.createRange(); r.selectNodeContents(e.querySelector("div")); return r.getBoundingClientRect().right; }; const last = (part) => [...document.querySelectorAll(`${part} tr:first-child td`)].at(-1); return [right(last("tbody")), right(last("tfoot"))]; });
+  check("data table: a total ends where its figures end", Math.abs(edges[0] - edges[1]) < 1, JSON.stringify(edges));
+  await page.getByRole("checkbox").nth(1).click();
+  check("data table: a selection leaves the total", same(await foot(), ["Total", "60", "63"]));
+  await page.fill("input[type=search]", "open");
+  check("data table: the total follows the search and says of how many rows it is", same(await foot(), ["Total of 2 rows", "30", "32"]), JSON.stringify(await foot()));
+  await page.fill("input[type=search]", "nothing");
+  check("data table: no rows, no total", (await foot()).length === 0);
+  await render("h(Cost, {pageSize:2})");
+  check("data table: the total is of every page", same(await foot(), ["Total of 3 rows", "60", "63"]), JSON.stringify(await foot()));
+  await render("h(Cost, {rowCount:40, budget:'900'})");
+  check("data table: with server data only a finished total is shown", same(await foot(), ["Total of 40 rows", "900"]), JSON.stringify(await foot()));
+  await render("h(Cost, {loading:true, data:[]})");
+  check("data table: while the first rows load, the total is not 0", same((await foot()).map((x) => x.replace(/\u200b/g, "")).filter(Boolean), ["Total"]), JSON.stringify(await foot()));
+  await render("h(Cost, {width:360})");
+  const at = (n) => page.locator("tfoot").locator("th, td").nth(n).evaluate((e) => { const b = e.getBoundingClientRect(); return { y: b.y, bottom: b.bottom, h: b.height, label: getComputedStyle(e, "::before").content }; });
+  const [name, budget, actual] = [await at(1), await at(2), await at(3)];
+  check("data table: on a phone every total has its label, also of a hidden column", budget.h > 0 && budget.y >= name.bottom && actual.y >= budget.bottom && budget.label.includes("Budget") && actual.label.includes("Actual"), JSON.stringify([name, budget, actual]));
+  await render("h(Cost, {width:360, budget:null})");
+  const [only, beside] = [await at(1), await at(2)];
+  check("data table: on a phone one total stands beside its name", Math.abs(only.y - beside.y) < 2, JSON.stringify([only, beside]));
+}
+await render(`h(A.Table, {getRowId:(r) => r.a, data:[{a:'x', b:2}, {a:'y', b:3}], columns:[{key:'a', header:'A', total:'Net result'}, {key:'b', header:'B', numeric:true, total:(rows) => rows.length}]})`);
+check("table: totals, and a name of its own for the row", same(await page.locator("tfoot :is(th, td)").allInnerTexts(), ["Net result", "2"]));
+
 /* Columns that say nothing come first in the data here, so the order on screen is the table's own work. */
 await render(`h('div', {style:{width:360}}, h(A.DataTable, {selectable:true, getRowId:(r) => r.n, data:[{a:'1,240', n:'Fees', v:'2.4%', s:'Open'}], columns:[{accessorKey:'a', header:'Amount', meta:{numeric:true}}, {id:'m', header:'Actions', enableSorting:false, meta:{actions:true}, cell:() => h(A.Button, {size:'sm'}, 'Review invoice')}, {accessorKey:'n', header:'Account', meta:{stacked:'title'}}, {accessorKey:'s', header:'State', meta:{stacked:'trailing'}}, {accessorKey:'v', header:'Change', meta:{numeric:true}}]}))`);
 {

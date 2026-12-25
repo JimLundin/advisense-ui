@@ -2,6 +2,14 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.45.0 (2026-12-26)
+
+A total row in tables. Nothing changes in a table that doesn't ask for it.
+
+### Added
+- **`DataTable`, `Table`:** `total` on a column (`meta.total` in a DataTable) puts a total row under the rows. It is a finished value, or a function of all rows that match the search, on every page. When those are not just the rows in view, the row says how many they are. On a phone each total stands with its label. See [Totals](docs/components/DataTable.md#totals).
+- `TableFooter`, for tables built from the parts, and the type `TableTotal`. Strings: `total`, `totalOf`.
+
 ## 0.44.1 (2026-12-25)
 
 Two faults on phones, reported by an app. An app changes nothing.

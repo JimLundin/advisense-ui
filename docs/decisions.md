@@ -593,3 +593,14 @@ Jim: "We should make sure that any form we present to a user also has an ai inte
 - **Not over one field,** nor where `hideFill` says so.
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
 - **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.
+
+## Totals in tables, 0.45.0 (2026-12-26)
+Asked for by a finance app.
+
+- **The app does the sum, the table says what of.** Currencies, rounding and figures that can't be added up are the app's to know. Which rows match the search on all pages only the table knows, so it hands them over.
+- **A total that differs from what one can add up on the screen says so:** "Total of 40 rows" with pages or a search. Without that, a filtered figure in a screenshot would pass for the whole.
+- **A function is not called for server data.** It would add up one page, and nobody would see that it is wrong.
+- **A selection does not change it.** The figure at the foot would then mean different things at different times, and the app has `selectionActions` for the sum of a selection.
+- **On a phone each total has its label,** also of columns that are hidden there. A row has a page of its own to look things up on, a total has none.
+- **The look is what was there:** the line that opens a block of rows, and in a report the ground of the header. No new colours.
+- **On paper it stands once.** Browsers repeat the foot of a table on every page, where it would read as the sum of that page.

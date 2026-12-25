@@ -166,6 +166,7 @@ export function scenes(A, h) {
     selectionActions: () => c, columns: [{ accessorKey: "a", header: "Team" }], data: [{ a: "Payments" }] })),
     "DataTable row actions": each(controls, (c) => h(A.DataTable, { getRowId: (r) => r.a, selectable: true, columns: [{ accessorKey: "a", header: "Team" }, { id: "c", header: "Actions", enableSorting: false, meta: { actions: true }, cell: () => c }], data: [{ a: "Payments", b: "12" }] })),
     "Table cell": each({ ...controls, ...signs }, (c) => h(A.Table, { variant: "data", getRowId: (r) => r.a, data: [{ a: "Payments" }], columns: [{ key: "a", header: "Team" }, { key: "b", header: "Value", render: () => c }] })),
+    "Table total": each({ ...controls, ...signs }, (c) => h(A.Table, { variant: "data", getRowId: (r) => r.a, data: [{ a: "Payments", b: "12" }], columns: [{ key: "a", header: "Team" }, { key: "b", header: "Value", total: c }] })),
     "Facts value": each({ ...controls, ...signs }, (c) => h(A.Facts, { items: [{ label: "Before", value: "Text" }, { label: "Value", value: c }, { label: "After", value: "Text" }] })),
     "Stat content": each({ line: signs.line,
     meter: () => h(A.Meter, { label: "Used", value: 40 }), button: controls.small, link: controls.arrow, status: controls.status }, (c) => h(A.Grid, { tile: "sm" }, h(A.Stat, { label: "Open", value: "1,284" }, c), h(A.Stat, { label: "New", value: "12", delta: "+4", trend: "up", accent: true }, c))),

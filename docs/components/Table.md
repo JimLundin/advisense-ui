@@ -14,6 +14,7 @@ A value of up to 16 characters (an id, a date, a rating, a name) and every `nume
 - A column's `key` is a field of the row; TypeScript catches a misspelt one. A column with `render` can have any key. Rows can be typed with an `interface` or a `type`.
 - With `sort` and `onSortChange` the column headers ask for sorting and the app sorts `data`. A press gives ascending, then descending, then `null` for none, as in DataTable.
 - `getRowHref` makes the title of a row a link to its page, and `stacked` on a column gives short rows on a phone. Both work as in [DataTable](DataTable.md#rows-on-a-phone).
+- `total` on a column gives the table a total row, the last one, on the ground of the header. It works as in [DataTable](DataTable.md#totals).
 - For sorting, search, selection and paging built in, use **DataTable**. The props the two share have the same names (`data`, `getRowId`, `getRowHref`, `sort`, `onSortChange`, `selectedIds`), so only the columns change when a Table grows into a DataTable. Both render through the same table parts (TableRoot, TableHead, TableCell and so on), so they cannot drift apart.
 
 ## Shared rules
