@@ -103,7 +103,7 @@ export function useGrowth<T extends HTMLElement>(): React.RefCallback<T> {
  * A surface that is a pill at one moment and a box at the next: it goes from the size it had to the size it gets, and what it holds
  * now comes in. `key` names the shape. The surface may have no size of its own in its classes, and holds one child.
  */
-export function useMorph<T extends HTMLElement>(key: string): React.RefObject<T> {
+export function useMorph<T extends HTMLElement>(key: string): ElementRef<T> {
   const ref = React.useRef<T>(null);
   const seen = React.useRef<{ width: number; height: number } | undefined>(undefined);
   const shape = React.useRef(key);
