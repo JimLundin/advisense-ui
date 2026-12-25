@@ -1194,5 +1194,24 @@ check("shell: the title opens the menu under it", same(await log(), [["fjord"]])
   }
 }
 
+/* ---- Agents first: a change in Facts, work given from the Command, a bar on a page without messages ---- */
+await render(`h(A.Facts, {items:[{label:'Due', before:'March', value:'May'}, {label:'Owner', value:'Anna'}]})`);
+check("facts: a change shows what was and what it becomes, also to a screen reader", same([await texts("del"), await texts("ins")], [["Before: March"], ["After: May"]]), JSON.stringify([await texts("del"), await texts("ins")]));
+await render(`h(A.Command, {onAsk:(t) => log('ask', t), groups:[{label:'Go', items:[{value:'a', label:'Alpha', onClick(){ log('alpha'); }}]}]})`);
+check("command: nothing to ask before something is written", (await page.locator("[role=option]").count()) === 1);
+await page.fill("#root input", "alp");
+await page.waitForTimeout(100);
+await page.keyboard.press("Enter");
+check("command: what was found comes before asking", same(await log(), [["alpha"]]) && (await page.locator("[role=option]").count()) === 2);
+await page.fill("#root input", "  Write to Lars ");
+await page.waitForTimeout(100);
+await page.keyboard.press("Enter");
+check("command: with nothing found, Enter gives the words to an agent", same(await log(), [["ask", "Write to Lars"]]));
+const longPage = (first) => `h(A.Page, {title:'For you'}, ${first}, ...Array.from({length:30}, (_, i) => h(A.Section, {key:i, title:'Part ' + i}, 'Text')), h(A.MessageBar, {opensAtTop:true, label:'What do you need done?', onSend(){}}))`;
+for (const [name, first, there] of [["without messages", "h(A.Text, null, 'Hi')", 0], ["with one", "h(A.Message, {title:'Agent'}, 'Hi')", 1]]) {
+  await render(longPage(first));
+  check(`message bar: the way to the newest message on a page ${name}`, (await page.locator("[aria-label='To the newest message']").count()) === there);
+}
+
 await browser.close();
 report.done(`${count} assertions`);

@@ -6,15 +6,16 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, Avatar, Button, FileDiff, Checkbox,
-  Field, Textarea, Dictation, ActionBar, Empty, Toaster, toast, Tabs, Question, Facts, Message, MessageBar, TabsList, TabsTrigger, TabsContent, type StatusLevel,
+  Activity, Dictation, Empty, Toaster, toast, Tabs, Question, Facts, Message, MessageBar, TabsList, TabsTrigger, TabsContent, type StatusLevel,
 } from "@advisense/ui";
 import { labButton } from "./lab-button";
 import { pretendRecorder } from "./recorder";
 
+const sayWhat = pretendRecorder("Make the task list load faster when there are more than a thousand tasks.");
 const sayWhy = pretendRecorder("Please add a test for two imports that start in the same second.");
 
 interface Work { id: string; title: string; repos: string; wait: string; group: "you" | "working"; level: StatusLevel; state: string }
-const work: Work[] = [
+const start: Work[] = [
   { id: "T-214", title: "Stop the nightly import from running twice", repos: "imports, task-app", wait: "2 h", group: "you", level: "medium", state: "One open point" },
   { id: "T-209", title: "Show who approved a change", repos: "task-app", wait: "5 h", group: "you", level: "low", state: "Ready" },
   { id: "T-201", title: "Remove the old export job", repos: "imports", wait: "1 d", group: "you", level: "high", state: "A check failed" },
@@ -91,6 +92,8 @@ function useRoute() {
 
 function Review({ item, tab }: { item: Work; tab: string }) {
   const [seen, setSeen] = React.useState<string[]>([]);
+  const [said, setSaid] = React.useState<string[]>([]);
+  const [answer, setAnswer] = React.useState<string>();
   return (
     <Page eyebrow={`${item.id} · ${item.repos}`} title={item.title} description="Two workers could start the same import within a minute of each other. Now only one of them can."
       actions={<Status level={item.level} pill>{item.state}</Status>}>
@@ -109,13 +112,6 @@ function Review({ item, tab }: { item: Work; tab: string }) {
               <ListItem icon="schedule" title="task-app" description="Shows a skipped run and why" meta="#88" trailing={<Status level="info">Checks running</Status>} />
             </List>
           </Section>
-          <Section title="Your decision">
-            <Field label="What should change?" optional><Textarea placeholder="Goes back to the agent with your approval or your question" actions={<Dictation {...sayWhy} />} /></Field>
-            <ActionBar>
-              <Button variant="secondary" onClick={() => toast.add({ title: "Sent back with your comment", type: "info" })}>Ask for a change</Button>
-              <Button icon="check" onClick={() => toast.add({ title: `${item.id} approved`, description: "Both parts are being merged.", type: "success" })}>Approve</Button>
-            </ActionBar>
-          </Section>
         </TabsContent>
         <TabsContent value="changes">
           <Stack gap="sm">
@@ -127,6 +123,14 @@ function Review({ item, tab }: { item: Work; tab: string }) {
           </Stack>
         </TabsContent>
       </Tabs>
+      {said.map((text, i) => (
+        <React.Fragment key={i}>
+          <Message own title="Anna Lindqvist" meta="Now">{text}</Message>
+          <Message title="Agent" meta="Now">I am changing it, and run the checks again. You find what changed here when it is ready.</Message>
+        </React.Fragment>
+      ))}
+      <Question title="Approve and merge both parts?" options={[{ value: "approve", label: "Approve" }]} hideOwnWords answer={answer} onAnswer={() => setAnswer("Approved by Anna Lindqvist")} />
+      <MessageBar opensAtTop label="Ask, or say what to change" actionsAfter={<Dictation {...sayWhy} />} onSend={(text) => setSaid([...said, text])} />
     </Page>
   );
 }
@@ -160,21 +164,48 @@ function Decision({ item }: { item: Work }) {
   );
 }
 
+/** Work that is going on: what is being done now, and a place to say what else matters. */
+function Working({ item }: { item: Work }) {
+  const [said, setSaid] = React.useState<string[]>([]);
+  return (
+    <Page eyebrow={item.id} title={item.title} actions={<Status level={item.level} busy pill>{item.state}</Status>}>
+      <Activity label="Finding where this is decided in the code" description="task-app/src/list" />
+      {said.map((text, i) => <Message key={i} own title="Anna Lindqvist" meta="Now">{text}</Message>)}
+      <MessageBar opensAtTop label="Say what else matters" onSend={(text) => setSaid([...said, text])} actionsAfter={<Dictation {...sayWhy} />} />
+    </Page>
+  );
+}
+
+/** Where work begins: one says what is needed, and an agent takes it. */
+function Give({ onGive }: { onGive: (text: string) => void }) {
+  return (
+    <Page title="What do you need done?" description="Say what should be different afterwards. An agent finds the repositories, makes the change and brings it to you for review.">
+      <MessageBar opensAtTop label="Give a task" onSend={onGive} actionsAfter={<Dictation {...sayWhat} />} />
+    </Page>
+  );
+}
+
 function App() {
   const [id, tab = "evidence"] = useRoute().split("/");
+  const [work, setWork] = React.useState(start);
+  const give = (title: string) => {
+    setWork([...work, { id: `T-${work.length + 214}`, title, repos: "Looking for the repositories", wait: "now", group: "working", level: "info", state: "In progress" }]);
+    toast.add({ title: "An agent is on it", description: "It comes back to you for review.", type: "success" });
+    window.location.hash = "/";
+  };
   const item = work.find((w) => w.id === id);
   const rows = (group: Work["group"]) => work.filter((w) => w.group === group).map((w) => (
-    <ListItem key={w.id} title={w.title} description={w.repos} meta={w.wait} trailing={<Status level={w.level}>{w.state}</Status>} href={`#/${w.id}`} selected={w.id === id} />
+    <ListItem key={w.id} title={w.title} description={w.repos} meta={w.wait} trailing={<Status level={w.level} busy={w.group === "working"}>{w.state}</Status>} href={`#/${w.id}`} selected={w.id === id} />
   ));
   return (
-    <AppShell title="Tasks" homeHref="#/" actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
+    <AppShell title="Tasks" homeHref="#/" primaryAction={id ? undefined : { label: "Give a task", icon: "auto_awesome", href: "#/give" }} actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
       navigation={[{ items: [
         { label: "Review", href: "#/T-214", icon: "rate_review", current: true, count: 3 }, { label: "Board", href: "#/", icon: "view_kanban" },
         { label: "Agents", href: "#/", icon: "smart_toy" }, { label: "History", href: "#/", icon: "history" },
       ] }]}>
       <SplitView listLabel="Work" onBack={() => { window.location.hash = "/"; }} backLabel="All work"
         list={<><Page title="Review" description="3 wait for you" /><List label="Waiting for you">{rows("you")}{rows("working")}</List></>}
-        detail={item && (item.id === "T-209" ? <Decision key={item.id} item={item} /> : <Review key={item.id} item={item} tab={tab} />)}
+        detail={id === "give" ? <Give key="give" onGive={give} /> : item?.group === "working" ? <Working key={item.id} item={item} /> : item && (item.id === "T-209" ? <Decision key={item.id} item={item} /> : <Review key={item.id} item={item} tab={tab} />)}
         placeholder={<Empty icon="rate_review" title="Select a piece of work" />} />
       <Toaster />
     </AppShell>

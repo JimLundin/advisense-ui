@@ -1,14 +1,58 @@
 # How our apps behave
 
-One way of working for every app we build, so that someone who knows one of them knows the next. These rules are ours (2026-12-23). [Styles](styles.md) says how an app looks, this page says what it does. Where a rule names a component, its guide has the details.
+One way of working for every app we build, so that someone who knows one of them knows the next. These rules are ours (2026-12-23, agents first since 2026-12-25). [Styles](styles.md) says how an app looks, this page says what it does. Where a rule names a component, its guide has the details.
 
-Every rule can be tried in the "Engagements" demo: `npm run demo`, then open `dist/demo/app.html`.
+Every rule can be tried in the "Engagements" demo: `npm run demo`, then open `dist/demo/app.html`. "Risk workspace" and "Tasks" work the same way.
+
+## Agents do the work
+
+A person gives work, reviews it and approves it. They don't do it. Design for that first: every screen helps with one of the three, or shows what the work is about.
+
+| The person | Where | Built from |
+| --- | --- | --- |
+| **Gives work** in their own words | From everywhere: the box on the start page, the main action on every other page, and the search | [MessageBar](components/MessageBar.md), `primaryAction` in [AppShell](components/AppShell.md), `onAsk` in [Command](components/Command.md) |
+| **Agrees on the plan** before a new piece of work begins | On the page of the work | [Facts](components/Facts.md), a [Timeline](components/Timeline.md) of waiting steps, a [Question](components/Question.md) with "Start" |
+| **Follows it**, if they want to. They can add something or stop it | The same page | [Activity](components/Activity.md) around the Timeline, `onStop` in MessageBar |
+| **Reviews** what came out | One list of what waits, the most pressing first, with the open one beside it | [SplitView](components/SplitView.md), [List](components/List.md) with a [Status](components/Status.md) |
+| **Decides** | At the end of what they read | Question. What they write instead goes back to the agent |
+
+*Demo: For you, Work, Give a task.*
+
+**Giving work**
+
+- One box, and no form. The agent asks for what it lacks, or says what it assumed.
+- A task given on a page is about what is on that page: `#/give/E-318`, not a field to choose it in. The same goes for rows that are selected in a table.
+- The plan says what the person will get, what is read and when they are asked. Work that comes back on a schedule needs no plan each time.
+
+**Reviewing**
+
+- What waits for the person is counted on its destination and comes first on the start page. A row says what is asked of them ("Read and send", "Choose a way"), not that the agent is done.
+- The page of a piece of work has one order: what was asked, what was done (folded), what came out, the question.
+- Show the result itself and what changes, not a report about it: a [FileDiff](components/FileDiff.md) for text, Facts with `before` for values.
+- Say in every result what it is built on and what was not checked. That is what the person has to look at.
+- After a decision, the next thing that waits stands under it.
+
+**Deciding**
+
+- One question, with verbs as answers. The person who disagrees writes what should change, and the work comes back.
+- Words are never a yes. Nothing is approved by leaving a page or by waiting.
+- What can be undone is done at once with Undo. Of what can't, the question says so.
+
+**What an agent may do by itself**
+
+- The person decides, for each agent and each kind of step: does it itself, asks first, never. *Demo: Agents.*
+- Sending something outside the company always asks first, and no setting changes that.
+- What was done without asking is listed on the start page, with a way to take it back.
+
+**By hand**
+
+- Everything an agent can do, one can also do oneself: open a form, edit a record, move a card. It never leads. It stands in a menu or as a quiet button, and is called "by hand" where an agent does the same.
 
 ## Start here
 
-- An app stands in one [AppShell](components/AppShell.md): three to five destinations, one main action, search and the person's own menu in the top bar.
+- An app stands in one [AppShell](components/AppShell.md): three to five destinations, one main action, which gives work, search and the person's own menu in the top bar.
 - It looks like an app without any setting. See [Styles](styles.md).
-- The first destination answers "what should I do now?": what waits for this person first, then a few key figures, then their own work. *Demo: Today.*
+- The first destination answers "what should I do now?": what waits for this person's decision, then what is being worked on, then what was done without asking and a few key figures. It ends in the box to give work, or has it as its main action when it is a wide page of figures. *Demo: For you; Overview in "Risk workspace".*
 - If the whole app shows one client or one workspace at a time, its name is the title of the app and changing it is the menu under that name (`titleMenu`).
 
 ## Where things open
@@ -27,18 +71,18 @@ Every rule can be tried in the "Engagements" demo: `npm run demo`, then open `di
 
 ## Many records
 
-- [DataTable](components/DataTable.md) for records that are compared, sorted and searched. [List](components/List.md) for a few that are only opened. [Board](components/Board.md) for work that moves between stages, with the list one press away.
+- [DataTable](components/DataTable.md) for records that are compared, sorted and searched. [List](components/List.md) for a few that are only opened. [Board](components/Board.md) for things in stages, with the list one press away.
 - Give each row its address (`getRowHref`), and say with `stacked` what a row is on a phone: its title, one quiet line and its state.
 - Filters stand above what they change and can be taken away one by one. Views that people come back to are [Tabs](components/Tabs.md).
 - Someone who works in long lists all day can choose compact rows. See [Density](styles.md#density).
 
-*Demo: Register, Work.*
+*Demo: Register, as a list and as a board.*
 
 ## Saving
 
 - **A setting** takes effect and is saved as it is changed. The page says so once: "Changes are saved at once."
 - **A form** has one Save, in an [ActionBar](components/ActionBar.md). It never saves half of what was changed.
-- **A task of several pages** shows its [Steps](components/Steps.md) and is kept as a draft from the first one. *Demo: New, in steps.*
+- **A task of several pages** shows its [Steps](components/Steps.md) and is kept as a draft from the first one. *Demo: By hand, in steps.*
 - What someone has typed is never thrown away by the app. If they leave with something unsaved, ask.
 - Save stays pressable. If something is missing, pressing it says what, at the field.
 
@@ -72,7 +116,7 @@ Every rule can be tried in the "Engagements" demo: `npm run demo`, then open `di
 
 Say what is missing, why, and what to do next. [Empty](components/Empty.md) has a place for each.
 
-- **Nothing yet:** what will be here, and the button that makes the first one.
+- **Nothing yet:** what will be here, and the button that has an agent make the first one. Making it by hand is the second button.
 - **Nothing found:** what was searched for, and a way to clear it.
 - **No access:** who can give it.
 - **No connection:** what is kept meanwhile, and "Try again".
@@ -82,13 +126,13 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 
 ## Finding things
 
-- Search in the top bar covers the whole app, records and actions alike: [CommandDialog](components/Command.md), also with Ctrl K or ⌘K.
+- Search in the top bar covers the whole app, records and actions alike: [CommandDialog](components/Command.md), also with Ctrl K or ⌘K. With `onAsk`, what is written there can also be given to an agent.
 - The search box above a table searches that table only, and says so: "Search engagements".
 
 ## On a phone
 
 - Every task can be finished there. Nothing is left out because the screen is small; a detail that a list hides is on the record's page.
-- The main action floats on start pages and lists. A record or a form has its own actions instead, so leave out `primaryAction` there.
+- The main action floats on start pages and lists. On a record it stays, and gives work about that record. A form, and a page that ends in a MessageBar, have their own, so leave out `primaryAction` there.
 - Nothing works only by dragging, by hovering or by a long press.
 
 ## Words
@@ -98,14 +142,12 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 - Dates as 2027 / 01 / 29 (`formatDate`), and "Today" or "Yesterday" with the time for what is recent. Figures always with their unit.
 - One name for one thing in the whole app, in the menu, the title and the button.
 
-## Assistants
+## Agents
 
-- Every form can be filled in by writing or saying what one knows: put the fields in a [Form](components/Form.md), and connect the app's AI once. The person checks the fields and saves.
-- One can speak to an assistant as easily as type: a [Dictation](components/Dictation.md) in the [MessageBar](components/MessageBar.md). What was said becomes text that the person reads, and sends themselves.
-- An answer shows what it builds on, as a [List](components/List.md) of the records it used, each of them a link.
-- An assistant sends, changes and deletes nothing by itself. It shows exactly what it would do, in a [Question](components/Question.md), and the person presses the button.
+What an agent must do wherever it appears, on top of [Agents do the work](#agents-do-the-work).
+
 - What it did to get there can be opened, step by step. How to build it all: [Conversations and agents](conversations.md).
-- It says when it does not know. What a person wrote and what the assistant wrote can always be told apart.
-- Everything the assistant can do, one can also do without it.
-
-*Demo: Assistant.*
+- It says when it does not know, and what it did not check. What a person wrote and what an agent wrote can always be told apart, in a conversation and in the history of a record.
+- One can speak as easily as type: a [Dictation](components/Dictation.md) in the [MessageBar](components/MessageBar.md). What was said becomes text that the person reads, and sends themselves.
+- Every form can be filled in by writing or saying what one knows: put the fields in a [Form](components/Form.md), and connect the app's AI once. The person checks the fields and saves.
+- **An app without agents** follows the rest of this page. Its main action is then what the person makes there, and "For you" is what waits for them.

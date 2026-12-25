@@ -1,5 +1,6 @@
 /**
- * Demo: "Risk workspace", an application built only from @advisense/ui. It has no CSS, no inline styles and no
+ * Demo: "Risk workspace", an application built only from @advisense/ui. Agents test, read and write; the person gives them
+ * work, reviews it and decides (demo/work.tsx). The pages show the results and still let one do it by hand. It has no CSS, no inline styles and no
  * breakpoints of its own: every change between phone, foldable, tablet and desktop comes from the library.
  * Routes live in the URL hash so each view can be opened directly: #/overview, #/risks, #/risks/R-104, #/new …
  */
@@ -12,12 +13,13 @@ import {
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Checkbox, CheckboxGroup, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
-  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, MessageBar, CommandDialog, Toaster, toast,
+  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, Markdown, Question, MessageBar, CommandDialog, Toaster, toast,
   AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, DialogHeader, DialogFooter,
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 import { pretendFill, pretendVoice } from "./filler";
 import { labButton } from "./lab-button";
+import { Give, WorkProvider, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
 
 /* ---------- Data ---------- */
 
@@ -80,16 +82,72 @@ const say = (title: string, description?: string) => () => { toast.add({ title, 
 /** Stands in for the time a server takes. */
 const server = () => new Promise<void>((done) => setTimeout(done, 1200));
 
+/* ---------- The work: what agents do here, and what waits for the person ---------- */
+
+const on = (id: string): Work["about"] => ({ id, label: `${id} ${risks.find((r) => r.id === id)!.title}`, href: `#/risks/${id}` });
+const work: Work[] = [
+  {
+    id: "W-21", title: "Screen the payments again with today’s list", about: on("R-104"), agent: "Control tester", stage: "asking", given: "06:10", from: "Every night", needs: "Decide today", level: "critical",
+    task: "Test the key controls. If one fails, tell me what it means and what we can do at once.",
+    steps: [{ title: "Tested 5 controls", now: "Testing 5 controls", result: "C-12, Sanctions list update, failed: the list is 14 days old" }, { title: "Looked for what was missed", now: "Comparing the lists", result: "61 new names. 3 payments may match" }], at: 2, since: 0, over: "Tested 5 controls and found 1 that failed", seconds: 384,
+    result: <><Markdown titleAs="h2" text="**The sanctions list is 14 days old, and three payments may have gone to people who are on the new one.** I can load today’s list and screen the 8,214 payments since then again. It takes about 20 minutes and stops nothing." /><Facts items={[{ label: "List", before: "2026 / 12 / 07", value: "2026 / 12 / 21" }, { label: "Payments", value: "8,214 are screened again" }, { label: "Not checked", value: "Why the update stopped. The supplier has not answered" }]} /></>,
+    question: { title: "Load the new list and screen again?", description: "The three possible matches go to Maja Ek for review.", options: [{ value: "no", label: "Not now" }, { value: "yes", label: "Load and screen", accent: true }], no: "no", answers: { yes: "Started by Anna Lindqvist", no: "Put off by Anna Lindqvist" } }, talk: [],
+  },
+  {
+    id: "W-22", title: "Cloud concentration should be rated critical", about: on("R-097"), agent: "Risk analyst", stage: "asking", given: "Yesterday, 15:32", from: "After a change", needs: "Rating", level: "high",
+    task: "When something changes in what we depend on, check if the rating still holds.",
+    steps: [{ title: "Read the new contract", now: "Reading the new contract", result: "The payment platform moves to the same provider in March" }, { title: "Rated the risk again", now: "Rating the risk", result: "Likelihood goes from Possible to Likely" }], at: 2, since: 0, over: "Read the new contract and rated the risk again", seconds: 73,
+    result: <><Markdown titleAs="h2" text="From March the **payment platform runs with the same provider** as core banking and the data warehouse. One failure there would then stop all three." /><Facts items={[{ label: "Rating", before: <Status level="high" />, value: <Status level="critical" /> }, { label: "Likelihood", before: "Possible", value: "Likely" }, { label: "Impact", value: "Severe, as before" }, { label: "Built on", value: "The contract of 2026 / 12 / 18, clause 3.2" }]} /></>,
+    question: { title: "Change the rating to Critical?", description: "Erik Hansen owns the risk and is told.", options: [{ value: "no", label: "Leave it at High" }, { value: "yes", label: "Change it" }], no: "no", answers: { yes: "Changed to Critical by Anna Lindqvist", no: "Left at High by Anna Lindqvist" }, undo: true }, talk: [],
+  },
+  {
+    id: "W-23", title: "Board report for Q4", agent: "Report writer", stage: "asking", given: "Yesterday, 11:00", needs: "Read the draft", level: "medium",
+    task: "Write the board report for Q4 from the register. Two pages, and start with what the board has to decide.",
+    steps: [{ title: "Collected the figures", now: "Collecting the figures", result: "37 risks, 5 key controls" }, { title: "Wrote two pages", now: "Writing", result: "3 decisions first, then the figures" }], at: 2, since: 0, over: "Read 37 risks and wrote 2 pages", seconds: 141,
+    result: <><Markdown titleAs="h2" text={"### What the board has to decide\n\n1. **Cloud exit plan:** pay for a test in Q1, about SEK 1.2 million.\n2. **Sanctions screening:** change supplier, or accept the risk for six months.\n3. **Admin accounts:** make the quarterly review a rule.\n\n### In short\n\nOpen risks rose from 33 to 37. Controls tested rose from 73% to 82%, and overdue actions fell from 8 to 5."} /><Facts items={[{ label: "Built on", value: "The register as it was on 2026 / 12 / 20" }, { label: "My estimate", value: "The cost of the exit test. Finance has not confirmed it" }]} /></>,
+    question: { title: "Send the report to the board?", description: "Seven members get it by email. This can’t be taken back.", options: [{ value: "send", label: "Send it" }], answers: { send: "Sent to 7 members by Anna Lindqvist" } }, talk: [],
+  },
+  {
+    id: "W-24", title: "Audit rights in 41 vendor contracts", about: on("R-055"), agent: "Contract reader", stage: "running", given: "09:12",
+    task: "Go through all critical vendor contracts, and list those where we may not audit.",
+    steps: [{ title: "Find the contracts", now: "Searching the archive", result: "41 contracts" }, { title: "Read the contracts", now: "Reading 41 contracts", about: "Norrsken Drift, master agreement.pdf", result: "9 have no audit rights" }, { title: "Suggest a rating", now: "Rating the risk", result: "Medium" }], at: 1, since: Date.now() - 212e3, over: "Read 41 contracts", seconds: 0, needs: "9 contracts", level: "medium",
+    result: <><Markdown titleAs="h2" text="**9 of 41 contracts give us no right to audit.** Two of them are up for renewal before the summer, so those are the ones to begin with." /><Facts items={[{ label: "Rating", before: <Status level="none" />, value: <Status level="medium" /> }, { label: "Not read", value: "One contract is only on paper" }]} /></>,
+    question: { title: "Save the rating and the list?", options: [{ value: "save", label: "Save them" }], answers: { save: "Saved with R-055" }, undo: true }, talk: [],
+  },
+];
+
+/** The pretend agent finds the risk in what was written, or takes it for a new one, and always writes an assessment. */
+const understand: React.ComponentProps<typeof WorkProvider>["understand"] = (task, given) => {
+  const words = task.toLowerCase().split(/\W+/).filter((w) => w.length > 4);
+  const risk = risks.find((r) => r.id === given?.id) ?? risks.find((r) => words.some((w) => r.title.toLowerCase().includes(w)));
+  return {
+    title: task.length > 60 ? `${task.slice(0, 57).trimEnd()}…` : task, about: risk && on(risk.id), agent: "Risk analyst", needs: "Read the draft",
+    plan: [{ label: "About", value: risk ? `${risk.id} ${risk.title}` : "Something that is not in the register yet" }, { label: "You get", value: risk ? "A new assessment" : "A draft of a new risk" }, { label: "I read", value: "The register, the control tests and the incidents of this year" }, { label: "I ask you", value: "Before anything in the register changes" }],
+    steps: [{ title: "Read the register", now: "Reading the register", result: risk ? `${risk.id}, rated ${risk.level}` : "Nothing like it among 37 risks" }, { title: "Look at incidents and tests", now: "Looking at incidents and tests", result: "2 incidents this year" }, { title: "Write the assessment", now: "Writing the assessment", result: "Ready to read" }],
+    over: "Read the register and wrote an assessment", seconds: 0,
+    result: <><Markdown titleAs="h2" text={`${risk ? risk.summary : `**${task}**`}\n\nThere were two incidents this year that point the same way.\n\n*This demo’s agent always writes an assessment, whatever you ask for.*`} /><Facts items={[{ label: "Likelihood", value: risk?.likelihood ?? "Possible" }, { label: "Impact", value: risk?.impact ?? "Major" }, { label: "Not checked", value: "What the risk owner thinks" }]} /></>,
+    question: { title: risk ? "Save the assessment?" : "Add it to the register?", options: [{ value: "save", label: risk ? "Save it" : "Add it" }], answers: { save: risk ? `Saved with ${risk.id}` : "Added as R-105" }, undo: true },
+  };
+};
+const again = [
+  { title: "New risk", task: "Add a risk: the payment platform could be down for more than four hours. It is likely, and would cost about two million." },
+  { title: "Prepare a meeting", task: "Prepare the risk committee on Thursday: what changed since last time, and what they have to decide." },
+  { title: "Chase what is late", task: "Write to everyone with an overdue action, and ask when it will be done. Show me the messages first." },
+];
+
 /* ---------- Views ---------- */
 
 function Overview() {
+  const { all } = useDesk();
+  const waiting = all.filter(waits), going = all.filter(works);
   return (
     <Page eyebrow="Nordic Bank · Q4 2026" title={<>Good morning, <em>Anna</em></>}
-      description="Three risks need a decision before the board meeting on 2027 / 01 / 20."
+      description={waiting.length === 0 ? "Nothing waits for you." : `${waiting.length === 1 ? "One thing waits" : `${waiting.length} things wait`} for your decision. The board meets on 2027 / 01 / 20.`}
       actions={<><Button variant="secondary" icon="download" onClick={say("Overview exported", "overview-q4-2026.pdf is in your downloads.")}>Export</Button><Button variant="ghost" icon="share" onClick={say("Link copied", "Anyone in the workspace can open it.")}>Share</Button></>}>
-      <Alert tone="warning" title="Sanctions list is 14 days old" actions={<Button variant="secondary" size="sm" onClick={() => go("risks/R-104")}>Review</Button>}>
-        Control C-12 failed its last test. Screening may miss recently listed parties.
-      </Alert>
+      <Grid tile="lg">
+        <Section title="Review and decide">{waiting.length > 0 ? <WorkRows label="Review and decide" items={waiting} /> : <Empty icon="task_alt" title="All decided" description="New work shows here when it is ready for you." />}</Section>
+        {going.length > 0 && <Section title="Being worked on"><WorkRows label="Being worked on" items={going} /></Section>}
+      </Grid>
       <Grid tile="sm">
         <Stat label="Open risks" value="37" delta="+4 vs Q3" trend="up" accent><Sparkline summary="Open risks rose from 29 to 37 in twelve weeks" values={[29, 31, 30, 33, 33, 32, 34, 36, 35, 35, 36, 37]} /></Stat>
         <Stat label="High" value="6" delta="+2 vs Q3" trend="up"><Sparkline summary="High risks rose from 4 to 6 in twelve weeks" values={[4, 4, 4, 5, 5, 4, 4, 5, 5, 6, 6, 6]} /></Stat>
@@ -154,6 +212,7 @@ function MapView() {
 }
 
 function RiskDetail({ risk }: { risk: Risk }) {
+  const here = useDesk().all.filter((w) => w.about?.id === risk.id);
   return (
     <Page eyebrow={`${risk.id} · ${risk.area}`} title={risk.title}
       actions={<>
@@ -164,6 +223,7 @@ function RiskDetail({ risk }: { risk: Risk }) {
           <Button variant="secondary" size="sm" icon="archive" aria-label="Archive" onClick={say(`${risk.id} archived`)} />
         </ButtonGroup>
       </>}>
+      {here.length > 0 && <Section title="Work on this risk"><WorkRows label="Work on this risk" items={here} /></Section>}
       <Tabs defaultValue="details">
         <TabsList aria-label="Risk">
           <TabsTrigger value="details">Details</TabsTrigger>
@@ -187,7 +247,7 @@ function RiskDetail({ risk }: { risk: Risk }) {
                 <ListItem key={c.id} icon="verified_user" title={c.name} description={`Owner: ${c.owner}`} meta={c.id} href="#/controls" />
               ))}
             </List>
-          ) : <Empty icon="link_off" title="No controls linked" description="Link a control to show how this risk is mitigated." actions={<Button variant="secondary" size="sm" icon="add" onClick={say("Control linked")}>Link control</Button>} />}
+          ) : <Empty icon="link_off" title="No controls linked" description="An agent can look for controls that fit. You decide which are linked." actions={<><Button size="sm" icon="auto_awesome" onClick={() => go(`give/${risk.id}`)}>Have one found</Button><Button variant="secondary" size="sm" icon="add" onClick={say("Control linked")}>Link by hand</Button></>} />}
         </TabsContent>
         <TabsContent value="history">
           <List label="History">
@@ -201,7 +261,14 @@ function RiskDetail({ risk }: { risk: Risk }) {
   );
 }
 
+/** The register with what was decided about it. */
+function useRisks() {
+  const rated = useDesk().all.find((w) => w.id === "W-22");
+  return rated?.answer && !rated.declined ? risks.map((r) => (r.id === rated.about?.id ? { ...r, level: "critical" as const, likelihood: "Likely" } : r)) : risks;
+}
+
 function Risks({ selected }: { selected?: string }) {
+  const risks = useRisks();
   const [filter, setFilter] = React.useState("");
   const risk = risks.find((r) => r.id === selected);
   const shown = risks.filter((r) => `${r.id} ${r.title} ${r.area}`.toLowerCase().includes(filter.toLowerCase()));
@@ -209,7 +276,7 @@ function Risks({ selected }: { selected?: string }) {
     <SplitView listLabel="Risks" onBack={() => go("risks")} backLabel="All risks"
       list={
         <>
-          <Page title="Risk register">
+          <Page title="Risk register" actions={<Button variant="ghost" icon="add" aria-label="New risk, by hand" onClick={() => go("new")} />}>
             <Input icon="search" placeholder="Search risks" aria-label="Search risks" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </Page>
           {shown.length === 0 && <Empty icon="search_off" title="No risks match" description={`Nothing in the register contains "${filter}".`}
@@ -365,7 +432,7 @@ function Client() {
   const owners = { all: "All owners", ...Object.fromEntries(docs.map((d) => [d.owner, d.owner])) };
   const shown = docs.filter((d) => (level === "all" || d.level === level) && (owner === "all" || d.owner === owner));
   return (
-    <Page breadcrumb={[{ label: "Clients", href: "#/client" }, { label: "Nordic Bank AB" }]} title="Nordic Bank AB" actions={<Button icon="edit" onClick={say("Nordic Bank AB is open for editing")}>Edit</Button>}>
+    <Page breadcrumb={[{ label: "Clients", href: "#/client" }, { label: "Nordic Bank AB" }]} title="Nordic Bank AB" actions={<Button variant="secondary" icon="edit" onClick={say("Nordic Bank AB is open for editing")}>Edit</Button>}>
       <Columns side={<>
         <Section title="Details">
           <Facts items={[{ label: "Risk", value: <Status level="medium" /> }, { label: "Country", value: "Sweden" }, { label: "Next review", value: <Meta>2027 / 03 / 31</Meta> }]} />
@@ -415,18 +482,22 @@ const conversation = [
   ["Anna Lindqvist", "12 / 19, 15:20", "That is fine, there is time. Can the two of them sign electronically?"],
   ["Lars Holm", "12 / 20, 08:47", "Yes, they can. I will forward it here as soon as it is complete."],
 ];
+const drafted = "Thank you, Lars. Electronic signatures are fine. We need the signed resolution by 2027 / 01 / 15, so that it is in place for the review.";
 /** List and detail inside a page: under its title, a banner and tabs, it fills what is left of the window. */
 function Inbox({ selected }: { selected?: string }) {
   const [overdue, setOverdue] = React.useState(true);
   const [sent, setSent] = React.useState<{ to: string; text: string }[]>([]);
   const message = messages.find((m) => m.id === selected);
+  const mine = sent.filter((m) => m.to === selected);
   const split = (rows: typeof messages) => (
     <SplitView listLabel="Messages" onBack={() => go("inbox")} backLabel="All messages"
       list={<List label="Messages">{rows.map((m) => <ListItem key={m.id} title={m.title} description={m.from} meta={m.date} href={`#/inbox/${m.id}`} selected={m.id === selected} />)}</List>}
       detail={message && (
         <Page key={message.id} titleAs="h2" eyebrow={message.from} title={message.title}>
           {conversation.map(([name, date, text]) => <Entry key={date} leading={<Avatar name={name} />} title={name} meta={date}>{text}</Entry>)}
-          {sent.filter((m) => m.to === message.id).map((m, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{m.text}</Entry>)}
+          {mine.map((m, i) => <Entry key={i} leading={<Avatar name="Anna Lindqvist" />} title="Anna Lindqvist" meta="Now">{m.text}</Entry>)}
+          {/* The answer is drafted. What one writes instead goes as the reply. */}
+          {mine.length === 0 && <Question title="Send this answer to Lars Holm?" description="Drafted for you from the conversation. Or write your own." options={[{ value: "send", label: "Send it" }]} onAnswer={({ text }) => server().then(() => setSent((all) => [...all, { to: message.id, text: text || drafted }]))}><Text>{drafted}</Text></Question>}
           <MessageBar label={`Reply to ${message.from}`} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" onClick={say("File attached")} />}
             onSend={(text) => server().then(() => setSent((all) => [...all, { to: message.id, text }]))} />
         </Page>
@@ -511,13 +582,15 @@ function Settings() {
 
 function App() {
   const [view, sub] = useRoute();
+  const { all, give } = useDesk();
   const [search, setSearch] = React.useState(false);
   const [news, setNews] = React.useState(false);
   const at = (v: string) => view === v;
   const navigation: SideNavSection[] = [
     { items: [
       { label: "Overview", href: "#/overview", icon: "dashboard", current: at("overview") },
-      { label: "Risks", href: "#/risks", icon: "warning", count: 6, current: at("risks") || at("new") },
+      { label: "Work", href: "#/work", icon: "rate_review", count: all.filter(waits).length || undefined, current: at("work") || at("give") },
+      { label: "Risks", href: "#/risks", icon: "warning", current: at("risks") || at("new") },
       { label: "Controls", href: "#/controls", icon: "verified_user", current: at("controls") },
       { label: "Reports", href: "#/reports", icon: "description", current: at("reports") },
       { label: "Risk map", href: "#/map", icon: "grid_view", current: at("map") },
@@ -530,6 +603,8 @@ function App() {
     ] },
   ];
   const content =
+    at("work") ? <WorkView selected={sub} /> :
+    at("give") ? <Give key={sub} about={risks.some((r) => r.id === sub) ? on(sub) : undefined} again={again} /> :
     at("risks") ? <Risks selected={sub} /> :
     at("map") ? <MapView /> :
     at("new") ? <NewRisk /> :
@@ -539,8 +614,8 @@ function App() {
     at("inbox") ? <Inbox selected={sub} /> :
     at("team") ? <Team /> :
     at("settings") ? <Settings /> : <Overview />;
-  // A task page (the form) has its own ActionBar and a conversation its MessageBar, so the floating action steps aside there.
-  const primaryAction = at("new") || at("settings") || (at("inbox") && sub) ? undefined : { label: "New risk", icon: "add", href: "#/new" };
+  // The main action gives work to an agent, about the risk one looks at. Where one can write already, or fills in a form, it steps aside.
+  const primaryAction = at("new") || at("settings") || at("give") || ((at("inbox") || at("work")) && sub) ? undefined : { label: "Give a task", icon: "auto_awesome", href: at("risks") && sub ? `#/give/${sub}` : "#/give" };
   return (
     <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
       actions={<>
@@ -559,10 +634,10 @@ function App() {
         <Avatar name="Anna Lindqvist" size="sm" />
       </>}>
       {content}
-      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Search risks and pages…"
+      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={(task) => give(task)}
         groups={[
           { label: "Risks", items: risks.slice(0, 4).map((r) => ({ value: r.id, label: `${r.id} ${r.title}`, icon: "warning", onClick: () => go(`risks/${r.id}`) })) },
-          { label: "Go to", items: [{ value: "new", label: "New risk", icon: "add", onClick: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onClick: () => go("settings") }] },
+          { label: "Go to", items: [{ value: "new", label: "New risk, by hand", icon: "add", onClick: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onClick: () => go("settings") }] },
         ]} />
       <Toaster />
     </AppShell>
@@ -575,4 +650,4 @@ const fill = pretendFill({
   "Affected processes": ["Payments", "IT operations"], "Estimated loss": "2000000", "Assessment period": "2027-01-01/2027-06-30", Likelihood: "likely", "Notify the risk owner": false,
 });
 const voice = pretendVoice("The payment platform could go down for more than four hours. It is likely, and would cost about two million.");
-createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><App /></AdvisenseProvider>);
+createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><WorkProvider start={work} understand={understand}><App /></WorkProvider></AdvisenseProvider>);

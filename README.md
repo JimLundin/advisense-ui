@@ -26,7 +26,7 @@ export function Contact() {
 - Dark theme: follows the device setting by itself. `data-adv-theme="dark"` or `"light"` (or class `adv-dark` / `adv-light`) pins any element to one theme. Accent grounds stay light by themselves.
 - Fonts and Material Symbols ship in the package (`dist/fonts`, loaded by the stylesheet). Nothing is fetched from a third party.
 - What you get is the app look, for everything one signs in to. A public page asks for the look of the style guide with `<html data-adv-style="public">`. Same components. See [docs/styles.md](docs/styles.md).
-- How an app should work (where things open, how they save, what to show when something is missing): [docs/apps.md](docs/apps.md).
+- How an app should work (agents do the work, people give it, review it and approve it; where things open, how they save, what to show when something is missing): [docs/apps.md](docs/apps.md).
 - Wrap the app in `AdvisenseProvider` to give the library your router's link component (so navigation does not reload the page) and translations: [docs/components/AdvisenseProvider.md](docs/components/AdvisenseProvider.md).
 - Only what you import ends up in your bundle: the package is one module per component.
 - Behaviour (focus, keyboard, ARIA, positioning, swipe) comes from [Base UI](https://base-ui.com), the primitive layer shadcn/ui uses by default. APIs follow shadcn's compound shapes (`Dialog`, `DialogTrigger`, `DialogContent`…).

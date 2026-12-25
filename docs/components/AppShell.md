@@ -25,7 +25,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
     ] },
     { label: "Workspace", items: [{ label: "Settings", href: "#/settings", icon: "settings" }] },
   ]}
-  primaryAction={{ label: "New risk", icon: "add", href: "#/new" }}
+  primaryAction={{ label: "Give a task", icon: "auto_awesome", href: "#/give" }}
   actions={<><Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
 >
   <Page title="Overview">…</Page>
@@ -34,7 +34,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
 
 - **Destinations.** The first section holds the main destinations (3 to 5, each with an icon). They make the bottom bar and the rail. The side column shows every section. When there are more destinations than fit, the bar and rail end with **More**, which opens every section in a drawer. `count` shows as a badge on the icon and as a number in the column.
 - **titleMenu** makes the title a button with a menu, to change what the whole app shows: the client, the workspace. Pass `DropdownMenuRadioItem`s in a `DropdownMenuRadioGroup`, and let `title` be the name of what is chosen. Not for navigation: destinations go in `navigation`.
-- **primaryAction** is the one main action of the current view. Leave it out on task pages that end in an ActionBar.
+- **primaryAction** is the one main action of the current view. In an app where agents work it gives them work, about what the view shows ([Agents do the work](../apps.md#agents-do-the-work)). Leave it out on pages that end in an ActionBar or a MessageBar.
 - **actions** holds icon-only ghost Buttons and a small Avatar. An app with two views and no `navigation` can switch between them here with a [ToggleGroup](Toggle.md): it tells a screen reader which one is shown, which two Buttons of different variants don't.
 - **header** replaces the built-in top bar, for example with a website `NavBar`. Without `navigation`, AppShell is just a sticky header over the content.
 - AppShell publishes the room its bars take as CSS variables on its own element (`--adv-shell-top`, `--adv-shell-bottom`, `--adv-shell-safe-bottom`). What sits inside it (SplitView, ActionBar) inherits them, and Toaster places its toasts inside the shell so they do too. Nothing is set on the page root, so a shell works in a frame, a preview or beside another shell.

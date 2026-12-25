@@ -10,6 +10,7 @@ Work in stages: one column for each stage, one card for each piece of work. For 
   onMove={(id, column) => move(id, column)} />
 ```
 
+- **Where agents do the work, a card moves because of what was done or decided.** Then leave out `onMove`: the board shows where things are, and each card leads to its review. Give `onMove` where people move things themselves.
 - **The board moves nothing by itself.** `onMove` says which card goes to which column. Change the item at once, tell the server after, and offer Undo in a [toast](Toast.md).
 - **Every card can be moved without dragging.** The menu on the card lists the other columns. That is how a move is made on a phone, with a keyboard and with a screen reader. The focus goes along with the card.
 - `href` makes the card a link to the record. The whole card is the target.
