@@ -35,8 +35,14 @@ export const UnsentContext = React.createContext(false);
 /** True inside a ButtonGroup: each Button joins its neighbours. */
 export const JoinedContext = React.createContext(false);
 
+/** True in the row of a Pagination: a Button with a sign or two is as wide as it is high, and the one that is current is filled. */
+export const PagesContext = React.createContext(false);
+
 /**
  * True directly inside the frame of a dialog or sheet (beside its header, body and footer), false again in the body.
  * A Form there wraps the body and the footer, so it has to pass the frame's height on to them.
  */
 export const OverlayFrameContext = React.createContext(false);
+
+/** What went wrong with the answer to an AlertDialog. Its footer says so above the buttons. */
+export const FailedContext = React.createContext<string | undefined>(undefined);

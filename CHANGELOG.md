@@ -2,6 +2,20 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.40.0 (2026-12-25)
+
+The parts are built on each other. Nothing looks different and no code has to change.
+
+### Changed
+- **`DatePicker`, `DateRangePicker`** open in our own `Popover`, **`CommandDialog`** in our `Dialog`, **`FileDiff`** folds with our `Collapsible`, and **`Pagination`** is made of `Button`s. Each had its own version of these. What is fixed in one is now fixed in the other.
+
+### Added
+- **`PopoverContent`, `size="content"`:** as wide as what is in it, without space around it, for a `Calendar` or something else that brings its own.
+- **`DialogContent`, `placement="top"`:** near the top of the screen at every size, for a search or something else that one types in and that grows downwards.
+
+### For those who work on the library
+- `src/components` has a folder for each layer: `base`, `composed` and `frame`. `npm run check` fails when a part uses a higher layer or when parts use each other in a circle.
+
 ## 0.39.1 (2026-12-25)
 
 A quality pass over every place that takes other parts or free text: what stands in it is on its line, inside its place and clear of its neighbours, on touch screens and with a mouse, from 320px up. No code has to change.

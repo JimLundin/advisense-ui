@@ -2,81 +2,82 @@
 export { AdvisenseProvider, type AdvisenseProviderProps, type Strings, type LinkComponent } from "./provider";
 
 /* Foundations */
-export * from "./components/Icon";
-export * from "./components/Logo";
-export * from "./components/Typography";
-export * from "./components/Code";
-export * from "./components/Markdown";
+export * from "./components/base/Icon";
+export * from "./components/base/Logo";
+export * from "./components/base/Typography";
+export * from "./components/composed/Code";
+export * from "./components/composed/Markdown";
 export type { ControlSize, WorkState } from "./recipes";
 
 /* Actions and labels */
-export * from "./components/Button";
-export * from "./components/Tag";
-export * from "./components/Toggle";
+export * from "./components/base/Button";
+export * from "./components/base/Tag";
+export * from "./components/base/Toggle";
 
 /* Forms */
-export * from "./components/Field";
-export * from "./components/Input";
-export * from "./components/Select";
-export * from "./components/Choice";
-export * from "./components/Slider";
-export * from "./components/NumberField";
-export * from "./components/InputOTP";
-export * from "./components/Combobox";
-export * from "./components/Calendar";
+export * from "./components/base/Field";
+export * from "./components/base/Input";
+export * from "./components/base/Select";
+export * from "./components/base/Choice";
+export * from "./components/base/Slider";
+export * from "./components/base/NumberField";
+export * from "./components/base/InputOTP";
+export * from "./components/base/Combobox";
+export * from "./components/composed/Calendar";
 
 /* Overlays and menus */
-export * from "./components/Dialog";
-export * from "./components/Sheet";
-export * from "./components/Popover";
-export * from "./components/Menus";
-export * from "./components/Command";
-export * from "./components/Toast";
+export * from "./components/composed/Dialog";
+export * from "./components/composed/OverlayParts";
+export * from "./components/composed/Sheet";
+export * from "./components/base/Popover";
+export * from "./components/base/Menus";
+export * from "./components/composed/Command";
+export * from "./components/composed/Toast";
 
 /* App frame and page layout */
-export * from "./components/AppShell";
-export * from "./components/SplitView";
-export * from "./components/Page";
-export * from "./components/Section";
-export * from "./components/Toolbar";
-export * from "./components/List";
+export * from "./components/frame/AppShell";
+export * from "./components/composed/SplitView";
+export * from "./components/base/Page";
+export * from "./components/base/Section";
+export * from "./components/base/Toolbar";
+export * from "./components/base/List";
 
 /* Navigation */
-export * from "./components/NavBar";
-export * from "./components/SideNav";
-export * from "./components/NavigationMenu";
-export * from "./components/Tabs";
-export * from "./components/Breadcrumb";
-export * from "./components/Pagination";
-export * from "./components/Facts";
-export * from "./components/Entry";
-export * from "./components/Footer";
+export * from "./components/frame/NavBar";
+export * from "./components/base/SideNav";
+export * from "./components/base/NavigationMenu";
+export * from "./components/base/Tabs";
+export * from "./components/base/Breadcrumb";
+export * from "./components/composed/Pagination";
+export * from "./components/base/Facts";
+export * from "./components/base/Entry";
+export * from "./components/base/Footer";
 
 /* Content */
-export * from "./components/Panel";
-export * from "./components/Card";
-export * from "./components/Alert";
-export * from "./components/Accordion";
-export * from "./components/ScrollArea";
-export * from "./components/Progress";
-export * from "./components/Activity";
-export * from "./components/Avatar";
-export * from "./components/Feedback";
+export * from "./components/base/Panel";
+export * from "./components/base/Card";
+export * from "./components/composed/Alert";
+export * from "./components/base/Accordion";
+export * from "./components/base/ScrollArea";
+export * from "./components/base/Progress";
+export * from "./components/composed/Activity";
+export * from "./components/base/Avatar";
+export * from "./components/base/Feedback";
 
 /* Data */
-export * from "./components/Table";
-export * from "./components/DataTable";
-export * from "./components/Chart";
-export * from "./components/Sparkline";
-export * from "./components/Matrix";
-export * from "./components/NodeGraph";
-export * from "./components/FileDiff";
-export * from "./components/Message";
-export * from "./components/MessageBar";
-export * from "./components/Question";
-export * from "./components/Attachment";
-export * from "./components/Board";
-export * from "./components/Timeline";
-export * from "./components/Steps";
-export * from "./components/FileUpload";
-export * from "./components/Dictation";
+export * from "./components/base/Table";
+export * from "./components/composed/DataTable";
+export * from "./components/base/Chart";
+export * from "./components/base/Sparkline";
+export * from "./components/base/Matrix";
+export * from "./components/base/NodeGraph";
+export * from "./components/composed/FileDiff";
+export * from "./components/base/Message";
+export * from "./components/composed/MessageBar";
+export * from "./components/composed/Question";
+export * from "./components/composed/Attachment";
+export * from "./components/composed/Board";
+export * from "./components/composed/Timeline";
+export * from "./components/base/Steps";
+export * from "./components/composed/FileUpload";
+export * from "./components/composed/Dictation";

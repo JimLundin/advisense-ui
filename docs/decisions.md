@@ -529,3 +529,12 @@ Jim, after three faults of one kind in the task app: "Clearly we need to do some
 - **Actions that don't fit go below, they don't shrink.** The exception is the top bar, which has one line: there they scroll.
 - **A check of combinations instead of examples.** `tests/slots.scenes.mjs` lists what an app can reasonably put in each place, `tests/slots.mjs` has the rules. An unreasonable content (ten toggles in a list row) is left out rather than excused. What is meant to be so stands in one list, with the reason.
 - **Old beside new, whole apps too.** The check was satisfied with four changes that made tables and lists worse. Comparing every preview and demo with the version before showed them, so do both.
+
+## Layers in the code, 0.40.0 (2026-12-25)
+Jim asked for the library to be built in layers, base parts that are composed into higher ones. A look at the code showed that most of it was, but that nothing showed or kept it, and that some parts had their own version of what another part does. Jim: "Proceed".
+
+- **Folders, not a list in a guide.** The layer of a part is where its file is, so that it is seen when the file is opened and the check has nothing to keep in step.
+- **Base has one more rule than "nothing higher":** a base part uses others only as marks. Without it everything but the frame could be called base.
+- **Props that an app can use too, instead of a back door.** DatePicker needed a Popover without a fixed width and the command palette a Dialog near the top. Both are ordinary props with a guide. For page numbers a prop would only have served Pagination, so Button reads a context there, as in a ButtonGroup.
+- **Proof by picture.** Every preview and demo view, and the open and focused states, were compared with 0.39.1 in both looks, light and dark, on a phone and a desktop.
+- **MessageBar waits.** Its text box is still its own, because the bar was being redesigned at the same time.

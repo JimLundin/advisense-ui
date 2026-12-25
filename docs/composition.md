@@ -1,6 +1,8 @@
 # How components compose
 
-Every component in the library belongs to one of three layers. The layer decides **what it adapts to** and **what it may contain**. Apps then build screens the same way every time, and adapting to the screen happens without anyone thinking about it.
+Every component in the library is seen in two ways. What it **adapts to** is the subject of the next section; what it is **built from** decides which folder it is in, see [What is built from what](#what-is-built-from-what).
+
+By what it adapts to, a component belongs to one of three layers. The layer decides **what it adapts to** and **what it may contain**. Apps then build screens the same way every time, and adapting to the screen happens without anyone thinking about it.
 
 ## The three layers
 
@@ -11,6 +13,22 @@ Every component in the library belongs to one of three layers. The layer decides
 | **Content** | Everything that goes *inside* a frame or a surface, including the page itself. | **Its own width, or the width of the slot it is in** (container queries or auto-fit), never the window | Page, Section, Columns, SplitView, Toolbar, Hero, ActionBar, NavBar, Footer, Button, ButtonGroup, Input, InputGroup, Field, Select, Combobox, DatePicker, DateRangePicker, Card, Tile, Stat, Tag, Status, List, Entry, Message, MessageBar, Question, Answers, Activity, Timeline, Attachment, Markdown, CodeBlock, Facts, Table, DataTable, Chart, Sparkline, Matrix, NodeGraph, Dictation, Tabs, Accordion, Alert, Grid, Stack… |
 
 Why the split matters: a content component can't know where it will be placed. A Table in the main column of a laptop has room; the same Table in a 360px SplitView pane does not. If it read the window it would get the second case wrong. So content components only ever ask *"how wide am I?"* and the frame is the only thing that asks *"how big is the screen?"*.
+
+## What is built from what
+
+The folders of `src/components` are the layers a component is built in. Each one is made from those below it.
+
+| Folder | What is in it | May use |
+| --- | --- | --- |
+| `frame/` | What holds a whole screen: AppShell, NavBar | Everything below, and its own layer |
+| `composed/` | Parts made from other parts: Dialog (Button), DataTable (Table, Input, Checkbox, Pagination), DatePicker (Popover, Button), CommandDialog (Dialog), FileDiff (Collapsible) | Base and its own layer |
+| `base/` | Parts that do one thing: Button, Input, Table, Popover, Page | Other base parts as **marks** only: Icon, Logo, the type parts, Tag and Status, the spinner and its family, Breadcrumb |
+| `src/*.ts` | Recipes, the lock, hooks, contexts, readers of text | No components |
+
+- **A part that opens, closes, folds or is pressed is one of ours.** A composed part does not go to Base UI for something that a base part does already: a fix in Popover is then a fix in DatePicker. What it needs and our part lacks is added to our part, as a prop that is useful to an app too (`size="content"` on PopoverContent, `placement="top"` on DialogContent), or as a context the child reads (`PagesContext`, by which a Button is a page number).
+- **What draws the pressed thing can differ.** The box of a DatePicker is a component given as `render` to PopoverTrigger, as an app does it.
+- `npm run check` fails for a part that uses a higher layer, for a base part built on another, for parts that use each other in a circle, and for a file in no layer.
+- Still outside the rule: the text box of MessageBar is its own and not Textarea.
 
 ## The rules
 
