@@ -1,7 +1,7 @@
 import * as React from "react";
-import { cx, focusRing, text, touchTarget, own, type PartProps } from "../recipes";
+import { cx, focusRing, text, touchTarget } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { Anchor, useStrings } from "../provider";
-
 
 /* ---------- Breadcrumb ---------- */
 
@@ -29,4 +29,3 @@ export function Breadcrumb({ items, ...rest }: BreadcrumbProps) {
     </nav>
   );
 }
-

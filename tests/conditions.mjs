@@ -22,7 +22,8 @@ const covered = (page, { left = 0, right = 0, top = 0 }) => page.evaluate(([l, r
   const out = [];
   /* What a scrolling row has cut off is not on the screen. */
   const clip = (el, b) => {
-    let { left, right, top, bottom } = b;
+    let { left, right } = b;
+    const { top, bottom } = b;
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
       if (getComputedStyle(p).overflowX === "visible") continue;
       const c = p.getBoundingClientRect();

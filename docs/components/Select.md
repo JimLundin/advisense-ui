@@ -35,7 +35,7 @@ Also takes the props of Base UI's `Select.Root`.
 
 ### SelectTrigger
 
-The closed select: TextField box with the value and a chevron.
+The closed select: a control box with the value and a chevron.
 
 | Prop | Type | |
 | --- | --- | --- |

@@ -1,9 +1,12 @@
 import * as React from "react";
-import { cx, text, longWords, datesIn, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, focusRing, touchTarget, type Locked, own, type PartProps, footBar } from "../recipes";
-import { EdgeRowsContext, useRegisterBar, useReveal } from "../hooks";
+import { cx, text, longWords, slot, pageGutter, noGutter, rhythm, rhythmGap, innerRhythm, actionRow, focusRing, touchTarget, footBar } from "../recipes";
+import { own, type Locked, type PartProps } from "../lock";
+import { datesIn } from "../content";
+import { EdgeRowsContext } from "../contexts";
+import { useReveal } from "../focus";
+import { useRegisterBar } from "../presence";
 import { Icon } from "./Icon";
 import { Breadcrumb, type BreadcrumbProps } from "./Breadcrumb";
-
 
 /* ---------- Page ---------- */
 

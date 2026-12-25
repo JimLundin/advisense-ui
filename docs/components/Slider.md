@@ -17,7 +17,7 @@ The value above the track is written in the provider's `locale`; a `locale` on t
 
 ### Slider
 
-Pick a value or a range on a scale. Black track fill, square-cornered thumb in ink.
+Pick a value or a range on a scale. The part up to the value is filled.
 
 | Prop | Type | |
 | --- | --- | --- |

@@ -1,8 +1,10 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { cx, overlaySurface, focusRingEdge, text, own, type PartProps } from "../recipes";
-import { useBars, useLayout, useShell } from "../hooks";
+import { cx, overlaySurface, focusRingEdge, text } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { useLayout } from "../hooks";
+import { useBars, useShell } from "../presence";
 import { SurfacePortal, pinnedTheme } from "../surface";
 import { useStrings } from "../provider";
 import { StatusDot, type StatusLevel } from "./Tag";

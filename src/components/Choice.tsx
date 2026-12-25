@@ -5,12 +5,10 @@ import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Field as BaseField } from "@base-ui/react/field";
-import {
-  cx, type Locked, focusRing, motion, text,
-  choiceBox, choiceLabel, ownWidth, own } from "../recipes";
-import { InFieldContext } from "../hooks";
+import { cx, focusRing, motion, text, choiceBox, choiceLabel, ownWidth } from "../recipes";
+import { own, type Locked } from "../lock";
+import { InFieldContext } from "../contexts";
 import { Icon } from "./Icon";
-
 
 /* ---------- Checkbox, radio, switch ---------- */
 
@@ -79,7 +77,6 @@ export function RadioGroup(props: Locked<React.ComponentProps<typeof BaseRadioGr
   return <BaseRadioGroup className="adv:flex adv:flex-col adv:gap-2" {...own(props)} />;
 }
 
-
 export interface SwitchProps extends Locked<BaseSwitch.Root.Props> {
   /** Text beside the switch. Leave it out only where something else shows it (the title of a ListItem), and give an `aria-label`. */
   label?: string;
@@ -97,4 +94,3 @@ export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch
     </label>
   );
 });
-

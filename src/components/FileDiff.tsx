@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { cx, focusRingInset, motion, hoverQuiet, panelMotion, text, own, type PartProps } from "../recipes";
-import { useMergedRef, useReveal } from "../hooks";
+import { cx, focusRingInset, motion, hoverQuiet, panelMotion, text } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { useReveal } from "../focus";
 import { useStrings } from "../provider";
 import { parseDiff, showHidden, type DiffLine } from "../diff";
 import { Icon } from "./Icon";
@@ -28,7 +29,7 @@ export interface FileDiffProps extends PartProps {
 /** A file with more lines than this shows the first ones and a button for the rest, so a page of long files stays quick. */
 const MANY = 400;
 
-const ground: Record<DiffLine["kind"], string> = { add: "adv:bg-diff-added", remove: "adv:bg-diff-removed", same: "", gap: "adv:bg-surface-subtle", note: "" };
+const lineGround: Record<DiffLine["kind"], string> = { add: "adv:bg-diff-added", remove: "adv:bg-diff-removed", same: "", gap: "adv:bg-surface-subtle", note: "" };
 /** The muted grey is too weak on the tint of a changed line. */
 const numberInk = (kind: DiffLine["kind"]) => (kind === "add" || kind === "remove" ? "adv:text-ink" : "adv:text-ink-muted");
 const strong: Partial<Record<DiffLine["kind"], string>> = { add: "adv:bg-diff-added-strong", remove: "adv:bg-diff-removed-strong" };
@@ -56,12 +57,12 @@ const Lines = React.memo(function Lines({ lines, name }: { lines: DiffLine[]; na
       <thead className="adv:sr-only"><tr><th scope="col">{t.lineBefore}</th><th scope="col">{t.lineAfter}</th><th scope="col">{t.change}</th><th scope="col">{t.code}</th></tr></thead>
       <tbody>
         {lines.map((line, i) => line.kind === "gap" || line.kind === "note" ? (
-          <tr key={i} className={ground[line.kind]}>
+          <tr key={i} className={lineGround[line.kind]}>
             <td className="adv:@max-regular:hidden" /><td /><td className={cx(signCell, text.muted)}>{line.kind === "gap" && <span aria-hidden>⋯</span>}</td>
             <td className={cx(codeCell, line.kind === "gap" && "adv:text-ink", line.kind === "note" && text.muted)}>{showHidden(line.text)}</td>
           </tr>
         ) : (
-          <tr key={i} className={ground[line.kind]}>
+          <tr key={i} className={lineGround[line.kind]}>
             {/* With little room there is one column of numbers: the line's own, before the change if it is gone. */}
             <td className={cx(numberCell, "adv:@max-regular:hidden", numberInk(line.kind))}>{line.old}</td>
             <td className={cx(numberCell, numberInk(line.kind))}>{line.new ?? <span aria-hidden className="adv:@regular:hidden">{line.old}</span>}</td>
@@ -88,7 +89,7 @@ export function FileDiff({ diff, name: nameProp, titleAs: Title = "h3", defaultO
   const name = nameProp ?? file.name;
   const cut = name.lastIndexOf("/") + 1;
   const trigger = React.useRef<HTMLButtonElement>(null);
-  const panel = useMergedRef<HTMLDivElement>(useReveal<HTMLDivElement>(() => trigger.current?.click()), undefined);
+  const panel = useReveal<HTMLDivElement>(() => trigger.current?.click());
   const long = !all && file.lines.length > MANY;
   const shown = React.useMemo(() => (long ? file.lines.slice(0, MANY) : file.lines), [file, long]);
   const count = (n: number) => n.toLocaleString(t.locale);

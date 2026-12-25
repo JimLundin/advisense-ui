@@ -1,9 +1,8 @@
 import * as React from "react";
 import { OTPField as BaseOTPField } from "@base-ui/react/otp-field";
-import {
-  cx, type Locked, controlBox, controlSquare, own } from "../recipes";
+import { cx, controlBox, controlSquare } from "../recipes";
+import { own, type Locked } from "../lock";
 import { useStrings } from "../provider";
-
 
 export interface InputOTPProps extends Locked<BaseOTPField.Root.Props> {
   /** Characters, usually 6. A separator is drawn in the middle for even lengths. */
@@ -25,4 +24,3 @@ export function InputOTP({ length, ...rest }: InputOTPProps) {
     </BaseOTPField.Root>
   );
 }
-

@@ -3,7 +3,8 @@ import {
   ResponsiveContainer, BarChart, Bar, BarStack, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, type TooltipContentProps, type PieLabelRenderProps,
 } from "recharts";
-import { cx, text, own, type PartProps } from "../recipes";
+import { cx, text } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { useLayout, type ElementRef } from "../hooks";
 import { useStrings } from "../provider";
 import type { StatusLevel } from "./Tag";

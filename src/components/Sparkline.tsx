@@ -1,5 +1,5 @@
 import * as React from "react";
-import { own, type PartProps } from "../recipes";
+import { own, type PartProps } from "../lock";
 
 export interface SparklineProps extends PartProps {
   /** The values from the oldest to the newest, one for each day, week or other step. `null` where a step has no value: the line then has a gap, which is not the same as 0. */

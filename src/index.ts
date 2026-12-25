@@ -7,7 +7,7 @@ export * from "./components/Logo";
 export * from "./components/Typography";
 export * from "./components/Code";
 export * from "./components/Markdown";
-export type { ControlSize } from "./recipes";
+export type { ControlSize, WorkState } from "./recipes";
 
 /* Actions and labels */
 export * from "./components/Button";

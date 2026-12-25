@@ -9,8 +9,12 @@
  *   short    height ≤ 480px (phones held sideways)                 from medium up: rail instead of the bottom bar; the top bar scrolls away
  */
 import * as React from "react";
-import { cx, focusRing, motion, text, groundPlace, selected as selectedFill, touchTarget, own, type PartProps } from "../recipes";
-import { EdgeRowsContext, ShellRootContext, useRegisterShell, useHeight, useTabClear, useWhenHidden } from "../hooks";
+import { cx, focusRing, motion, text, groundPlace, selected as selectedFill, touchTarget } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { EdgeRowsContext, ShellRootContext } from "../contexts";
+import { useHeight } from "../measure";
+import { useTabClear, useWhenHidden } from "../focus";
+import { useRegisterShell } from "../presence";
 import { Anchor, Pressable, useStrings } from "../provider";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
@@ -247,4 +251,3 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
     </ShellRootContext.Provider>
   );
 }
-

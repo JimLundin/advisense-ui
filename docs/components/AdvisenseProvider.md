@@ -41,6 +41,6 @@ Put once around the app. Nested providers inherit what they don't set.
 | Prop | Type | |
 | --- | --- | --- |
 | `link` | `LinkComponent` | The app router's link, so navigation does not reload the page. Next.js: `link={NextLink}`. React Router: `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain `<a>`. |
-| `strings` | `Partial<Omit<Strings, "status" \| "rating" \| "dictation" \| "state">> & { status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]>; dictation?: Partial<Strings["dictation"]>; state?: Partial<Strings["state"]> }` | Translations or other wording. Give only the strings that change; the rest stay English. |
+| `strings` | `GivenStrings` | Translations or other wording: any of the words in `Strings`, and any part of a group in it (`status`, `rating`, `state`, `dictation`). The rest stay English. |
 
 <!-- /parts -->

@@ -1,8 +1,11 @@
 import * as React from "react";
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { cx, focusRing, focusRingEdge, motion, panelMotion, text, touchTarget, type Locked, own, ownWidth, blocks, innerRhythm } from "../recipes";
-import { pressLabel, useMergedRef, useReveal } from "../hooks";
+import { cx, focusRing, focusRingEdge, motion, panelMotion, text, touchTarget, ownWidth, innerRhythm } from "../recipes";
+import { own, type Locked } from "../lock";
+import { blocks } from "../content";
+import { useMergedRef } from "../hooks";
+import { pressLabel, useReveal } from "../focus";
 import { Icon } from "./Icon";
 
 /* ---------- Accordion ---------- */
@@ -32,7 +35,7 @@ export const AccordionTrigger = React.forwardRef<HTMLElement, Locked<BaseAccordi
 
 /** The section's content. It stays mounted while closed, so what was typed in it is kept; `keepMounted={false}` opts out. Blocks in it are spaced as in a Section. */
 export function AccordionContent({ ref: appRef, children, ...rest }: Locked<BaseAccordion.Panel.Props>) {
-  const ref = useMergedRef<HTMLDivElement>(useReveal<HTMLDivElement>(pressLabel), appRef as React.Ref<HTMLDivElement> | undefined);
+  const ref = useMergedRef<HTMLDivElement>(useReveal<HTMLDivElement>(pressLabel), appRef);
   return (
     <BaseAccordion.Panel keepMounted className={cx(panelMotion, "adv:h-(--accordion-panel-height)")} {...own(rest)} ref={ref}>
       <div className={cx("adv:pb-5 adv:type-body-ui adv:text-ink", blocks(children, innerRhythm))}>{children}</div>
@@ -77,7 +80,6 @@ export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Collapsibl
 /** The part that opens and closes. Kept mounted, as AccordionContent. */
 export function CollapsibleContent({ ref: appRef, ...rest }: Locked<BaseCollapsible.Panel.Props>) {
   const trigger = React.useContext(TriggerContext);
-  const ref = useMergedRef<HTMLDivElement>(useReveal<HTMLDivElement>(() => trigger.current?.click()), appRef as React.Ref<HTMLDivElement> | undefined);
+  const ref = useMergedRef<HTMLDivElement>(useReveal<HTMLDivElement>(() => trigger.current?.click()), appRef);
   return <BaseCollapsible.Panel keepMounted className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")} {...own(rest)} ref={ref} />;
 }
-

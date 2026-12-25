@@ -1,8 +1,8 @@
 import * as React from "react";
-import { cx, focusRing, pill, selected, hoverQuiet, text, controlHeight, own, type PartProps } from "../recipes";
+import { cx, focusRing, pill, selected, hoverQuiet, text, controlHeight } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
-
 
 /* ---------- Pagination ---------- */
 
@@ -56,4 +56,3 @@ export function Pagination({ page, pageCount, onPageChange, label, ...rest }: Pa
     </div>
   );
 }
-

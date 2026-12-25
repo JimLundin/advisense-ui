@@ -472,3 +472,14 @@ Jim, on the real task app on a computer: "the text field is very wide and becaus
 - **No place beside Send.** The answer and Send are at opposite ends, so the one is not pressed for the other. On touch there is also a gap between the two lines.
 - **A button is as far from the side as from the top.** Jim saw that it was not. The room before text is the text's own (`Answers`), not the slot's.
 - **A bare Button in the slot stays lit while one writes.** Answers is the part for it: it names the question and is put away.
+
+## A review of the whole code base, 0.37.2 (2026-12-25)
+Jim: "Let's spend some time making sure that our code base is in the best condition it can be". Nothing in how the parts look or are used was to change.
+
+- **A text could freeze the page.** Four patterns in the reader of graphs tried the same spaces in several ways, so 19,000 signs, under the limit, took from a second to minutes. The rule for a reader is now that no two parts of a pattern can take the same signs, and `tests/text.mjs` holds it to that with texts made to be slow. The old and the new reader gave the same answer for 3.9 million made-up texts, 116,000 of them graphs.
+- **One file per subject.** `recipes.ts` held the lock and handling of children beside the classes, and `hooks.ts` measuring, focus, contexts and what is on the page. They were split without changing a line of what they do.
+- **Readers don't know the parts that draw them.** The types of a graph are in `graph.ts`, and NodeGraph passes them on.
+- **Lists of files are read, not written.** The build, the rules and the package each had their own list of the files in `src`, and one had left out `provider.tsx`.
+- **No formatter.** It would rewrite every file and break up lines that are one thought. Lint holds the spacing.
+- **Three ways to wait for the app's promise were left.** A Question, a MessageBar and an AlertDialog differ in what they keep, close and say, and one hook for all would have had to know which it is in.
+- **Left for later, each on its own:** newer major versions of TanStack Table, react-day-picker, TypeScript and React.

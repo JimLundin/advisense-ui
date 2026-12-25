@@ -1,8 +1,9 @@
 import * as React from "react";
-import { cx, text, datesIn, innerRhythm, actionRow, type Locked, own } from "../recipes";
-import { EdgeRowsContext } from "../hooks";
+import { cx, text, innerRhythm, actionRow } from "../recipes";
+import { own, type Locked } from "../lock";
+import { datesIn } from "../content";
+import { EdgeRowsContext } from "../contexts";
 import { Heading } from "./Typography";
-
 
 /* ---------- Section ---------- */
 

@@ -2,7 +2,9 @@ import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { cx, type Locked, overlayTitle, overlayDescription, datesIn, popup, popupFits, positioner, popMotion, own , locked } from "../recipes";
+import { cx, overlayTitle, overlayDescription, popup, popupFits, positioner, popMotion } from "../recipes";
+import { own, locked, type Locked } from "../lock";
+import { datesIn } from "../content";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 
 /* Shared positioning props for every anchored popup (popover, hover card, tooltip, menus, select). */
@@ -14,7 +16,6 @@ export interface PlacementProps {
   /** Distance from the trigger in px. Default 8. */
   sideOffset?: number;
 }
-
 
 /* ---------- Popover ---------- */
 

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import { cx, type Locked, controlGroup, groupInput, controlHeight, focusRingInset, own } from "../recipes";
+import { cx, controlGroup, groupInput, controlHeight, focusRingInset } from "../recipes";
+import { own, type Locked } from "../lock";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 

@@ -1,11 +1,19 @@
 // Shared by the browser checks. They run against the built package (npm run build && npm run demo).
 import { chromium } from "playwright";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const root = resolve(import.meta.dirname, "..");
 export const fileUrl = (p) => pathToFileURL(resolve(root, p)).href;
+
+/** Writes a test page beside the build, so that it can load the stylesheet and scripts from disk. In one go: another check may be reading the same page. */
+export function writePage(name, html) {
+  const path = resolve(root, "dist/test", name);
+  mkdirSync(resolve(root, "dist/test"), { recursive: true });
+  writeFileSync(`${path}.${process.pid}`, html);
+  renameSync(`${path}.${process.pid}`, path);
+}
 
 export async function launch(args = [], options = {}) {
   for (const f of ["dist/advisense-ui.css", "dist/advisense-ui.iife.js", "dist/demo/workspace.html"]) {
@@ -50,8 +58,7 @@ export function reporter(name) {
  * (A = the library, h = createElement, log = pushes to window.__log, which `log()` here reads back and clears).
  */
 export async function harness(browser, options = {}) {
-  mkdirSync(resolve(root, "dist/test"), { recursive: true });
-  writeFileSync(resolve(root, "dist/test/behaviour.html"), `<!doctype html><html><head><meta charset="utf-8">
+  writePage("behaviour.html", `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="../advisense-ui.css"></head>
 <body style="margin:0"><div id="root"></div>
 <script src="../../node_modules/react/umd/react.production.min.js"></script>

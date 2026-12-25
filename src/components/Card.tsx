@@ -1,6 +1,8 @@
 import * as React from "react";
-import { cx, longWords, keepDates, focusRing, focusRingInset, groundMarked, text, type Locked, own } from "../recipes";
-import { useFitText } from "../hooks";
+import { cx, longWords, focusRing, focusRingInset, groundMarked, text } from "../recipes";
+import { own, type Locked } from "../lock";
+import { keepDates } from "../content";
+import { useFitText } from "../measure";
 import { Anchor, Pressable, type PressableProps } from "../provider";
 import { Eyebrow, Heading } from "./Typography";
 import { Tag } from "./Tag";

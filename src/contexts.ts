@@ -1,0 +1,42 @@
+/** What a place tells the parts in it, so that a part never asks what it is in. */
+import * as React from "react";
+import type { ElementRef } from "./hooks";
+
+/**
+ * The element of the AppShell a component is inside, if any. Parts that leave the page through a portal but still
+ * belong to the frame (toasts) read the shell's insets and theme from it instead of guessing them.
+ */
+export const ShellRootContext = React.createContext<HTMLElement | null>(null);
+
+/** True inside a Field. Parts that behave differently there (a checkbox with its own label) read it. */
+export const InFieldContext = React.createContext(false);
+
+/**
+ * True where rows reach the edges of their place and bring the gutter themselves: straight in AppShell or in the list pane
+ * of a SplitView. False everywhere else, where the place has an edge of its own (a Page, a Section, a dialog) and the
+ * text of a row lines up with it. The place decides, so a List never asks what it is in.
+ */
+export const EdgeRowsContext = React.createContext(false);
+
+/** A box to write in (Textarea, MessageBar), as a control placed in it sees it: Dictation writes in it and follows its size. */
+export interface TextBox {
+  box: ElementRef<HTMLTextAreaElement>;
+  /** Nothing can be written now. */
+  off: boolean;
+  /** Tells the box what the control in it needs: its place while someone speaks ("busy"), a line for a message ("problem"). */
+  onDictation: (state: DictationState) => void;
+}
+export type DictationState = "ready" | "busy" | "problem";
+export const TextBoxContext = React.createContext<TextBox | null>(null);
+
+/** True above the box of a MessageBar while there is something in it to send. Answers put their buttons away then. */
+export const UnsentContext = React.createContext(false);
+
+/** True inside a ButtonGroup: each Button joins its neighbours. */
+export const JoinedContext = React.createContext(false);
+
+/**
+ * True directly inside the frame of a dialog or sheet (beside its header, body and footer), false again in the body.
+ * A Form there wraps the body and the footer, so it has to pass the frame's height on to them.
+ */
+export const OverlayFrameContext = React.createContext(false);

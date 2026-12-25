@@ -1,8 +1,8 @@
 import * as React from "react";
-import { cx, focusRing, text, touchTarget, slot, bandGutter, own, type PartProps } from "../recipes";
+import { cx, focusRing, text, touchTarget, slot, bandGutter } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { Anchor, useStrings } from "../provider";
 import { Logo } from "./Logo";
-
 
 /* ---------- Footer ---------- */
 
