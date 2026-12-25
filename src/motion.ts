@@ -1,0 +1,345 @@
+/**
+ * The half of the movements that has to measure: where something was, how tall it was, what was pressed. The rest is
+ * in styles/motion.css. All of it goes through `run`, so there is one place for the speed and for less motion. Where a
+ * browser has no Web Animations, or a test has no browser, things are where they belong at once.
+ */
+import * as React from "react";
+import { useLayout, type ElementRef } from "./hooks";
+
+/** The springs of tokens.json. */
+type Spring = "move" | "quick" | "open" | "edge";
+
+/** Whether nothing may move: the reader asks for less motion, or there is nothing here that can. */
+const still = () => typeof Element.prototype.animate !== "function" || typeof matchMedia !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--adv-${name}`).trim();
+/** Time in ms, from a token. A minifier may have written it in seconds. */
+const time = (name: string) => { const value = token(name); return parseFloat(value) * (/\dms$/.test(value) ? 1 : 1000) || 0; };
+
+function run(el: Element, frames: Keyframe[], spring: Spring): Animation {
+  return el.animate(frames, { duration: time(`motion-${spring}`), easing: token(`motion-${spring}-ease`) || "ease-out" });
+}
+const onItsWay = (a: Animation | undefined) => a !== undefined && a.playState !== "finished" && a.playState !== "idle";
+const fadeIn = (el: Element) => { el.animate([{ opacity: 0 }, {}], { duration: time("duration-fast"), easing: "ease-out" }); };
+
+/** What the motion itself adds for a moment. It is not content: not read, not reached, not counted as a change. */
+const PASSING = "data-adv-passing";
+const passing = (node: Node) => node instanceof Element && node.hasAttribute(PASSING);
+function pass(el: HTMLElement): void {
+  el.setAttribute(PASSING, "");
+  el.setAttribute("aria-hidden", "true");
+  el.inert = true;
+  /* Nothing on the page may find it, and a radio button in it may not answer for the ones that stay. */
+  for (const part of [el, ...el.querySelectorAll("[id],[name]")]) { part.removeAttribute("id"); part.removeAttribute("name"); }
+}
+/** Styles that hold against the classes of a part, which are all important. */
+const place = (el: HTMLElement, styles: Record<string, string>) => { for (const [name, value] of Object.entries(styles)) el.style.setProperty(name, value, "important"); };
+/** Changes to the content, without what the motion did. */
+const changes = (records: MutationRecord[]) => records.filter((r) => r.type === "attributes" || [...r.addedNodes, ...r.removedNodes].some((n) => !passing(n)));
+
+/** A ref that does something for as long as the element is there. `start` is called before the element is first painted, and returns how to stop. */
+function useWhileHere<T extends HTMLElement>(start: (el: T) => () => void): React.RefCallback<T> {
+  const stop = React.useRef<(() => void) | undefined>(undefined);
+  const latest = React.useRef(start);
+  return React.useCallback((el: T | null) => {
+    stop.current?.();
+    stop.current = el ? latest.current(el) : undefined;
+  }, []);
+}
+
+/* ---------- What was pressed ---------- */
+
+let pressed: { el: Element; box: DOMRect; at: number } | undefined;
+let listening = false;
+/**
+ * Remembers what was last pressed, with a pointer or a key. A dialog grows from there, also when the app opens it itself
+ * from the press. Called by the roots of what grows, which are on the page before anything is pressed.
+ */
+export function useOpener(): void {
+  React.useEffect(() => {
+    if (listening) return;
+    listening = true;
+    /* A key forgets the last press: a shortcut is not a place. Enter and Space on a button come back as a click. */
+    document.addEventListener("keydown", () => { pressed = undefined; }, true);
+    document.addEventListener("click", (event) => {
+      const el = event.target instanceof Element ? event.target.closest("button,a,[role]") : null;
+      pressed = el ? { el, box: el.getBoundingClientRect(), at: event.timeStamp } : undefined;
+    }, true);
+  }, []);
+}
+
+/** How long after a press a dialog still belongs to it. */
+const SOON = 1000;
+/** The smallest a dialog starts, as a share of its width. */
+const SMALLEST = 0.12;
+/** Tells a dialog where to grow from and go back to (move-dialog in motion.css): what was pressed just now. */
+export function useGrowth<T extends HTMLElement>(): React.RefCallback<T> {
+  return useWhileHere<T>((el) => {
+    const from = pressed && performance.now() - pressed.at < SOON && pressed.box.width > 0 ? pressed : undefined;
+    if (!from) return () => {};
+    const names = ["--adv-from-x", "--adv-from-y", "--adv-from-scale"] as const;
+    const start = (box: DOMRect) => {
+      /* Its own place, without the shift and the scale it starts with. */
+      const frame = (el.offsetParent ?? document.body).getBoundingClientRect();
+      const x = frame.left + el.offsetLeft + el.offsetWidth / 2;
+      const y = frame.top + el.offsetTop + el.offsetHeight / 2;
+      const values = [`${box.left + box.width / 2 - x}px`, `${box.top + box.height / 2 - y}px`, String(Math.max(SMALLEST, Math.min(1, box.width / el.offsetWidth)))];
+      names.forEach((name, i) => el.style.setProperty(name, values[i]));
+    };
+    start(from.box);
+    /* A window of another size has it elsewhere. If it has gone (the item of a menu), the dialog goes as one that nothing opened. */
+    const again = () => {
+      if (from.el.getClientRects().length) start(from.el.getBoundingClientRect());
+      else for (const name of names) el.style.removeProperty(name);
+    };
+    window.addEventListener("resize", again);
+    return () => window.removeEventListener("resize", again);
+  });
+}
+
+/* ---------- Heights ---------- */
+
+/** Goes from one height to another, cutting off what doesn't fit yet. */
+function toHeight(el: HTMLElement, from: number, to: number): Animation {
+  el.style.overflowY = "clip";
+  el.setAttribute("data-adv-resizing", "");
+  const moving = run(el, [{ height: `${from}px` }, { height: `${to}px` }], "move");
+  moving.onfinish = () => atHeight(el, moving);
+  return moving;
+}
+/** Ends that, and leaves the surface at the height of its content. */
+function atHeight(el: HTMLElement, moving: Animation | undefined): void {
+  moving?.cancel();
+  el.style.removeProperty("overflow-y");
+  el.removeAttribute("data-adv-resizing");
+}
+
+/** More parts than this are not one change but another content. */
+const MANY = 20;
+/**
+ * A surface goes to its new height when parts of its content come or go, instead of jumping, and what is new in it fades
+ * in. Attach the ref to the surface; it must not have a height of its own. Text that grows as it is typed is left alone.
+ */
+export function useSmoothHeight<T extends HTMLElement>(): React.RefCallback<T> {
+  return useWhileHere<T>((el) => {
+    if (typeof ResizeObserver === "undefined") return () => {};
+    /* The height one sees now, halfway through a movement too: another change starts from there. */
+    let seen = el.offsetHeight;
+    let moving: Animation | undefined;
+    const size = new ResizeObserver(() => { seen = el.offsetHeight; });
+    size.observe(el);
+    const content = new MutationObserver((records) => {
+      const real = changes(records);
+      if (!real.length || still()) return;
+      const from = seen;
+      const wasMoving = onItsWay(moving);
+      if (wasMoving) atHeight(el, moving);
+      const to = el.offsetHeight;
+      if (Math.abs(from - to) < 2) return;
+      const fresh = real.flatMap((r) => (r.type === "attributes" ? [r.target] : [...r.addedNodes])).filter((n): n is HTMLElement => n instanceof HTMLElement && !passing(n) && n.getClientRects().length > 0);
+      if (!wasMoving && fresh.length <= MANY) fresh.forEach(fadeIn);
+      moving = toHeight(el, from, to);
+    });
+    content.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    return () => { size.disconnect(); content.disconnect(); };
+  });
+}
+
+/* ---------- Rows ---------- */
+
+/**
+ * The rows of a list go to their new places when one comes, goes or moves. A new row fades in, and one that left fades out
+ * where it stood. Attach the ref to the list, which has to be positioned (`relative`).
+ */
+export function useMovingRows<T extends HTMLElement>(): React.RefCallback<T> {
+  return useWhileHere<T>((list) => {
+    if (typeof ResizeObserver === "undefined") return () => {};
+    const rows = () => [...list.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !passing(c));
+    let places = new Map<HTMLElement, number>();
+    let seen = 0;
+    const note = () => { places = new Map(rows().map((row) => [row, row.offsetTop])); };
+    const look = () => { seen = list.offsetHeight; note(); };
+    const moves = new WeakMap<Element, Animation>();
+    let moving: Animation | undefined;
+    look();
+    const content = new MutationObserver((records) => {
+      if (!changes(records).length) return;
+      const before = places;
+      const from = seen;
+      if (onItsWay(moving)) atHeight(list, moving);
+      note();
+      const to = list.offsetHeight;
+      const kept = [...places.keys()].some((row) => before.has(row));
+      /* Another content, or the first: it is simply there. */
+      if (still() || !kept) return;
+      const top = list.getBoundingClientRect().top;
+      const inSight = (y: number) => top + y > -innerHeight / 2 && top + y < innerHeight * 1.5;
+      for (const [row, now] of places) {
+        const was = before.get(row);
+        if (was === undefined) { if (inSight(now)) fadeIn(row); continue; }
+        const shift = onItsWay(moves.get(row)) ? new DOMMatrix(getComputedStyle(row).transform).m42 : 0;
+        moves.get(row)?.cancel();
+        const by = was + shift - now;
+        if (Math.abs(by) > 0.5 && (inSight(now) || inSight(was + shift))) moves.set(row, run(row, [{ transform: `translateY(${by}px)` }, { transform: "none" }], "move"));
+      }
+      for (const node of new Set(records.flatMap((r) => [...r.removedNodes]))) {
+        const was = node instanceof HTMLElement && !node.isConnected ? before.get(node) : undefined;
+        if (was === undefined || !inSight(was)) continue;
+        /* React is done with it, so it can be shown for one moment more. First in the list, where it is nobody's last row. */
+        const row = node as HTMLElement;
+        pass(row);
+        place(row, { position: "absolute", left: "0", right: "0", top: `${was}px`, margin: "0" });
+        list.prepend(row);
+        run(row, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.96 }], "quick").onfinish = () => row.remove();
+      }
+      if (Math.abs(from - to) >= 2 && Math.abs(from - to) < innerHeight) moving = toHeight(list, from, to);
+    });
+    content.observe(list, { childList: true });
+    const size = new ResizeObserver(look);
+    size.observe(list);
+    return () => { content.disconnect(); size.disconnect(); };
+  });
+}
+
+/* ---------- The mark of a choice ---------- */
+
+/**
+ * In a row of choices, the mark slides from the old choice to the new one. Attach the ref to the row (move-marks), and give the
+ * classes that draw the mark. The choices keep their own mark; this one is there only on the way.
+ */
+export function useSlidingMark<T extends HTMLElement>(look: string): React.RefCallback<T> {
+  return useWhileHere<T>((row) => {
+    const chosen = () => [...row.querySelectorAll<HTMLElement>(":scope>[data-pressed],:scope>[data-active]")];
+    const box = (el: HTMLElement) => ({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight });
+    let last = chosen();
+    let mark: { el: HTMLElement; moving: Animation } | undefined;
+    const end = () => {
+      if (!mark) return;
+      mark.el.remove();
+      mark = undefined;
+      /* The new choice has its own mark again at once: it doesn't fade in where one already stands. */
+      const items = [...row.children] as HTMLElement[];
+      for (const item of items) item.style.setProperty("transition", "none", "important");
+      row.removeAttribute("data-adv-sliding");
+      void row.offsetWidth;
+      for (const item of items) item.style.removeProperty("transition");
+    };
+    const change = new MutationObserver(() => {
+      const now = chosen();
+      const [old] = last;
+      const [next] = now;
+      if (now.length === 1 && last.length === 1 && old === next) return;
+      const single = now.length === 1 && last.length === 1 && old.isConnected;
+      last = now;
+      if (!single || still() || !next.offsetWidth) { end(); return; }
+      const from = mark ? { left: mark.el.offsetLeft, top: mark.el.offsetTop, width: mark.el.offsetWidth, height: mark.el.offsetHeight } : box(old);
+      if (mark) { mark.moving.onfinish = null; mark.moving.cancel(); }
+      const el = mark?.el ?? document.createElement("span");
+      if (!mark) { el.className = look; pass(el); row.prepend(el); row.setAttribute("data-adv-sliding", ""); }
+      const px = (b: ReturnType<typeof box>) => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+      const moving = run(el, [px(from), px(box(next))], "quick");
+      moving.onfinish = end;
+      mark = { el, moving };
+    });
+    change.observe(row, { subtree: true, attributes: true, attributeFilter: ["data-pressed", "data-active"] });
+    return () => { change.disconnect(); end(); };
+  });
+}
+
+/* ---------- Into something, and back ---------- */
+
+/** When a browser last showed a way back with a movement of its own, as Safari does for a swipe from the edge of the screen. */
+let shown = -Infinity;
+let following = false;
+function followHistory(): void {
+  if (following) return;
+  following = true;
+  window.addEventListener("popstate", (event) => { if ((event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) shown = performance.now(); }, true);
+}
+
+/** How far the view behind moves aside, as a share of its width. */
+const ASIDE = 28;
+
+export interface Views {
+  /** Before a change is measured: puts everything where it belongs. */
+  settle: () => void;
+  /** The view changed: `into` something or back. `before` is where the views stood on the screen, and how tall the window on them is. */
+  changed: (into: boolean, before: { top: number; view: number; edge: number }) => void;
+}
+/**
+ * Two views that take turns in one place, the one behind always on the page and the other's content coming and going. The one
+ * in front comes in from the right over the one behind, which moves a little aside, and leaves the same way. What leaves stands
+ * for that moment in a window of its own, as far down as it was, so the page neither jumps nor gets longer.
+ */
+export function useViews(root: ElementRef<HTMLElement>, behind: ElementRef<HTMLElement>, front: ElementRef<HTMLElement>): Views {
+  const state = React.useRef<{ into: boolean; before: Parameters<Views["changed"]>[1] } | undefined>(undefined);
+  const moving = React.useRef<{ reached: () => number; end: () => void } | undefined>(undefined);
+  /** How far in the front view was when a movement was cut short: 0 to 1. */
+  const reached = React.useRef<number | undefined>(undefined);
+  const views = React.useRef<Views>({
+    settle: () => {
+      reached.current = moving.current?.reached();
+      moving.current?.end();
+    },
+    changed: (into, before) => { state.current = { into, before }; },
+  });
+  useLayout(() => {
+    const frame = root.current;
+    const front_ = front.current;
+    if (!frame || !front_) return;
+    followHistory();
+    const content = new MutationObserver((records) => {
+      const change = state.current;
+      const back = behind.current;
+      state.current = undefined;
+      if (!change || !back || still() || performance.now() - shown < 100) return;
+      const { into, before } = change;
+      let leaving: HTMLElement = back;
+      const undo: Array<() => void> = [];
+      if (!into) {
+        const nodes = records.flatMap((r) => [...r.removedNodes]).filter((n) => !n.isConnected);
+        if (!nodes.length) return;
+        leaving = document.createElement("div");
+        leaving.className = front_.className;
+        leaving.append(...nodes);
+        pass(leaving);
+        frame.append(leaving);
+        undo.push(() => leaving.remove());
+      } else {
+        back.inert = true;
+        undo.push(() => { back.inert = false; });
+      }
+      const set = (el: HTMLElement, values: Record<string, string>) => {
+        place(el, values);
+        undo.push(() => { for (const name of Object.keys(values)) el.style.removeProperty(name); });
+      };
+      set(frame, { position: "relative", "overflow-x": "clip" });
+      const top = before.edge - frame.getBoundingClientRect().top;
+      set(leaving, { display: "block", position: "absolute", left: "0", right: "0", top: `${top}px`, height: `${before.view}px`, overflow: "hidden", "pointer-events": "none" });
+      /* What was above it, as a part and not as padding: a sticky bar in it would stand clear of that. */
+      const above = document.createElement("div");
+      above.setAttribute(PASSING, "");
+      above.style.height = `${Math.max(0, before.top - before.edge)}px`;
+      leaving.prepend(above);
+      undo.push(() => above.remove());
+      leaving.scrollTop = Math.max(0, before.edge - before.top);
+      const over = into ? front_ : leaving;
+      const under = into ? leaving : back;
+      set(over, { "z-index": "1", ...(into ? { position: "relative" } : {}) });
+      const start = reached.current ?? (into ? 0 : 1);
+      const stop = into ? 1 : 0;
+      /* The one behind is cut off where the one in front begins: neither has a ground of its own. */
+      const overAt = (p: number) => ({ transform: `translateX(${(1 - p) * 100}%)` });
+      const underAt = (p: number) => ({ transform: `translateX(${-ASIDE * p}%)`, clipPath: `inset(-9999px ${(100 - ASIDE) * p}% -9999px -999px)` });
+      const a = run(over, [overAt(start), overAt(stop)], "edge");
+      const b = run(under, [underAt(start), underAt(stop)], "edge");
+      const end = () => { moving.current = undefined; a.onfinish = null; a.cancel(); b.cancel(); for (const f of undo.reverse()) f(); };
+      a.onfinish = end;
+      /* Asked of the movement and not of the view, which may be out of sight by then. */
+      moving.current = { reached: () => start + (stop - start) * (a.effect?.getComputedTiming().progress ?? 1), end };
+    });
+    content.observe(front_, { childList: true });
+    return () => { content.disconnect(); moving.current?.end(); };
+  }, [root, behind, front]);
+  return views.current;
+}

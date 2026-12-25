@@ -290,7 +290,7 @@ body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrol
   transform: translateX(var(--toast-swipe-movement-x))
     translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--adv-peek)) - (var(--adv-shrink) * var(--adv-height))))
     scale(var(--adv-scale));
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s, height 0.15s;
+  transition: transform var(--adv-motion-edge) var(--adv-motion-edge-ease), opacity var(--adv-motion-edge), height var(--adv-motion-edge) var(--adv-motion-edge-ease);
 }
 [data-adv-toast][data-expanded] {
   transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--adv-offset-y));
@@ -305,7 +305,7 @@ body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrol
 [data-adv-toast][data-ending-style][data-swipe-direction="left"] { transform: translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--adv-offset-y)); }
 [data-adv-toast][data-ending-style][data-swipe-direction="right"] { transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--adv-offset-y)); }
 [data-adv-toast]::after { content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: calc(var(--adv-gap) + 1px); }
-@media (prefers-reduced-motion: reduce) { [data-adv-toast] { transition: opacity 0.2s; } }
+@media (prefers-reduced-motion: reduce) { [data-adv-toast] { transition: opacity var(--adv-duration-fast); } }
 
 /* Keyboard focus and in-page links never land under the frame's sticky bars. AppShell publishes its insets as
    variables on its own element (see AppShell.tsx); a focused or targeted element inside it scrolls clear of the top

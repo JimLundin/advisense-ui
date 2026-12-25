@@ -2,6 +2,26 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.42.0 (2026-12-25)
+
+Smooth movement, everywhere and in both styles. No code has to change. All of it is described in [docs/motion.md](docs/motion.md).
+
+### Added
+- **Menus, popovers and dialogs** grow out of what opened them and go back into it, also when the app opens the dialog itself from a press.
+- **`Tabs`, `ToggleGroup`:** the mark slides to the new choice.
+- **`List`, `Board`, `FileUpload`:** rows go to their new places when one comes, goes or moves.
+- **`SplitView`:** with one pane at a time, the detail comes in from the right over the list, and Back takes it out the same way.
+- **`Dialog`, `AlertDialog`, `Sheet`:** they go smoothly to a new height when parts of their content come or go.
+- **`Button`:** gives way a little under a press.
+
+### Changed
+- **Everything that moves** follows a spring, and can be turned round on the way.
+- **Less motion** (a setting of the device): what opens and closes now fades in its place. It used to be there or gone at once.
+- **`tokens.json`:** `duration-base` and `duration-slow` are gone. `motion` has springs instead.
+
+### Fixed
+- **`Sheet`** lagged behind the finger that pulled it. Now it stays under it, and leaves at the speed the finger gave it.
+
 ## 0.41.0 (2026-12-25)
 
 A question scrolls to the message box and becomes one box with it. An app that has `Answers` in the bar changes nothing. One that has a `Question` with `onAnswer` over a `MessageBar` gets the new form by itself: see the first point.

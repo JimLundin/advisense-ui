@@ -106,7 +106,7 @@ export interface TableBodyProps extends PartProps {
 /** The body part: holds the rows. */
 export function TableBody({ faded, children, ...rest }: TableBodyProps) {
   const report = useVariant() === "report";
-  return <tbody className={cx(stackBlock, report && "adv:[clip-path:var(--adv-table-shape)] adv:@max-regular:[clip-path:var(--adv-table-shape-stacked)]", "adv:transition-opacity adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none", faded && "adv:opacity-60")} {...own(rest)}>{children}</tbody>;
+  return <tbody className={cx(stackBlock, report && "adv:[clip-path:var(--adv-table-shape)] adv:@max-regular:[clip-path:var(--adv-table-shape-stacked)]", "adv:transition-opacity adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none", faded && "adv:opacity-60")} {...own(rest)}>{children}</tbody>;
 }
 export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowElement>> {
   /** Data variant: highlighted in light-green-50. */

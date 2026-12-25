@@ -1,24 +1,29 @@
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
-import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion } from "../../recipes";
+import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface } from "../../recipes";
 import { own, locked, type Locked, type PartProps } from "../../lock";
 import { datesIn } from "../../content";
-import { promised } from "../../hooks";
+import { promised, useMergedRef } from "../../hooks";
+import { useGrowth, useOpener, useSmoothHeight } from "../../motion";
 import { FailedContext, OverlayFrameContext } from "../../contexts";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../../surface";
 import { useStrings } from "../../provider";
 import { Button } from "../base/Button";
+
+/** What opens a dialog fades out while it is open: it became the dialog. */
+const opener = { "data-adv-opener": "" };
 
 /* ---------- Dialog ---------- */
 
 /** Root. A press on the backdrop closes the dialog, unless a list, menu or calendar was open in it: that press closes only the popup. */
 export function Dialog<Payload>({ onOpenChange, ...rest }: BaseDialog.Root.Props<Payload>) {
   const layer = useModalLayer(onOpenChange);
+  useOpener();
   return <ModalPopups value={layer.popups}><BaseDialog.Root {...own(rest)} onOpenChange={layer.onOpenChange} /></ModalPopups>;
 }
 /** Opens the dialog. Pass `render={<Button …/>}` to use one of our buttons as the trigger. */
-export const DialogTrigger = locked<BaseDialog.Trigger.Props>(BaseDialog.Trigger, "DialogTrigger");
+export const DialogTrigger = locked<BaseDialog.Trigger.Props>(BaseDialog.Trigger, "DialogTrigger", opener);
 /** Closes the dialog. Pass `render={<Button …/>}`. */
 export const DialogClose = locked<BaseDialog.Close.Props>(BaseDialog.Close, "DialogClose");
 
@@ -34,20 +39,22 @@ const dialogWidth = { sm: "adv:medium:max-w-100", md: "adv:medium:max-w-130", lg
 /** Phones: a bottom sheet across the full width. From medium up: centred over the scrim. One component, two shapes. */
 const centered = "adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:grid adv:grid-cols-[minmax(0,1fr)] adv:items-end adv:medium:place-items-center adv:medium:py-6 adv:medium:pr-[max(var(--adv-space-3),var(--adv-safe-right))] adv:medium:pl-[max(var(--adv-space-3),var(--adv-safe-left))]";
 const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-sheet) adv:max-medium:rounded-b-none adv:max-medium:border-x-0 adv:max-medium:border-b-0 adv:max-medium:max-h-[90dvh] adv:max-medium:pb-(--adv-safe-bottom) adv:medium:max-h-[calc(100dvh-3rem)]", overlaySurface,
-  popMotion, "adv:max-medium:data-starting-style:translate-y-full adv:max-medium:data-ending-style:translate-y-full adv:medium:data-starting-style:translate-y-2 adv:medium:data-ending-style:translate-y-2");
+  /* On a phone it lands on the edge of the screen, so it doesn't swing; on its way it is loose, with all its corners. */
+  "adv:move-dialog adv:max-medium:[--adv-rise:100%] adv:max-medium:[--adv-rise-scale:1] adv:max-medium:[--adv-travel:var(--adv-motion-edge)] adv:max-medium:[--adv-travel-ease:var(--adv-motion-edge-ease)] adv:max-medium:data-starting-style:rounded-(--adv-shape-sheet) adv:max-medium:data-ending-style:rounded-(--adv-shape-sheet)");
 
 /** Near the top at every size: what is typed in it stays above the keyboard, and it grows downwards. */
 const atTop = "adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:flex adv:items-start adv:justify-center adv:px-3 adv:pt-[12vh]";
-const topShape = cx("adv:relative adv:w-full adv:max-w-140 adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-surface)", overlaySurface, popMotion, "adv:data-starting-style:scale-97 adv:data-ending-style:scale-97");
+const topShape = cx("adv:relative adv:w-full adv:max-w-140 adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-surface)", overlaySurface, "adv:move-dialog adv:[--adv-rise:-12px] adv:[--adv-rise-scale:0.94]");
 
 /** The modal surface: square, flat, over a scrim; focus is trapped and returned. */
-export function DialogContent({ size = "md", placement = "center", hideClose, children, ...rest }: DialogContentProps) {
+export function DialogContent({ size = "md", placement = "center", hideClose, children, ref: appRef, ...rest }: DialogContentProps) {
   const t = useStrings();
+  const ref = useMergedRef<HTMLDivElement>(useGrowth<HTMLDivElement>(), useSmoothHeight<HTMLDivElement>(), appRef);
   return (
     <SurfacePortal part={BaseDialog.Portal}>
       <BaseDialog.Backdrop className={backdrop} />
       <BaseDialog.Viewport className={placement === "top" ? atTop : centered}>
-        <BaseDialog.Popup className={placement === "top" ? topShape : cx(dialogShape, dialogWidth[size])} {...own(rest)}>
+        <BaseDialog.Popup className={placement === "top" ? topShape : cx(dialogShape, dialogWidth[size])} {...own(rest)} ref={ref}>
           <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
           {!hideClose && (
             <span className={closeCorner}>
@@ -79,6 +86,7 @@ const AnswerContext = React.createContext<Answer | null>(null);
 
 /** Root of a dialog that must be answered. A press outside does not close it, and nothing a person does closes it while its action is at work. */
 export function AlertDialog<Payload>({ onOpenChange, actionsRef, ...rest }: BaseAlertDialog.Root.Props<Payload>) {
+  useOpener();
   const inner = React.useRef<BaseAlertDialog.Root.Actions | null>(null);
   const actions = actionsRef ?? inner;
   const waiting = React.useRef(false);
@@ -115,15 +123,16 @@ function AnswerFrame({ children }: { children: React.ReactNode }) {
   return <AnswerContext.Provider value={{ ...state, run }}><FailedContext.Provider value={state.failed}>{children}</FailedContext.Provider></AnswerContext.Provider>;
 }
 /** Opens the dialog. Pass `render={<Button …/>}`. */
-export const AlertDialogTrigger = locked<BaseAlertDialog.Trigger.Props>(BaseAlertDialog.Trigger, "AlertDialogTrigger");
+export const AlertDialogTrigger = locked<BaseAlertDialog.Trigger.Props>(BaseAlertDialog.Trigger, "AlertDialogTrigger", opener);
 
 /** A dialog that interrupts to confirm a consequential action. No corner close: the person must choose. */
-export function AlertDialogContent({ children, ...rest }: Locked<BaseAlertDialog.Popup.Props>) {
+export function AlertDialogContent({ children, ref: appRef, ...rest }: Locked<BaseAlertDialog.Popup.Props>) {
+  const ref = useMergedRef<HTMLDivElement>(useGrowth<HTMLDivElement>(), useSmoothHeight<HTMLDivElement>(), appRef);
   return (
     <SurfacePortal part={BaseAlertDialog.Portal}>
       <BaseAlertDialog.Backdrop className={backdrop} />
       <BaseAlertDialog.Viewport className={centered}>
-        <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...own(rest)}>
+        <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...own(rest)} ref={ref}>
           <OverlayFrameContext.Provider value><AnswerFrame>{children}</AnswerFrame></OverlayFrameContext.Provider>
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Viewport>

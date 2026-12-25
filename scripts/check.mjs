@@ -45,8 +45,8 @@ scan(sources, /adv:(?:[\w-]+:)*-?z-\d+/g, "raw z-index: use a layer token (adv:z
 scan(sources, /adv:(?:[\w-]+:)*duration-\d+/g, "raw duration: use a motion token (adv:duration-(--adv-duration-…))");
 
 // 3. Every custom property is the package's (--adv-*) or one Base UI sets.
-const baseUi = /^--(?:anchor-width|available-(?:width|height)|transform-origin|accordion-panel-height|collapsible-panel-height|popup-(?:width|height)|positioner-(?:width|height)|toast-[a-z-]*)$/;
-scan([...sources, "src/styles/base.css"], /(?<!diff )--[a-z][a-z0-9-]*/g, "custom property without the adv- prefix",
+const baseUi = /^--(?:anchor-width|available-(?:width|height)|transform-origin|accordion-panel-height|collapsible-panel-height|popup-(?:width|height)|positioner-(?:width|height)|toast-[a-z-]*|drawer-swipe-[a-z-]*)$/;
+scan([...sources, "src/styles/base.css", "src/styles/motion.css"], /(?<!diff )--[a-z][a-z0-9-]*/g, "custom property without the adv- prefix",
   (m) => m[0].startsWith("--adv-") || baseUi.test(m[0]) || m.input.startsWith("--spacing(", m.index)); // Tailwind's function for a step of the space scale
 
 // 4. No raw colours: they come from tokens.

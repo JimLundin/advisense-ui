@@ -552,3 +552,13 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **Words stay with the question they were begun for.** They are not taken for an answer to another question that scrolls by.
 - **`Answers` stays** for an app that wants one question in sight all the time.
 - **Checked** in Chromium, in both looks, with a mouse, touch and a keyboard. **Not checked:** Safari, Firefox, real phones, screen readers.
+
+## Motion, 0.42.0 (2026-12-25)
+- Jim asked for "smooth transitions and apple like expand and contractions". The rules and what they cover are in [motion.md](motion.md).
+- **The speed was tried, not reasoned.** Jim compared versions on a page: the first was too slow and not lively enough, the second still a little slow. The third is in the tokens: a menu is there after about 160 ms, before it was 130.
+- **Springs in CSS.** They are sampled into `linear()` curves, so the browser plays them and a transition turns round by itself. A library for springs would keep the speed when something is turned round, but adds weight and runs on the main thread.
+- **Heights are measured**, because `interpolate-size` is only in Chromium (December 2026).
+- **The mark of a choice is there only on its way.** At rest each choice draws its own, as before, so nothing has to follow a change of size, forced colours or a server's first page.
+- **A row that leaves is React's own element, put back for a moment.** A copy would answer twice for its ids and radio buttons.
+- **`Sheet` followed the finger late** because our utilities are important and so beat Base UI's `transition: none`. It is now said in our own styles.
+- **`MessageBar`, `Question` and `Answers`** are not part of it yet: they were being redesigned at the same time. The scrolling that joins a question to the field is their own.

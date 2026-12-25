@@ -50,6 +50,8 @@ Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts), `Spar
 
 Helpers: `formatDate` prints the brand date format `YYYY / MM / DD`.
 
+Motion is built in too: menus and dialogs grow out of what opened them, and everything respects a reader who asks for less motion. See [docs/motion.md](docs/motion.md).
+
 Accessibility (WCAG 2.2 AA target, keyboard, forced colours, dark theme) is built in and tested on every pull request; what is covered and what has never been verified is in [docs/accessibility.md](docs/accessibility.md).
 
 Guidelines for each are in [docs/components](docs/components/README.md); see [docs/](docs/README.md) for brand foundations, engineering and decisions. `npm run gallery` builds a local preview page.

@@ -1,0 +1,120 @@
+/* How things move. Everything a part does on its way is here or, where a place or a size has to be measured first, in
+   src/motion.ts. The speeds are tokens (tokens.json, "motion"). For a reader who asks for less motion nothing travels or
+   changes size on the way: what opens and closes fades in its place. */
+
+/* A menu, a popover, a list of options: it grows out of what opened it and goes back into it. Base UI says where that is.
+   What closes stays solid on its way and goes at the end, so two texts are never read through each other. */
+@utility move-pop {
+  transform-origin: var(--transform-origin);
+  /* NavigationMenu keeps one panel for all its entries, and that goes to the size of the next (--adv-pop-size: how long). */
+  transition: scale var(--adv-motion-open) var(--adv-motion-open-ease), opacity var(--adv-duration-appear) linear, width var(--adv-pop-size, 0s) var(--adv-motion-move-ease), height var(--adv-pop-size, 0s) var(--adv-motion-move-ease);
+  &:is([data-starting-style], [data-ending-style]) { scale: var(--adv-pop-from, 0.3); opacity: 0; }
+  &[data-ending-style] { transition: scale var(--adv-motion-quick) var(--adv-motion-quick-ease), opacity var(--adv-duration-leave) var(--adv-ease-leave); }
+  /* A list that lies over its control is already where it belongs. It only settles. */
+  &[data-side="none"] { transform-origin: center; --adv-pop-from: 0.94; }
+  /* From one to the next in a row of menus or tooltips: the next is there at once. */
+  &:is([data-instant="group"], [data-instant="delay"], [data-instant="trigger-change"]) { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--adv-duration-fast) linear;
+    &:is([data-starting-style], [data-ending-style]) { scale: none; transition: opacity var(--adv-duration-fast) linear; }
+  }
+}
+
+/* A dialog: the same, from the control that opened it, whose place src/motion.ts measures. Opened by something else, a
+   shortcut say, it rises a little in its place (or comes from the edge it stands on: Dialog sets where from). */
+@utility move-dialog {
+  transform-origin: center;
+  transition: translate var(--adv-travel, var(--adv-motion-open)) var(--adv-travel-ease, var(--adv-motion-open-ease)), scale var(--adv-motion-open) var(--adv-motion-open-ease), border-radius var(--adv-motion-move) var(--adv-motion-move-ease), opacity var(--adv-duration-appear) linear;
+  &:is([data-starting-style], [data-ending-style]) {
+    translate: var(--adv-from-x, 0px) var(--adv-from-y, var(--adv-rise, 40px));
+    scale: var(--adv-from-scale, var(--adv-rise-scale, 0.9));
+    opacity: 0;
+  }
+  /* Its first place is measured once it is drawn, so nothing may move before it stands there. */
+  &[data-starting-style] { transition: none; }
+  &[data-ending-style] { transition: translate var(--adv-motion-move) var(--adv-motion-move-ease), scale var(--adv-motion-move) var(--adv-motion-move-ease), opacity var(--adv-duration-leave) var(--adv-ease-leave); }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--adv-duration-fast) linear;
+    &:is([data-starting-style], [data-ending-style]) { translate: none; scale: none; }
+    &[data-ending-style] { transition: opacity var(--adv-duration-fast) linear; }
+  }
+}
+/* The control became the dialog, so it is not in two places. Button fades it out and in (move-press). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-adv-opener][data-popup-open] { opacity: 0 !important; }
+}
+
+/* A sheet: in from its edge (Sheet sets which, --adv-out), with the finger while it is held, and out at the speed the finger left it. */
+@utility move-sheet {
+  transition: translate var(--adv-motion-edge) var(--adv-motion-edge-ease), transform var(--adv-motion-edge) var(--adv-motion-edge-ease);
+  &:is([data-starting-style], [data-ending-style]) { translate: var(--adv-out); }
+  &[data-swiping] { transition: none; }
+  &[data-ending-style] { transition-duration: calc(var(--adv-motion-edge) * var(--drawer-swipe-strength, 1)); }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--adv-duration-fast) linear;
+    &:is([data-starting-style], [data-ending-style]) { translate: none; opacity: 0; transition-duration: var(--adv-duration-fast); }
+  }
+}
+
+/* The scrim behind a dialog or a sheet. It clears as far as the sheet is pulled away. */
+@utility move-scrim {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--adv-motion-edge) var(--adv-motion-edge-ease);
+  &:is([data-starting-style], [data-ending-style]) { opacity: 0; }
+  &[data-swiping] { transition: none; }
+  @media (prefers-reduced-motion: reduce) { transition: opacity var(--adv-duration-fast) linear; }
+}
+
+/* What folds: the room opens and closes, and what is in it stands still and fades. */
+@utility move-fold {
+  transition: height var(--adv-motion-move) var(--adv-motion-move-ease);
+  & > * { transition: opacity var(--adv-motion-quick) var(--adv-motion-quick-ease); }
+  &:is([data-starting-style], [data-ending-style]) > * { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    & > * { transition: none; }
+  }
+}
+
+/* A sign that turns with it. */
+@utility move-turn {
+  transition: rotate var(--adv-motion-move) var(--adv-motion-move-ease);
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+/* The knob of a switch. */
+@utility move-knob {
+  transition: translate var(--adv-motion-quick) var(--adv-motion-quick-ease), background-color var(--adv-duration-fast) linear;
+  @media (prefers-reduced-motion: reduce) { transition: background-color var(--adv-duration-fast) linear; }
+}
+
+/* A button gives way under a press at once, and comes back. One that opens something stays as it is: what it opens is measured from it. */
+@utility move-press {
+  transition: scale var(--adv-motion-quick) var(--adv-motion-quick-ease), color var(--adv-duration-fast), background-color var(--adv-duration-fast), border-color var(--adv-duration-fast), opacity var(--adv-duration-fast);
+  &:active:not(:disabled, [aria-disabled="true"], [aria-haspopup]) { scale: 0.96; transition-duration: var(--adv-duration-appear), var(--adv-duration-fast), var(--adv-duration-fast), var(--adv-duration-fast), var(--adv-duration-fast); }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:active:not(:disabled, [aria-disabled="true"], [aria-haspopup]) { scale: none; }
+  }
+}
+
+/* The mark of a choice on its way from the old choice to the new one (useSlidingMark). Meanwhile neither has a mark of its own.
+   The three attributes outweigh the marks of the items. */
+@utility move-marks {
+  position: relative;
+  isolation: isolate;
+  &[data-adv-sliding] > :is([data-pressed], [data-active], button)[class] {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transition-property: color;
+  }
+}
+@utility sliding-mark {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* While a dialog grows or shrinks its body would seem too long for it: no scrollbar for that moment, and no text that breaks anew. */
+[data-adv-resizing] [data-adv-dialog-body] { overflow-y: hidden !important; }
