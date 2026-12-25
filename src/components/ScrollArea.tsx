@@ -39,7 +39,7 @@ export type SeparatorProps = Locked<BaseSeparator.Props> & {
 /** Hairline rule between groups of content, with a label in it if it says something. Vertical in toolbars. */
 export function Separator({ label, ...props }: SeparatorProps) {
   if (label) return (
-    <BaseSeparator aria-label={label} className={cx(text.meta, "adv:flex adv:w-full adv:items-center adv:gap-3 adv:before:h-px adv:before:flex-1 adv:before:bg-hairline adv:before:content-[''] adv:after:h-px adv:after:flex-1 adv:after:bg-hairline adv:after:content-['']")} {...own(props)}>{keepDates(label)}</BaseSeparator>
+    <BaseSeparator aria-label={label} className={cx(text.meta, "adv:flex adv:w-full adv:items-center adv:gap-3 adv:before:h-px adv:before:flex-1 adv:before:bg-hairline adv:before:content-[''] adv:after:h-px adv:after:flex-1 adv:after:bg-hairline adv:after:content-['']")} {...own(props)}><span className="adv:min-w-0 adv:text-center adv:wrap-anywhere">{keepDates(label)}</span></BaseSeparator>
   );
   return <BaseSeparator className="adv:shrink-0 adv:bg-hairline adv:data-[orientation=horizontal]:h-px adv:data-[orientation=horizontal]:w-full adv:data-[orientation=vertical]:w-px adv:data-[orientation=vertical]:self-stretch" {...own(props)} />;
 }

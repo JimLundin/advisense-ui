@@ -58,8 +58,9 @@ function Listening({ words, getLevel, maxSeconds, onEnd }: Pick<DictationProps, 
             <span key={i} className="adv:w-0.75 adv:flex-none adv:rounded-full adv:bg-chosen adv:fc-mark" style={{ height: `${Math.round(12 + level * 88)}%` }} />
           ))}
         </span>
-      ) : <span aria-hidden className={cx(text.muted, "adv:min-w-0 adv:flex-1 adv:type-body-sm")}>{words}</span>}
-      <span role="timer" className={cx(text.meta, "adv:flex-none adv:tabular-nums")}>{clock(now.seconds)}{maxSeconds !== undefined && ` / ${clock(maxSeconds)}`}</span>
+      ) : <span aria-hidden className={cx(text.muted, "adv:min-w-0 adv:flex-1 adv:truncate adv:type-body-sm")}>{words}</span>}
+      {/* One line high: where there is no room for the most it takes, that goes to a second line, out of sight. */}
+      <span role="timer" className={cx(text.meta, "adv:h-[1lh] adv:min-w-min adv:overflow-hidden adv:tabular-nums")}><span className="adv:whitespace-nowrap">{clock(now.seconds)}</span>{maxSeconds !== undefined && <> <span className="adv:whitespace-nowrap">/ {clock(maxSeconds)}</span></>}</span>
     </>
   );
 }

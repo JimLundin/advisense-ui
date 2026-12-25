@@ -1,5 +1,5 @@
 import * as React from "react";
-import { actionRow, cx } from "../recipes";
+import { actionRow, cx, quietEnd } from "../recipes";
 import { own, type Locked } from "../lock";
 import { flatChildren } from "../content";
 
@@ -25,11 +25,11 @@ export function Toolbar({ label, search, actions, children, ...rest }: ToolbarPr
     <div role="group" aria-label={label} className="adv:@container adv:w-full adv:min-w-0" {...own(rest)}>
       <div className={actionRow}>
         {search && <div className="adv:max-w-(--adv-pane-width) adv:min-w-0 adv:flex-[1_1_12rem] adv:@max-columns:max-w-none adv:@max-regular:basis-full">{search}</div>}
-        {/* Never narrower than what is in it, so a ToggleGroup keeps its width where a Select takes the standard one. */}
+        {/* Never narrower than what is in it. A ToggleGroup is as wide as its options, where a Select takes the standard width. */}
         {flatChildren(children).map(({ key, node }) => (
-          <div key={key} className="adv:max-w-full adv:min-w-min adv:has-[[data-adv-segmented]]:min-w-fit adv:flex-[0_0_10rem] adv:@max-regular:flex-[1_1_40%]">{node}</div>
+          <div key={key} className="adv:max-w-full adv:min-w-min adv:has-[[data-adv-segmented]]:min-w-0 adv:flex-[0_0_10rem] adv:@max-regular:flex-[1_1_40%] adv:has-[>[data-adv-segmented]]:basis-auto adv:has-[>:is([role=status],[role=alert],[aria-live]):empty]:absolute">{node}</div>
         ))}
-        {actions && <div className={cx("adv:ml-auto", actionRow)}>{actions}</div>}
+        {actions && <div className={cx("adv:ml-auto adv:justify-end", actionRow, quietEnd)}>{actions}</div>}
       </div>
     </div>
   );

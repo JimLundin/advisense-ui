@@ -1,5 +1,5 @@
 import * as React from "react";
-import { longWords, cx, text } from "../recipes";
+import { longWords, cx, text, smallParts, quietStart } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { keepDates } from "../content";
 
@@ -18,7 +18,7 @@ export function Facts({ items, ...rest }: FactsProps) {
       {items.map((it, i) => (
         <div key={i} className={row}>
           <dt className={cx(text.fieldLabel, longWords)}>{it.label}</dt>
-          <dd className={cx("adv:m-0 adv:min-w-0 adv:type-body-ui", longWords)}>{keepDates(it.value)}</dd>
+          <dd className={cx("adv:m-0 adv:min-w-0 adv:type-body-ui", longWords, smallParts, quietStart)}>{keepDates(it.value)}</dd>
         </div>
       ))}
     </dl>

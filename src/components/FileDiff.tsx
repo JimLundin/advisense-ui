@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { cx, focusRingInset, motion, hoverQuiet, panelMotion, text } from "../recipes";
+import { cx, focusRingInset, motion, hoverQuiet, panelMotion, text, actionRow } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { useReveal } from "../focus";
 import { useStrings } from "../provider";
@@ -117,7 +117,7 @@ export function FileDiff({ diff, name: nameProp, titleAs: Title = "h3", defaultO
             )}
           </BaseCollapsible.Trigger>
         </Title>
-        {actions && <div className="adv:flex adv:flex-none adv:items-center adv:gap-2 adv:px-3 adv:py-1">{actions}</div>}
+        {actions && <div className={cx(actionRow, "adv:min-h-(--adv-control-md) adv:justify-end adv:px-3 adv:py-1 adv:pointer-coarse:has-[>button:not([aria-label])]:py-2")}>{actions}</div>}
       </div>
       <BaseCollapsible.Panel ref={panel} keepMounted className={cx(panelMotion, "adv:h-(--collapsible-panel-height)")}>
         <div className="adv:border-t adv:border-hairline adv:pb-1">

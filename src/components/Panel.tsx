@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, longWords, ground, text, slot, bandGutter } from "../recipes";
+import { cx, longWords, ground, text, slot, bandGutter, actionRow } from "../recipes";
 import { own, type Locked } from "../lock";
 import { keepDates } from "../content";
 import { Eyebrow, Heading } from "./Typography";
@@ -37,7 +37,7 @@ export function InfoPanel({ ground: g = "blue", eyebrow, title, titleAs = "h2", 
       {titleSize === "lg" ? <HeroTitle as={titleAs}>{title}</HeroTitle> : <Heading as={titleAs} size={titleSize}>{title}</Heading>}
       {children && <div className={titleSize === "lg" ? "adv:type-body-ui adv:@medium/slot:type-body-lg adv:short:type-body-ui" : "adv:type-body-ui"}>{children}</div>}
       {meta && <div className="adv:mt-4 adv:border-t adv:border-current">{([] as string[]).concat(meta).map((m, i) => <p key={i} className={cx(text.fieldLabel, "adv:border-b adv:border-current adv:py-2")}>{keepDates(m)}</p>)}</div>}
-      {actions && <div className="adv:mt-2 adv:flex adv:flex-wrap adv:gap-3 adv:@medium/slot:mt-4 adv:short:mt-0">{actions}</div>}
+      {actions && <div className={cx(actionRow, "adv:mt-2 adv:gap-3 adv:@medium/slot:mt-4 adv:short:mt-0")}>{actions}</div>}
     </section>
   );
 }

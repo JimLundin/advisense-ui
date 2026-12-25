@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, innerRhythm, firstLine, titleLines, spinning, workIcon, type WorkState } from "../recipes";
+import { cx, text, innerRhythm, firstLine, titleLines, actionRow, quietEnd, inLine, spinning, workIcon, type WorkState } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { blocks, keepDates } from "../content";
 import { clock } from "../format";
@@ -55,15 +55,15 @@ export function Activity({ label, description, state = "running", icon, since, s
       {time && <span className={cx(firstLine, text.meta, "adv:tabular-nums adv:whitespace-nowrap")}>{time}</span>}
     </>
   );
-  const row = "adv:flex adv:w-full adv:min-w-0 adv:items-center adv:gap-3 adv:type-body-ui adv:text-ink";
-  const end = actions && <span className="adv:flex adv:flex-none adv:gap-2">{actions}</span>;
-  if (!inside) return <div className={row} {...own(rest)}><span className="adv:flex adv:min-w-0 adv:flex-1 adv:items-start adv:gap-3">{line}</span>{end}</div>;
+  const row = "adv:flex adv:w-full adv:min-w-0 adv:flex-wrap adv:items-center adv:justify-end adv:gap-x-3 adv:gap-y-1 adv:type-body-ui adv:text-ink";
+  const end = actions && <span className={cx(actionRow, quietEnd, inLine, "adv:justify-end")}>{actions}</span>;
+  if (!inside) return <div className={row} {...own(rest)}><span className="adv:flex adv:min-w-0 adv:flex-[1_1_12rem] adv:items-start adv:gap-3">{line}</span>{end}</div>;
   return (
     <div className="adv:w-full adv:min-w-0" {...own(rest)}>
       {/* What stands in a button is not announced when it changes, so it is said beside it. */}
       <span role="status" className="adv:sr-only">{label}</span>
       <Collapsible defaultOpen={defaultOpen}>
-        <div className={row}><CollapsibleTrigger variant="row">{line}</CollapsibleTrigger>{end}</div>
+        <div className={row}><div className="adv:min-w-0 adv:flex-[1_1_12rem]"><CollapsibleTrigger variant="row">{line}</CollapsibleTrigger></div>{end}</div>
         <CollapsibleContent><div className={cx("adv:pt-4 adv:type-body-ui adv:text-ink", blocks(children, innerRhythm))}>{children}</div></CollapsibleContent>
       </Collapsible>
     </div>

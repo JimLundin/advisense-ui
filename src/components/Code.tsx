@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, longWords } from "../recipes";
+import { cx, text, longWords, quiet, plainEdge } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
@@ -34,8 +34,8 @@ export function CopyButton({ value, label, ...rest }: CopyButtonProps) {
     timer.current = setTimeout(() => setResult(undefined), 2000);
   };
   return (
-    <span className="adv:inline-flex adv:flex-none">
-      <Button {...own(rest)} variant="ghost" size="sm" icon={result === "copied" ? "check" : result === "failed" ? "error" : "content_copy"} aria-label={label ?? t.copy} onClick={() => void copy()} />
+    <span data-adv-small="button" className={cx(quiet("sm", true), "adv:flex adv:flex-none")}>
+      <span className={cx(plainEdge, "adv:flex")}><Button {...own(rest)} variant="ghost" size="sm" icon={result === "copied" ? "check" : result === "failed" ? "error" : "content_copy"} aria-label={label ?? t.copy} onClick={() => void copy()} /></span>
       <span role="status" className="adv:sr-only">{result && t[result === "copied" ? "copied" : "copyFailed"]}</span>
     </span>
   );

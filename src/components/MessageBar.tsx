@@ -1,11 +1,12 @@
 import * as React from "react";
-import { cx, actionRow, writeRing, writeBox, footBand, footBox } from "../recipes";
+import { cx, actionRow, looseEnds, writeRing, writeBox, footBand, footBox } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { promised, sendsNow, useControlled, useLayout, type ElementRef } from "../hooks";
 import { TextBoxContext, UnsentContext, type DictationState } from "../contexts";
 import { scrollerOf } from "../measure";
 import { useRegisterBar } from "../presence";
 import { useStrings } from "../provider";
+import { wordsIn } from "../content";
 import { Button } from "./Button";
 
 /* ---------- Message bar ---------- */
@@ -131,6 +132,9 @@ function useTextHeight(box: ElementRef<HTMLTextAreaElement>, value: string) {
   }, [box, fit]);
 }
 
+/** What stands before and after the field: on its last line, in the middle of it, and never wider than the words need. */
+const barActions = cx(looseEnds, "adv:flex adv:flex-wrap adv:min-h-(--adv-control-md) adv:max-w-1/2 adv:flex-none adv:items-center adv:gap-1 adv:pointer-coarse:min-h-(--adv-control-lg)");
+
 /** Send and Stop have a ground, so they keep 8px from what stands before them, also where the parts of the box have no gap. */
 const sendRoom = "adv:flex adv:flex-none adv:pl-[calc(--spacing(2)-var(--adv-write-gap))]";
 
@@ -191,13 +195,13 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
       {/* One box. Alone it is the field. With a question it holds, from the top, the question, its answers, and the field as the free one. */}
       <div className={cx(footBox, writeRing, "adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-2 adv:has-[[data-adv-above]:not(:empty)]:outline-none")}>
         {/* Nothing moves when someone writes or speaks: the answers are off until the field is empty again. */}
-        {actionsAbove && <div data-adv-above className={cx(actionRow, "adv:empty:hidden adv:gap-x-4 adv:has-[>button]:justify-end")}><UnsentContext.Provider value={held}>{actionsAbove}</UnsentContext.Provider></div>}
+        {actionsAbove && <div data-adv-above className={cx(actionRow, looseEnds, "adv:empty:hidden adv:gap-x-4 adv:has-[>button]:justify-end")}><UnsentContext.Provider value={held}>{wordsIn(actionsAbove)}</UnsentContext.Provider></div>}
         <div className={cx(writeRing, "adv:flex adv:min-w-0 adv:items-end adv:gap-(--adv-write-gap) adv:rounded-[calc(var(--adv-shape-bar)-var(--adv-foot-pad))] adv:group-has-[[data-adv-above]:not(:empty)]/bar:bg-write-well adv:group-not-has-[[data-adv-above]:not(:empty)]/bar:outline-none", (taken || !!attachments) && "adv:flex-wrap")}>
-          {!taken && attachments && <div className={cx(actionRow, "adv:flex-[1_0_100%] adv:pt-1")}>{attachments}</div>}
-          {!taken && actions && actions}
+          {!taken && attachments && <div className={cx(actionRow, looseEnds, "adv:flex-[1_0_100%] adv:px-[calc(--spacing(1)-var(--adv-write-gap)/2)] adv:pt-1 adv:pb-2")}>{attachments}</div>}
+          {!taken && actions && <div className={barActions}>{actions}</div>}
           <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
             className={cx(writeBox, taken ? (covers ? "adv:hidden" : "adv:block adv:flex-[1_0_100%]") : "adv:block adv:flex-1", "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:resize-none adv:placeholder:whitespace-nowrap adv:placeholder:-mr-(--adv-write-side) adv:placeholder:mask-r-from-[calc(100%-var(--adv-write-side))] adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20")} />
-          <TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider>
+          {actionsAfter && <div className={taken ? "adv:contents" : cx(barActions, "adv:not-has-[[data-adv-dictation]]:pr-1")}><TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider></div>}
           {!taken && onStop && <span className={sendRoom}><Button variant={ready ? "ghost" : "primary"} icon="stop" aria-label={t.stop} onClick={() => { onStop(); toBox(); }} /></span>}
           {/* Under answers it comes with the message: with nothing to send, what can be pressed is an answer. */}
           {!taken && (!onStop || ready) && <span className={cx(sendRoom, !ready && "adv:group-has-[[data-adv-above]>:is(button,a,[data-adv-answers])]/bar:hidden")}><Button icon="send" aria-label={sendLabel ?? t.send} disabled={!ready} loading={sending} onClick={() => void send()} /></span>}

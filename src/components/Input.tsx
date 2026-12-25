@@ -1,10 +1,11 @@
 import * as React from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { Input as BaseInput } from "@base-ui/react/input";
-import { cx, controlBox, controlHeight, text, controlFrame, controlGroup, groupInput } from "../recipes";
+import { cx, controlBox, controlHeight, text, controlFrame, controlGroup, groupInput, actionRow, looseEnds, plainEdge } from "../recipes";
 import { own, type Locked, type PartProps } from "../lock";
 import { useMergedRef } from "../hooks";
 import { TextBoxContext } from "../contexts";
+import { wordsIn } from "../content";
 import { Icon } from "./Icon";
 
 const nothing = () => {};
@@ -29,6 +30,9 @@ export function InputGroup({ children, ...rest }: PartProps & { children: React.
   return <div className={cx(controlGroup, controlHeight.md, "adv:cursor-text")} {...own(rest)} onMouseDown={press}>{children}</div>;
 }
 
+/** Buttons in a frame stand inside its line, whatever size they ask for. A finger still gets the height of the frame. */
+const inFrame = "adv:[--adv-control-md:var(--adv-control-sm)] adv:pointer-fine:[--adv-control-lg:var(--adv-control-sm)] adv:pointer-coarse:[--adv-control-lg:--spacing(10)] adv:[--adv-press-out:--spacing(1)]";
+
 export interface InputGroupAddonProps extends PartProps {
   /** Side of the input. Default "start". */
   align?: "start" | "end";
@@ -38,8 +42,8 @@ export interface InputGroupAddonProps extends PartProps {
 /** Content at the start or end of an InputGroup. Text and icons are muted; Buttons keep their own look. */
 export function InputGroupAddon({ align = "start", children, ...rest }: InputGroupAddonProps) {
   return (
-    <span className={cx("adv:flex adv:h-full adv:flex-none adv:items-center adv:gap-1 adv:whitespace-nowrap", text.muted,
-      align === "start" ? "adv:order-first adv:pl-3 adv:-mr-2" : "adv:order-last adv:pr-3.5 adv:has-[button]:pr-1 adv:-ml-2")} {...own(rest)}>
+    <span className={cx("adv:flex adv:h-full adv:max-w-1/2 adv:flex-none adv:items-center adv:gap-1 adv:whitespace-nowrap", text.muted, plainEdge, inFrame,
+      align === "start" ? "adv:order-first adv:pl-3 adv:has-[button]:pl-1 adv:-mr-2" : "adv:order-last adv:pr-3.5 adv:has-[button]:pr-1 adv:-ml-2")} {...own(rest)}>
       {children}
     </span>
   );
@@ -82,8 +86,8 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         return (
           <div className={cx(controlFrame, "adv:w-full")}>
             <textarea rows={rows} {...input} />
-            <div className="adv:flex adv:min-h-11 adv:flex-wrap adv:items-center adv:gap-1 adv:px-1 adv:pb-1 adv:screen-only">
-              <TextBoxContext.Provider value={{ box, off: !!(input.disabled || input.readOnly), onDictation: nothing }}>{actions}</TextBoxContext.Provider>
+            <div className={cx(actionRow, looseEnds, plainEdge, "adv:min-h-11 adv:gap-1 adv:px-1 adv:pb-1 adv:screen-only")}>
+              <TextBoxContext.Provider value={{ box, off: !!(input.disabled || input.readOnly), onDictation: nothing }}>{wordsIn(actions)}</TextBoxContext.Provider>
             </div>
           </div>
         );

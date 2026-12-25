@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, text, spinning } from "../recipes";
+import { cx, text, spinning, actionRow } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { keepDates } from "../content";
 import { useStrings } from "../provider";
@@ -70,7 +70,7 @@ export function Empty({ icon, title, description, actions, ...rest }: EmptyProps
       {icon && <span className="adv:mb-2 adv:flex adv:text-ink"><Icon name={icon} size={24} /></span>}
       <p className="adv:m-0 adv:max-w-full adv:type-headline-xs adv:text-ink">{title}</p>
       {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-[min(100%,25rem)] adv:type-body-sm")}>{keepDates(description)}</p>}
-      {actions && <div className="adv:mt-2 adv:flex adv:flex-wrap adv:justify-center adv:gap-2">{actions}</div>}
+      {actions && <div className={cx(actionRow, "adv:mt-2 adv:justify-center")}>{actions}</div>}
     </div>
   );
 }

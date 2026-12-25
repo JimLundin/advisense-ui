@@ -6,7 +6,7 @@ import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 
 /** A stepper inside the control frame: full height, ruled off from the number. */
-const stepButton = cx(focusRingInset, "adv:grid adv:h-full adv:w-10 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border-control-border adv:bg-transparent adv:text-ink adv:hover:bg-surface-subtle adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted adv:data-disabled:hover:bg-transparent");
+const stepButton = cx(focusRingInset, "adv:grid adv:h-full adv:w-10 adv:pointer-coarse:w-12 adv:flex-none adv:cursor-pointer adv:place-items-center adv:border-control-border adv:bg-transparent adv:text-ink adv:hover:bg-surface-subtle adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted adv:data-disabled:hover:bg-transparent");
 
 /** Enter takes the number as leaving the box does (rounded into min and max), so what a form submits is what it shows. */
 function commitOnEnter(event: React.KeyboardEvent<HTMLInputElement>) {

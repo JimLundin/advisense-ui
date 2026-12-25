@@ -162,7 +162,7 @@ function PickerFrame({ formValue, label, icon, open, onOpenChange, onClear, disa
   const valueId = React.useId();
   return (
     <BasePopover.Root open={open} onOpenChange={onOpenChange}>
-      <span className="adv:relative adv:block">
+      <span data-adv-small="button" className="adv:relative adv:block">
         <BaseField.Control id={id} name={name} required={required} disabled={disabled} value={formValue}
           render={(control) => {
             const { id: fieldId, "aria-labelledby": labelledBy, "aria-describedby": describedBy, "aria-invalid": ariaInvalid, onFocus, ...input } = control;

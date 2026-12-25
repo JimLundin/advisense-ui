@@ -18,10 +18,10 @@ export function Breadcrumb({ items, ...rest }: BreadcrumbProps) {
         {items.map((it, i) => {
           const last = i === items.length - 1;
           return (
-            <li key={i} className="adv:flex adv:gap-2">
+            <li key={i} className="adv:flex adv:max-w-full adv:gap-2">
               {i > 0 && <span aria-hidden>/</span>}
-              {last || !it.href ? <span aria-current={last ? "page" : undefined} className={last ? "adv:text-ink" : undefined}>{it.label}</span>
-                : <Anchor href={it.href} className={cx("adv:text-current adv:no-underline adv:hover:text-ink adv:hover:underline", focusRing, touchTarget)}>{it.label}</Anchor>}
+              {last || !it.href ? <span aria-current={last ? "page" : undefined} className={cx("adv:min-w-0", last && "adv:text-ink")}>{it.label}</span>
+                : <Anchor href={it.href} className={cx("adv:min-w-0 adv:text-current adv:no-underline adv:hover:text-ink adv:hover:underline", focusRing, touchTarget)}>{it.label}</Anchor>}
             </li>
           );
         })}

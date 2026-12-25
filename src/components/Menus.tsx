@@ -24,7 +24,7 @@ function ItemInner({ icon, shortcut: sc, children }: { icon?: string; shortcut?:
   return (
     <>
       {icon && <Icon name={icon} />}
-      <span className="adv:flex-1">{children}</span>
+      <span className="adv:min-w-0 adv:flex-1">{children}</span>
       {sc && <span className={shortcut}>{sc}</span>}
     </>
   );
@@ -71,7 +71,7 @@ export function DropdownMenuCheckboxItem({ children, ...rest }: Locked<BaseMenu.
   return (
     <BaseMenu.CheckboxItem className={listItem} {...own(rest)}>
       <span className={indicatorSlot}><BaseMenu.CheckboxItemIndicator><Icon name="check" size={16} /></BaseMenu.CheckboxItemIndicator></span>
-      <span className="adv:flex-1">{children}</span>
+      <span className="adv:min-w-0 adv:flex-1">{children}</span>
     </BaseMenu.CheckboxItem>
   );
 }
@@ -82,7 +82,7 @@ export function DropdownMenuRadioItem({ children, ...rest }: Locked<BaseMenu.Rad
   return (
     <BaseMenu.RadioItem className={listItem} {...own(rest)}>
       <span className={indicatorSlot}><BaseMenu.RadioItemIndicator><span className="adv:block adv:size-2 adv:rounded-full adv:bg-ink adv:fc-mark" /></BaseMenu.RadioItemIndicator></span>
-      <span className="adv:flex-1">{children}</span>
+      <span className="adv:min-w-0 adv:flex-1">{children}</span>
     </BaseMenu.RadioItem>
   );
 }

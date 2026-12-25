@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, motion, actionShape, disabled, controlSquare, text, ownWidth, type ControlSize } from "../recipes";
+import { cx, focusRing, motion, actionShape, disabled, controlSquare, touchTarget, text, ownWidth, plainEdge, quiet, type ButtonSize } from "../recipes";
 import { own, type Locked, type PartProps } from "../lock";
 import { JoinedContext } from "../contexts";
 import { Pressable, useLink, useStrings, type PressableProps } from "../provider";
@@ -14,8 +14,7 @@ const variants: Record<ButtonVariant, string> = {
   accent: "adv:border-accent adv:bg-accent adv:text-accent-ink adv:hover:border-accent-hover adv:hover:bg-accent-hover",
   ghost: "adv:border-transparent adv:bg-transparent adv:text-ink adv:hover:bg-surface-subtle",
 };
-/** sm, md, lg share the control heights with inputs; xl (56px, fab-size) is the floating primary action. */
-export type ButtonSize = ControlSize | "xl";
+export type { ButtonSize };
 /* A least height, not a fixed one: a label longer than its place goes on a second line instead of losing its ends. */
 const height: Record<ButtonSize, string> = {
   sm: "adv:min-h-(--adv-control-sm) adv:pointer-coarse:min-h-(--adv-control-lg)",
@@ -24,9 +23,13 @@ const height: Record<ButtonSize, string> = {
   xl: "adv:min-h-(--adv-fab-size)",
 };
 /** Never narrower than the label, unless the place is: then the label wraps. */
-const wraps = "adv:min-w-fit adv:py-1 adv:text-balance adv:break-words";
+const wraps = "adv:min-w-fit adv:py-1 adv:text-balance adv:wrap-anywhere";
 const square: Record<ButtonSize, string> = { ...controlSquare, xl: "adv:size-(--adv-fab-size)" };
 const padding: Record<ButtonSize, string> = { sm: "adv:px-3.5 adv:gap-1.5", md: "adv:px-5 adv:gap-2", lg: "adv:px-7 adv:gap-2", xl: "adv:px-6 adv:gap-2" };
+
+/** A place can ask its buttons to fill it (ActionBar), and one that draws them smaller lets a finger press past their edge (InputGroupAddon). A button that is only a sign keeps its shape. */
+const fills = "adv:grow-(--adv-button-grow,0) adv:basis-(--adv-button-basis,auto)";
+const placed = "adv:pointer-coarse:after:absolute adv:pointer-coarse:after:-inset-(--adv-press-out,0px) adv:pointer-coarse:after:content-['']";
 
 export interface ButtonOwnProps {
   /** primary: the one main action (black pill). secondary: outline pill. accent: light-green, for dark or photo grounds. ghost: low emphasis. */
@@ -46,7 +49,10 @@ export interface ButtonOwnProps {
  * wider than its slot the buttons share the width and their labels go on a second line. The Button styles
  * itself from this ("last" means no button after it: an open popover leaves focus guards beside its trigger); the group never reaches into its children.
  */
-const joined = "adv:min-w-min adv:shrink adv:py-1 adv:text-balance adv:@max-narrow/slot:px-2.5 adv:not-first:-ml-px adv:not-first:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
+const joined = "adv:h-auto adv:not-first:-ml-px adv:not-first:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
+
+/** With words, a joined button gives way until the longest of them fits. One with an icon alone keeps its size. */
+const joinedWords = "adv:min-w-min adv:shrink adv:py-1 adv:text-balance adv:@max-narrow/slot:px-2.5";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
 /** Pass href to render the button as a link. */
@@ -63,8 +69,8 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const inGroup = React.useContext(JoinedContext);
   const iconOnly = children == null && !!icon;
   const className = cx(actionShape, text.action, motion, focusRing, disabled,
-    "adv:relative adv:cursor-pointer adv:border adv:no-underline", height[size], iconOnly ? square[size] : cx(ownWidth, padding[size], !inGroup && wraps), variants[variant],
-    inGroup && joined, loading && "adv:cursor-progress");
+    "adv:relative adv:cursor-pointer adv:border adv:no-underline", placed, height[size], iconOnly ? cx(square[size], "adv:flex-none") : cx(ownWidth, fills, padding[size], !inGroup && wraps), variants[variant],
+    inGroup ? cx(joined, !iconOnly && joinedWords) : variant === "ghost" && quiet(size, iconOnly), loading && "adv:cursor-progress");
   const glyph = size === "sm" ? 16 : 20;
   const content = (
     <>
@@ -75,7 +81,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   );
   /* While loading, the control stays focusable and announces itself as busy; presses do nothing. A menu opens on the way down, so that is dropped too. */
   const busy = loading ? { "aria-busy": true, "aria-disabled": true, onClick: (e: React.MouseEvent) => e.preventDefault(), onPointerDown: undefined, onMouseDown: undefined, onKeyDown: undefined, onKeyUp: undefined } : undefined;
-  return <Pressable ref={ref} className={className} {...own(rest as PressableProps)} {...busy}>{content}</Pressable>;
+  return <Pressable ref={ref} data-adv-small="button" className={className} {...own(rest as PressableProps)} {...busy}>{content}</Pressable>;
 });
 
 export interface ButtonGroupProps extends PartProps {
@@ -88,7 +94,7 @@ export interface ButtonGroupProps extends PartProps {
 /** Related actions joined into one pill: "Previous / Next", "Save / ▾ more options". */
 export function ButtonGroup({ label, children, ...rest }: ButtonGroupProps) {
   return (
-    <div role="group" aria-label={label} className="adv:inline-flex adv:w-fit adv:max-w-full adv:min-w-0 adv:items-stretch" {...own(rest)}>
+    <div role="group" aria-label={label} data-adv-small="button" className={cx(plainEdge, "adv:inline-flex adv:w-fit adv:max-w-full adv:min-w-0 adv:items-stretch", fills)} {...own(rest)}>
       <JoinedContext.Provider value>{children}</JoinedContext.Provider>
     </div>
   );
@@ -99,15 +105,27 @@ export interface LinkProps extends Locked<React.AnchorHTMLAttributes<HTMLAnchorE
   variant?: "inline" | "arrow";
 }
 
+/** The arrow stays with the last word, also when the words take more lines than one. */
+function WithArrow({ children }: { children?: React.ReactNode }) {
+  const [, first, last] = (typeof children === "string" && /^(.*\s)(\S+)$/s.exec(children)) || [undefined, undefined, children];
+  return (
+    <>
+      {first}
+      <span className={last === children ? undefined : "adv:whitespace-nowrap"}>
+        {last}<span aria-hidden className="adv:ml-1.5 adv:inline-block adv:transition-transform adv:group-hover:translate-x-0.5 adv:motion-reduce:transition-none">→</span>
+      </span>
+    </>
+  );
+}
+
 /** Text link in ink. With `href` it goes through the app router's link (AdvisenseProvider). */
 export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link({ variant = "inline", children, href, ...rest }, ref) {
   const LinkPart = useLink();
   const Part: React.ElementType = href !== undefined ? LinkPart : "a";
   return (
-    <Part ref={ref} href={href} className={cx("adv:text-ink adv:underline-offset-4 adv:decoration-1", focusRing,
-      variant === "inline" ? "adv:underline adv:hover:decoration-2" : cx(ownWidth, "adv:group adv:inline-flex adv:items-center adv:gap-1.5 adv:no-underline adv:hover:underline", text.action))} {...own(rest)}>
-      {children}
-      {variant === "arrow" && <span aria-hidden className="adv:transition-transform adv:group-hover:translate-x-0.5 adv:motion-reduce:transition-none">→</span>}
+    <Part ref={ref} href={href} data-adv-small="" className={cx("adv:text-ink adv:underline-offset-4 adv:decoration-1", focusRing,
+      variant === "inline" ? "adv:underline adv:hover:decoration-2" : cx(ownWidth, touchTarget, "adv:group adv:inline-block adv:no-underline adv:hover:underline", text.action))} {...own(rest)}>
+      {variant === "arrow" ? <WithArrow>{children}</WithArrow> : children}
     </Part>
   );
 });

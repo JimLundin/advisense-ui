@@ -2,6 +2,26 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.39.1 (2026-12-25)
+
+A quality pass over every place that takes other parts or free text: what stands in it is on its line, inside its place and clear of its neighbours, on touch screens and with a mouse, from 320px up. No code has to change.
+
+### Fixed
+- **Quiet buttons at an edge:** the words or the sign of a ghost button, a ⋮ and a close button now end where the text around them ends, and no longer some 10 to 20px before it. In the header of a `Page`, `Section` and `Card`, in `Toolbar`, `Alert`, `Dialog`, `Sheet`, `Entry`, `ListItem`, `Message` and `Board`.
+- **Buttons beside text:** they stand in the middle of the line they belong to, and no longer make it higher. A card with a button in its header has no gap above it any more on a phone.
+- **`Table`, `DataTable`:** a tag, an avatar, a button or a menu stands on the same line as the other words of its row; in a row with text on several lines, on the first. Rows with a checkbox are as high as rows without one. In a narrow table, the checkbox keeps clear of the edge of a selected row.
+- **Long words and long labels** wrap inside their place in `AccordionTrigger`, `Breadcrumb`, `Board`, `Menu` items, `SideNav`, `Steps`, `ScrollArea`, `Switch`, `Footer`, `FileUpload`, `Progress`, `Fieldset` and `Message`, and no longer run over what is beside them or out of the page.
+- **More actions than fit** go to a line below in `ListItem`, `Entry`, `Activity`, `FileDiff` and the `ActionBar`. In `AppShell` they can be scrolled to; they were cut at both ends.
+- **`ActionBar`, `DialogFooter`:** only buttons fill the width on a phone. A checkbox, a status or words keep their size.
+- **`InputGroup`:** buttons stand inside the line of the field, whatever size they ask for.
+- **`MessageBar`:** what an app puts before, after or above the box is in the middle of it, with the same room on each side.
+- **Text without an element of its own** in `actions` keeps its distance from the buttons beside it and from the end of the ground.
+- **Touch screens:** the steps of a `NumberField`, a `Switch` without a label, an arrow `Link` and the links of a `Breadcrumb` can be pressed on 44px or more.
+- **`Link`, `variant="arrow"`:** the arrow stays with the last word when the link takes two lines.
+
+### Added
+- `npm run test:slots`: about 2,100 combinations of places and contents. It finds more than 300 faults in 0.38.2 and none in this version.
+
 ## 0.39.0 (2026-12-25)
 
 A question and the message box are one box. No code has to change.

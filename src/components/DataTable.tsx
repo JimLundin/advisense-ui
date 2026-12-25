@@ -3,7 +3,7 @@ import {
   useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender,
   type ColumnDef, type SortingState, type RowSelectionState, type RowData, type Table as TanStackTable,
 } from "@tanstack/react-table";
-import { choiceLabel, cx, stackBlock, text, barTrack, barFill, barMoving } from "../recipes";
+import { choiceLine, cx, stackBlock, text, barTrack, barFill, barMoving } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { titleColumn } from "../content";
 import { useControlled } from "../hooks";
@@ -237,12 +237,12 @@ export function DataTable<Row>({
         <TableBody faded={refreshing}>
           {starting ? Array.from({ length: pageSize || 5 }, (_, i) => (
             <TableRow key={`loading-${i}`} aria-hidden>
-              {selectable && <TableCell control><span className={choiceLabel}><span className="adv:mt-0.5 adv:grid adv:size-4.5 adv:items-end"><Skeleton /></span></span></TableCell>}
+              {selectable && <TableCell control><span className={cx(choiceLine, "adv:pointer-coarse:py-3 adv:pointer-coarse:-my-3")}><span className="adv:mt-0.5 adv:grid adv:size-4.5 adv:items-end"><Skeleton /></span></span></TableCell>}
               {table.getVisibleLeafColumns().map((c, j) => {
                 const { header, meta } = c.columnDef;
                 return (
                   <TableCell key={c.id} numeric={meta?.numeric} actions={meta?.actions} stacked={meta?.stacked} label={typeof header === "string" ? header : c.id}>
-                    {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}><Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
+                    {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}>{"\u200b"}<Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
                   </TableCell>
                 );
               })}

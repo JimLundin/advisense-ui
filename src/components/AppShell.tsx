@@ -9,7 +9,8 @@
  *   short    height ≤ 480px (phones held sideways)                 from medium up: rail instead of the bottom bar; the top bar scrolls away
  */
 import * as React from "react";
-import { cx, focusRing, motion, text, groundPlace, selected as selectedFill, touchTarget } from "../recipes";
+import { cx, focusRing, looseEnds, motion, text, groundPlace, selected as selectedFill, touchTarget } from "../recipes";
+import { wordsIn } from "../content";
 import { own, type PartProps } from "../lock";
 import { EdgeRowsContext, ShellRootContext } from "../contexts";
 import { useHeight } from "../measure";
@@ -194,13 +195,14 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
               <DropdownMenuContent>{titleMenu}</DropdownMenuContent>
             </DropdownMenu></span>
           ) : <span className={cx(text.action, "adv:min-w-0 adv:shrink-999 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>)}
-          {actions && <div data-adv-actions className={cx("adv:screen-only adv:ml-auto adv:flex adv:min-w-min adv:shrink adv:items-center adv:relative adv:gap-1 adv:rounded-pill adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:[&>[data-adv-size=sm]:last-child]:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]:last-child]:mr-[calc(var(--adv-group-end)-var(--adv-group-inset))] adv:shadow-(--adv-shadow-bar)",
+          {actions && <div data-adv-actions className={cx(looseEnds, "adv:screen-only adv:ml-auto adv:flex adv:min-h-[calc(var(--adv-control-sm)+2*var(--adv-group-inset))] adv:pointer-coarse:min-h-12 adv:shrink adv:min-w-[min(calc(var(--adv-control-sm)+2*var(--adv-group-inset)),var(--adv-group-inset)*999)] adv:pointer-coarse:min-w-[min(--spacing(12),var(--adv-group-inset)*999)] adv:[justify-content:safe_center] adv:[--adv-write-side:--spacing(2)] adv:pointer-coarse:[&>label]:-my-3 adv:max-medium:overflow-x-auto adv:max-medium:overflow-y-hidden adv:max-medium:[scrollbar-width:none] adv:items-center adv:relative adv:gap-1 adv:rounded-[calc(var(--adv-group-inset)*999)] adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:[&>[data-adv-size=sm]:last-child]:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]:last-child]:mr-[calc(var(--adv-group-end)-var(--adv-group-inset))] adv:shadow-(--adv-shadow-bar)",
+            /* Round only where the ground is drawn (it has an inset there): what scrolls sideways is cut at this edge, and round ends would take the corners off a square field. */
             /* On touch screens the ground is as tall as one control, and a button in it stands inside that by the same room as elsewhere: a filled one would cover its end. What is pressed reaches to the edge. */
-            "adv:pointer-coarse:[--adv-control-lg:calc(--spacing(12)-2*var(--adv-group-inset))] adv:[&>[data-adv-segmented]]:[--adv-control-lg:--spacing(12)] adv:pointer-coarse:[&>:is(a,button)]:after:absolute adv:pointer-coarse:[&>:is(a,button)]:after:-inset-x-0.75 adv:pointer-coarse:[&>:is(a,button)]:after:inset-y-[calc(-1px-var(--adv-group-inset))]",
+            "adv:pointer-coarse:[--adv-control-lg:calc(--spacing(12)-2*var(--adv-group-inset))] adv:[&>[data-adv-segmented]]:[--adv-control-lg:--spacing(12)] adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:absolute adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:-inset-x-0.75 adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:inset-y-[calc(-1px-var(--adv-group-inset))]",
             /* Words beside the buttons (what is going on) end in an ellipsis before they make the page wider than the screen. The app name gives up its room first. */
-            "adv:[&>:is(a,button)]:whitespace-nowrap adv:[&_p]:ml-2 adv:[&_p]:line-clamp-1 adv:[&_p]:break-all",
+            "adv:[&>:is(a,button)]:whitespace-nowrap adv:[&_p]:mx-1 adv:[&_p]:line-clamp-1 adv:[&_p]:break-all",
             /* A ToggleGroup has its own ground. Alone here it needs no second one around it. */
-            "adv:has-[>[data-adv-segmented]:only-child]:rounded-none adv:has-[>[data-adv-segmented]:only-child]:bg-transparent adv:has-[>[data-adv-segmented]:only-child]:no-glass adv:has-[>[data-adv-segmented]:only-child]:p-0 adv:has-[>[data-adv-segmented]:only-child]:shadow-none adv:has-[>[data-adv-segmented]:only-child]:after:hidden")}>{actions}</div>}
+            "adv:has-[>[data-adv-segmented]:only-child]:rounded-none adv:has-[>[data-adv-segmented]:only-child]:bg-transparent adv:has-[>[data-adv-segmented]:only-child]:no-glass adv:has-[>[data-adv-segmented]:only-child]:p-0 adv:has-[>[data-adv-segmented]:only-child]:shadow-none adv:has-[>[data-adv-segmented]:only-child]:after:hidden")}>{wordsIn(actions)}</div>}
         </header>
       )}
 
@@ -225,7 +227,7 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
         )}
         <main ref={main} id={mainId} tabIndex={-1} className={cx("adv:min-w-0 adv:flex-1 adv:outline-none adv:print:pb-0", hasNav && "adv:side-nav:[--adv-edge-left:0px]", primaryAction ? "adv:pb-[calc(var(--adv-shell-bottom)+var(--adv-fab-size)+var(--adv-space-3))] adv:short:pb-(--adv-shell-bottom) adv:side-nav:pb-0" : "adv:pb-(--adv-shell-bottom)")}>
           {primaryAction && (
-            <div className={cx("adv:screen-only adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-(--adv-layer-shell) adv:rounded-(--adv-shape-action) adv:shadow-(--adv-shadow-overlay)",
+            <div className={cx("adv:screen-only adv:max-w-[calc(100%-2*var(--adv-space-2))] adv:fixed adv:right-[max(var(--adv-space-2),var(--adv-safe-right))] adv:bottom-[calc(var(--adv-shell-bottom)+var(--adv-space-2))] adv:z-(--adv-layer-shell) adv:rounded-(--adv-shape-action) adv:shadow-(--adv-shadow-overlay)",
               /* On a short screen it would cover what there is to read, so it stands above the page instead of floating. */
               "adv:short:static adv:short:mx-4 adv:short:mt-4 adv:short:w-fit adv:short:shadow-none", hasNav && shows.floatingAction)}>
               <PrimaryActionButton action={primaryAction} extended />

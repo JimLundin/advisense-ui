@@ -19,7 +19,7 @@ const avatarSize = { sm: "adv:size-7", md: "adv:size-10", lg: "adv:size-16" } as
 export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(function Avatar({ name, src, size = "md", ...rest }, ref) {
   const initials = name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   return (
-    <BaseAvatar.Root ref={ref} aria-label={name} role="img" data-adv-size={size}
+    <BaseAvatar.Root ref={ref} aria-label={name} role="img" data-adv-small="button" data-adv-size={size}
       className={cx("adv:inline-grid adv:flex-none adv:select-none adv:place-items-center adv:overflow-hidden adv:rounded-full adv:align-middle", "adv:bg-surface-subtle adv:text-ink", text.fieldLabel, focusRing, avatarSize[size])} {...own(rest)}>
       {src && <BaseAvatar.Image src={src} alt="" className="adv:size-full adv:object-cover adv:grayscale" />}
       <BaseAvatar.Fallback>{initials}</BaseAvatar.Fallback>

@@ -519,3 +519,13 @@ Jim, on the task app with 0.38.1: "the approve button now appears in the middle 
 - **The page has the edges of the box.** A conversation is one column of 896px at most. Before, the box was centred under a wider page and stood by itself.
 - **What scrolls under the box fades out,** down to the edge of the screen, as it does at the top. Text showed under the box before.
 - **The top bar is 64px high in the app look.** At 56px the ground of its actions stood 4px from the top of the window.
+
+## What stands in our places, 0.39.1 (2026-12-25)
+Jim, after three faults of one kind in the task app: "Clearly we need to do some quality passes on our components to make sure we clean up any of these sorts of bugs and issues." Each of them came from contents that we had not tried in a place that takes any part.
+
+- **A place gives the line, the part puts itself on it.** `actionRow`, `quietEnd`, `quietStart` and `inLine` in `src/recipes.ts` say where the line and the edges are, as variables. A Button, a Switch, a CopyButton read them. A place never has to know which part is in it, and a new part has one thing to read.
+- **What is seen lines up, not what can be pressed.** The ground of a ghost button is not drawn until the pointer is on it, so its words go to the edge of the text and the ground reaches past it. A filled button stands with its ground at the edge.
+- **The table goes by the baseline.** A row has one line of words whatever its cells hold. Tops lined up only as long as every cell had plain text, and middles come apart in a row with text on two lines.
+- **Actions that don't fit go below, they don't shrink.** The exception is the top bar, which has one line: there they scroll.
+- **A check of combinations instead of examples.** `tests/slots.scenes.mjs` lists what an app can reasonably put in each place, `tests/slots.mjs` has the rules. An unreasonable content (ten toggles in a list row) is left out rather than excused. What is meant to be so stands in one list, with the reason.
+- **Old beside new, whole apps too.** The check was satisfied with four changes that made tables and lists worse. Comparing every preview and demo with the version before showed them, so do both.

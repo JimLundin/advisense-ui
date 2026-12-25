@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, firstLine, titleLines, groundSelected, currentBar } from "../recipes";
+import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, firstLine, firstLineSlot, titleLines, actionRow, quietEnd, inLine, groundSelected, currentBar } from "../recipes";
 import { own, type PartProps } from "../lock";
 import { keepDates } from "../content";
 import { EdgeRowsContext } from "../contexts";
@@ -59,19 +59,20 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   const shortened = pressable && !whole;
   /* The text lines up with the edge of the place it is in; the hover and selected fills reach a little past it on both sides. */
   const gutter = edge ? slotGutter : pressable ? "adv:px-3" : undefined;
-  const row = cx("adv:flex adv:min-w-0 adv:flex-1 adv:gap-4 adv:py-(--adv-row-space) adv:text-left", actions ? "adv:items-center" : "adv:items-start", gutter);
+  const row = cx("adv:flex adv:min-w-0 adv:type-body-ui adv:gap-4 adv:py-(--adv-row-space) adv:text-left", actions ? "adv:-my-(--adv-row-space) adv:flex-[1_1_10rem] adv:self-stretch" : "adv:flex-1", actions ? "adv:items-center" : "adv:items-start", pressable && "adv:pointer-coarse:min-h-11", gutter);
   const body = (
     <>
-      {leading ?? (icon && <span className={firstLine}><Icon name={icon} /></span>)}
+      {leading ? <span className={firstLineSlot}>{leading}</span> : (icon && <span className={firstLine}><Icon name={icon} /></span>)}
       <span className={titleLines}>
         {/* A target is shortened to keep the rhythm: opening it shows the rest. Plain text has nowhere else to be read. */}
         <span className={cx("adv:type-body-ui adv:font-medium", shortened && "adv:line-clamp-2")}>{title}</span>
         {description && <span className={cx(text.muted, "adv:type-body-sm", shortened && "adv:line-clamp-2")}>{keepDates(description)}</span>}
       </span>
       {(meta || trailing) && (
-        <span className="adv:flex adv:flex-none adv:flex-col adv:items-end adv:gap-1.5">
-          {meta && <span className={text.meta}>{keepDates(meta)}</span>}
-          {trailing}
+        <span className="adv:flex adv:max-w-2/5 adv:min-w-0 adv:flex-none adv:flex-col adv:items-end adv:gap-0.5 adv:text-right">
+          {meta && <span className={cx(text.meta, "adv:max-w-full adv:wrap-anywhere adv:flex adv:min-h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))] adv:items-center")}>{keepDates(meta)}</span>}
+          {/* On the line of the title, or under the meta on that of the description. */}
+          {trailing && <span className={cx(actionRow, meta ? "adv:min-h-[calc(var(--adv-space-half)*5*var(--adv-text-scale))]" : "adv:min-h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))]", "adv:justify-end")}>{trailing}</span>}
         </span>
       )}
     </>
@@ -81,11 +82,11 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   useKeepPlace(item, () => item.current?.parentElement, true);
   return (
     <li ref={item} className={cx("adv:border-0 adv:border-b", on ? "adv:border-row-line-selected" : cx("adv:border-hairline", beforeSelected), edge ? "adv:mx-(--adv-row-inset) adv:[--adv-row-in:var(--adv-row-inset)]" : "adv:last:border-b-0")}>
-      <div data-adv-on={on ? "" : undefined} className={cx("adv:flex adv:items-center", pressable && "adv:rounded-(--adv-shape-item)", pressable && !edge && "adv:-mx-3", on ? cx(groundSelected, currentBar, "adv:fc-current") : "adv:text-ink")}>
+      <div data-adv-on={on ? "" : undefined} className={cx("adv:flex adv:items-center", !!actions && "adv:flex-wrap adv:justify-end adv:gap-y-(--adv-row-space) adv:py-(--adv-row-space)", pressable && "adv:rounded-(--adv-shape-item)", pressable && !edge && "adv:-mx-3", on ? cx(groundSelected, currentBar, "adv:fc-current") : "adv:text-ink")}>
         {pressable
           ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hoverQuiet), motion, "adv:rounded-(--adv-shape-item)", "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>
           : <div ref={ref as React.Ref<HTMLDivElement>} className={row} {...own(rest as React.HTMLAttributes<HTMLDivElement>)}>{body}</div>}
-        {actions && <div className={cx("adv:flex adv:flex-none adv:items-center adv:gap-2", edge ? "adv:pr-4 adv:@medium/slot:pr-6" : pressable ? "adv:pr-3" : "adv:pl-4")}>{actions}</div>}
+        {actions && <div className={cx(actionRow, quietEnd, inLine, "adv:-my-1 adv:justify-end", edge ? "adv:max-w-[calc(100%-var(--adv-space-2))] adv:pr-4 adv:@medium/slot:pr-6" : pressable ? "adv:max-w-[calc(100%-var(--adv-space-half)*3)] adv:pr-3" : "adv:pl-4")}>{actions}</div>}
       </div>
     </li>
   );
