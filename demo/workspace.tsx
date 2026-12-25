@@ -6,6 +6,7 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
+  AdvisenseProvider,
   AppShell, Page, Section, Columns, Toolbar, Grid, Stack, SplitView, List, ListItem, ActionBar,
   Button, ButtonGroup, Tile, Stat, Sparkline, Chart, Matrix, Alert, Status, Avatar, Meta, Empty, Text,
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
@@ -15,6 +16,7 @@ import {
   AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, DialogHeader, DialogFooter,
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
+import { pretendFill, pretendVoice } from "./filler";
 import { labButton } from "./lab-button";
 
 /* ---------- Data ---------- */
@@ -567,4 +569,10 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+/* What the demo's AI makes of anything one writes or says in "New risk". */
+const fill = pretendFill({
+  Title: "Payment platform down for more than four hours", Area: "op", "Review by": "2027-03-31", Description: "A failed change at the hosting supplier stops card payments. Customers can't pay, and the outage has to be reported.",
+  "Affected processes": ["Payments", "IT operations"], "Estimated loss": "2000000", "Assessment period": "2027-01-01/2027-06-30", Likelihood: "likely", "Notify the risk owner": false,
+});
+const voice = pretendVoice("The payment platform could go down for more than four hours. It is likely, and would cost about two million.");
+createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><App /></AdvisenseProvider>);

@@ -22,7 +22,8 @@ for (const [size, options] of [["phone", phone], ["desktop", { viewport: { width
     await page.waitForTimeout(60);
     const moved = await page.evaluate(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const places = () => new Map([...document.querySelectorAll("#root *")].filter((e) => !e.closest("svg")).map((e) => { const r = e.getBoundingClientRect(); return [e, [r.left, r.top, r.width, r.height]]; }));
+      /* What fills in a Form floats over it and changes its own shape when one goes on to a field. What it may not do is move anything else. */
+      const places = () => new Map([...document.querySelectorAll("#root *")].filter((e) => !e.closest("svg,[data-adv-form-fill]")).map((e) => { const r = e.getBoundingClientRect(); return [e, [r.left, r.top, r.width, r.height]]; }));
       const out = [];
       let n = 0;
       for (const trigger of [...document.querySelectorAll("#root [aria-haspopup]")].slice(0, 8)) {

@@ -59,6 +59,22 @@ export function focusPlace(el: HTMLElement): void {
 }
 
 /**
+ * Where the focus starts in a dialog whose form can be filled in from words: in its first field, as in any other form, and not
+ * on the button for that above it. On a touch screen, and wherever there is no such button, Base UI decides as always.
+ */
+export function useFirstField(): [React.RefCallback<HTMLElement>, (by: string) => HTMLElement | true] {
+  const popup = React.useRef<HTMLElement | null>(null);
+  const keep = React.useCallback((el: HTMLElement | null) => { popup.current = el; }, []);
+  const start = React.useCallback((by: string) => {
+    const fill = by === "touch" || popup.current?.contains(document.activeElement) ? null : popup.current?.querySelector("[data-adv-form-fill]");
+    if (!fill) return true;
+    const fields = popup.current!.querySelectorAll<HTMLElement>("[data-adv-dialog-body] :is(input,textarea,select,button,[tabindex='0']):not([type=hidden],[tabindex='-1'],:disabled)");
+    return [...fields].find((el) => !fill.contains(el)) ?? true;
+  }, []);
+  return [keep, start];
+}
+
+/**
  * When a part leaves the page with the focus in it (a dismissed alert, the menu of a deleted row), the browser drops
  * the focus and a keyboard or screen reader starts again from the top. This hands it to the nearest element around
  * `place` that is still there. `inside` is what may hold the focus. With `only`, it goes to `place` itself or nowhere: a row

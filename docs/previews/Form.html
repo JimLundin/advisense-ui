@@ -1,0 +1,21 @@
+<!-- @dsCard group="Forms" height=900 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const voice = () => ({ onStart: () => Promise.resolve(), onStop: () => new Promise(() => {}), onDiscard() {} });
+const fill = () => Promise.resolve({ values: { client: 'Nordic Bank', lead: 'a', due: '2027-01-29' }, message: 'Which of the two contacts should it be?' });
+const form = (id) => h('div', { id }, h(A.Form, null,
+  h(A.Field, { label: 'Client', name: 'client' }, h(A.Input, null)),
+  h(A.Grid, { tile: 'sm' },
+    h(A.Field, { label: 'Lead', name: 'lead' }, h(A.Select, { items: { a: 'Anna Lindqvist', e: 'Erik Hansen' } }, h(A.SelectTrigger, { placeholder: 'Choose' }), h(A.SelectContent, null, h(A.SelectItem, { value: 'a' }, 'Anna Lindqvist'), h(A.SelectItem, { value: 'e' }, 'Erik Hansen')))),
+    h(A.Field, { label: 'Due', name: 'due' }, h(A.DatePicker, null)))));
+const root = ReactDOM.createRoot(document.getElementById('root'));
+ReactDOM.flushSync(() => root.render(h(A.AdvisenseProvider, { onFill: fill, createRecorder: voice }, h('div', { style: { display: 'grid', gap: 48, maxWidth: 480 } }, form('closed'), form('open'), form('filled')))));
+/* The second is opened, and the third filled in by writing in its box, as a person would. At once, so that nothing changes later. */
+document.querySelector('#open button').click();
+document.querySelector('#filled button').click();
+const box = document.querySelector('#filled textarea');
+Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, 'DORA readiness for Nordic Bank, Anna leads it, due 29 January');
+ReactDOM.flushSync(() => { box.dispatchEvent(new Event('input', { bubbles: true })); });
+document.querySelector('#filled [aria-label="Fill in the form"]').click();
+</script>

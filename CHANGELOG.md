@@ -2,6 +2,16 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.44.0 (2026-12-25)
+
+Every form can be filled in by writing or saying what one knows. An app connects its AI once, on the provider; until then nothing changes.
+
+### Added
+- **`AdvisenseProvider`:** `onFill`, the app's AI, and `createRecorder`, its recorder. With `onFill` every `Form` of two fields or more has a pill floating over it that opens a box to write in, or listens. Light passes over the form while the AI works. The library describes the fields to the AI and puts its answer in them. See [Form](docs/components/Form.md).
+- **`Form`:** marks what was filled in until the person changes it, can undo it, and says what didn't fit. It never sends itself. `onFill` for one form in its own way, `hideFill` for a form without it.
+- **`Field`:** `hideFill` keeps a value from the AI. Passwords, codes and card numbers are never told.
+- **`Dialog`, `Sheet`:** the focus starts in the first field of such a form, not on the pill.
+- Types `FillHandler`, `FillRequest`, `FillAnswer`, `FillField`, `FillOption`, `Recorder`. Strings: the group `fill`.
 ## 0.43.1 (2026-12-25)
 
 What one presses stays under the finger. Every component and example app was used at a phone and a desktop size and recorded frame by frame. An app changes nothing.

@@ -180,8 +180,8 @@ export function ActionBar({ children, ...rest }: PartProps & { children: React.R
   useRegisterBar(bar);
   return (
     <div ref={bar} data-adv-action-bar className={cx(
-      footBar, "adv:has-[>*>[data-adv-small=button]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:[--adv-bar-pad:var(--adv-bar-pad-single)] adv:[--adv-button-grow:1] adv:[--adv-button-basis:0%] adv:short:static adv:short:after:hidden",
-      "adv:@medium/slot:rounded-none adv:@medium/slot:border-hairline adv:@medium/slot:bg-transparent adv:@medium/slot:shadow-none adv:@medium/slot:no-glass adv:@medium/slot:after:hidden adv:@medium/slot:static adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:[--adv-button-grow:0] adv:@medium/slot:[--adv-button-basis:auto]")} {...own(rest)}>
+      footBar, "adv:has-[>*>[data-adv-small=button]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:[--adv-bar-pad:var(--adv-bar-pad-single)] adv:[--adv-button-grow:1] adv:[--adv-button-basis:0%] adv:mt-(--adv-fill-room,0px) adv:short:static adv:short:after:hidden",
+      "adv:@medium/slot:rounded-none adv:@medium/slot:border-hairline adv:@medium/slot:bg-transparent adv:@medium/slot:shadow-none adv:@medium/slot:no-glass adv:@medium/slot:after:hidden adv:@medium/slot:static adv:@medium/slot:z-auto adv:@medium/slot:mt-0 adv:@medium/slot:mr-0 adv:@medium/slot:ml-0 adv:@medium/slot:pr-0 adv:@medium/slot:pl-0 adv:@medium/slot:pt-6 adv:@medium/slot:pb-0 adv:@medium/slot:[--adv-button-grow:0] adv:@medium/slot:[--adv-button-basis:auto]")} {...own(rest)}>
       <div className={cx(actionRow, looseEnds, "adv:not-has-[>[data-adv-small=button]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:min-h-(--adv-control-md) adv:flex-1 adv:@max-medium/slot:[--adv-control-sm:var(--adv-control-md)] adv:@medium/slot:justify-end adv:@medium/slot:[--adv-write-side:0px]")}>{wordsIn(children)}</div>
     </div>
   );

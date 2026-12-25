@@ -98,6 +98,43 @@
   }
 }
 
+/* The light of what an AI does for a person: an edge that is always there and goes round while it works, and a band that passes over what
+   it works on. The colours are tokens of the style (assist-line, assist-light). */
+@property --adv-turned { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes adv-turning { to { --adv-turned: 360deg; } }
+@keyframes adv-passing { from { transform: translateY(-100%); } to { transform: translateY(340%); } }
+@utility light-edge {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background-image: conic-gradient(from calc(var(--adv-turned) + 200deg), var(--adv-assist-line));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  &[data-working]::before { padding: 2px; animation: adv-turning var(--adv-duration-working) linear infinite; }
+  @media (prefers-reduced-motion: reduce) { &[data-working]::before { animation: none; } }
+  /* A gradient is not drawn in the colours of the system: a line is. */
+  @media (forced-colors: active) { &::before { padding: 0; border: 1px solid CanvasText; background-image: none; mask: none; } }
+}
+@utility light-passing {
+  overflow: clip;
+  mask: linear-gradient(90deg, transparent, #000 var(--adv-space-3) calc(100% - var(--adv-space-3)), transparent);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 40%;
+    background-image: linear-gradient(var(--adv-assist-light));
+    animation: adv-passing var(--adv-duration-working) ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) { &::before { height: 100%; animation: none; } }
+  @media (forced-colors: active) { display: none; }
+}
+
 /* What comes up over the page by itself: a way to the newest message. Where a browser can't tell when a part is new, it is there at once. */
 @utility move-in {
   transition: scale var(--adv-motion-open) var(--adv-motion-open-ease), opacity var(--adv-duration-fast) linear;

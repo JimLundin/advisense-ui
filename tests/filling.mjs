@@ -1,0 +1,208 @@
+// Filling-in check, against the built package: a Form describes itself to the app's AI, takes its answer into every kind of control, and gives it back on Undo.
+// Run: npm run test:filling
+import { launch, reporter, harness } from "./lib.mjs";
+
+const report = reporter("filling");
+const browser = await launch();
+const { page, render, log } = await harness(browser);
+page.on("pageerror", (e) => report.fail(`page error: ${String(e).slice(0, 200)}`));
+let count = 0;
+const check = (name, ok, detail = "") => { count++; if (!ok) report.fail(`${name}${detail ? `: ${detail}` : ""}`); };
+const eq = (name, got, wanted) => check(name, JSON.stringify(got) === JSON.stringify(wanted), `got ${JSON.stringify(got)}, wanted ${JSON.stringify(wanted)}`);
+const settle = () => page.waitForTimeout(80);
+const box = "[data-adv-form-fill] textarea";
+const says = () => page.$eval("[data-adv-form-fill] > [role=status]", (e) => e.textContent);
+const marks = () => page.$$eval("[data-adv-filled]", (all) => all.length);
+/** Opens the box if it is closed, writes in it and presses Enter. */
+const opener = "[data-adv-form-fill=closed] button";
+const ask = async (text) => { if (await page.$(opener)) await page.click(opener); await page.fill(box, text); await page.press(box, "Enter"); await settle(); };
+const state = () => page.$eval("[data-adv-form-fill]", (e) => e.getAttribute("data-adv-form-fill"));
+const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent.replace(/^auto_awesome/, ""));
+const press = (name) => page.getByRole("button", { name, exact: true }).first().click();
+
+/** The provider with an AI that answers with window.__answer (a value, or a promise), and notes what it was asked. */
+const withAi = (content, props = "") => `h(A.AdvisenseProvider, {onFill: (r) => { window.__asked = {text: r.text, fields: r.fields, earlier: r.earlier}; window.__signal = r.signal; return window.__down ? Promise.reject(new Error("down")) : Promise.resolve(window.__answer); } ${props}}, ${content})`;
+const answer = (value) => page.evaluate((v) => { window.__answer = v; }, value);
+const asked = () => page.evaluate(() => window.__asked);
+const field = (label, control, props = "") => `h(A.Field, {label:'${label}' ${props}}, ${control})`;
+const form = (...kids) => `h(A.Form, {onSubmit:(e)=>{ e.preventDefault(); log('sent', Object.fromEntries(new FormData(e.target))); }}, ${kids.join(", ")}, h(A.Button, {type:'submit'}, 'Save'), h(A.Button, {type:'reset'}, 'Reset'))`;
+
+/* ---- 1. Every kind of control: described, filled in, sent, undone ---- */
+const select = (props) => `h(A.Select, {items:{a:'Anna', e:'Erik'} ${props}}, h(A.SelectTrigger, null), h(A.SelectContent, null, h(A.SelectItem, {value:'a'}, 'Anna'), h(A.SelectItem, {value:'e'}, 'Erik')))`;
+const combo = (props, multiple) => `h(A.Combobox, {items:[{value:'se',label:'Sweden'},{value:'fi',label:'Finland'},{value:'no',label:'Norway'}] ${props}}, ${multiple ? "h(A.ComboboxChips, null)" : "h(A.ComboboxInput, null)"}, h(A.ComboboxContent, null, (i)=>h(A.ComboboxItem, {key:i.value, value:i}, i.label)))`;
+const all = [
+  field("Title", "h(A.Input, {required:true, maxLength:40})", ", name:'title', description:'Short'"),
+  field("Mail", "h(A.Input, {icon:'mail', type:'email'})", ", name:'mail'"),
+  field("Loss", "h(A.InputGroup, null, h(A.InputGroupInput, null), h(A.InputGroupAddon, {align:'end'}, 'SEK'))", ", name:'loss'"),
+  field("Note", "h(A.Textarea, {defaultValue:'Old'})", ", name:'note'"),
+  field("Hours", "h(A.NumberField, {min:0, max:100, defaultValue:5})", ", name:'hours'"),
+  field("Lead", select(""), ", name:'lead'"),
+  field("Team", select(", multiple:true"), ", name:'team'"),
+  field("Country", combo(""), ", name:'country'"),
+  field("Markets", combo(", multiple:true", true), ", name:'markets'"),
+  field("Due", "h(A.DatePicker, null)", ", name:'due'"),
+  field("Period", "h(A.DateRangePicker, null)", ", name:'period'"),
+  "h(A.Fieldset, {legend:'Likelihood'}, h(A.RadioGroup, {name:'likely'}, h(A.Radio, {value:'low', label:'Low', description:'Once in ten years'}), h(A.Radio, {value:'high', label:'High'})))",
+  "h(A.Fieldset, {legend:'Areas'}, h(A.CheckboxGroup, {defaultValue:['it']}, h(A.Checkbox, {value:'it', label:'IT'}), h(A.Checkbox, {value:'hr', label:'HR'}), h(A.Checkbox, {value:'law', label:'Legal'})))",
+  "h(A.Checkbox, {label:'I agree', name:'agree'})",
+  "h(A.Switch, {label:'Tell the owner', name:'tell', defaultChecked:true})",
+  field("Weight", "h(A.Slider, {defaultValue:10})", ", name:'weight'"),
+  field("Span", "h(A.Slider, {defaultValue:[10,20]})", ", name:'span'"),
+  field("View", "h(A.ToggleGroup, {defaultValue:['day']}, h(A.ToggleGroupItem, {value:'day'}, 'Day'), h(A.ToggleGroupItem, {value:'week'}, 'Week'))", ", name:'view'"),
+  field("Password", "h(A.Input, {type:'password'})"), field("Card", "h(A.Input, {autoComplete:'cc-number'})"), field("Code", "h(A.InputOTP, {length:6})"),
+  field("Secret", "h(A.Input, {defaultValue:'hush'})", ", hideFill:true"), field("Fixed", "h(A.Input, {disabled:true, defaultValue:'x'})"),
+];
+await render(withAi(form(...all)));
+const before = { title: null, mail: null, loss: null, note: "Old", hours: 5, lead: null, team: [], country: null, markets: [], due: null, period: null, likely: null, areas: ["it"], agree: false, tell: true, weight: 10, span: [10, 20], view: "day" };
+const values = { title: "Outage", mail: "a@b.se", loss: 2000000, note: "New", hours: 40, lead: "e", team: ["a", "e"], country: "fi", markets: ["se", "Norway"], due: "2027-03-31", period: "2027-01-01/2027-06-30", likely: "high", areas: ["hr", "law"], agree: true, tell: false, weight: 70, span: [50, 60], view: "week" };
+const after = { ...values, loss: "2000000", markets: ["se", "no"] };
+await answer({ values });
+await ask("Fill it all");
+const first = await asked();
+eq("each control says what it holds, and secrets are not among them", Object.fromEntries(first.fields.map((f) => [f.name, f.value])), before);
+const by = Object.fromEntries(first.fields.map((f) => [f.name, f]));
+eq("a text field", by.title, { name: "title", label: "Title", type: "text", value: null, required: true, maxLength: 40, description: "Short" });
+eq("its format", [by.mail.format, by.note.format], ["email", "multiline"]);
+eq("its unit", by.loss.unit, "SEK");
+eq("options", [by.lead.options, by.country.options[1], by.likely.options[0]], [[{ value: "a", label: "Anna" }, { value: "e", label: "Erik" }], { value: "fi", label: "Finland" }, { value: "low", label: "Low", description: "Once in ten years" }]);
+check("every filled field has its mark", (await marks()) === 18, `${await marks()} marks`);
+check("it says how many", (await says()).startsWith("18 fields"), await says());
+eq("nothing is sent by itself", await log(), []);
+/* A second question sees the values of now. */
+await answer({ message: "Which Anna?" });
+await ask("And now?");
+eq("each control holds what it was given", Object.fromEntries((await asked()).fields.map((f) => [f.name, f.value])), after);
+eq("what was asked before goes along", (await asked()).earlier, [{ text: "Fill it all" }]);
+eq("a question from the AI is shown", await says(), "Which Anna?");
+check("the marks stay", (await marks()) === 18);
+await press("Undo");
+await settle();
+await answer({});
+eq("undo gives the words back", await page.inputValue(box), "Fill it all");
+check("undo takes the marks away", (await marks()) === 0, `${await marks()} marks`);
+await ask("Look");
+eq("undo gives every value back", Object.fromEntries((await asked()).fields.map((f) => [f.name, f.value])), before);
+eq("an answer with nothing in it is said", await says(), "Nothing in it matched a field.");
+await answer({ values });
+await ask("Again");
+await press("Save");
+const [[, sent]] = await log();
+eq("the form sends what was filled in", [sent.title, sent.hours, sent.lead, sent.due, sent.likely, sent.weight], ["Outage", "40", "e", "2027-03-31", "high", "70"]);
+check("sending ends it: no marks, no undo", (await marks()) === 0 && (await page.getByRole("button", { name: "Undo" }).count()) === 0);
+
+/* ---- 2. What a field can't hold is left out, and said ---- */
+await render(withAi(form(...all)));
+await answer({ values: { title: "x".repeat(41), hours: 101, lead: "zoe", team: ["a", "zoe"], country: "Atlantis", due: "2027-02-30", period: "2027-06-30/2027-01-01", likely: 5, agree: "perhaps", span: [60, 50], weight: "much", nobody: 1, note: { a: 1 }, mail: "ok@b.se" } });
+await ask("Nonsense");
+eq("left out", await says(), "1 field filled in. Check it before you save. Not filled in: Title, Note, Hours, Lead, Team, Country, Due, Period, Likelihood, I agree, Weight, Span.");
+check("only one mark", (await marks()) === 1);
+
+/* ---- 3. The app owns the values, all in one object ---- */
+await render(withAi(`h(() => { const [v, set] = React.useState({name:'', lead:null, on:false, due:undefined}); window.__v = v;
+  return h(A.Form, null, ${field("Name", "h(A.Input, {value:v.name, onChange:(e)=>set({...v, name:e.target.value})})")},
+    ${field("Lead", select(", value:v.lead, onValueChange:(lead)=>set({...v, lead})"))},
+    h(A.Switch, {label:'On', checked:v.on, onCheckedChange:(on)=>set({...v, on})}),
+    ${field("Due", "h(A.DatePicker, {value:v.due, onValueChange:(due)=>set({...v, due})})")}); })`));
+await answer({ values: { name: "Ann", lead: "Erik", on: true, due: "2027-01-02" } });
+await ask("All of it");
+eq("no change is lost in an object the app keeps", await page.evaluate(() => { const v = window.__v; return [v.name, v.lead, v.on, v.due?.getDate()]; }), ["Ann", "e", true, 2]);
+
+/* ---- 4. What the person does counts for more ---- */
+const two = [field("Name", "h(A.Input, {id:'name'})"), field("City", "h(A.Input, {id:'city'})")];
+await render(withAi(form(...two)));
+await page.evaluate(() => { window.__answer = new Promise((done) => { window.__done = done; }); });
+await ask("Ann in Oslo");
+check("while it works there is a way to stop", await page.getByRole("button", { name: "Stop" }).isVisible());
+await page.fill("#name", "Mine");
+await page.evaluate(() => window.__done({ values: { name: "Ann", city: "Oslo" } }));
+await settle();
+eq("what one changed meanwhile stays", [await page.inputValue("#name"), await page.inputValue("#city"), await marks()], ["Mine", "Oslo", 1]);
+await page.fill("#city", "Bergen");
+eq("a change takes the mark away", await marks(), 0);
+await press("Undo");
+eq("undo leaves what one changed", await page.inputValue("#city"), "Bergen");
+await page.evaluate(() => { window.__answer = new Promise((done) => { window.__done = done; }); });
+await ask("Stop this");
+await press("Stop");
+check("stop aborts", await page.evaluate(() => window.__signal.aborted));
+await page.evaluate(() => window.__done({ values: { name: "Late" } }));
+await settle();
+eq("an answer after that changes nothing, and the words are still there", [await page.inputValue("#name"), await page.inputValue(box)], ["Mine", "Stop this"]);
+await page.evaluate(() => { window.__down = true; });
+await ask("Try");
+eq("when it fails the words are kept", [await page.inputValue(box), (await says()).startsWith("That did not work")], ["Try", true]);
+await page.evaluate(() => { window.__down = false; });
+
+/* ---- 5. Speaking ---- */
+await render(withAi(form(...two), ", createRecorder: () => ({onStart: async () => {}, onStop: async () => 'Ann in Oslo', onDiscard(){}})"));
+await answer({ values: { name: "Ann", city: "Oslo" } });
+await press("Talk to fill in the form");
+await settle();
+check("it listens from the first press", (await page.$("[data-adv-dictation=listening]")) !== null);
+await press("Discard recording");
+await settle();
+eq("a recording thrown away closes the box again", [await state(), await focused()], ["closed", "Talk to fill in the form"]);
+await press("Talk to fill in the form");
+await settle();
+await press("Done");
+await page.waitForTimeout(200);
+eq("what is said fills in the form at once", [(await asked()).text, await page.inputValue("#name"), await page.inputValue("#city")], ["Ann in Oslo", "Ann", "Oslo"]);
+eq("and the form has its place back", [await state(), await focused(), await says()], ["closed", "Change with AI", "2 fields filled in. Check them before you save."]);
+await render(withAi(form(...two), ", createRecorder: () => ({onStart: () => Promise.reject(Object.assign(new Error(), {name:'NotAllowedError'})), onStop: async () => '', onDiscard(){}})"));
+await press("Talk to fill in the form");
+await settle();
+check("a microphone that is blocked is said", (await page.$("[data-adv-dictation=problem]")) !== null);
+await press("Dismiss");
+await settle();
+eq("and put aside", await state(), "closed");
+
+/* ---- 5b. The button and the box it opens ---- */
+await render(withAi(form(...two)));
+eq("at rest there is one button and no box", [await page.$$eval("[data-adv-form-fill] button", (all) => all.map((e) => e.textContent.replace(/^auto_awesome/, ""))), (await page.$(box)) === null], [["Fill in for me"], true]);
+await press("Fill in for me");
+check("it opens the box, with the focus in it", await page.$eval(box, (e) => e === document.activeElement));
+await page.fill(box, "Half a thought");
+await page.press(box, "Escape");
+await settle();
+eq("Escape closes it, and the focus is back", [await state(), await focused()], ["closed", "Fill in for me"]);
+await press("Fill in for me");
+eq("what was written is still there", await page.inputValue(box), "Half a thought");
+await press("Close");
+eq("so does its Close", await state(), "closed");
+await press("Fill in for me");
+await page.focus("#city");
+await settle();
+eq("and going on to a field, which keeps the focus", [await state(), await page.evaluate(() => document.activeElement.id)], ["closed", "city"]);
+await press("Fill in for me");
+eq("with the words still there", await page.inputValue(box), "Half a thought");
+await page.fill(box, "");
+await press("Close");
+await answer({ values: { name: "Ann" } });
+await ask("Ann");
+eq("done, it is a button again", [await page.$$eval("[data-adv-form-fill] button", (all) => all.map((e) => e.textContent.replace(/^auto_awesome/, ""))), await focused()], [["1 field filled in", "Undo"], "Change with AI"]);
+await press("Undo");
+await settle();
+eq("undo works from there", [await page.inputValue("#name"), await state(), await focused()], ["", "closed", "Fill in for me"]);
+
+/* ---- 6. Where the box is ---- */
+const shown = () => page.$$eval("[data-adv-form-fill]", (e) => e.length);
+await render(form(...two)); eq("no AI, no box", await shown(), 0);
+await render(withAi(form(two[0]))); eq("not over one field", await shown(), 0);
+await render(withAi(`h(A.Form, {hideFill:true}, ${two.join(", ")})`)); eq("not where it is hidden", await shown(), 0);
+await render(withAi(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit')), h(A.DialogBody, null, ${two.join(", ")}), h(A.DialogFooter, null, h(A.Button, null, 'Save')))))`));
+eq("in a dialog it is first in the body", await page.$eval("[data-adv-dialog-body]", (e) => e.firstElementChild.matches("[data-adv-form-fill]")), true);
+eq("the focus starts in the first field", await page.evaluate(() => document.activeElement?.id), "name");
+await press("Fill in for me");
+await page.press(box, "Escape");
+await settle();
+check("Escape in the box leaves the dialog open", (await page.$("[role=dialog]")) !== null && (await state()) === "closed");
+await answer({ values: { name: "Ann" } });
+await ask("Ann");
+eq("and works there", await page.inputValue("#name"), "Ann");
+await render(withAi(form(...two, `h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, {render:h(A.Button, {type:'button'}, 'More')}), h(A.PopoverContent, null, ${field("Filter", "h(A.Input, null)")}))`)));
+await answer({});
+await ask("What is there?");
+eq("a popup in a form is not the form", (await asked()).fields.map((f) => f.name), ["name", "city"]);
+
+await browser.close();
+report.done(`${count} checks`);

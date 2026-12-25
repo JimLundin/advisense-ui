@@ -27,6 +27,9 @@ Everything the library shows or announces by itself: "Menu", "More", "Close", "P
 - Some strings are functions, because word order differs between languages: `pageOf: (page, count) => `${page} av ${count}``.
 - Labels a component already takes as props (`backLabel`, `skipLabel`, `label`) win over the provider.
 
+## `onFill` and `createRecorder`: forms that fill themselves in
+Connect the app's AI and its recorder here, and every Form can be written or talked to. See [Form](Form.md#filling-in-from-words).
+
 Providers nest: an inner one inherits what it does not set.
 
 ## Parts and props
@@ -41,6 +44,20 @@ Put once around the app. Nested providers inherit what they don't set.
 | Prop | Type | |
 | --- | --- | --- |
 | `link` | `LinkComponent` | The app router's link, so navigation does not reload the page. Next.js: `link={NextLink}`. React Router: `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain `<a>`. |
-| `strings` | `GivenStrings` | Translations or other wording: any of the words in `Strings`, and any part of a group in it (`status`, `rating`, `state`, `dictation`). The rest stay English. |
+| `strings` | `GivenStrings` | Translations or other wording: any of the words in `Strings`, and any part of a group in it (`status`, `rating`, `state`, `dictation`, `fill`). The rest stay English. |
+| `onFill` | `FillHandler` | The app's AI, connected once: every Form then has a pill floating over it to write or talk to it, and is filled in from it. See the guide of Form. Keep it outside the component, or in `useCallback`. |
+| `createRecorder` | `() => Recorder \| undefined` | Makes a recorder (what a Dictation takes), so that one can talk to the forms too. Called once for each form. Return undefined where the browser can't record. |
+
+### Type Recorder
+
+What an app needs to record speech, as Dictation takes it.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `onStart` (required) | `() => PromiseLike<unknown>` | Start recording. Return the promise of the microphone: it is done when recording has begun. If it fails, the person is told why (blocked, none found, or did not start). |
+| `onStop` (required) | `() => PromiseLike<string>` | Stop recording, and return a promise of what was said, as text. Keep the recording until this has worked: if it fails, "Try again" calls it once more. |
+| `onDiscard` (required) | `() => void` | Stop recording and throw it away. Also called when the control leaves the page while it is in use, so the microphone is never left on. |
+| `getLevel` | `() => number` | How loud it is now, from 0 to 1. Read ten times a second while recording, for the moving line that shows the microphone hears something. Without it the word "Listening" stands there. |
+| `maxSeconds` | `number` | The longest recording, in seconds. It is shown beside the time, and then the recording stops as if "Done" was pressed. |
 
 <!-- /parts -->

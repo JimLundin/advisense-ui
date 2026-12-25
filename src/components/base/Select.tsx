@@ -3,12 +3,39 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { cx, controlHeight, positioner, optionLabel, listSeparator, listPopup, optionItem, optionIndicator, pickerTrigger } from "../../recipes";
 import { own, locked, type Locked } from "../../lock";
 import { SurfacePortal } from "../../surface";
+import { choiceFor, choicesFor, itemKey, toOptions, useFillable, useOwnValue, type Choice } from "../../filling";
 import { Icon } from "./Icon";
 
 /* ---------- Select ---------- */
 
-/** Root. Pass `items` ({ value, label }[] or a value→label record) so the closed trigger shows the label, not the raw value. */
-export const Select = BaseSelect.Root;
+/** The options in `items`, whichever way they are given: a list, a list of groups, or a record. */
+function choicesIn(items: unknown): Choice<unknown>[] {
+  if (Array.isArray(items)) {
+    return items.flatMap((item: { value?: unknown; label?: unknown; items?: unknown }) => (item?.items ? choicesIn(item.items)
+      : item?.value == null ? [] : [{ item: item.value, value: itemKey(item.value), label: typeof item.label === "string" ? item.label : itemKey(item.value) }]));
+  }
+  return Object.entries(items ?? {}).map(([value, label]) => ({ item: value, value, label: typeof label === "string" ? label : value }));
+}
+
+/** Root. Pass `items` ({ value, label }[] or a value→label record) so the closed trigger shows the label, not the raw value. A Form needs them too, to fill it in from words. */
+export function Select<Value, Multiple extends boolean | undefined = false>(props: BaseSelect.Root.Props<Value, Multiple>) {
+  const { value: given, defaultValue, onValueChange, items, multiple, name, disabled, readOnly, required } = props;
+  const { value, set, fill } = useOwnValue<unknown>(given, defaultValue ?? (multiple ? [] : null), onValueChange);
+  const choices = () => choicesIn(items);
+  const { touched } = useFillable({
+    type: multiple ? "choices" : "choice", name, required, off: disabled || readOnly || !items,
+    options: () => toOptions(choices()),
+    read: () => (Array.isArray(value) ? value.map(itemKey) : value === null ? null : itemKey(value)),
+    write: (answer) => {
+      if (answer === null) { fill(multiple ? [] : null); return true; }
+      const found = multiple ? choicesFor(choices(), answer)?.map((c) => c.item) : choiceFor(choices(), answer)?.item;
+      if (found === undefined) return false;
+      fill(found);
+      return true;
+    },
+  });
+  return <BaseSelect.Root {...own(props)} defaultValue={undefined} value={value as typeof given} onValueChange={(next, details) => { touched(); set(next, details); }} />;
+}
 export interface SelectTriggerProps extends Locked<BaseSelect.Trigger.Props> {
   /** Text shown when nothing is selected. */
   placeholder?: string;

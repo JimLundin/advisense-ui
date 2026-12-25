@@ -29,7 +29,7 @@ Pick one option from a short list (up to about 15). For long or searchable lists
 
 ### Select
 
-Root. Pass `items` ({ value, label }[] or a value→label record) so the closed trigger shows the label, not the raw value.
+Root. Pass `items` ({ value, label }[] or a value→label record) so the closed trigger shows the label, not the raw value. A Form needs them too, to fill it in from words.
 
 Also takes the props of Base UI's `Select.Root`.
 

@@ -97,6 +97,54 @@ export function useGrowth<T extends HTMLElement>(): React.RefCallback<T> {
   });
 }
 
+/* ---------- One thing in several shapes ---------- */
+
+/**
+ * A surface that is a pill at one moment and a box at the next: it goes from the size it had to the size it gets, and what it holds
+ * now comes in. `key` names the shape. The surface may have no size of its own in its classes, and holds one child.
+ */
+export function useMorph<T extends HTMLElement>(key: string): ElementRef<T> {
+  const ref = React.useRef<T>(null);
+  const seen = React.useRef<{ width: number; height: number } | undefined>(undefined);
+  const shape = React.useRef(key);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const size = new ResizeObserver(() => { seen.current = { width: el.offsetWidth, height: el.offsetHeight }; });
+    size.observe(el);
+    return () => size.disconnect();
+  }, []);
+  useLayout(() => {
+    const el = ref.current, from = seen.current;
+    if (shape.current === key) return;
+    shape.current = key;
+    const inner = el?.firstElementChild as HTMLElement | null | undefined;
+    if (!el || !inner || !from) return;
+    if (still()) { fadeIn(inner); return; }
+    const to = { width: el.offsetWidth, height: el.offsetHeight }, wide = inner.offsetWidth;
+    /* What is in it has its place at once and is uncovered: it stands at the foot, in the middle. */
+    place(inner, { position: "absolute", bottom: "0", left: "50%", width: `${wide}px`, translate: "-50% 0" });
+    place(el, { overflow: "clip" });
+    fadeIn(inner);
+    const px = (b: typeof to) => ({ width: `${b.width}px`, height: `${b.height}px` });
+    const moving = run(el, [px(from), px(to)], "open");
+    const end = () => { moving.onfinish = null; moving.cancel(); for (const name of ["position", "bottom", "left", "width", "translate"]) inner.style.removeProperty(name); el.style.removeProperty("overflow"); };
+    moving.onfinish = end;
+    return end;
+  }, [key]);
+  return ref;
+}
+
+/** What was filled in comes in one after the other, from the top. `marks` are the signs beside their labels. */
+export function arrive(marks: Element[]): void {
+  if (still()) return;
+  marks.forEach((mark, i) => {
+    const field = mark.closest("[data-adv-field],fieldset,label");
+    const parts = field?.matches("label") && !field.parentElement?.matches("[data-adv-field]") ? [field] : [...(field?.closest("[data-adv-field],fieldset")?.children ?? [])].slice(1);
+    for (const part of parts) part.animate([{ opacity: 0, translate: "0 8px" }, {}], { duration: time("motion-move"), easing: token("motion-move-ease") || "ease-out", delay: Math.min(i * 60, 600), fill: "backwards" });
+  });
+}
+
 /* ---------- Heights ---------- */
 
 /** Goes from one height to another, cutting off what doesn't fit yet. */

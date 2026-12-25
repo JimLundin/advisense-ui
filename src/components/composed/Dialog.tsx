@@ -5,6 +5,7 @@ import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySur
 import { own, locked, type Locked, type PartProps } from "../../lock";
 import { datesIn } from "../../content";
 import { promised, useMergedRef } from "../../hooks";
+import { useFirstField } from "../../focus";
 import { useGrowth, useOpener, useSmoothHeight } from "../../motion";
 import { FailedContext, OverlayFrameContext } from "../../contexts";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../../surface";
@@ -49,12 +50,13 @@ const topShape = cx("adv:relative adv:w-full adv:max-w-140 adv:border adv:border
 /** The modal surface: square, flat, over a scrim; focus is trapped and returned. */
 export function DialogContent({ size = "md", placement = "center", hideClose, children, ref: appRef, ...rest }: DialogContentProps) {
   const t = useStrings();
-  const ref = useMergedRef<HTMLDivElement>(useGrowth<HTMLDivElement>(), useSmoothHeight<HTMLDivElement>(), appRef);
+  const [popup, firstField] = useFirstField();
+  const ref = useMergedRef<HTMLDivElement>(useGrowth<HTMLDivElement>(), useSmoothHeight<HTMLDivElement>(), popup, appRef);
   return (
     <SurfacePortal part={BaseDialog.Portal}>
       <BaseDialog.Backdrop className={backdrop} />
       <BaseDialog.Viewport className={placement === "top" ? atTop : centered}>
-        <BaseDialog.Popup className={placement === "top" ? topShape : cx(dialogShape, dialogWidth[size])} {...own(rest)} ref={ref}>
+        <BaseDialog.Popup className={placement === "top" ? topShape : cx(dialogShape, dialogWidth[size])} initialFocus={firstField} {...own(rest)} ref={ref}>
           <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
           {!hideClose && (
             <span className={closeCorner}>

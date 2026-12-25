@@ -577,3 +577,19 @@ Jim: "Several elements jump around when interacted with". All demo views and pre
 - **A conversation follows its end only for what comes by itself.** What a person opens in it stays where it was pressed.
 - **Room is held where the need for it is known** (the line for a selection, a sixth week, seven places for page numbers, the main action of an app), and **made smoothly where it isn't** (`useRooms` in `src/motion.ts`). It animates a margin, which costs a layout in each frame, but everything below follows by itself in whatever it stands.
 - **Left as it is:** closing something at the very end of a page makes the page shorter, so what is above comes down with it. Columns of a table still take the width their content needs, so they can shift when rows are filtered.
+
+## Forms filled in from words, 0.44.0 (2026-12-25)
+Jim: "We should make sure that any form we present to a user also has an ai integration so that the use can write to the ai for it to populate the form or talk to it to populate the form".
+
+- **Connected once, there in every form.** A part to place in each form would be forgotten in some. So the Form has it itself, and the provider has the AI.
+- **The controls describe themselves.** The app writes no second list of its fields for the AI, which would soon differ from the form. What a control says is what it can hold.
+- **The library calls nothing.** Which model, where the text goes and what it may see is the app's to decide, as with Dictation.
+- **Values go in as if the person had put them there:** through the control's own change, one at a time, each drawn before the next. An app that owns the values hears of them as always.
+- **The answer is checked against the control, not trusted.** An option that isn't there is left out and named, never guessed.
+- **Speech fills in at once,** where a Dictation elsewhere only writes. Here it can be undone and nothing is sent.
+- **Over the form, not in it.** The first design was a box at the top of the form, the second a button there. Jim: "right now it just looks like another part of the form. the point is that it is an ai interaction that populates the entire thing for you". So it is a layer of its own: one glass pill that floats over the fields and is a box, a recording or a result when it needs to be.
+- **It has a light of its own,** which nothing else has. Its colours are values of the style, like all others: the brand's data colours in the app look, black and light green in the public one. Glass, corners, shadow and springs are those of the other bars. The same light passes over the whole form while the AI works, because all of it is what the AI works on.
+- **It keeps its room and never takes more.** What is larger goes over the fields, so nothing moves.
+- **Not over one field,** nor where `hideFill` says so.
+- **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
+- **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.

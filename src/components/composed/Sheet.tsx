@@ -4,6 +4,7 @@ import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySur
 import { own, locked, type Locked } from "../../lock";
 import { datesIn } from "../../content";
 import { useMergedRef } from "../../hooks";
+import { useFirstField } from "../../focus";
 import { useSmoothHeight } from "../../motion";
 import { OverlayFrameContext } from "../../contexts";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../../surface";
@@ -45,14 +46,15 @@ export const SheetClose = locked<BaseDrawer.Close.Props>(BaseDrawer.Close, "Shee
 
 /** The panel: full height at the side, or up to 85% of the screen at the top or bottom. */
 export function SheetContent({ children, ref: appRef, ...rest }: Locked<BaseDrawer.Popup.Props>) {
-  const ref = useMergedRef<HTMLDivElement>(useSmoothHeight<HTMLDivElement>(), appRef);
+  const [popup, firstField] = useFirstField();
+  const ref = useMergedRef<HTMLDivElement>(useSmoothHeight<HTMLDivElement>(), popup, appRef);
   const t = useStrings();
   const side = React.useContext(SheetSideContext);
   return (
     <SurfacePortal part={BaseDrawer.Portal}>
       <BaseDrawer.Backdrop className={backdrop} />
       <BaseDrawer.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:pointer-events-none">
-        <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:move-sheet", overlaySurface, sheetPlace[side])} {...own(rest)} ref={ref}>
+        <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:move-sheet", overlaySurface, sheetPlace[side])} initialFocus={firstField} {...own(rest)} ref={ref}>
           {side === "bottom" && <span aria-hidden className="adv:mx-auto adv:mt-3 adv:h-1 adv:w-10 adv:flex-none adv:rounded-pill adv:bg-hairline" />}
           <BaseDrawer.Content className="adv:relative adv:flex adv:min-h-0 adv:flex-1 adv:flex-col">
             <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>

@@ -4,7 +4,7 @@ Each guide says what the component is for, its variants and its rules, and ends 
 
 Where a guide names a colour, a corner or a typeface, it describes the public look. What the app look has in its place is in [Styles](../styles.md).
 
-**App-wide:** [AdvisenseProvider](AdvisenseProvider.md) (router link, translations)
+**App-wide:** [AdvisenseProvider](AdvisenseProvider.md) (router link, translations, the AI that fills in forms)
 
 **Foundations:** [Heading](Heading.md), [Icon](Icon.md), [Logo](Logo.md)
 
@@ -12,7 +12,7 @@ Where a guide names a colour, a corner or a typeface, it describes the public lo
 
 **Content:** [Tag](Tag.md), [Status](Status.md), [Avatar](Avatar.md), [Card and Tile](Card.md)
 
-**Forms:** [Textarea](Textarea.md), [Select](Select.md), [Checkbox](Checkbox.md), [Radio](Radio.md), [Switch](Switch.md), [Field](Field.md), [Combobox](Combobox.md), [DatePicker](DatePicker.md), [Slider](Slider.md), [NumberField](NumberField.md), [InputOTP](InputOTP.md), [FileUpload](FileUpload.md), [Dictation](Dictation.md)
+**Forms:** [Form](Form.md), [Textarea](Textarea.md), [Select](Select.md), [Checkbox](Checkbox.md), [Radio](Radio.md), [Switch](Switch.md), [Field](Field.md), [Combobox](Combobox.md), [DatePicker](DatePicker.md), [Slider](Slider.md), [NumberField](NumberField.md), [InputOTP](InputOTP.md), [FileUpload](FileUpload.md), [Dictation](Dictation.md)
 
 **Overlays:** [Tooltip](Tooltip.md), [Dialog](Dialog.md), [Sheet](Sheet.md), [Popover](Popover.md), [DropdownMenu](DropdownMenu.md), [Command](Command.md)
 

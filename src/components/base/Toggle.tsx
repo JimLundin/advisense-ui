@@ -3,7 +3,8 @@ import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { cx, focusRing, motion, text, pill, tagText, ownWidth, disabled, touchTarget, segmentedScroll, scrollFade, segmentedTrack, segmentedMark, segmentedItem, segmentedOn } from "../../recipes";
 import { own, type Locked } from "../../lock";
-import { useControlled, useMergedRef } from "../../hooks";
+import { useMergedRef, useControlled } from "../../hooks";
+import { ChoicesContext, choiceFor, choicesFor, filledIn, toOptions, useChoices, useFillable, useTellChoice } from "../../filling";
 import { useSlidingMark } from "../../motion";
 import { useScrollEdges } from "../../measure";
 import { Icon } from "./Icon";
@@ -32,19 +33,36 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function 
  */
 export function ToggleGroup({ value: valueProp, defaultValue, onValueChange, ref: appRef, ...rest }: Locked<React.ComponentProps<typeof BaseToggleGroup>>) {
   const [value, setValue] = useControlled(valueProp, defaultValue ?? none);
+  const [told, choices] = useChoices();
+  const { touched } = useFillable({
+    type: rest.multiple ? "choices" : "choice", label: rest["aria-label"], off: rest.disabled,
+    options: () => toOptions(choices()),
+    read: () => (rest.multiple ? [...value] : value[0] ?? null),
+    write: (answer) => {
+      const found = answer === null ? [] : rest.multiple ? choicesFor(choices(), answer) : [choiceFor(choices(), answer)];
+      if (!found || found.some((c) => !c)) return false;
+      const next = found.map((c) => c!.value);
+      setValue(next);
+      onValueChange?.(next, filledIn() as never);
+      return true;
+    },
+  });
   const mark = useMergedRef<HTMLDivElement>(useSlidingMark<HTMLDivElement>(segmentedMark), appRef);
   const [scroller, edges] = useScrollEdges<HTMLDivElement>();
   return (
-    <div ref={scroller} data-adv-segmented className={cx(segmentedScroll, scrollFade[edges])}><BaseToggleGroup className={segmentedTrack} {...own(rest)} ref={mark} value={value}
+    <div ref={scroller} data-adv-segmented className={cx(segmentedScroll, scrollFade[edges])}><ChoicesContext.Provider value={told}><BaseToggleGroup className={segmentedTrack} {...own(rest)} ref={mark} value={value}
       onValueChange={(next, details) => {
         if (!rest.multiple && next.length === 0) return;
+        touched();
         setValue(next);
         onValueChange?.(next, details);
-      }} /></div>
+      }} /></ChoicesContext.Provider></div>
   );
 }
 /** One button of a ToggleGroup. Give it a `value`. */
 export const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleProps>(function ToggleGroupItem({ icon, children, ...rest }, ref) {
+  const label = typeof children === "string" ? children : rest["aria-label"] ?? rest.value;
+  useTellChoice(rest.value !== undefined && !rest.disabled ? { item: rest.value, value: rest.value, label: label! } : undefined);
   return (
     <BaseToggle ref={ref} className={cx(segmentedItem, segmentedOn, "adv:gap-1.5")} {...own(rest)}>
       {icon && <Icon name={icon} size={16} />}
