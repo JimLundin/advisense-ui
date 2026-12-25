@@ -44,7 +44,9 @@ const covered = (page, { left = 0, right = 0, top = 0 }) => page.evaluate(([l, r
     range.selectNodeContents(n);
     say(`"${n.data.trim().slice(0, 24)}"`, el, range.getBoundingClientRect());
   }
-  for (const el of document.querySelectorAll("button, input, svg")) if (el.checkVisibility({ visibilityProperty: true }) && !el.closest("[aria-hidden]:not(svg)")) say(el.tagName.toLowerCase(), el, el.getBoundingClientRect());
+  /* A button without a ground of its own is seen by its words or its sign, which are looked at above: what can be pressed may reach further. */
+  const drawn = (el) => !el.matches("button") || ["backgroundColor", "borderTopColor"].some((of) => { const colour = getComputedStyle(el)[of]; return colour !== "rgba(0, 0, 0, 0)" && !colour.endsWith("/ 0)"); });
+  for (const el of document.querySelectorAll("button, input, svg")) if (drawn(el) && el.checkVisibility({ visibilityProperty: true }) && !el.closest("[aria-hidden]:not(svg)")) say(el.tagName.toLowerCase(), el, el.getBoundingClientRect());
   return out.slice(0, 4);
 }, [left, right, top]);
 

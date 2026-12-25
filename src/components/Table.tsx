@@ -21,7 +21,7 @@ const cellBase = "adv:px-3.5 adv:text-left";
 /** By the first line of its words, whatever stands around them: a tag, a button and an avatar with a name are higher than plain text. */
 const cellPad = "adv:py-(--adv-cell-space) adv:align-baseline adv:has-[>div>[role=img]>span>svg]:align-top";
 /** Row actions are taller than a line of text: with less padding, their middle on the text's line, they leave the row its height. */
-const actionsPad = "adv:py-1 adv:pointer-coarse:py-0 adv:align-baseline";
+const actionsPad = "adv:py-[calc(var(--adv-cell-space)+(1lh-var(--adv-control-sm))/2)] adv:pointer-coarse:py-0 adv:align-baseline";
 
 /*
  * Stacked layout. A table responds to its own width: under 36rem every row becomes a card of label/value pairs,
