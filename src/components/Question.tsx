@@ -76,8 +76,8 @@ function useAnswering(onAnswer: NonNullable<QuestionProps["onAnswer"]>) {
 }
 
 /** Each option as a button, the main one filled. */
-function OptionButtons({ options, sending, onChoose }: { options: QuestionOption[]; sending: string | undefined; onChoose: (value: string) => void }) {
-  return <>{options.map((o) => <Button key={o.value} size="sm" variant={o.accent ? "primary" : "secondary"} loading={sending === o.value} onClick={() => onChoose(o.value)}>{o.label}</Button>)}</>;
+function OptionButtons({ options, sending, off, size = "sm", onChoose }: { off?: boolean; size?: "sm" | "md"; options: QuestionOption[]; sending: string | undefined; onChoose: (value: string) => void }) {
+  return <>{options.map((o) => <Button key={o.value} size={size} disabled={off} variant={o.accent ? "primary" : "secondary"} loading={sending === o.value} onClick={() => onChoose(o.value)}>{o.label}</Button>)}</>;
 }
 
 /** The ways to answer. They go when the question is answered, and whoever answered is kept at the question. */
@@ -135,9 +135,9 @@ export interface AnswersProps extends PartProps {
 }
 
 /**
- * The answers to an open Question as buttons, above the box of a MessageBar (`actionsAbove`), where they stay in sight while
- * the person reads. While there is a message in the box they are put away, so that nobody approves something when they meant
- * to send what they wrote. A single answer stands on the line of the box on a phone too, without the title.
+ * An open Question with its answers as buttons, in the box of a MessageBar (`actionsAbove`), where they stay in sight while
+ * the person reads. The field under them is for one's own words. While there is a message in it, and for a second after it is
+ * sent, the answers are off, so that nobody approves something when they meant to send what they wrote.
  */
 export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
   const t = useStrings();
@@ -146,16 +146,12 @@ export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
   const [sending, answerWith] = useAnswering(onAnswer);
   const away = React.useContext(UnsentContext) && sending === undefined;
   useKeepPlace(root, () => root.current?.parentElement);
-  /* One answer says by itself what it does, so in a narrow place it stands on the line of the box, without the question (MessageBar). */
   const one = options.length === 1;
   return (
-    <div ref={root} role="group" aria-labelledby={id} data-adv-one={one ? "" : undefined} className={cx("adv:flex adv:min-w-0 adv:flex-[1_1_auto] adv:flex-wrap adv:items-center adv:gap-x-4 adv:gap-y-2 adv:pr-0.75 adv:pl-(--adv-write-side) adv:pointer-coarse:pr-0", one ? "adv:@max-panes:p-0" : "adv:@max-regular:pt-2")} {...own(rest)}>
-      <span id={id} className={cx(longWords, "adv:line-clamp-2 adv:min-w-0 adv:flex-auto adv:type-body-sm adv:font-medium", one && "adv:@max-panes:sr-only")}>{title}</span>
-      {/* Both in one place, and the one that is away keeps its room, so that nothing moves when someone starts to write. */}
-      <span className="adv:grid adv:max-w-full adv:items-center">
-        <span className={cx(actionRow, "adv:col-start-1 adv:row-start-1 adv:@regular:justify-self-end", away && "adv:invisible")}><OptionButtons options={options} sending={sending} onChoose={(value) => void answerWith({ values: [value], text: "" }, value)} /></span>
-        <span className={cx(text.muted, "adv:col-start-1 adv:row-start-1 adv:type-body-sm", !away && "adv:invisible", one && "adv:@max-panes:hidden")}>{t.clearToAnswer}</span>
-      </span>
+    <div ref={root} role="group" aria-labelledby={id} aria-describedby={away ? `${id}-away` : undefined} data-adv-answers className="adv:flex adv:w-full adv:min-w-0 adv:flex-wrap adv:items-center adv:gap-x-4 adv:gap-y-1" {...own(rest)}>
+      <span id={id} className={cx(longWords, "adv:line-clamp-2 adv:min-w-0 adv:pl-(--adv-write-side) adv:type-body-sm adv:font-medium", one ? "adv:flex-[1_1_8rem]" : "adv:flex-[1_1_16rem] adv:@max-regular:my-1.5")}>{title}</span>
+      {away && <span id={`${id}-away`} className="adv:sr-only">{t.clearToAnswer}</span>}
+      <span className={cx(actionRow, "adv:ml-auto adv:justify-end", !one && "adv:@max-regular:w-full adv:@max-regular:[&>*]:flex-[1_1_auto]")}><OptionButtons options={options} sending={sending} off={away} size="md" onChoose={(value) => void answerWith({ values: [value], text: "" }, value)} /></span>
     </div>
   );
 }

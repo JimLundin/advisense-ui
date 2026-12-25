@@ -78,6 +78,9 @@
   --color-frame: var(--adv-frame);
   --color-frame-line: var(--adv-frame-line);
   --color-place-ink: var(--adv-place-ink);
+  --color-foot: var(--adv-foot);
+  --color-write-ground: var(--adv-write-ground);
+  --color-write-well: var(--adv-write-well);
   --color-write: var(--adv-write);
   --color-write-line: var(--adv-write-line);
   --color-write-line-on: var(--adv-write-line-on);

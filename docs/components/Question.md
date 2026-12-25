@@ -27,7 +27,7 @@ One part for every decision an assistant asks for: a step to approve or refuse, 
 - **`answer`** says what was decided, by whom and when. The question then folds to one line, which opens to show what it was about. Set `declined` when the answer was no, or came too late.
 - It stays where it was asked. It does not cover the page, and the person can read on first. 
 
-## Answers above the message box
+## Answers in the message box
 
 ```tsx
 const title = "Send the draft to Lars Holm?";
@@ -38,9 +38,10 @@ const title = "Send the draft to Lars Holm?";
 ```
 
 - **Only a button is an answer.** What is written goes to the bar's `onSend`. The app decides what it means: a question about the draft leaves the Question open; words that settle an open question become its `answer`.
-- **While there is a message in the bar, the buttons are put away,** and a line says how to get them back. Otherwise someone who has written a reply presses "Send" to send it, and sends the draft.
+- **While there is a message in the bar, the buttons are off,** and stay where they are. Otherwise someone who has written a reply presses "Send" to send it, and sends the draft.
 - The `title` is that of the Question, because the Question may be scrolled away. Take the Answers out when it is answered.
-- **A single answer** stands on the line of the box on a phone and an open foldable, without the title. Its label must then say by itself what it does: "Approve", "Send the draft", never "Send" or "OK". Two or more keep the title and take a line above the box.
+- **The question and its answers share a line** where they fit, as a single answer does on a phone too. Else the answers stand under the question. The question gets two lines at most: keep it under 80 characters.
+- **A label says by itself what it does:** "Approve", "Send the draft", never "OK".
 - One open question at a time stands in the bar.
 
 **Question, [Alert](Alert.md) or [Dialog](Dialog.md)?** A Question waits, and something goes on when it is answered. An Alert tells. A Dialog is for what the person started themselves and has to finish now.
@@ -73,9 +74,9 @@ Also takes `id` and `data-` attributes.
 
 ### Answers
 
-The answers to an open Question as buttons, above the box of a MessageBar (`actionsAbove`), where they stay in sight while
-the person reads. While there is a message in the box they are put away, so that nobody approves something when they meant
-to send what they wrote. A single answer stands on the line of the box on a phone too, without the title.
+An open Question with its answers as buttons, in the box of a MessageBar (`actionsAbove`), where they stay in sight while
+the person reads. The field under them is for one's own words. While there is a message in it, and for a second after it is
+sent, the answers are off, so that nobody approves something when they meant to send what they wrote.
 
 | Prop | Type | |
 | --- | --- | --- |

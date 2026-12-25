@@ -509,3 +509,13 @@ Foundry Admin, on their task app: the bottom bar was 9px high on phones, in a bu
 - **We write for minifiers too.** An app's bundler shortens our stylesheet again, and each does it in its own way. The faults were theirs, but only we can write the rule so that all of them keep it.
 - **A check, not a list of forbidden forms.** `npm run test:minified` lets the browser read the stylesheet before and after. It found a second fault that nobody had reported: with lightningcss the cover under the top bar was gone.
 - **`bottom-nav` is written out.** It must stay the exact opposite of `side-nav`: change the two together.
+
+## One box for the question, the answers and one's own words, 0.39.0 (2026-12-25)
+Jim, on the task app with 0.38.1: "the approve button now appears in the middle almost of the text field. we should try and design something that flows better with the layout [...] and we want it to stick along the bottom." Shown three designs: "i would join the question section into the text bar as a bigger box. with the text field at the bottom as the free option."
+
+- **One box, read from the top:** what is asked, the answers, and the field for everything else. The field is one more way to answer, not a bar that buttons were put into. This replaces the rule of 0.38.1 that one answer shares the line with the field.
+- **It has to stay low.** The same morning a box with a button above a wide field was "very large". Question and answers share one line where they fit, so it is two lines high with one answer on a phone and with four on a computer.
+- **Nothing moves, and the answers go off instead of away.** They stand above the field and Send in it, so the two are never in one place. For a second after a message is sent they stay off.
+- **The page has the edges of the box.** A conversation is one column of 896px at most. Before, the box was centred under a wider page and stood by itself.
+- **What scrolls under the box fades out,** down to the edge of the screen, as it does at the top. Text showed under the box before.
+- **The top bar is 64px high in the app look.** At 56px the ground of its actions stood 4px from the top of the window.
