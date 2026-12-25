@@ -14,7 +14,7 @@ A quality pass over every place that takes other parts or free text: what stands
 - **More actions than fit** go to a line below in `ListItem`, `Entry`, `Activity`, `FileDiff` and the `ActionBar`. In `AppShell` they can be scrolled to; they were cut at both ends.
 - **`ActionBar`, `DialogFooter`:** only buttons fill the width on a phone. A checkbox, a status or words keep their size.
 - **`InputGroup`:** buttons stand inside the line of the field, whatever size they ask for.
-- **`MessageBar`:** what an app puts before, after or above the box is in the middle of it, with the same room on each side. One link counts as words, not as an answer.
+- **`MessageBar`:** what an app puts before, after or above the box is in the middle of it, with the same room on each side.
 - **Text without an element of its own** in `actions` keeps its distance from the buttons beside it and from the end of the ground.
 - **Touch screens:** the steps of a `NumberField`, a `Switch` without a label, an arrow `Link` and the links of a `Breadcrumb` can be pressed on 44px or more.
 - **`Link`, `variant="arrow"`:** the arrow stays with the last word when the link takes two lines.
