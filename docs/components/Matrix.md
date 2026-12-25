@@ -26,7 +26,7 @@ const shown = square ? tasks.filter((t) => t.team === square.row && t.status ===
 
 Without `getLevel` the colour deepens with the count, so the busy squares stand out.
 
-With `getLevel` a square has the colour of its rating, and the rating is written in it. **The rule is the organisation's, and there is no default,** because a matrix that rates by another rule than the list beside it is wrong. Use one function for both. Return `undefined` for a square that has no rating. `levelLabels` gives other words than High, Medium and Low. The colours are those of the status reporting and risk assessment palette, as in [Status](Status.md), and provisional until brand confirms them.
+With `getLevel` a square has the colour of its rating, and the rating is written in it. **The rule is the organisation's, and there is no default,** because a matrix that rates by another rule than the list beside it is wrong. Use one function for both. Return `undefined` for a square that has no rating. `levelLabels` gives other words than Critical, High, Medium and Low. An empty `critical` square is pale grey with a line around it, because a square without a rating is grey too. The colours are those of the status reporting and risk assessment palette, as in [Status](Status.md), and provisional until brand confirms them.
 
 ## Example: a risk map
 
@@ -69,7 +69,7 @@ onValueChange a square can be pressed, to show only its things in a list beside 
 | `columns` (required) | `MatrixAxis<Row, C>` | What the columns stand for. |
 | `getCount` | `(row: Row) => number` | How many things a data row stands for, when the counting is done elsewhere. Without it each is one. |
 | `getLevel` | `(square: MatrixSquare<NonNullable<Row[R]>, NonNullable<Row[C]>>, count: number) => MatrixLevel \| undefined` | The rating of a square, by the organisation's own rule, or undefined for none. Without it the colour deepens with the count. |
-| `levelLabels` | `Partial<Record<MatrixLevel, string>>` | The words for the ratings, when High, Medium and Low are not the right ones. |
+| `levelLabels` | `Partial<Record<MatrixLevel, string>>` | The words for the ratings, when Critical, High, Medium and Low are not the right ones. |
 | `value` | `MatrixSquare<NonNullable<Row[R]>, NonNullable<Row[C]>> \| null` | The pressed square, when the app decides it. Null when none is. |
 | `defaultValue` | `MatrixSquare<NonNullable<Row[R]>, NonNullable<Row[C]>> \| null` | The square that is pressed at the start. |
 | `onValueChange` | `(square: MatrixSquare<NonNullable<Row[R]>, NonNullable<Row[C]>> \| null) => void` | Called with the pressed square, and with null when it is pressed again. Without it the matrix can only be read. |

@@ -26,6 +26,7 @@
   --adv-status-yellow: #fff810 !important;
   --adv-status-green: #027000 !important;
   --adv-status-blue: #0300af !important;
+  --adv-status-ink: var(--adv-ink) !important;
   --adv-status-red-text: #c02223 !important;
   --adv-surface-subtle: var(--adv-warm-grey-30) !important;
   --adv-track: var(--adv-warm-grey-30) !important;
@@ -106,6 +107,7 @@
   --adv-on-accent: var(--adv-black) !important;
   --adv-status-green: var(--adv-data-green) !important;
   --adv-status-blue: var(--adv-data-periwinkle) !important;
+  --adv-status-ink: var(--adv-ink) !important;
   --adv-status-red-text: #ff7a75 !important;
   --adv-surface-subtle: #2a2a27 !important;
   --adv-track: #5c5b56 !important;
@@ -196,6 +198,7 @@
   --adv-status-yellow: #fff810 !important;
   --adv-status-green: #027000 !important;
   --adv-status-blue: #0300af !important;
+  --adv-status-ink: var(--adv-ink) !important;
   --adv-status-red-text: #c02223 !important;
   --adv-surface-subtle: var(--adv-warm-grey-30) !important;
   --adv-track: var(--adv-warm-grey-30) !important;
@@ -275,6 +278,7 @@
   --adv-on-accent: var(--adv-black) !important;
   --adv-status-green: var(--adv-data-green) !important;
   --adv-status-blue: var(--adv-data-periwinkle) !important;
+  --adv-status-ink: var(--adv-ink) !important;
   --adv-status-red-text: #ff7a75 !important;
   --adv-surface-subtle: #2a2a27 !important;
   --adv-track: #5c5b56 !important;

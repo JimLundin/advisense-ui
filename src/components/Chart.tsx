@@ -27,7 +27,7 @@ const colour = (tone: ChartTone, i: number) => {
   const palette = [...families[tone], ...families[tone === "blue" ? "green" : "blue"]];
   return `var(${palette[i % palette.length]})`;
 };
-const statusColour = { high: "var(--adv-status-red)", medium: "var(--adv-status-yellow)", low: "var(--adv-status-green)", info: "var(--adv-status-blue)" } as const;
+const statusColour = { critical: "var(--adv-status-ink)", high: "var(--adv-status-red)", medium: "var(--adv-status-yellow)", low: "var(--adv-status-green)", info: "var(--adv-status-blue)" } as const;
 
 export interface ChartSeries {
   /** Field of each data row. */

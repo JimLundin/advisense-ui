@@ -30,17 +30,19 @@ export const Tag = React.forwardRef<HTMLSpanElement, TagProps>(function Tag({ to
   );
 });
 
-export type StatusLevel = "high" | "medium" | "low" | "info" | "none";
+export type StatusLevel = "critical" | "high" | "medium" | "low" | "info" | "none";
+/** Critical is a diamond, so that it also differs from the others where colours don't: in high contrast and in grey print. */
 const dot: Record<StatusLevel, string> = {
-  high: "adv:bg-status-red",
-  medium: "adv:bg-status-yellow",
-  low: "adv:bg-status-green",
-  info: "adv:bg-status-blue",
-  none: "adv:bg-warm-grey",
+  critical: "adv:rotate-45 adv:rounded-[1px] adv:bg-status-ink",
+  high: "adv:rounded-full adv:bg-status-red",
+  medium: "adv:rounded-full adv:bg-status-yellow",
+  low: "adv:rounded-full adv:bg-status-green",
+  info: "adv:rounded-full adv:bg-status-blue",
+  none: "adv:rounded-full adv:bg-warm-grey",
 };
 
 export interface StatusProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> {
-  /** How serious it is; sets the colour of the dot. */
+  /** How serious it is; sets the colour of the dot. Critical is above high, and has a diamond. */
   level: StatusLevel;
   /** Label beside the dot. Defaults to the level's name; colour alone never carries the meaning. */
   children?: string;
@@ -62,7 +64,7 @@ export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function St
 });
 
 /** A ring in the colour of the dot that grows and fades. Still under reduced motion, where the label says it alone. */
-const spreading = "adv:relative adv:after:absolute adv:after:inset-0 adv:after:animate-ping adv:after:rounded-full adv:after:bg-inherit adv:after:content-[''] adv:motion-reduce:after:hidden";
+const spreading = "adv:relative adv:after:absolute adv:after:inset-0 adv:after:animate-ping adv:after:rounded-[inherit] adv:after:bg-inherit adv:after:content-[''] adv:motion-reduce:after:hidden";
 
 export interface StatusDotProps extends PartProps {
   /** How serious it is. */
@@ -73,5 +75,5 @@ export interface StatusDotProps extends PartProps {
 
 /** The status dot alone, for alerts and dense views. Decorative: pair it with text. */
 export function StatusDot({ level, busy, ...rest }: StatusDotProps) {
-  return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:rounded-full adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] adv:fc-mark", dot[level], busy && spreading)} {...own(rest)} />;
+  return <span aria-hidden className={cx("adv:block adv:size-2.5 adv:flex-none adv:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)] adv:fc-mark", dot[level], busy && spreading)} {...own(rest)} />;
 }

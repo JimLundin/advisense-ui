@@ -483,3 +483,13 @@ Jim: "Let's spend some time making sure that our code base is in the best condit
 - **No formatter.** It would rewrite every file and break up lines that are one thought. Lint holds the spacing.
 - **Three ways to wait for the app's promise were left.** A Question, a MessageBar and an AlertDialog differ in what they keep, close and say, and one hook for all would have had to know which it is in.
 - **Left for later, each on its own:** newer major versions of TanStack Table, react-day-picker, TypeScript and React.
+
+## A level above high, 0.38.0 (2026-12-25)
+An app that builds with the library got a severity above High, called Critical. It drew it in the red of High, and its chart had to put the two in one bar. The guide's status palette is four colours and ends at red.
+
+- **Black, and white in the dark theme.** The guide's own primary colours, so nothing is added to the brand and no existing colour moves. Of what we measured it is by far the furthest from red: 4:1 or more in every look, against 2.6:1 for a dark red. It is as far away for the three kinds of colour blindness.
+- **Not a dark red.** It reads as "more than red" on white, but on black it can't be seen (1.5:1). There it would have to turn pale pink, which looks milder than High. **Not purple:** it is not in the guide, and is close to the blue of "in progress".
+- **The mark is a diamond.** Five round dots differ by colour alone. A diamond also holds in high contrast, where all marks have one colour, and in grey print. It is also what parts it from the grey dot of "not assessed" in the dark theme.
+- **No pattern in a chart.** Stripes are noise in a thin bar. The weakest pair is white and the bright yellow of the public dark look for the rare people who don't see blue and yellow (tritan); a line parts the bars, and the legend and tooltip name them.
+- **An empty critical square has a line around it.** Pale black is grey, as is a square without a rating.
+- **Alert and toast have no critical.** They say what happened to the user's action, not how serious a finding is.

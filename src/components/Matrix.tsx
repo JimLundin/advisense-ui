@@ -32,7 +32,7 @@ export interface MatrixSquare<RowValue = string | number, ColumnValue = string |
   column: ColumnValue;
 }
 /** A rating, as on Status. */
-export type MatrixLevel = Extract<StatusLevel, "high" | "medium" | "low">;
+export type MatrixLevel = Extract<StatusLevel, "critical" | "high" | "medium" | "low">;
 
 export interface MatrixProps<Row, R extends keyof Row & string = keyof Row & string, C extends keyof Row & string = keyof Row & string> extends PartProps {
   /** What is counted, and by what: "Tasks by team and status". The accessible name. */
@@ -47,7 +47,7 @@ export interface MatrixProps<Row, R extends keyof Row & string = keyof Row & str
   getCount?: (row: Row) => number;
   /** The rating of a square, by the organisation's own rule, or undefined for none. Without it the colour deepens with the count. */
   getLevel?: (square: MatrixSquare<NonNullable<Row[R]>, NonNullable<Row[C]>>, count: number) => MatrixLevel | undefined;
-  /** The words for the ratings, when High, Medium and Low are not the right ones. */
+  /** The words for the ratings, when Critical, High, Medium and Low are not the right ones. */
   levelLabels?: Partial<Record<MatrixLevel, string>>;
   /** The pressed square, when the app decides it. Null when none is. */
   value?: MatrixSquare<NonNullable<Row[R]>, NonNullable<Row[C]>> | null;
@@ -57,10 +57,12 @@ export interface MatrixProps<Row, R extends keyof Row & string = keyof Row & str
   onValueChange?: (square: MatrixSquare<NonNullable<Row[R]>, NonNullable<Row[C]>> | null) => void;
 }
 
-const LEVELS = ["high", "medium", "low"] as const;
+const LEVELS = ["critical", "high", "medium", "low"] as const;
 
 /** The colour of a rating, and the ink on it. */
 const tone = {
+  /* Its frames are drawn on its own colour, so they take others. Pale, it has a line around it: the squares without a rating are grey too. */
+  critical: "adv:[--adv-square:var(--adv-status-ink)] adv:[--adv-square-ink:var(--adv-surface)] adv:[--adv-square-hover:var(--adv-mid-grey)] adv:[--adv-square-inner:var(--adv-surface)] adv:border-status-ink",
   high: "adv:[--adv-square:var(--adv-status-red)] adv:[--adv-square-ink:var(--adv-white)]",
   medium: "adv:[--adv-square:var(--adv-status-yellow)] adv:[--adv-square-ink:var(--adv-black)]",
   low: "adv:[--adv-square:var(--adv-status-green)] adv:[--adv-square-ink:var(--adv-surface)]",
@@ -79,9 +81,9 @@ const depths = [
   "adv:bg-[color-mix(in_srgb,var(--adv-data-blue)_56%,transparent)] adv:text-ink",
 ] as const;
 /** The border only shows in high contrast, where the grounds are gone. */
-const square = "adv:flex adv:h-(--adv-square-height) adv:w-full adv:min-w-0 adv:flex-col adv:items-center adv:justify-center adv:rounded-(--adv-shape-item) adv:border adv:border-transparent adv:p-0";
+const square = "adv:flex adv:h-(--adv-square-height) adv:w-full adv:min-w-0 adv:flex-col adv:items-center adv:justify-center adv:rounded-(--adv-shape-item) adv:border adv:p-0";
 /** The smallest squares have no room for a frame inside: it goes around them. */
-const pressed = "adv:shadow-[0_0_0_2px_var(--adv-ink)] adv:@narrow:shadow-[inset_0_0_0_2px_var(--adv-ink),inset_0_0_0_4px_var(--adv-surface)] adv:fc-selected";
+const pressed = "adv:shadow-[0_0_0_2px_var(--adv-ink),inset_0_0_0_2px_var(--adv-square-inner,transparent)] adv:@narrow:shadow-[inset_0_0_0_2px_var(--adv-ink),inset_0_0_0_4px_var(--adv-surface)] adv:fc-selected";
 
 /** The name of a row stands beside it, and above it in a phone-width place. A square is never narrower than a finger. */
 const line = "adv:grid adv:grid-cols-[repeat(var(--adv-matrix-columns),minmax(--spacing(11),1fr))] adv:gap-1 adv:@narrow:grid-cols-[--spacing(28)_repeat(var(--adv-matrix-columns),minmax(--spacing(11),1fr))]";
@@ -195,7 +197,7 @@ export function Matrix<Row extends object, R extends keyof Row & string, C exten
                   const { at, count, level, on } = squares[r][c];
                   const seen = count > 0 && (!value || on);
                   const colour = level ? cx(tone[level], seen ? full : quiet) : getLevel ? unrated[seen ? "full" : "quiet"] : depths[seen ? Math.ceil((count / most) * 4) : 0];
-                  const look = cx(square, colour, on && pressed);
+                  const look = cx(square, level !== "critical" && "adv:border-transparent", colour, on && pressed);
                   const short = count.toLocaleString(t.locale, count < 1000 ? undefined : { notation: "compact" });
                   const word = level && words[level];
                   const content = count > 0 && <>
@@ -209,7 +211,7 @@ export function Matrix<Row extends object, R extends keyof Row & string, C exten
                         /* A pressed square can always be released, also when the last thing in it has gone. */
                         <button type="button" data-adv-square={`${r}-${c}`} aria-label={name} aria-pressed={on} aria-disabled={count === 0 && !on ? true : undefined} tabIndex={r === stopRow && c === stopColumn ? 0 : -1}
                           onFocus={() => setPlace([r, c])} onClick={() => { if (on || count > 0) setValue(on ? null : at); }}
-                          className={cx(look, focusRing, motion, "adv:focus-visible:relative adv:focus-visible:z-(--adv-layer-focus)", (on || count > 0) && "adv:cursor-pointer", count > 0 && !on && "adv:hover:shadow-[inset_0_0_0_2px_var(--adv-ink)]")}>{content}</button>
+                          className={cx(look, focusRing, motion, "adv:focus-visible:relative adv:focus-visible:z-(--adv-layer-focus)", (on || count > 0) && "adv:cursor-pointer", count > 0 && !on && "adv:hover:shadow-[inset_0_0_0_2px_var(--adv-square-hover,var(--adv-ink))]")}>{content}</button>
                       ) : <div className={look}><span className="adv:sr-only">{name}</span>{content && <span aria-hidden className="adv:contents">{content}</span>}</div>}
                     </div>
                   );

@@ -6,7 +6,8 @@ Bar, line, area and pie charts on Recharts. Every visual decision is fixed here:
 
 - **One colour family per chart**, as in the guide (page 10): `tone="blue"` (default) or `"green"`, to go with the accent of the page. A chart with more than four series or slices goes on into the other family.
 - Apps choose the type, data, series, `stacked` and `format`. They never choose colours or fonts.
-- `level` on a series (`high`, `medium`, `low`, `info`) says that the series is a risk rating or a status. It then has the same colour as a [Status](Status.md) of that level. Leave it out for everything else: the status colours mean risk.
+- `level` on a series (`critical`, `high`, `medium`, `low`, `info`) says that the series is a risk rating or a status. It then has the same colour as a [Status](Status.md) of that level. Leave it out for everything else: the status colours mean risk.
+- A `critical` series is black, white in the dark theme. Give it a series of its own, next to high, and not a sum with high: `[critical, high, medium, low]` puts it at the foot of a stack, where its size is easiest to compare.
 - `summary` is required: it is the chart's accessible name and the caption of a table of the values that only screen readers see. Write the point of the chart, not "bar chart".
 - For the course of a single figure beside that figure, use a [Sparkline](Sparkline.md).
 - With no rows in `data`, the chart area says "No data." (`strings.noData`).

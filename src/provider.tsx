@@ -98,7 +98,7 @@ export interface Strings {
   graphOf: (count: number) => string;
   graphComing: string;
   /** Matrix: the rating in a square, and the line about what has no place in it. */
-  rating: { high: string; medium: string; low: string };
+  rating: { critical: string; high: string; medium: string; low: string };
   notInMatrix: (count: number) => string;
   /** Dictation: its buttons, what it is doing, and what went wrong. */
   dictation: {
@@ -110,7 +110,7 @@ export interface Strings {
   tagline: string;
   /** TimelineItem: how far a step has come, for screen readers. */
   state: { waiting: string; asking: string; running: string; done: string; failed: string; stopped: string };
-  status: { high: string; medium: string; low: string; info: string; none: string };
+  status: { critical: string; high: string; medium: string; low: string; info: string; none: string };
 }
 
 export const defaultStrings: Strings = {
@@ -193,7 +193,7 @@ export const defaultStrings: Strings = {
   linkedTo: (from, to, label) => `${from} to ${to}${label ? `: ${label}` : ""}`,
   graphOf: (count) => (count === 1 ? "Graph with 1 box" : `Graph with ${count} boxes`),
   graphComing: "Drawing a graph…",
-  rating: { high: "High", medium: "Medium", low: "Low" },
+  rating: { critical: "Critical", high: "High", medium: "Medium", low: "Low" },
   notInMatrix: (count) => (count === 1 ? "1 more has no row or column here." : `${count} more have no row or column here.`),
   dictation: {
     start: "Dictate", done: "Done", discard: "Discard recording", again: "Try again", listening: "Listening", writing: "Turning speech into text…", added: "Text added",
@@ -203,7 +203,7 @@ export const defaultStrings: Strings = {
   },
   tagline: "Risk, Resilience & Compliance",
   state: { waiting: "Waiting", asking: "Needs an answer", running: "In progress", done: "Done", failed: "Failed", stopped: "Stopped" },
-  status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
+  status: { critical: "Critical risk", high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };
 
 /** What an app gives of the strings: any of them, and any part of a group (`status`, `dictation`). */

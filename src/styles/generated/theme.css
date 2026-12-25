@@ -27,6 +27,7 @@
   --color-status-yellow: var(--adv-status-yellow);
   --color-status-green: var(--adv-status-green);
   --color-status-blue: var(--adv-status-blue);
+  --color-status-ink: var(--adv-status-ink);
   --color-status-red-text: var(--adv-status-red-text);
   --color-surface-subtle: var(--adv-surface-subtle);
   --color-track: var(--adv-track);
