@@ -5,6 +5,7 @@ import { promised, sendsNow, useControlled, useLayout, type ElementRef } from ".
 import { InBarContext, TextBoxContext, UnsentContext, type DictationState } from "../../contexts";
 import { focusPlace } from "../../focus";
 import { scrollerOf } from "../../measure";
+import { useSmoothHeight } from "../../motion";
 import { useJoin, useOpenQuestions } from "../../joining";
 import { useRegisterBar } from "../../presence";
 import { useStrings } from "../../provider";
@@ -144,6 +145,8 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
   const [value, setValue] = useControlled(valueProp, "", onValueChange);
   const [sending, setSending] = React.useState(false);
   const bar = React.useRef<HTMLDivElement>(null);
+  /* For files, answers and a recording that come and go. */
+  const room = useSmoothHeight<HTMLDivElement>({ foot: true });
   const box = React.useRef<HTMLTextAreaElement>(null);
   const [showNewest, away, leaveEnd] = useNewest(bar, opensAtTop);
   useRegisterBar(bar);
@@ -205,16 +208,16 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
   return (
     <div ref={bar} data-adv-message-bar className={cx(footBand, "adv:group/bar adv:mt-auto adv:mb-(--adv-foot-room) adv:[--adv-foot-side:max(0px,(100%-44rem)/2)] adv:[--adv-foot-pad:calc(var(--adv-bar-pad)*(1-var(--adv-bar-reach)))] adv:has-[[data-adv-above]:not(:empty)]:[--adv-foot-pad:calc(--spacing(2)*(1-var(--adv-bar-reach)))]")} {...own(rest)}>
       {questions.next !== undefined && !writing ? (
-        <span className={aboveBar}>
+        <span className={cx(aboveBar, "adv:move-in")}>
           <Button size="sm" variant="ghost" icon={questions.up ? "arrow_upward" : "arrow_downward"} onClick={() => joining?.goTo(questions.next!)}>{t.questionsWait(questions.open.size)}</Button>
         </span>
       ) : away && !questions.joined && (
-        <span className={aboveBar}>
+        <span className={cx(aboveBar, "adv:move-in")}>
           <Button variant="ghost" icon="arrow_downward" aria-label={t.toNewest} onClick={() => { showNewest(); if (matchMedia("(pointer: fine)").matches) toBox(); }} />
         </span>
       )}
       {/* One box. Alone it is the field. With a question it holds, from the top, the question, its answers, and the field as the free one. */}
-      <div data-adv-write-box className={cx(footBox, !questions.joined && writeRing, "adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-2 adv:has-[[data-adv-above]:not(:empty)]:outline-none", joinedBox)}>
+      <div ref={room} data-adv-write-box className={cx(footBox, !questions.joined && writeRing, "adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-2 adv:has-[[data-adv-above]:not(:empty)]:outline-none", joinedBox)}>
         {/* Nothing moves when someone writes or speaks: the answers are off until the field is empty again. */}
         {actionsAbove && <div data-adv-above className={cx(actionRow, looseEnds, "adv:empty:hidden adv:gap-x-4 adv:has-[>button]:justify-end")}><UnsentContext.Provider value={held}>{wordsIn(actionsAbove)}</UnsentContext.Provider></div>}
         {asked && writing && questions.joined !== to && <div data-adv-above className={actionRow}><Button size="sm" variant="ghost" icon="reply" onClick={() => joining?.goTo(to!)}>{t.answerTo(asked.title)}</Button></div>}

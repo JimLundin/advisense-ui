@@ -98,6 +98,16 @@
   }
 }
 
+/* What comes up over the page by itself: a way to the newest message. Where a browser can't tell when a part is new, it is there at once. */
+@utility move-in {
+  transition: scale var(--adv-motion-open) var(--adv-motion-open-ease), opacity var(--adv-duration-fast) linear;
+  @starting-style { scale: 0.8; opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--adv-duration-fast) linear;
+    @starting-style { scale: none; }
+  }
+}
+
 /* The mark of a choice on its way from the old choice to the new one (useSlidingMark). Meanwhile neither has a mark of its own.
    The three attributes outweigh the marks of the items. */
 @utility move-marks {
@@ -115,6 +125,9 @@
   z-index: -1;
   pointer-events: none;
 }
+
+/* The message box changes at its upper edge, so the field stays where it is. */
+[data-adv-write-box][data-adv-resizing] { justify-content: flex-end !important; }
 
 /* While a dialog grows or shrinks its body would seem too long for it: no scrollbar for that moment, and no text that breaks anew. */
 [data-adv-resizing] [data-adv-dialog-body] { overflow-y: hidden !important; }

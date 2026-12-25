@@ -142,6 +142,41 @@ check("fold: opens on the way, not at once", mid > 10 && mid < 199, String(mid))
 await finish(page);
 check("fold: open", near((await box(page, "#in")).height, 200));
 
+/* ---- 5b. A question that is answered, and a message box that gets a file ---- */
+await render(`h(function X() { const [a, set] = React.useState(); return h(A.Question, {id:'q', title:'Send it?', description:'It leaves the building.', options:[{value:'y',label:'Send'},{value:'n',label:'No'}], answer:a, onAnswer:() => set('Sent by Anna')}, h('p', {style:{height:150, margin:0}}, 'x')); })`);
+const asked = (await box(page, "#q")).height;
+await page.evaluate(() => window.__act(() => [...document.querySelectorAll("#q button")].find((b) => b.textContent === "Send").click()));
+await hold(page, 0);
+const old = await page.$$eval("#q > [data-adv-passing]", (all) => all.map((e) => [e.inert, e.textContent.includes("It leaves the building."), e.querySelectorAll("[id], input, [role=status]").length]));
+check("question: what it asked fades out over the answer, out of reach", JSON.stringify(old) === "[[true,true,0]]", JSON.stringify(old));
+check("question: folds to its answer from the height it had", near((await box(page, "#q")).height, asked), `${(await box(page, "#q")).height} from ${asked}`);
+await finish(page);
+check("question: nothing of what it asked is left", (await page.$$("#q > [data-adv-passing]")).length === 0);
+check("question: and is one line", (await box(page, "#q")).height < asked / 2 && !(await page.$("[data-adv-resizing]")));
+await render(`h(function X() { const [f, set] = React.useState(); window.__file = set; return h(A.Page, {title:'P'}, h(A.MessageBar, {label:'Ask', onSend(){}, attachments:f && h(A.Attachment, {name:'Hours.xlsx'})})); })`);
+const empty = await box(page, "[data-adv-write-box]");
+const field = await box(page, "textarea");
+await page.evaluate(() => window.__act(() => window.__file(true)));
+await hold(page, 0.2);
+const started = (await box(page, "[data-adv-write-box]"));
+check("message box: makes room for a file on the way", started.height > empty.height + 1 && near(started.top + started.height, empty.top + empty.height), JSON.stringify([empty, started]));
+check("message box: the field stays where it is", near((await box(page, "textarea")).top, field.top), `${(await box(page, "textarea")).top} from ${field.top}`);
+await page.evaluate(() => window.__act(() => document.querySelector("[data-adv-write-box]").append(document.createElement("i"))));
+check("message box: something else that changes doesn't start it over", (await box(page, "[data-adv-write-box]")).height >= started.height - 1);
+await finish(page);
+
+await render(`h(function X() { const [f, set] = React.useState(); window.__file = set; return h(A.Page, {title:'P'}, h('p', {style:{height:900, margin:0}}, 'x'), h(A.Question, {id:'q', title:'Which?', options:[{value:'y',label:'Yes'},{value:'n',label:'No'}], onAnswer(){}}), h(A.MessageBar, {label:'Ask', onSend(){}, attachments:f && h(A.Attachment, {name:'Hours.xlsx'})})); })`);
+await page.waitForTimeout(700);
+await page.evaluate(() => window.__act(() => window.__file(true)));
+const apart = [];
+for (const share of [0.1, 0.3, 0.6]) {
+  await hold(page, share);
+  await page.waitForTimeout(60);
+  apart.push(await page.evaluate(() => document.querySelector("[data-adv-message-bar]").getBoundingClientRect().top - document.querySelector("#q").getBoundingClientRect().bottom));
+}
+await finish(page);
+check("message box: the question against it stays against it all the way", apart.every((gap) => Math.abs(gap) < 1), JSON.stringify(apart));
+
 /* ---- 6. On a phone: into something and back, and a sheet under a finger ---- */
 const phone = await open({ viewport: { width: 390, height: 800 }, hasTouch: true });
 await phone.render(`h(function X() { const [n, set] = React.useState(null); window.__go = set; return h(A.AppShell, {title:'App', navigation:[{items:[{label:'A',href:'#a',icon:'home'},{label:'B',href:'#b',icon:'home'}]}]}, h(A.SplitView, {onBack:() => set(null), placeholder:h('div', null, 'Nothing'), list:h(A.List, null, Array.from({length:40}, (_, i) => h(A.ListItem, {key:i, id:'r'+i, title:'Row '+i, onClick:() => set(i)}))), detail:n === null ? undefined : h('div', {key:n, id:'detail'}, h('h2', null, 'Row '+n), h('p', {style:{height:300}}, 'x'))})); })`);

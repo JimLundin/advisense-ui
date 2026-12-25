@@ -2,6 +2,20 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.43.0 (2026-12-25)
+
+The message box and the question card move like the rest. An app changes nothing.
+
+### Added
+- **`Question`:** folds smoothly to its answer, and makes room for one's own words.
+- **`MessageBar`:** grows and shrinks smoothly for files, `Answers` and a recording, while the field stays where it is. The button that leads to the newest message or the next question comes up instead of being there at once.
+
+### Changed
+- **A `Question` that goes to the field** does so with the same spring as sheets, a little quicker than before.
+
+### Fixed
+- **A `Question` against the `MessageBar`** stays against it when the box changes its height several times. It could end a few pixels away.
+
 ## 0.42.1 (2026-12-25)
 
 An app changes nothing.

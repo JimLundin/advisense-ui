@@ -62,6 +62,10 @@ execSync("node scripts/generate-tokens.mjs", { stdio: "ignore" });
 const after = ["tokens", "theme"].map((n) => readFileSync(`src/styles/generated/${n}.css`, "utf8"));
 if (before.join() !== after.join()) problems.push("src/styles/generated is out of date: run npm run tokens and commit the result");
 
+// 6b. The one spring that a script plays itself is the one in the tokens.
+const edge = JSON.parse(readFileSync("tokens/tokens.json", "utf8")).motion.springs.find((s) => s.name === "edge");
+if (edge.damping !== 1 || !readFileSync("src/joining.ts", "utf8").includes(`(2 * Math.PI) / ${edge.response},`)) problems.push("src/joining.ts  its spring is not the spring `edge` of tokens.json");
+
 // 7. One name for one thing (docs/composition.md, "Names"). These are the second names the library once had.
 const secondNames = { onChange: "on…Change after the value it reports", onSelect: "onClick", headingLevel: "titleAs", excerpt: "description", note: "description", rowKey: "getRowId", selectedKeys: "selectedIds", action: "actions" };
 scan(components, /^ {2}(\w+)\??: /g, "a second name for something that has one, see \"Names\" in docs/composition.md", (m) => !(Object.hasOwn(secondNames, m[1])));

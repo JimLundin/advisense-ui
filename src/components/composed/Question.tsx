@@ -2,9 +2,10 @@ import * as React from "react";
 import { cx, text, longWords, innerRhythm, actionRow, firstLine, titleLines, joinedCard, hoverQuiet, motion, actionShape, focusRing } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { keepDates, datesIn, blocks } from "../../content";
-import { promised, sendsNow, type ElementRef } from "../../hooks";
+import { promised, sendsNow, useMergedRef, type ElementRef } from "../../hooks";
 import { UnsentContext } from "../../contexts";
 import { useKeepPlace } from "../../focus";
+import { useSmoothHeight } from "../../motion";
 import { useAsked } from "../../joining";
 import { useStrings } from "../../provider";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../base/Accordion";
@@ -204,6 +205,8 @@ export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
 export function Question({ title, description, icon = "help", children, options, multiple, hideOwnWords, onAnswer, actions, answer, declined, ...rest }: QuestionProps) {
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
+  /* It folds to its answer, and makes room for one's own words. */
+  const card = useMergedRef<HTMLDivElement>(root, useSmoothHeight<HTMLDivElement>({ swaps: true }));
   const [chosen, setChosen] = React.useState<string[]>([]);
   const [sending, answerWith] = useAnswering(onAnswer ?? (() => {}));
   const ways = options ?? [];
@@ -220,7 +223,7 @@ export function Question({ title, description, icon = "help", children, options,
   );
   const sign = <span aria-hidden className={firstLine}><Icon name={declined ? "block" : "check"} /></span>;
   return (
-    <div ref={root} role="group" aria-labelledby={id} data-adv-joins={joins ? "" : undefined}
+    <div ref={card} role="group" aria-labelledby={id} data-adv-joins={joins ? "" : undefined}
       onClick={joins ? (event) => { if (!(event.target as Element).closest("a,button,label,input,summary,[role=radio],[role=checkbox]") && !window.getSelection()?.toString()) goTo(); } : undefined}
       className={cx("adv:w-full adv:min-w-0 adv:border adv:border-edge adv:border-t-(--adv-panel-top) adv:p-4 adv:text-ink adv:shadow-(--adv-shadow-panel)", joinedCard, joins && "adv:pb-2")} {...own(rest)}>
       <span role="status" className="adv:sr-only">{answer}</span>
