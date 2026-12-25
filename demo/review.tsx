@@ -8,6 +8,7 @@ import {
   AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, Avatar, Button, FileDiff, Checkbox,
   Activity, Dictation, Empty, Toaster, toast, Tabs, Question, Facts, Message, MessageBar, TabsList, TabsTrigger, TabsContent, type StatusLevel,
 } from "@advisense/ui";
+import { Feedback, Kept, hear, onlySaid, saidBefore, thanks } from "./feedback";
 import { labButton } from "./lab-button";
 import { pretendRecorder } from "./recorder";
 
@@ -97,6 +98,7 @@ function Review({ item, tab }: { item: Work; tab: string }) {
   return (
     <Page eyebrow={`${item.id} · ${item.repos}`} title={item.title} description="Two workers could start the same import within a minute of each other. Now only one of them can."
       actions={<Status level={item.level} pill>{item.state}</Status>}>
+      <Kept app="Tasks" />
       <Tabs value={tab} onValueChange={(next) => { window.location.hash = next === "changes" ? `/${item.id}/changes` : `/${item.id}`; }}>
         <TabsList aria-label="Review"><TabsTrigger value="evidence">Evidence</TabsTrigger><TabsTrigger value="changes">Code changes ({files.length})</TabsTrigger></TabsList>
         <TabsContent value="evidence">
@@ -126,11 +128,11 @@ function Review({ item, tab }: { item: Work; tab: string }) {
       {said.map((text, i) => (
         <React.Fragment key={i}>
           <Message own title="Anna Lindqvist" meta="Now">{text}</Message>
-          <Message title="Agent" meta="Now">I am changing it, and run the checks again. You find what changed here when it is ready.</Message>
+          <Message title="Agent" meta="Now">{onlySaid(text) ? thanks("Tasks") : "I am changing it, and run the checks again. You find what changed here when it is ready."}</Message>
         </React.Fragment>
       ))}
       <Question title="Approve and merge both parts?" options={[{ value: "approve", label: "Approve" }]} hideOwnWords answer={answer} onAnswer={() => setAnswer("Approved by Anna Lindqvist")} />
-      <MessageBar opensAtTop label="Ask, or say what to change" actionsAfter={<Dictation {...sayWhy} />} onSend={(text) => setSaid([...said, text])} />
+      <MessageBar opensAtTop label="Ask, or say what to change" actionsAfter={<Dictation {...sayWhy} />} onSend={(text) => { hear(text); setSaid([...said, text]); }} />
     </Page>
   );
 }
@@ -144,7 +146,8 @@ function Decision({ item }: { item: Work }) {
   const fresh = answer !== undefined;
   return (
     <Page eyebrow={`${item.id} · ${item.repos}`} title={item.title} description="Approve it. The history of a task now says who approved each change, and when. Nothing else is different.">
-      <Facts items={[{ label: "Does it work?", value: "All 152 tests pass, 3 of them are new" }, { label: "Who sees it", value: "Everyone who can open the task" }, { label: "Not checked", value: "Tasks that were approved before November" }]} />
+      <Kept app="Tasks" />
+      <Facts items={[{ label: "Asked for by", value: "Three people, while they reviewed: “I can’t see on this page who said yes”" }, { label: "Does it work?", value: "All 152 tests pass, 3 of them are new" }, { label: "Who sees it", value: "Everyone who can open the task" }, { label: "Not checked", value: "Tasks that were approved before November" }]} />
       <FileDiff titleAs="h2" name="task-app/src/history.ts" diff={`@@ -4,3 +4,3 @@
  export function line(change: Change) {
 -  return change.title;
@@ -153,13 +156,13 @@ function Decision({ item }: { item: Work }) {
       {said.map((text, i) => (
         <React.Fragment key={i}>
           <Message own title="Anna Lindqvist" meta="Now">{text}</Message>
-          <Message title="Agent" meta="Now">For those the history says “Approved” without a name. I can look the names up, which takes about an hour. The change waits for you as before.</Message>
+          <Message title="Agent" meta="Now">{onlySaid(text) ? thanks("Tasks") : "For those the history says “Approved” without a name. I can look the names up, which takes about an hour. The change waits for you as before."}</Message>
         </React.Fragment>
       ))}
       {/* What is written is about the change and not a yes, so it goes as a message, and the question stays. */}
       <Question title="Approve this change?" description="It goes live tonight." options={[{ value: "approve", label: "Approve" }]} hideOwnWords answer={answer} onAnswer={() => setAnswer("Approved by Anna Lindqvist")} />
       <MessageBar opensAtTop label={fresh ? "What do you need done?" : "Ask, or say what to change"} actionsAfter={<Dictation {...sayWhy} />}
-        onSend={(text) => { if (fresh) toast.add({ title: "An agent is on it", description: text, type: "success" }); else setSaid([...said, text]); }} />
+        onSend={(text) => { hear(text); if (fresh) toast.add({ title: "An agent is on it", description: text, type: "success" }); else setSaid([...said, text]); }} />
     </Page>
   );
 }
@@ -169,21 +172,30 @@ function Working({ item }: { item: Work }) {
   const [said, setSaid] = React.useState<string[]>([]);
   return (
     <Page eyebrow={item.id} title={item.title} actions={<Status level={item.level} busy pill>{item.state}</Status>}>
+      <Kept app="Tasks" />
       <Activity label="Finding where this is decided in the code" description="task-app/src/list" />
       {said.map((text, i) => <Message key={i} own title="Anna Lindqvist" meta="Now">{text}</Message>)}
-      <MessageBar opensAtTop label="Say what else matters" onSend={(text) => setSaid([...said, text])} actionsAfter={<Dictation {...sayWhy} />} />
+      <MessageBar opensAtTop label="Say what else matters" onSend={(text) => { hear(text); setSaid([...said, text]); }} actionsAfter={<Dictation {...sayWhy} />} />
     </Page>
   );
 }
 
 /** Where work begins: one says what is needed, and an agent takes it. */
 function Give({ onGive }: { onGive: (text: string) => void }) {
+  const [said, setSaid] = React.useState<string[]>([]);
   return (
-    <Page title="What do you need done?" description="Say what should be different afterwards. An agent finds the repositories, makes the change and brings it to you for review.">
-      <MessageBar opensAtTop label="Give a task" onSend={onGive} actionsAfter={<Dictation {...sayWhat} />} />
+    <Page title="What do you need done?" description="Say what should be different afterwards. An agent finds the repositories, makes the change and brings it to you for review. If something in this app isn’t right, say that too.">
+      <Kept app="Tasks" />
+      {said.map((text, i) => <React.Fragment key={i}><Message own title="Anna Lindqvist" meta="Now">{text}</Message><Message title="Agent" meta="Now">{thanks("Tasks")}</Message></React.Fragment>)}
+      <MessageBar opensAtTop label="Ask, or say anything" onSend={(text) => { hear(text); if (onlySaid(text)) setSaid([...said, text]); else onGive(text); }} actionsAfter={<Dictation {...sayWhat} />} />
     </Page>
   );
 }
+
+saidBefore([
+  { id: 2, text: "I can’t see on this page who said yes", page: "Stop nightly imports from starting twice", when: "12 / 18", outcome: { label: "Ready for you: T-209", level: "low" } },
+  { id: 1, text: "Tell me first what I should look at", page: "Move the reports to the new store", when: "12 / 14", outcome: { label: "In use", level: "low" } },
+]);
 
 function App() {
   const [id, tab = "evidence"] = useRoute().split("/");
@@ -205,7 +217,7 @@ function App() {
       ] }]}>
       <SplitView listLabel="Work" onBack={() => { window.location.hash = "/"; }} backLabel="All work"
         list={<><Page title="Review" description="3 wait for you" /><List label="Waiting for you">{rows("you")}{rows("working")}</List></>}
-        detail={id === "give" ? <Give key="give" onGive={give} /> : item?.group === "working" ? <Working key={item.id} item={item} /> : item && (item.id === "T-209" ? <Decision key={item.id} item={item} /> : <Review key={item.id} item={item} tab={tab} />)}
+        detail={id === "feedback" ? <Feedback app="Tasks" /> : id === "give" ? <Give key="give" onGive={give} /> : item?.group === "working" ? <Working key={item.id} item={item} /> : item && (item.id === "T-209" ? <Decision key={item.id} item={item} /> : <Review key={item.id} item={item} tab={tab} />)}
         placeholder={<Empty icon="rate_review" title="Select a piece of work" />} />
       <Toaster />
     </AppShell>

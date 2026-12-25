@@ -2,6 +2,14 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## Unreleased
+
+Everything a person writes or says to an agent is feedback. No component changes.
+
+### Changed
+- **Guides:** how an app keeps it and tells people so, in [How our apps behave](docs/apps.md#agents-do-the-work), Conversations, MessageBar, Command and Form.
+- **Example apps:** all words to agents are kept. The apps say so before one writes, and "Your feedback" shows what is kept, what came of it, and removes it.
+
 ## 0.45.0 (2026-12-25)
 
 Agents first: a person gives work, reviews it and approves it, and agents do it. The guide [How our apps behave](docs/apps.md#agents-do-the-work) now starts there, and the example apps work that way. Nothing changes in an app that upgrades.
