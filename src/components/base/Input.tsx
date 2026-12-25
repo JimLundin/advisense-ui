@@ -135,9 +135,9 @@ function useTextHeight(box: ElementRef<HTMLTextAreaElement>, on: boolean, value:
 
 /**
  * In a MessageBar (InBarContext) the bar is the frame. The text starts as one line and grows, up to 160px, and then scrolls.
- * The bar says in --adv-field-in how much further in the text starts once a question has joined it.
+ * A label too long for the line ends in an ellipsis: on a second line, the box would shrink at the first letter. The bar says in --adv-field-in how much further in the text starts once a question has joined it.
  */
-const inBar = cx(writeBox, "adv:block adv:w-full adv:pl-[calc(var(--adv-write-side)+var(--adv-joined,0)*var(--adv-field-in,0px))] adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:resize-none adv:placeholder:whitespace-nowrap adv:placeholder:-mr-(--adv-write-side) adv:placeholder:mask-r-from-[calc(100%-var(--adv-write-side))] adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20");
+const inBar = cx(writeBox, "adv:block adv:w-full adv:pl-[calc(var(--adv-write-side)+var(--adv-joined,0)*var(--adv-field-in,0px))] adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:resize-none adv:placeholder:truncate adv:field-sizing-content adv:text-ellipsis adv:max-h-40 adv:overflow-x-hidden adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20");
 
 export interface TextareaProps extends Locked<React.TextareaHTMLAttributes<HTMLTextAreaElement>> {
   /** Under the text, inside the box: a Dictation, or icon-only ghost Buttons. */

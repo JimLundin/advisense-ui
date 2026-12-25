@@ -1104,6 +1104,12 @@ check("copy button: says when the browser refused", (await texts("[role=status]"
 await page.getByRole("button", { name: "Show all 9 lines" }).click();
 check("code block: the button shows the rest", (await page.locator("pre").innerText()).split("\n").length === 9);
 
+await render("h('div', {style:{width:390}}, h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask about this invoice, or say what should be changed before it is approved', onSend(){}})))");
+{
+  const field = await page.$eval("textarea", (e) => ({ wide: e.scrollWidth - e.clientWidth, x: getComputedStyle(e).overflowX, end: getComputedStyle(e).textOverflow, h: e.offsetHeight }));
+  check("message bar: a label too long for the line ends in an ellipsis, with nothing to scroll sideways", field.wide === 0 && field.x === "hidden" && field.end === "ellipsis" && field.h < 60, JSON.stringify(field));
+}
+
 await render(`h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend:(t) => log(t), onStop:() => log('stop')}))`);
 check("message bar: while someone answers, stop is in the place of send", (await page.getByRole("button", { name: "Stop" }).count()) === 1 && (await page.getByRole("button", { name: "Send" }).count()) === 0);
 await page.fill("textarea", "More");
@@ -1142,6 +1148,17 @@ await render(cases(360));
   await page.getByRole("button", { name: "Actions" }).first().click();
   await page.getByRole("checkbox").nth(1).click();
   check("data table: its menu and checkbox stay targets of their own", same(await log(), [["menu"]]) && (await page.evaluate(() => location.hash)) === "" && (await page.locator("tbody tr[aria-selected=true]").count()) === 1);
+}
+
+await render(cases(360).replace("selectable:true,", "selectable:true, loading:true, pageSize:2,").replace(/data:\[.*?\], columns/, "data:[], columns"));
+check("data table: on a phone a loading row is as high as a row", Math.abs((await box(page, "tbody tr")).h - await (async () => { await render(cases(360)); return (await box(page, "tbody tr")).h; })()) < 2);
+
+/* Columns that say nothing come first in the data here, so the order on screen is the table's own work. */
+await render(`h('div', {style:{width:360}}, h(A.DataTable, {selectable:true, getRowId:(r) => r.n, data:[{a:'1,240', n:'Fees', v:'2.4%', s:'Open'}], columns:[{accessorKey:'a', header:'Amount', meta:{numeric:true}}, {id:'m', header:'Actions', enableSorting:false, meta:{actions:true}, cell:() => h(A.Button, {size:'sm'}, 'Review invoice')}, {accessorKey:'n', header:'Account', meta:{stacked:'title'}}, {accessorKey:'s', header:'State', meta:{stacked:'trailing'}}, {accessorKey:'v', header:'Change', meta:{numeric:true}}]}))`);
+{
+  const at = async (column) => { const b = await page.locator("tbody td").nth(column).boundingBox(); return { x: b.x, y: b.y, bottom: b.y + b.height }; };
+  const [title, state, amount, change, action] = [await at(3), await at(4), await at(1), await at(5), await at(2)];
+  check("data table: on a phone, columns without a place follow the title as label and value, and actions end the row", Math.abs(title.y - state.y) < 4 && amount.y >= title.bottom && change.y >= amount.bottom && amount.x === title.x && change.x === title.x && action.y >= change.bottom, JSON.stringify([title, state, amount, change, action]));
 }
 
 await render(`h(A.AppShell, {title:'Nordic Bank', titleMenu:h(A.DropdownMenuItem, {onClick:() => log('fjord')}, 'Fjord Invest'), navigation:${nav}}, h(A.Page, {title:'Sign in', position:'center', id:'mid'}, 'x'))`);

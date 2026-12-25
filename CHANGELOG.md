@@ -2,6 +2,14 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.44.1 (2026-12-25)
+
+Two faults on phones, reported by an app. An app changes nothing.
+
+### Fixed
+- **`Table`, `DataTable`:** in a narrow place, a column without `stacked` stood above the title when other columns had it. It now follows as label and value, as the guide says, and row actions that need a line of their own end the row.
+- **`MessageBar`:** a `label` too long for its line was cut off and left a scroll bar under it. It now ends in an ellipsis.
+
 ## 0.44.0 (2026-12-25)
 
 Every form can be filled in by writing or saying what one knows. An app connects its AI once, on the provider; until then nothing changes.
@@ -12,6 +20,7 @@ Every form can be filled in by writing or saying what one knows. An app connects
 - **`Field`:** `hideFill` keeps a value from the AI. Passwords, codes and card numbers are never told.
 - **`Dialog`, `Sheet`:** the focus starts in the first field of such a form, not on the pill.
 - Types `FillHandler`, `FillRequest`, `FillAnswer`, `FillField`, `FillOption`, `Recorder`. Strings: the group `fill`.
+
 ## 0.43.1 (2026-12-25)
 
 What one presses stays under the finger. Every component and example app was used at a phone and a desktop size and recorded frame by frame. An app changes nothing.
