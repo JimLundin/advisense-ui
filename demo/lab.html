@@ -2,100 +2,24 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Advisense UI · device lab</title>
-<meta name="claude:search" content="A device lab for the Advisense UI component library. It shows two demo apps, a risk register workspace and a website, side by side at phone, foldable, sideways phone, tablet, laptop and desktop sizes. Pick a demo and a view at the top and compare how navigation and layout adapt.">
-<!-- Development tool, not part of the package: shows each demo at the sizes Advisense supports. -->
+<meta name="claude:search" content="A device lab for the Advisense UI component library. It shows demo apps (a risk register workspace, engagements, tasks) and a website as the whole screen, or side by side at phone, foldable, sideways phone, tablet, laptop and desktop sizes. The options are behind the Lab options button in the top bar of the app.">
+<!-- Development tool, not part of the package: shows each demo at the sizes Advisense supports. The page is lab.tsx.
+     No viewport-fit=cover: a frame does not learn what the device covers, so the lab itself has to stay clear of it. -->
 <link rel="stylesheet" href="advisense-ui.css">
 <style>
-  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--adv-surface-subtle); color: var(--adv-ink); }
-  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 24px; background: var(--adv-surface); border-bottom: 1px solid var(--adv-hairline); }
-  header h1 { font-size: 15px; margin: 0 12px 0 0; }
-  .seg { display: inline-flex; border: 1px solid var(--adv-control-border); border-radius: 999px; padding: 2px; gap: 2px; flex-wrap: wrap; }
-  .seg button { font: 600 12px "Source Code Pro", ui-monospace, monospace; border: 0; background: none; color: inherit; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--adv-ink); color: var(--adv-surface); }
-  label { font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
-  main { display: flex; flex-wrap: wrap; gap: 32px 24px; padding: 24px; align-items: flex-start; }
+  body { margin: 0; }
+  #root { isolation: isolate; }
+  iframe { border: 0; display: block; background: var(--adv-surface); }
+  .whole { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .devices { padding: 8px 16px 32px; display: flex; flex-wrap: wrap; gap: 32px 24px; align-items: flex-start; }
   figure { margin: 0; }
-  figcaption { font: 600 12px "Source Code Pro", ui-monospace, monospace; margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  figcaption { font: 600 12px/1.4 "Source Code Pro", ui-monospace, monospace; margin-bottom: 8px; color: var(--adv-ink); }
   figcaption span { font-weight: 400; color: var(--adv-ink-muted); }
   figcaption a { color: inherit; }
   .device { position: relative; overflow: hidden; background: var(--adv-surface); border: 8px solid #111; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
   .device.screen { border-radius: 6px; border-width: 6px; }
-  .device iframe { border: 0; transform-origin: 0 0; display: block; background: var(--adv-surface); }
-  /* The page's ground is the subtle fill, so the track of its scrollbar is too. */
-  html:root { scrollbar-color: var(--adv-scrollbar) var(--adv-surface-subtle); }
+  .device iframe { transform-origin: 0 0; }
   html[data-adv-theme="dark"] .device { border-color: #5c5b56; }
-  .class { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #def39c; color: #000; }
+  @media (prefers-color-scheme: dark) { html:not([data-adv-theme="light"]) .device { border-color: #5c5b56; } }
 </style></head>
-<body>
-<header>
-  <h1>Advisense UI · device lab</h1>
-  <div class="seg" id="demos" role="group" aria-label="Demo"></div>
-  <div class="seg" id="routes" role="group" aria-label="View"></div>
-  <div class="seg" id="styles" role="group" aria-label="Style"></div>
-  <label>Scale <input id="scale" type="range" min="0.3" max="1" step="0.05" value="0.5"></label>
-  <label><input id="dark" type="checkbox"> Dark theme</label>
-</header>
-<main id="frames"></main>
-<script>
-const DEMOS = /*DEMOS*/[];
-// CSS pixel sizes of real devices in each form factor. A foldable is one continuous screen, folded or open.
-// iPhone Duo sizes are its panel pixels divided by 3 (Apple has not published point sizes we could verify).
-const DEVICES = [
-  { name: "Phone", note: "iPhone 15", w: 393, h: 852 },
-  { name: "Phone, sideways", note: "iPhone 15 landscape", w: 852, h: 393 },
-  { name: "Tall foldable, folded", note: "Galaxy Z Fold6 cover", w: 323, h: 792 },
-  { name: "Tall foldable, open", note: "Galaxy Z Fold6 inner", w: 619, h: 720 },
-  { name: "Passport foldable, folded", note: "iPhone Duo cover", w: 466, h: 678 },
-  { name: "Passport foldable, open", note: "iPhone Duo inner", w: 890, h: 626 },
-  { name: "Tablet, portrait", note: "iPad Air", w: 820, h: 1180 },
-  { name: "Tablet, landscape", note: "iPad Air", w: 1180, h: 820 },
-  { name: "Laptop", note: "13–14 inch", w: 1440, h: 900, screen: true },
-  { name: "Desktop", note: "27 inch, 1080p scaled", w: 1920, h: 1080, screen: true },
-];
-const sizeClass = (w, h) => (h <= 480 ? "short · " : "") + (w < 600 ? "compact" : w < 840 ? "medium" : w < 1200 ? "expanded" : w < 1600 ? "large" : "xlarge");
-const state = { demo: DEMOS[0].name, route: DEMOS[0].routes[0][1], style: DEMOS[0].style ?? "", scale: 0.5, dark: matchMedia("(prefers-color-scheme: dark)").matches };
-const $ = (id) => document.getElementById(id);
-$("dark").checked = state.dark;
-function seg(el, items, current, onPick) {
-  el.replaceChildren(...items.map(([label, value]) => {
-    const b = document.createElement("button");
-    b.textContent = label; b.setAttribute("aria-pressed", String(value === current));
-    b.addEventListener("click", () => onPick(value));
-    return b;
-  }));
-}
-function render() {
-  document.documentElement.setAttribute("data-adv-theme", state.dark ? "dark" : "light");
-  const demo = DEMOS.find((d) => d.name === state.demo);
-  seg($("demos"), DEMOS.map((d) => [d.title, d.name]), state.demo, (v) => { const next = DEMOS.find((d) => d.name === v); Object.assign(state, { demo: v, route: next.routes[0][1], style: next.style ?? "" }); render(); });
-  seg($("styles"), [["App", ""], ["Public", "public"]], state.style, (v) => { state.style = v; render(); });
-  seg($("routes"), demo.routes, state.route, (v) => { state.route = v; render(); });
-  $("routes").hidden = demo.routes.length < 2;
-  const src = `${demo.name}.html${state.route}`;
-  $("frames").replaceChildren(...DEVICES.map((d) => {
-    const s = state.scale;
-    const fig = document.createElement("figure");
-    const cap = document.createElement("figcaption");
-    cap.innerHTML = `${d.name} <span>${d.note} · ${d.w}×${d.h}</span> <span class="class">${sizeClass(d.w, d.h)}</span> <a href="${src}" target="_blank" rel="noopener">open</a>`;
-    const dev = document.createElement("div");
-    dev.className = "device" + (d.screen ? " screen" : "");
-    dev.style.width = `${Math.round(d.w * s)}px`; dev.style.height = `${Math.round(d.h * s)}px`;
-    const f = document.createElement("iframe");
-    f.title = `${demo.title} at ${d.name}`; f.width = d.w; f.height = d.h; f.style.transform = `scale(${s})`;
-    f.src = src;
-    // The apps follow the device. The switch here starts on the device's setting and pins the frames either way.
-    f.addEventListener("load", () => {
-      const page = f.contentDocument.documentElement;
-      page.setAttribute("data-adv-theme", state.dark ? "dark" : "light");
-      if (state.style) page.setAttribute("data-adv-style", state.style); else page.removeAttribute("data-adv-style");
-    });
-    dev.append(f);
-    fig.append(cap, dev);
-    return fig;
-  }));
-}
-$("scale").addEventListener("input", (e) => { state.scale = Number(e.target.value); render(); });
-$("dark").addEventListener("change", (e) => { state.dark = e.target.checked; render(); });
-render();
-</script>
-</body></html>
+<body><div id="root"></div><script>const DEMOS = /*DEMOS*/[];</script><script src="lab.js"></script></body></html>

@@ -10,6 +10,7 @@ import {
   DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   Activity, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, NodeGraph, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type QuestionAnswer, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
+import { labButton } from "./lab-button";
 import { pretendRecorder } from "./recorder";
 
 const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
@@ -416,7 +417,7 @@ function States() {
 
 function SignIn() {
   return (
-    <AppShell title="Engagements" homeHref="#/">
+    <AppShell title="Engagements" homeHref="#/" actions={labButton}>
       <Page position="center" title="Sign in" description="Use your Advisense account."><Section title="Welcome back"><Stack gap="sm"><Button size="lg" icon="login" onClick={() => go("today")}>Continue with Advisense</Button><Text>Clients use the link in their invitation.</Text></Stack></Section></Page>
     </AppShell>
   );
@@ -438,7 +439,7 @@ function App() {
   return (
     <AppShell title={client === "all" ? "All clients" : client} homeHref="#/today" navigation={navigation} primaryAction={at("new") || at("settings") || at("assistant") || at("states") || item ? undefined : { label: "New engagement", icon: "add", href: "#/new" }}
       titleMenu={<DropdownMenuRadioGroup value={client} onValueChange={(v) => setClient(v as string)}><DropdownMenuRadioItem value="all">All clients</DropdownMenuRadioItem>{["Nordic Bank", "Fjord Invest", "Baltic Lending"].map((c) => <DropdownMenuRadioItem key={c} value={c}>{c}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>}
-      actions={<><Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
+      actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
         <DropdownMenu><DropdownMenuTrigger render={<Avatar name="Anna Lindqvist" size="sm" />} /><DropdownMenuContent align="end"><DropdownMenuGroup label="Anna Lindqvist"><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator /><DropdownMenuItem icon="logout" onClick={() => go("signin")}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
       {at("work") ? <Work /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("assistant") ? (sub === "run" ? <Run /> : <Assistant />) : at("states") ? <States /> : <Today />}
       <CommandDialog open={search} onOpenChange={setSearch} placeholder="Search engagements and pages…" groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "Do", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />

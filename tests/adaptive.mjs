@@ -90,6 +90,29 @@ async function at(label, width, height, touch) {
   if (frames.length < 10) report.fail(`device lab: shows ${frames.length} device frames`);
   for (const f of frames) if (!(await f.evaluate(() => document.getElementById("root")?.childElementCount))) report.fail(`device lab: an empty frame (${f.url()})`);
   await page.close();
+
+  // On a phone the app is the whole screen, and the lab's options open from its top bar.
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const phone = await context.newPage();
+  phone.setDefaultTimeout(8000);
+  phone.on("pageerror", (e) => report.fail(`device lab on a phone: ${String(e).slice(0, 160)}`));
+  await phone.goto(fileUrl("dist/demo/index.html"));
+  const app = phone.frameLocator("iframe");
+  const pick = async (label, option) => { await phone.getByRole("combobox", { name: label }).click(); await phone.getByRole("option", { name: option, exact: true }).click(); };
+  try {
+    await app.getByRole("button", { name: "Lab options" }).click();
+    await pick("Page", "Reports");
+    await app.getByRole("heading", { level: 1, name: "Reports", includeHidden: true }).waitFor();
+    await pick("App", "Engagements");
+    await app.getByRole("heading", { level: 1, name: "Today", includeHidden: true }).waitFor();
+    await phone.getByRole("button", { name: "Dark" }).click();
+    await app.locator("html[data-adv-theme=dark]").waitFor({ state: "attached" });
+    await phone.getByRole("button", { name: "All sizes" }).click();
+    await phone.locator("iframe").nth(9).waitFor({ state: "attached" });
+    const { overflow } = await phone.evaluate(inspect, MIN_TARGET);
+    if (overflow > 0) report.fail(`device lab on a phone: scrolls sideways by ${overflow}px`);
+  } catch (e) { report.fail(`device lab on a phone: ${String(e).slice(0, 200)}`); }
+  await context.close();
 }
 await browser.close();
 report.done(`${count} views × sizes`);
