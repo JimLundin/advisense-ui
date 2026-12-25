@@ -63,9 +63,12 @@ const shortCell: Record<TableStacked, string> = {
 };
 /** In such a row, what has no place in the short form comes after it, each on a line of its own: label and value first, row actions last. */
 const afterShort = "adv:@max-regular:order-4 adv:@max-regular:w-full";
+/** A total under one that stands at the end of the first line ends there too, as figures do. */
+const underTrailing = "adv:@max-regular:in-[tr:has(>[data-adv-stacked=trailing])]:justify-items-end adv:@max-regular:in-[tr:has(>[data-adv-stacked=trailing])]:before:justify-self-start";
 /** The totals end where the values above them end, also where those make room for the menu in the corner of their row. */
 const totalRow = "adv:font-medium adv:@max-regular:in-[table:has(>tbody>tr>[data-adv-corner])]:pr-12 adv:@max-regular:in-[table:has(>tbody>tr>[data-adv-corner])]:has-[>[data-adv-control]]:pr-25";
-const lastInRow = "adv:@max-regular:order-5 adv:@max-regular:w-full";
+/** An empty cell, and the place that a loading row holds for its actions, take no line. */
+const lastInRow = "adv:@max-regular:order-5 adv:@max-regular:w-full adv:@max-regular:has-[>div>span:empty,>div>span>span:empty:only-child]:hidden";
 
 /**
  * The link of a row, on the text of one cell. On a touch screen its target is as high as a large control. Stacked, the whole row
@@ -111,7 +114,7 @@ export interface TableBodyProps extends PartProps {
   children: React.ReactNode;
 }
 /** Whatever part of a report table is the last has its lower corners. Stacked, each part is a block of its own. */
-const tableEnd = "adv:last:[clip-path:var(--adv-table-shape)] adv:@max-regular:[clip-path:var(--adv-table-shape-stacked)]";
+const tableEnd = "adv:@regular:last:[clip-path:var(--adv-table-shape)] adv:@max-regular:[clip-path:var(--adv-table-shape-stacked)]";
 const fading = "adv:transition-opacity adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none";
 /** The body part: holds the rows. */
 export function TableBody({ faded, children, ...rest }: TableBodyProps) {
@@ -208,7 +211,7 @@ export function TableCell({ numeric, keyColumn, control, actions, stacked, label
   const Cell = names ? "th" : "td";
   return (
     <Cell scope={names ? "row" : undefined} ref={shape} data-adv-actions={actions ? "" : undefined} data-adv-stacked={actions || control ? undefined : stacked} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, lastInRow, stackCorner) : cx(stacked ? shortCell[stacked] : cx(stackCell, afterShort, aboveRowLink), "adv:group/cell"),
-      report ? cx("adv:@max-regular:px-4", keyColumn && cx("adv:border-r adv:font-bold", total ? "adv:border-table-key-head" : "adv:border-r-table-key")) : total ? "adv:border-t adv:border-rule" : "adv:border-b adv:border-hairline")} {...own(rest)}>
+      report ? cx("adv:@max-regular:px-4", keyColumn && cx("adv:border-r adv:font-bold", total ? "adv:border-r-table-key-head" : "adv:border-r-table-key")) : !total && "adv:border-b adv:border-hairline", total && "adv:border-t adv:border-t-rule", total && !stacked && underTrailing)} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
       {control ? children : <div className={cx("adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40", !actions && cx(smallParts, onLine), numeric && "adv:@regular:justify-end")}>{actions ? <span className="adv:inline-flex adv:max-w-full adv:flex-wrap adv:items-center adv:justify-end adv:gap-2 adv:align-middle">{children}</span> : href === undefined ? children : <Anchor href={href} data-adv-row-link="" className={rowLink}>{children}</Anchor>}</div>}
     </Cell>
