@@ -15,19 +15,38 @@ Work that waits for a person: a step to approve, or something only they know.
 
 One part for every decision an assistant asks for: a step to approve or refuse, a choice between ways to go on, a suggested next step. Each is a list of options, and the person can always answer something else.
 
-- **`options`** are the answers to choose from, two to four. In a yes or no they are verbs with the main one last: "Don’t send", "Send". Never "Yes" and "No".
-- **With a `description` on the options** they are rows instead of buttons: for ways to go on, where each needs a line on what it leads to. `accent` marks the one that is suggested. Set it only if there is a reason to prefer one.
+- **`options`** are the answers to choose from, two to four. In a yes or no they are verbs: "Send it", "Don’t send". Never "Yes" and "No". Give each a `description` when it needs a line on what it leads to.
+- **`accent`** marks the one that is suggested. Set it only if there is a reason to prefer one.
 - **`multiple`:** checkboxes, sent together with one button.
-- **One's own words are always possible.** "In my own words" opens a box, with a [Dictation](Dictation.md) in it if you pass one as `actions`, and "Back" leads to the options again. So don't add an option like "Other". Without options the box is there from the start.
-- **With a [MessageBar](MessageBar.md) under the conversation there is one place to write: the bar.** Then the Question has no box of its own. Which of the two forms depends on the options:
-  - Two or three short ones ("Don’t send", "Send"): give the Question neither `options` nor `onAnswer`, and put `Answers` with them in the bar. They stay in sight while the person reads.
-  - Options with a `description`, or `multiple`: they stay in the Question, with `hideOwnWords`.
+- **One's own words are always possible,** so don't add an option like "Other".
 - **`onAnswer`** gets `{ values, text }`. Send both to the assistant as the answer. Words are not a yes: a step that needs approval goes ahead only on the option that approves it. Return a promise, and the option shows that it is on its way. If it fails, everything stays as it was, and the app says why.
 - **Show exactly what will happen** as the children, not a summary: the [Facts](Facts.md) of a message, the [FileDiff](FileDiff.md) of a change, the [CodeBlock](Code.md) of a command.
 - **`answer`** says what was decided, by whom and when. The question then folds to one line, which opens to show what it was about. Set `declined` when the answer was no, or came too late.
 - It stays where it was asked. It does not cover the page, and the person can read on first. 
 
-## Answers in the message box
+## Over a message box
+
+In a [Page](Page.md) that ends with a [MessageBar](MessageBar.md), a Question needs nothing extra: it scrolls with the conversation, and where it meets the field the two become one box. The options are rows, the field is the last row ("Something else…"), and the button at its end sends the answer.
+
+```tsx
+<Page>
+  <Message title="Assistant">I went through the reports.</Message>
+  <Question title="Which reports first?" options={options} onAnswer={reply} answer={answered} />
+  <MessageBar label="Ask the assistant" onSend={ask} />
+</Page>
+```
+
+- **Put it straight in the Page, after the [Message](Message.md) it belongs to.** The last question of a conversation then lies against the field from the start. In a Message it does too, when nothing stands under it there: `actions` do.
+- **Choosing is not sending.** A press on a row chooses, and brings the question to the field. "Continue" sends. A question with a single option has no rows: the button has its name ("Approve"), and one press answers.
+- **Words go to the question they were begun for,** in `onAnswer`, also when the person scrolls away from it. The options are off as long as there are words. With `hideOwnWords` they go to the bar's `onSend` as a message, and the question stays open: for an approval, where a remark is not a yes.
+- **A file goes with a message,** so with `attachments` in the bar the question stays open.
+- **Several questions can wait.** Each is answered where it stands. When none is in sight, a button over the bar leads to the next one.
+- **With a keyboard:** the arrow keys choose, Enter on the chosen one answers, and a button after the options leads to the field.
+- **Where the two can't be one box** (a question in a Section or a side column, or a bar with `actionsAbove`) the Question is answered in its own box: buttons, or rows when an option has a `description`, and "In my own words". So it is without a MessageBar.
+
+## Answers that stay in sight
+
+When one question has to be in sight all the time, also while the person reads further up, put its `Answers` in the bar and give the Question neither `options` nor `onAnswer`. This takes room on every part of the page, so prefer the way above.
 
 ```tsx
 const title = "Send the draft to Lars Holm?";
@@ -54,19 +73,20 @@ const title = "Send the draft to Lars Holm?";
 ### Question
 
 Work that waits for a person: a step to approve, or something only they know. They choose one of the options, or answer in
-their own words. Once it is answered, it says what the answer was.
+their own words. Once it is answered, it says what the answer was. In a Page with a MessageBar it scrolls to the field and becomes one
+box with it: the field is the last row, for something else, and the button beside it sends the answer.
 
 | Prop | Type | |
 | --- | --- | --- |
 | `title` (required) | `string` | The question, as the person answers it: "Send this to Erik Hansen?", "Which period should I look at?". |
 | `description` | `string` | What happens then, or why it is asked, in one line. |
-| `icon` | `string` | Material Symbols name for what it is about: "mail", "terminal". Default "help". |
+| `icon` | `string` | Material Symbols name for what it is about: "mail", "terminal". Default "help". Not shown over the field of a MessageBar. |
 | `children` | `React.ReactNode` | What it is about, exactly: Facts, a FileDiff, a CodeBlock. |
-| `options` | `QuestionOption[]` | The answers to choose from, the main one last. Two to four. Without a description on any of them they are buttons on one line, otherwise rows. |
+| `options` | `QuestionOption[]` | The answers to choose from, two to four. In a Page with a MessageBar they are rows to choose from, and a single one is named on the button of the bar. Elsewhere they are buttons on one line, the main one last, or rows when one has a description. |
 | `multiple` | `boolean` | Several can be chosen, and are sent together. |
 | `onAnswer` | `((answer: QuestionAnswer) => void) \| ((answer: QuestionAnswer) => PromiseLike<unknown>)` | Called with the answer: an option, or the person's own words, which they can always give instead. Return a promise to show that it is on its way. |
-| `hideOwnWords` | `boolean` | Leaves out "In my own words". Only where a MessageBar under the same conversation takes them, so that there is one place to write. |
-| `actions` | `React.ReactNode` | In the box for one's own words, under the text: a Dictation. |
+| `hideOwnWords` | `boolean` | What a person writes is not an answer to this. With a MessageBar it goes to the bar's `onSend` as a message, and the question stays open. Elsewhere it leaves out "In my own words". |
+| `actions` | `React.ReactNode` | In the box for one's own words, under the text: a Dictation. With a MessageBar the bar has it. |
 | `answer` | `string` | What was answered, and by whom: "Sent by Anna Lindqvist, 10:06". The question then folds to one line, and opens to show what it was about. |
 | `declined` | `boolean` | The answer was no, or none came in time. |
 
@@ -95,7 +115,7 @@ One way to answer a Question.
 | `value` (required) | `string` | What `onAnswer` reports. |
 | `label` (required) | `string` | The answer in a few words, a verb where something will happen: "Send", "Don’t send", "Ask Erik first". |
 | `description` | `string` | What it leads to, in one line. |
-| `accent` | `boolean` | The one that is suggested, or the main step: the filled button, or a "Suggested" beside it. |
+| `accent` | `boolean` | The one that is suggested, or the main step: a "Suggested" beside it in a row, or the filled button. |
 
 ### Type QuestionAnswer
 

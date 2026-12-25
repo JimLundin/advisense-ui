@@ -1,13 +1,16 @@
 import * as React from "react";
-import { cx, actionRow, looseEnds, writeRing, writeBox, footBand, footBox } from "../../recipes";
+import { cx, actionRow, looseEnds, writeRing, writeBox, footBand, footBox, joinedBox } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { promised, sendsNow, useControlled, useLayout, type ElementRef } from "../../hooks";
 import { TextBoxContext, UnsentContext, type DictationState } from "../../contexts";
+import { focusPlace } from "../../focus";
 import { scrollerOf } from "../../measure";
+import { useJoin, useOpenQuestions } from "../../joining";
 import { useRegisterBar } from "../../presence";
 import { useStrings } from "../../provider";
 import { wordsIn } from "../../content";
 import { Button } from "../base/Button";
+import { Icon } from "../base/Icon";
 
 /* ---------- Message bar ---------- */
 
@@ -40,11 +43,13 @@ export interface MessageBarProps extends PartProps {
  * A conversation opens at its newest message, and follows it as long as the person is at the end. Someone reading further
  * up stays there. What scrolls is not always the same: a SplitView's pane scrolls by itself, and with one pane at a time
  * the page does. So it is looked up each time, and the place is carried over when it changes or gets another height. Returns a function that goes
- * to the end, wherever the person is (for a message of their own), and whether they are away from it now.
+ * to the end, wherever the person is (for a message of their own), whether they are away from it now, and a function that lets go of
+ * the end, for a page that is about to go somewhere else (joining.ts).
  */
-function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => void, boolean] {
+function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => void, boolean, () => void] {
   const [away, setAway] = React.useState(false);
   const goToEnd = React.useRef(() => {});
+  const leaveEnd = React.useRef(() => {});
   React.useEffect(() => {
     const foot = bar.current;
     const place = foot?.parentElement;
@@ -52,6 +57,8 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
     let scroller: HTMLElement | undefined, atEnd = !opensAtTop, height = 0, view = 0, top = 0;
     /* The last message in view above the bar, and how far its end is from the bar. */
     let reading: { message: Element; gap: number } | undefined;
+    /* The page was made longer at its start, to bring a question to the field. Its end is then not what the person reads. */
+    const lifted = () => place.style.getPropertyValue("--adv-lift") !== "";
     const gapOf = (message: Element) => foot.getBoundingClientRect().top - message.getBoundingClientRect().bottom;
     const settle = () => {
       /* Out of sight (another tab, the other pane) nothing can be measured. It is put right when it shows again. */
@@ -64,7 +71,7 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
       height = now.scrollHeight;
       view = now.clientHeight;
       /* All of it is in view: there is no other place to be. A page that opens at its top may only not have all its content yet. */
-      if (height - view < 48 && !opensAtTop) atEnd = true;
+      if (height - view < 48 && !opensAtTop && !lifted()) atEnd = true;
       if (atEnd) now.scrollTop = height;
       else if (resized && reading?.message.isConnected) now.scrollTop += reading.gap - gapOf(reading.message);
       top = now.scrollTop;
@@ -83,7 +90,7 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
       const up = scroller.scrollTop < top - 1 && scroller.scrollHeight >= height;
       if ((scroller.scrollHeight !== height && !up) || scroller.clientHeight !== view || scrollerOf(foot) !== scroller) return;
       top = scroller.scrollTop;
-      atEnd = height - top - view < 48;
+      atEnd = height - top - view < 48 && !lifted();
       setAway(!atEnd);
       if (atEnd) return;
       const edge = foot.getBoundingClientRect().top;
@@ -94,12 +101,13 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
       }
     };
     goToEnd.current = () => { atEnd = true; setAway(false); if (scroller) { scroller.scrollTop = scroller.scrollHeight; top = scroller.scrollTop; } };
+    leaveEnd.current = () => { atEnd = false; };
     observer.observe(place);
     window.addEventListener("resize", settle);
     document.addEventListener("scroll", follow, { capture: true, passive: true });
     return () => { observer.disconnect(); window.removeEventListener("resize", settle); document.removeEventListener("scroll", follow, true); };
   }, [bar, opensAtTop]);
-  return [React.useCallback(() => goToEnd.current(), []), away];
+  return [React.useCallback(() => goToEnd.current(), []), away, React.useCallback(() => leaveEnd.current(), [])];
 }
 
 /** Tells the Page how tall the bar is, so that what gets the focus is scrolled clear of it (base.css). */
@@ -135,13 +143,16 @@ function useTextHeight(box: ElementRef<HTMLTextAreaElement>, value: string) {
 /** What stands before and after the field: on its last line, in the middle of it, and never wider than the words need. */
 const barActions = cx(looseEnds, "adv:flex adv:flex-wrap adv:min-h-(--adv-control-md) adv:max-w-1/2 adv:flex-none adv:items-center adv:gap-1 adv:pointer-coarse:min-h-(--adv-control-lg)");
 
+/** What leads to another place in the conversation floats over it, in the middle above the box. */
+const aboveBar = "adv:absolute adv:bottom-full adv:left-1/2 adv:mb-3 adv:-translate-x-1/2 adv:rounded-(--adv-shape-action) adv:bg-float adv:shadow-(--adv-shadow-overlay) adv:whitespace-nowrap adv:group-data-adv-joined/bar:hidden";
+
 /** Send and Stop have a ground, so they keep 8px from what stands before them, also where the parts of the box have no gap. */
-const sendRoom = "adv:flex adv:flex-none adv:pl-[calc(--spacing(2)-var(--adv-write-gap))]";
+const sendRoom = "adv:flex adv:pl-[calc(--spacing(2)-var(--adv-write-gap))]";
 
 /**
  * The box to write in under a conversation, as the last thing in a Page. It stays at the foot of the Page's place at every
  * size, above the navigation bar, and the conversation scrolls behind it. It starts as one line and grows with the text.
- * With a question that is open it is one bigger box: the question, its answers, and the field as the free one.
+ * An open Question that scrolls to it becomes one box with it: what is written, and the button at its end, then answer the question.
  * With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touch screens Enter is a new line.
  */
 export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, actionsAbove, value: valueProp, onValueChange, attachments, onStop, opensAtTop = false, ...rest }: MessageBarProps) {
@@ -150,7 +161,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
   const [sending, setSending] = React.useState(false);
   const bar = React.useRef<HTMLDivElement>(null);
   const box = React.useRef<HTMLTextAreaElement>(null);
-  const [showNewest, away] = useNewest(bar, opensAtTop);
+  const [showNewest, away, leaveEnd] = useNewest(bar, opensAtTop);
   useRegisterBar(bar);
   useBarHeight(bar);
   useTextHeight(box, value);
@@ -164,10 +175,32 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
   /* For a second after a message is sent the answers stay off: a second press is not a yes. */
   const [justSent, setJustSent] = React.useState(false);
   React.useEffect(() => { if (!justSent) return; const timer = setTimeout(() => setJustSent(false), 1000); return () => clearTimeout(timer); }, [justSent]);
-  const ready = text !== "" || (attachments != null && attachments !== false);
+  const files = attachments != null && attachments !== false;
+  const ready = text !== "" || files;
   const held = ready || taken || justSent;
+  /* An open question of this page that lies against the box, or the one the words in it were begun for. */
+  const [joining, questions] = useOpenQuestions();
+  const writing = value !== "" || taken;
+  useJoin(joining, bar, !actionsAbove, leaveEnd);
+  useLayout(() => joining?.set({ writing, held: writing ? joining.get().joined : undefined }), [joining, writing]);
+  const to = writing ? questions.held : questions.joined;
+  const asked = to === undefined ? undefined : questions.open.get(to);
+  /* A file can only go with a message, and so do words the question doesn't take. */
+  const answers = asked && !files && (text === "" || asked.words);
+  const canAnswer = !!asked && (text !== "" || !!asked.only || asked.ready);
   const toBox = () => box.current?.focus({ preventScroll: true });
+  const reply = async (question: NonNullable<typeof asked>) => {
+    if (!canAnswer || justSent || question.sending || speaking) return;
+    const entry = to === undefined ? undefined : joining?.entries.get(to);
+    if (!await entry?.asked.answer(text)) return;
+    setValue("");
+    setJustSent(true);
+    /* On a touch screen the box would bring the keyboard up again. */
+    if (!bar.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
+    if (matchMedia("(pointer: fine)").matches) toBox(); else if (entry?.card.isConnected) focusPlace(entry.card);
+  };
   const send = async () => {
+    if (asked && answers) { if (text) await reply(asked); return; }
     if (!ready || sending || speaking) return;
     const work = promised(onSend(text));
     if (work) {
@@ -185,26 +218,35 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
     event.preventDefault();
     void send();
   };
+  const named = asked && !files && asked.words ? (asked.options ? t.somethingElse : t.yourAnswer) : label;
   return (
-    <div ref={bar} data-adv-message-bar className={cx(footBand, "adv:group/bar adv:mt-auto adv:mb-(--adv-foot-room) adv:[--adv-foot-side:max(0px,(100%-56rem)/2)] adv:[--adv-foot-pad:calc(var(--adv-bar-pad)*(1-var(--adv-bar-reach)))] adv:has-[[data-adv-above]:not(:empty)]:[--adv-foot-pad:calc(--spacing(2)*(1-var(--adv-bar-reach)))]")} {...own(rest)}>
-      {away && (
-        <span className="adv:absolute adv:bottom-full adv:left-1/2 adv:mb-3 adv:-translate-x-1/2 adv:rounded-(--adv-shape-action) adv:bg-float adv:shadow-(--adv-shadow-overlay)">
+    <div ref={bar} data-adv-message-bar className={cx(footBand, "adv:group/bar adv:mt-auto adv:mb-(--adv-foot-room) adv:[--adv-foot-side:max(0px,(100%-44rem)/2)] adv:[--adv-foot-pad:calc(var(--adv-bar-pad)*(1-var(--adv-bar-reach)))] adv:has-[[data-adv-above]:not(:empty)]:[--adv-foot-pad:calc(--spacing(2)*(1-var(--adv-bar-reach)))]")} {...own(rest)}>
+      {questions.next !== undefined && !writing ? (
+        <span className={aboveBar}>
+          <Button size="sm" variant="ghost" icon={questions.up ? "arrow_upward" : "arrow_downward"} onClick={() => joining?.goTo(questions.next!)}>{t.questionsWait(questions.open.size)}</Button>
+        </span>
+      ) : away && !questions.joined && (
+        <span className={aboveBar}>
           <Button variant="ghost" icon="arrow_downward" aria-label={t.toNewest} onClick={() => { showNewest(); if (matchMedia("(pointer: fine)").matches) toBox(); }} />
         </span>
       )}
       {/* One box. Alone it is the field. With a question it holds, from the top, the question, its answers, and the field as the free one. */}
-      <div className={cx(footBox, writeRing, "adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-2 adv:has-[[data-adv-above]:not(:empty)]:outline-none")}>
+      <div data-adv-write-box className={cx(footBox, !questions.joined && writeRing, "adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-2 adv:has-[[data-adv-above]:not(:empty)]:outline-none", joinedBox)}>
         {/* Nothing moves when someone writes or speaks: the answers are off until the field is empty again. */}
         {actionsAbove && <div data-adv-above className={cx(actionRow, looseEnds, "adv:empty:hidden adv:gap-x-4 adv:has-[>button]:justify-end")}><UnsentContext.Provider value={held}>{wordsIn(actionsAbove)}</UnsentContext.Provider></div>}
-        <div className={cx(writeRing, "adv:flex adv:min-w-0 adv:items-end adv:gap-(--adv-write-gap) adv:rounded-[calc(var(--adv-shape-bar)-var(--adv-foot-pad))] adv:group-has-[[data-adv-above]:not(:empty)]/bar:bg-write-well adv:group-not-has-[[data-adv-above]:not(:empty)]/bar:outline-none", (taken || !!attachments) && "adv:flex-wrap")}>
+        {asked && writing && questions.joined !== to && <div data-adv-above className={actionRow}><Button size="sm" variant="ghost" icon="reply" onClick={() => joining?.goTo(to!)}>{t.answerTo(asked.title)}</Button></div>}
+        <div className={cx(writeRing, "adv:relative adv:flex adv:min-w-0 adv:items-end adv:gap-(--adv-write-gap) adv:rounded-[calc(var(--adv-shape-bar)-var(--adv-foot-pad))] adv:group-has-[[data-adv-above]:not(:empty)]/bar:bg-write-well adv:group-[:not(:has([data-adv-above]:not(:empty)),[data-adv-joined])]/bar:outline-none", (taken || !!attachments) && "adv:flex-wrap")}>
           {!taken && attachments && <div className={cx(actionRow, looseEnds, "adv:flex-[1_0_100%] adv:px-[calc(--spacing(1)-var(--adv-write-gap)/2)] adv:pt-1 adv:pb-2")}>{attachments}</div>}
           {!taken && actions && <div className={barActions}>{actions}</div>}
-          <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
-            className={cx(writeBox, taken ? (covers ? "adv:hidden" : "adv:block adv:flex-[1_0_100%]") : "adv:block adv:flex-1", "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:resize-none adv:placeholder:whitespace-nowrap adv:placeholder:-mr-(--adv-write-side) adv:placeholder:mask-r-from-[calc(100%-var(--adv-write-side))] adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20")} />
+          {/* Under a question the field is one of its rows, with a sign where the others have their marks. */}
+          {!taken && !actions && <span aria-hidden className="adv:pointer-events-none adv:absolute adv:top-0 adv:left-[calc(--spacing(4)-var(--adv-foot-pad))] adv:grid adv:h-(--adv-control-md) adv:place-items-center adv:text-ink-muted adv:opacity-[calc(var(--adv-joined,0)*2.5-1.5)] adv:pointer-coarse:h-(--adv-control-lg)"><Icon name="edit" size={20} /></span>}
+          <textarea ref={box} rows={1} aria-label={named} aria-describedby={asked && to} placeholder={named} value={value} readOnly={sending || asked?.sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
+            className={cx(writeBox, !taken && "adv:pl-[calc(var(--adv-write-side)+var(--adv-joined,0)*var(--adv-field-in))]", actions ? "adv:[--adv-field-in:calc(var(--adv-write-side)*(var(--adv-bar-reach)-1))]" : "adv:[--adv-field-in:calc(--spacing(11.5)-var(--adv-foot-pad)-var(--adv-write-side))]", taken ? (covers ? "adv:hidden" : "adv:block adv:flex-[1_0_100%]") : "adv:block adv:flex-1", "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:resize-none adv:placeholder:whitespace-nowrap adv:placeholder:-mr-(--adv-write-side) adv:placeholder:mask-r-from-[calc(100%-var(--adv-write-side))] adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20")} />
           {actionsAfter && <div className={taken ? "adv:contents" : cx(barActions, "adv:not-has-[[data-adv-dictation]]:pr-1")}><TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider></div>}
-          {!taken && onStop && <span className={sendRoom}><Button variant={ready ? "ghost" : "primary"} icon="stop" aria-label={t.stop} onClick={() => { onStop(); toBox(); }} /></span>}
+          {!taken && onStop && <span className={cx(sendRoom, "adv:flex-none")}><Button variant={ready ? "ghost" : "primary"} icon="stop" aria-label={t.stop} onClick={() => { onStop(); toBox(); }} /></span>}
           {/* Under answers it comes with the message: with nothing to send, what can be pressed is an answer. */}
-          {!taken && (!onStop || ready) && <span className={cx(sendRoom, !ready && "adv:group-has-[[data-adv-above]>:is(button,a,[data-adv-answers])]/bar:hidden")}><Button icon="send" aria-label={sendLabel ?? t.send} disabled={!ready} loading={sending} onClick={() => void send()} /></span>}
+          {asked && answers && !taken && <span className={cx(sendRoom, "adv:min-w-0 adv:max-w-3/5")}><Button aria-describedby={to} disabled={!canAnswer || justSent} loading={asked.sending} onClick={() => void reply(asked)}>{text !== "" || !asked.options ? t.send : asked.only ?? t.sendChoice}</Button></span>}
+          {!(asked && answers) && !taken && (!onStop || ready) && <span className={cx(sendRoom, "adv:flex-none", !ready && "adv:group-has-[[data-adv-above]>:is(button,a,[data-adv-answers])]/bar:hidden")}><Button icon="send" aria-label={sendLabel ?? t.send} disabled={!ready} loading={sending} onClick={() => void send()} /></span>}
         </div>
       </div>
     </div>

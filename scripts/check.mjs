@@ -90,7 +90,7 @@ for (const file of readdirSync("docs/components")) {
 //     A base part does one thing: inside itself it uses other parts only as marks. One that needs more is composed.
 //     What is not a component (recipes, hooks, contexts…) knows nothing of components.
 for (const f of readdirSync("src/components")) if (!layers.includes(f)) problems.push(`src/components/${f}  is in no layer: put it in ${layers.join(", ")}`);
-const marks = ["Icon", "Logo", "Typography", "Tag", "Feedback", "Breadcrumb"];
+const marks = ["Icon", "Marks", "Logo", "Typography", "Tag", "Feedback", "Breadcrumb"];
 const layerOf = (file) => file.split("/").at(-2);
 const uses = new Map(components.map((file) => [file, [...readFileSync(file, "utf8").matchAll(/^(?:import|export) (type )?[^;]*? from "(\.[^"]+)";/gms)]
   .map(([, type, path]) => ({ type: !!type, file: `${join(dirname(file), path)}.tsx` })).filter((use) => components.includes(use.file))]));

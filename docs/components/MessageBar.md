@@ -14,13 +14,14 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 
 - **It stays at the foot of its place** at every size: above the navigation bar on a phone, at the bottom of a SplitView pane on a desktop. With few messages it is at the foot too. The conversation scrolls behind it.
 - **A conversation opens at its newest message** and follows new ones as long as the person is at the end. Someone who has scrolled up to read stays there, also when a phone is turned or a foldable opened, until they send a message of their own: then the conversation goes to it. Give the Page a `key` for each conversation.
-- **The page is one column,** as wide as the box (896px at most), so what one reads and where one answers have the same edges. A `width="narrow"` page stays narrow.
+- **The page is one column,** as wide as the box (704px at most), so what one reads and where one answers have the same edges. A `width="narrow"` page stays narrow.
 - **It grows with the text,** from one line to 160px (80px on a short screen), and then scrolls.
 - **Enter sends** where there is a mouse, and Shift+Enter starts a new line. On touch screens Enter is a new line and the button sends.
 - **Return a promise from `onSend`** to show that the message is being sent. The text leaves the box when the promise is done. If it fails, the text stays and nothing is lost: say why in a [toast](Toast.md).
 - **Back to the newest:** a round button above the bar shows while someone reads further up.
 - **Files:** `attachments` holds an [Attachment](Attachment.md) for each file that goes along, in a line above the box. With one of them a message can be sent without words. Empty it when `onSend` is called.
-- **A question that is open:** put its [Answers](Question.md) in `actionsAbove`. The bar is then one bigger box: the question, its answers, and the field under them as the free one. Question and answers share a line where they fit. The answers are off while there is a message, and for a second after it is sent, so a second press on Send is not a yes. A Button of your own stays on, so use Answers also for a single Approve.
+- **A question that is open:** a [Question](Question.md#over-a-message-box) in the same Page becomes one box with the bar where they meet, without anything to set. The field then takes "Something else…", and the button sends the answer.
+- **A question that has to stay in sight:** put its [Answers](Question.md#answers-that-stay-in-sight) in `actionsAbove`. The bar is then one bigger box: the question, its answers, and the field under them as the free one. Question and answers share a line where they fit. The answers are off while there is a message, and for a second after it is sent, so a second press on Send is not a yes. A Button of your own stays on, so use Answers also for a single Approve.
 - **A message to one of two places** (this question, or a new task): a [ToggleGroup](Toggle.md) in `actionsAbove`. The app then changes `label`, `value` and `onSend`. It takes a line of its own, so a button elsewhere on the page is often better.
 - **`opensAtTop`** is for a page that one question fills, with the bar under it: it opens at its title, not at its end.
 - **Stopping an answer:** give `onStop` while an assistant works. A stop button takes the place of the send button, and stands beside it once there is text: someone can write on without waiting.
@@ -41,7 +42,7 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 
 The box to write in under a conversation, as the last thing in a Page. It stays at the foot of the Page's place at every
 size, above the navigation bar, and the conversation scrolls behind it. It starts as one line and grows with the text.
-With a question that is open it is one bigger box: the question, its answers, and the field as the free one.
+An open Question that scrolls to it becomes one box with it: what is written, and the button at its end, then answer the question.
 With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touch screens Enter is a new line.
 
 | Prop | Type | |

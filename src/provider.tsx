@@ -58,6 +58,12 @@ export interface Strings {
   ownWords: string;
   answer: string;
   suggested: string;
+  /** Question with a MessageBar under it: the field for an answer that is not one of the options, or for one without options; the button that sends what is chosen; and the way to a question that is scrolled away. */
+  somethingElse: string;
+  yourAnswer: string;
+  sendChoice: string;
+  answerTo: (title: string) => string;
+  questionsWait: (count: number) => string;
   /** Answers above a MessageBar with a message in it: why the buttons are away, and how to get them back. */
   clearToAnswer: string;
   /** MessageBar: stops the one who answers, and leads to the newest message. */
@@ -158,6 +164,11 @@ export const defaultStrings: Strings = {
   ownWords: "In my own words",
   answer: "Answer",
   suggested: "Suggested",
+  somethingElse: "Something else…",
+  yourAnswer: "Your answer…",
+  sendChoice: "Continue",
+  answerTo: (title) => `Answer to: ${title}`,
+  questionsWait: (count) => (count === 1 ? "Go to the question" : `${count} questions wait`),
   clearToAnswer: "Clear your message to choose",
   stop: "Stop",
   toNewest: "To the newest message",

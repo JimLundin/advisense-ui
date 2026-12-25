@@ -42,7 +42,7 @@ A part only knows the ones below it, and only by their props. A Message doesn't 
 - **Words, not names of functions.** "Searched the client's documents", not `search_documents`. The name can stand in the details.
 - **One thing turns at a time,** the work that is going on now.
 - **It can be stopped.** Give [MessageBar](components/MessageBar.md) `onStop` as long as something is being done. What has come so far stays.
-- **One place to write.** Under a conversation it is the MessageBar. The [Answers](components/Question.md#answers-above-the-message-box) to an open question stand with its box, and words are never a yes.
+- **One place to write.** Under a conversation it is the MessageBar. An open [Question](components/Question.md#over-a-message-box) scrolls to it and becomes one box with it: the options are rows, and the field is the last one. For an approval, set `hideOwnWords`: a remark is then a message, and never a yes.
 - **Nothing leaves without a yes.** See [Assistants](apps.md#assistants).
 - **What a model writes is not trusted.** Show it with `Markdown`, never as HTML.
 

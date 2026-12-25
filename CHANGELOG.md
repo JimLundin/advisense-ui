@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.41.0 (unreleased)
+## 0.42.0 (2026-12-25)
 
 Smooth movement, everywhere and in both styles. No code has to change. All of it is described in [docs/motion.md](docs/motion.md).
 
@@ -21,6 +21,20 @@ Smooth movement, everywhere and in both styles. No code has to change. All of it
 
 ### Fixed
 - **`Sheet`** lagged behind the finger that pulled it. Now it stays under it, and leaves at the speed the finger gave it.
+
+## 0.41.0 (2026-12-25)
+
+A question scrolls to the message box and becomes one box with it. An app that has `Answers` in the bar changes nothing. One that has a `Question` with `onAnswer` over a `MessageBar` gets the new form by itself: see the first point.
+
+### Changed
+- **`Question` in a `Page` with a `MessageBar`:** its options are rows, and where it meets the field the two are one box. The field is the last row ("Something else…"), and the button at its end sends the answer: "Continue", or the name of the only option. What is written there goes to the question's `onAnswer` as `text`. With `hideOwnWords` it goes to the bar's `onSend`, as before.
+- **`Page` with a `MessageBar`:** its column, and the box, are 704px wide at most (896px before).
+- **`Question`:** put it straight in the Page, after the `Message` it belongs to. In a Message with `actions` it can't lie against the field at the end of the conversation.
+
+### Added
+- **`MessageBar`:** when no open question is in sight, a button leads to the next one: "Go to the question", "3 questions wait".
+- Strings: `somethingElse`, `yourAnswer`, `sendChoice`, `answerTo`, `questionsWait`.
+- `npm run test:joining`.
 
 ## 0.40.0 (2026-12-25)
 

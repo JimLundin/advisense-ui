@@ -69,7 +69,7 @@
   &::before {
     content: "";
     position: absolute;
-    inset: -28px calc(var(--adv-gutter-right, 0px) * (var(--adv-bar-reach) - 1)) calc((var(--adv-foot-room) + var(--adv-shell-bottom, 0px)) * -1) calc(var(--adv-gutter-left, 0px) * (var(--adv-bar-reach) - 1));
+    inset: calc(-28px * (1 - var(--adv-joined, 0))) calc(var(--adv-gutter-right, 0px) * (var(--adv-bar-reach) - 1)) calc((var(--adv-foot-room) + var(--adv-shell-bottom, 0px)) * -1) calc(var(--adv-gutter-left, 0px) * (var(--adv-bar-reach) - 1));
     z-index: -1;
     pointer-events: none;
     background-image: linear-gradient(transparent, var(--adv-top-cover) 36px);
@@ -82,6 +82,23 @@
       animation-timeline: var(--adv-cover-timeline);
       animation-range: calc(100% - 24px) 100%;
     }
+  }
+}
+/* The shadow of the upper and the lower half of a box that is made of two: each is drawn as if the box went on, and cut where the
+   other begins. */
+@utility joined-shadow-top {
+  &::before { content: ""; position: absolute; inset: -1px -1px -45px; clip-path: inset(-40px -40px 44px); border-radius: inherit; pointer-events: none; box-shadow: var(--adv-shadow-bar); }
+}
+@utility joined-shadow-foot {
+  &::before { content: ""; position: absolute; inset: -60px 0 0; clip-path: inset(60px -40px -40px); border-radius: inherit; pointer-events: none; box-shadow: var(--adv-shadow-bar); }
+}
+/* A Page that ends with an open Question and a MessageBar: the question lies against the field, at the foot of a short page and at
+   the end of a long one. It can be the end of a Message too, when nothing stands under it there. */
+@utility talk-end {
+  > :is([data-adv-joins], :has(> div:nth-last-child(2) > [data-adv-joins]:last-child)):has(+ [data-adv-message-bar]) {
+    margin-top: auto;
+    margin-bottom: calc(var(--adv-row-gap) * -1);
+    + [data-adv-message-bar] { margin-top: 0; }
   }
 }
 /* What stays at the top of the page without a ground of its own (tokens top and top-cover): the content that scrolls under it
