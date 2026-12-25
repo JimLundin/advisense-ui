@@ -572,8 +572,9 @@ Jim: "We should make sure that any form we present to a user also has an ai inte
 - **Values go in as if the person had put them there:** through the control's own change, one at a time, each drawn before the next. An app that owns the values hears of them as always.
 - **The answer is checked against the control, not trusted.** An option that isn't there is left out and named, never guessed.
 - **Speech fills in at once,** where a Dictation elsewhere only writes. Here it can be undone and nothing is sent.
-- **A button, not a box that is always there.** The first design had the box open over every form. Jim: "I think it should just be a button. That maybe expands a text area? Or a voice button." So there are two, and either opens the box in its place. It closes when the fields are filled in, with what happened in a line under the buttons.
-- **Going to a field doesn't close the box.** What one presses would move away under the finger.
+- **Over the form, not in it.** The first design was a box at the top of the form, the second a button there. Jim: "right now it just looks like another part of the form. the point is that it is an ai interaction that populates the entire thing for you". So it is a layer of its own: one glass pill that floats over the fields and is a box, a recording or a result when it needs to be.
+- **It has a light of its own,** in the brand's data colours, which nothing else has. The same light passes over the whole form while the AI works, because all of it is what the AI works on.
+- **It keeps its room and never takes more.** What is larger goes over the fields, so nothing moves.
 - **Not over one field,** nor where `hideFill` says so.
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
 - **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.

@@ -9,7 +9,7 @@ Things move so that one sees where they come from and where they go. All of it i
 | Menus, popovers, lists of options | Grow out of what opened them and go back into it. |
 | `Dialog`, `AlertDialog`, `CommandDialog` | The same. The trigger fades out while its dialog is open, because it became the dialog. A dialog that the app opens itself grows out of what was pressed just before. Opened by a shortcut, it rises a little in its place, or from the bottom edge on a phone. |
 | `Sheet` | Comes from its edge, stays under the finger that pulls it, and leaves at the speed the finger gave it. The scrim clears as it goes. |
-| `Form`, the button that fills it in | Its box is uncovered from the button to the full width, and the form makes room. |
+| `Form`, the pill that fills it in | Grows into its box from where it stands and back. Light passes over the form while the AI works, and the values come in from the top. |
 | `Accordion`, `Collapsible`, `FileDiff`, `Activity`, `Timeline` details | The room opens and closes. What is in it stands still and fades. |
 | Content that comes or goes in an open dialog or sheet | The surface goes to its new height. |
 | `Question` | Folds to its answer when it is answered, and makes room for one's own words. What it asked fades out, and then the answer fades in. |
@@ -38,7 +38,7 @@ Tables, charts, what is typed and what is scrolled. A list whose whole content i
 | --- | --- |
 | `tokens/tokens.json`, "motion" | The springs and the fades |
 | `src/styles/motion.css` | What CSS can do alone: one utility for each kind (`move-pop`, `move-dialog`, `move-sheet`, `move-scrim`, `move-fold`, `move-turn`, `move-knob`, `move-press`, `move-marks`, `move-in`) |
-| `src/motion.ts` | What has to be measured first: `useGrowth`, `useUnfolding`, `useSmoothHeight`, `useMovingRows`, `useSlidingMark`, `useViews` |
+| `src/motion.ts` | What has to be measured first: `useGrowth`, `useMorph`, `useSmoothHeight`, `useMovingRows`, `useSlidingMark`, `useViews` |
 | `tests/motion.mjs` | Starts where it was, ends where it belongs, can be turned round, leaves nothing behind |
 
 A new part uses one of these. If it needs a kind of its own, that goes in the same two files.

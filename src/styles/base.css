@@ -325,6 +325,10 @@ body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrol
 [data-adv-shell] [data-adv-message-bar] :is(:focus-visible, :target),
 [data-adv-page] [data-adv-message-bar] :is(:focus-visible, :target) { scroll-margin-block: 0; }
 
+/* In a Form that can be filled in from words: clear of what floats over it for that. */
+[data-adv-form-fill][data-adv-form-fill][data-adv-form-fill] ~ * :is(:focus-visible, :target) { scroll-margin-bottom: calc(var(--adv-shell-bottom, 0px) + var(--adv-fill-lift, 0px) + 72px); }
+[data-adv-form-fill][data-adv-form-fill][data-adv-form-fill] :is(:focus-visible, :target) { scroll-margin-block: 0; }
+
 /* Paper. The light theme is in tokens.css (the dark one is for screens only) and each frame part leaves itself out where
    it is drawn (adv:screen-only). Here is what holds for every part: colours are printed, because ratings, legends and buttons
    depend on them; nothing scrolls or sticks; and a row, a figure or a card is not cut by the end of a page. */

@@ -116,7 +116,7 @@ export interface Strings {
   };
   /** Form with `onFill`: the box one writes or talks to, what happened, and the mark on a field that was filled in. */
   fill: {
-    open: string; change: string; talk: string; label: string; more: string; hint: string; start: string; working: string; undo: string; undone: string; mark: string;
+    open: string; change: string; talk: string; label: string; more: string; reply: string; count: (count: number) => string; start: string; working: string; undo: string; undone: string; mark: string;
     filled: (count: number) => string; nothing: string; leftOut: (labels: string[]) => string; failed: string;
   };
   tagline: string;
@@ -219,7 +219,7 @@ export const defaultStrings: Strings = {
     allow: "Allow it in the browser.", kept: "The recording is kept.",
   },
   fill: {
-    open: "Fill in with AI", change: "Change with AI", talk: "Talk to fill in the form", label: "Describe it to fill in the form", more: "What to change?", hint: "You check the fields before you save.", start: "Fill in the form", working: "Filling in the form…",
+    open: "Fill in for me", change: "Change with AI", talk: "Talk to fill in the form", label: "Tell me what you know, and I fill in the form", more: "What to change?", reply: "Your answer", count: (count) => (count === 1 ? "1 field filled in" : `${count} fields filled in`), start: "Fill in the form", working: "Filling in the form…",
     undo: "Undo", undone: "Undone.", mark: "Filled in for you",
     filled: (count) => (count === 1 ? "1 field filled in. Check it before you save." : `${count} fields filled in. Check them before you save.`),
     nothing: "Nothing in it matched a field.", leftOut: (labels) => `Not filled in: ${labels.join(", ")}.`, failed: "That did not work. Your text is still here: try again.",
@@ -249,7 +249,7 @@ export interface AdvisenseProviderProps {
   link?: LinkComponent;
   /** Translations or other wording: any of the words in `Strings`, and any part of a group in it (`status`, `rating`, `state`, `dictation`, `fill`). The rest stay English. */
   strings?: GivenStrings;
-  /** The app's AI, connected once: every Form then has a button to write or talk to it, and is filled in from it. See the guide of Form. Keep it outside the component, or in `useCallback`. */
+  /** The app's AI, connected once: every Form then has a pill floating over it to write or talk to it, and is filled in from it. See the guide of Form. Keep it outside the component, or in `useCallback`. */
   onFill?: FillHandler;
   /** Makes a recorder (what a Dictation takes), so that one can talk to the forms too. Called once for each form. Return undefined where the browser can't record. */
   createRecorder?: () => Recorder | undefined;

@@ -14,7 +14,7 @@ export function DialogHeader({ children, ...rest }: PartProps & { children: Reac
 /** Scrollable body of a dialog or sheet. Blocks in it are spaced as in a Section. */
 export function DialogBody({ children, ...rest }: PartProps & { children: React.ReactNode }) {
   const fill = React.useContext(FormFillContext);
-  return <div data-adv-dialog-body className="adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui" {...own(rest)}>{fill && <div className="adv:pb-(--adv-rhythm-box)">{fill}</div>}<div className={blocks(children, innerRhythm)}><OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider></div></div>;
+  return <div data-adv-dialog-body className={cx("adv:min-h-0 adv:flex-1 adv:overflow-y-auto adv:px-6 adv:py-4 adv:type-body-ui", !!fill && "adv:relative adv:flex adv:flex-col adv:gap-(--adv-rhythm-box)")} {...own(rest)}>{fill}<div className={blocks(children, innerRhythm)}><OverlayFrameContext.Provider value={false}>{children}</OverlayFrameContext.Provider></div></div>;
 }
 /** Action row: buttons right-aligned, primary last. It keeps 24px above itself, whether a body or only the header comes before it. */
 export function DialogFooter({ children, ...rest }: PartProps & { children: React.ReactNode }) {
