@@ -2,6 +2,12 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.37.1 (2026-12-25)
+
+### Changed
+- **`MessageBar`:** has a widest size (896px) and stands in the middle of a wider page. What is in `actionsAbove` stands on the same line as the box where both have room, and above it where they don't. No code has to change.
+- **`MessageBar`:** a button in `actionsAbove` is as far from the side as from the top, as Send is at the other end. One line of text stands in the middle of the bar, which is 4px lower with a mouse in the app look.
+
 ## 0.37.0 (2026-12-24)
 
 One place to write under a conversation: the answers to an open question stand above the message box.

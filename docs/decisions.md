@@ -459,6 +459,16 @@ The task app has the answers right above the one text field at the foot of the p
 - **The buttons go while there is a message,** as they do in a Question. The app wanted them in sight all the time, but a filled "Send" above one's own words will be pressed to send them. They keep their room, so nothing moves, and a line says how to get them back.
 - **The question is named in the bar.** Buttons that stay while the page scrolls would otherwise approve something out of sight.
 - **Options that need a line each stay in the Question.** Three rows above the box would cover a phone held sideways. `hideOwnWords` takes the box away there. It is off unless set: without a bar, the way to answer in one's own words must not be missing.
-- **No "This question / New task" on the bar.** What a message can be about belongs to the app. `actionsAbove` takes a ToggleGroup, and the Tasks demo shows it.
+- **No "This question / New task" on the bar.** What a message can be about belongs to the app. `actionsAbove` takes a ToggleGroup.
 - **`opensAtTop`,** because a page with one long question under review opened at its end, past its title.
 - **Checked** in Chromium. **Not checked:** Firefox, Safari, real devices, screen readers.
+
+## A smaller message bar on wide screens, 0.37.1 (2026-12-25)
+Jim, on the real task app on a computer: "the text field is very wide and because the button is above it it becomes very large".
+
+- **A widest size of 56rem, in the middle.** The bar was as wide as its page, 1146px on a 1920px screen, for a line of a few words. In the public look the bar is a band to both sides of its place, so there what is in it is held to that width.
+- **What is above the box moves beside it where both fit.** The box keeps at least 22rem, or the whole line. It follows from the width of the words and not from a breakpoint, so a long question takes a line of its own at any width.
+- **The slot kept its name, `actionsAbove`.** A second slot for "beside" would have the app choose by screen size.
+- **No place beside Send.** The answer and Send are at opposite ends, so the one is not pressed for the other. On touch there is also a gap between the two lines.
+- **A button is as far from the side as from the top.** Jim saw that it was not. The room before text is the text's own (`Answers`), not the slot's.
+- **A bare Button in the slot stays lit while one writes.** Answers is the part for it: it names the question and is put away.

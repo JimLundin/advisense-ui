@@ -18,7 +18,7 @@ export interface MessageBarProps extends PartProps {
   actions?: React.ReactNode;
   /** After the box, before the send button: a Dictation. */
   actionsAfter?: React.ReactNode;
-  /** In a line above the box: the Answers to the question that is open, or a ToggleGroup for whom the message is to. */
+  /** Beside the box where both have room, else in a line above it: the Answers to the question that is open, or a ToggleGroup for whom the message is to. */
   actionsAbove?: React.ReactNode;
   /** The text, owned by the app: to keep a draft for each conversation. */
   value?: string;
@@ -170,15 +170,16 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
     void send();
   };
   return (
-    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:mt-auto adv:mb-(--adv-foot-room) adv:flex-wrap adv:items-end adv:[--adv-foot-side:max(0px,(100%-56rem)/2)]")} {...own(rest)}>
+    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:mt-auto adv:mb-(--adv-foot-room) adv:flex-wrap adv:gap-x-2 adv:pointer-coarse:gap-y-2 adv:items-end adv:[--adv-foot-side:max(0px,(100%-56rem)/2)]")} {...own(rest)}>
       {away && (
         <span className="adv:absolute adv:bottom-full adv:left-1/2 adv:mb-3 adv:-translate-x-1/2 adv:rounded-(--adv-shape-action) adv:bg-float adv:shadow-(--adv-shadow-overlay)">
           <Button variant="ghost" icon="arrow_downward" aria-label={t.toNewest} onClick={() => { showNewest(); if (matchMedia("(pointer: fine)").matches) toBox(); }} />
         </span>
       )}
       {/* Beside the box where both have room, on a line of its own where they don't: the box takes all the room there is left, and wraps under this when that is too little.
+          A button in it is as far from the side as from the top, as Send is at the other end, so text in it keeps its own distance (Answers).
           Hidden and not removed while someone speaks: an answer may be on its way. */}
-      {actionsAbove && <div className={cx(actionRow, "adv:min-h-(--adv-control-md) adv:flex-[1_1_auto] adv:gap-x-4 adv:px-(--adv-write-side) adv:@max-regular:pt-2", taken && "adv:hidden")}><UnsentContext.Provider value={ready}>{actionsAbove}</UnsentContext.Provider></div>}
+      {actionsAbove && <div className={cx(actionRow, "adv:min-h-(--adv-control-md) adv:flex-[1_1_auto] adv:gap-x-4", taken && "adv:hidden")}><UnsentContext.Provider value={ready}>{actionsAbove}</UnsentContext.Provider></div>}
       <div className={cx("adv:flex adv:min-w-0 adv:flex-[999_1_22rem] adv:items-end adv:gap-(--adv-write-gap)", (taken || !!attachments) && "adv:flex-wrap")}>
         {!taken && attachments && <div className={cx(actionRow, "adv:flex-[1_0_100%] adv:pt-1")}>{attachments}</div>}
         {!taken && actions}
