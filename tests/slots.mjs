@@ -157,7 +157,7 @@ async function open(touch, viewport) {
 }
 const note = (where, place, faults) => { for (const [content, rule, what] of faults) { const key = `${place} | ${content} | ${rule}`; if (!found.has(key)) found.set(key, `${where}: ${what}`); } };
 
-/** The places, all contents of one below each other, as wide as asked for. */
+/** The places, all contents of one below each other, as wide as asked for. Each box is a slot, as every place in a Page is: parts go by its width. */
 async function look(touch, widths) {
   /* As high as the longest list of contents, so that a bar that stands at the foot of the window covers nothing. */
   const page = await open(touch, { width: 1400, height: 16000 });
@@ -167,7 +167,7 @@ async function look(touch, widths) {
       const h = React.createElement, host = document.getElementById("root"), cases = window.scenes.places[place];
       ReactDOM.unmountComponentAtNode(host);
       ReactDOM.render(h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 24, padding: 16 } },
-        cases.map(([name, draw]) => h("div", { key: name, "data-content": name, style: { width, position: "relative" } }, draw()))), host);
+        cases.map(([name, draw]) => h("div", { key: name, "data-content": name, style: { width, position: "relative", container: "slot / inline-size" } }, draw()))), host);
       await new Promise((done) => setTimeout(done, 150));
       return [...host.querySelectorAll("[data-content]")].flatMap((box) => window.faultsIn(box, touch).map((fault) => [box.dataset.content, ...fault]));
     }, [place, width, touch]);

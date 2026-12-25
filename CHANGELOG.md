@@ -20,7 +20,7 @@ A quality pass over every place that takes other parts or free text: what stands
 - **`Link`, `variant="arrow"`:** the arrow stays with the last word when the link takes two lines.
 
 ### Added
-- `npm run test:slots`: about 2,100 combinations of places and contents. It finds 340 faults in 0.38.2 and none in this version.
+- `npm run test:slots`: about 2,100 combinations of places and contents. It finds more than 300 faults in 0.38.2 and none in this version.
 
 ## 0.39.0 (2026-12-25)
 
