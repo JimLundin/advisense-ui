@@ -61,7 +61,8 @@ const shortCell: Record<TableStacked, string> = {
 };
 /** In such a row, what has no place in the short form comes after it, each on a line of its own: label and value first, row actions last. */
 const afterShort = "adv:@max-regular:order-4 adv:@max-regular:w-full";
-const lastInRow = "adv:@max-regular:order-5 adv:@max-regular:w-full";
+/** An empty cell, and the place that a loading row holds for its actions, take no line. */
+const lastInRow = "adv:@max-regular:order-5 adv:@max-regular:w-full adv:@max-regular:has-[>div>span:empty,>div>span>span:empty:only-child]:hidden";
 
 /**
  * The link of a row, on the text of one cell. On a touch screen its target is as high as a large control. Stacked, the whole row

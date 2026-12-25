@@ -1150,6 +1150,9 @@ await render(cases(360));
   check("data table: its menu and checkbox stay targets of their own", same(await log(), [["menu"]]) && (await page.evaluate(() => location.hash)) === "" && (await page.locator("tbody tr[aria-selected=true]").count()) === 1);
 }
 
+await render(cases(360).replace("selectable:true,", "selectable:true, loading:true, pageSize:2,").replace(/data:\[.*?\], columns/, "data:[], columns"));
+check("data table: on a phone a loading row is as high as a row", Math.abs((await box(page, "tbody tr")).h - await (async () => { await render(cases(360)); return (await box(page, "tbody tr")).h; })()) < 2);
+
 /* Columns that say nothing come first in the data here, so the order on screen is the table's own work. */
 await render(`h('div', {style:{width:360}}, h(A.DataTable, {selectable:true, getRowId:(r) => r.n, data:[{a:'1,240', n:'Fees', v:'2.4%', s:'Open'}], columns:[{accessorKey:'a', header:'Amount', meta:{numeric:true}}, {id:'m', header:'Actions', enableSorting:false, meta:{actions:true}, cell:() => h(A.Button, {size:'sm'}, 'Review invoice')}, {accessorKey:'n', header:'Account', meta:{stacked:'title'}}, {accessorKey:'s', header:'State', meta:{stacked:'trailing'}}, {accessorKey:'v', header:'Change', meta:{numeric:true}}]}))`);
 {
