@@ -76,6 +76,8 @@ export interface Strings {
   selectAllRows: string;
   selectRow: string;
   selectedOf: (selected: number, total: number) => string;
+  total: string;
+  totalOf: (rows: number) => string;
   today: string;
   month: string;
   year: string;
@@ -184,6 +186,8 @@ export const defaultStrings: Strings = {
   selectAllRows: "Select all rows",
   selectRow: "Select row",
   selectedOf: (selected, total) => `${selected} of ${total} selected`,
+  total: "Total",
+  totalOf: (rows) => (rows === 1 ? "Total of 1 row" : `Total of ${rows} rows`),
   today: "today",
   month: "Month",
   year: "Year",

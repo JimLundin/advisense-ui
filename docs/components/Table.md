@@ -22,7 +22,7 @@ A value of up to 16 characters (an id, a date, a rating, a name) and every `nume
 
 ## Parts and props
 
-<!-- parts: Table TableRoot TableCaption TableHeader TableBody TableRow TableHead TableCell TableSortButton -->
+<!-- parts: Table TableRoot TableCaption TableHeader TableBody TableFooter TableRow TableHead TableCell TableSortButton -->
 <!-- Generated from src by npm run reference. Edit the comments there. -->
 
 ### Table
@@ -68,6 +68,17 @@ Also takes `id` and `data-` attributes.
 ### TableBody
 
 The body part: holds the rows.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `faded` | `boolean` | The rows are faded while new ones that replace them are on their way. DataTable does this by itself. |
+
+Also takes `id` and `data-` attributes.
+
+### TableFooter
+
+The foot of the table, after its TableBody: holds one TableRow with the totals. On paper it stands once, after the last row,
+and not at the foot of every page, where it would read as the sum of that page.
 
 | Prop | Type | |
 | --- | --- | --- |
@@ -140,6 +151,7 @@ A column of a Table: a field of the row, or anything the column draws itself wit
 | `sortable` | `boolean` | The header is a button that asks for sorting. |
 | `actions` | `boolean` | Column of row actions: right-aligned, its header hidden from view. |
 | `stacked` | `"hidden" \| "title" \| "description" \| "trailing"` | What the column is when the table stacks in a narrow place, for rows as short as in a List. |
+| `total` | `TableTotal<Row>` | The column's total, in a row under the others: `(rows) => money(sum(rows))`. With one in any column the table has a total row. In the column that names the rows, it is the name of that row in place of "Total". |
 
 ### Type TableSort
 

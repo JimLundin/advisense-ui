@@ -5,7 +5,7 @@ import { titleColumn } from "../../content";
 import { useLayout } from "../../hooks";
 import { useScrollEdges } from "../../measure";
 import { useKeepPlace } from "../../focus";
-import { Anchor } from "../../provider";
+import { Anchor, useStrings } from "../../provider";
 import { Icon } from "./Icon";
 
 /*
@@ -16,6 +16,8 @@ import { Icon } from "./Icon";
 export type TableVariant = "report" | "data";
 const TableVariantContext = React.createContext<TableVariant>("report");
 const useVariant = () => React.useContext(TableVariantContext);
+/** True in a TableFooter: its row is the total and not a record. */
+const TotalContext = React.createContext(false);
 
 const cellBase = "adv:px-3.5 adv:text-left";
 /** By the first line of its words, whatever stands around them: a tag, a button and an avatar with a name are higher than plain text. */
@@ -61,6 +63,8 @@ const shortCell: Record<TableStacked, string> = {
 };
 /** In such a row, what has no place in the short form comes after it, each on a line of its own: label and value first, row actions last. */
 const afterShort = "adv:@max-regular:order-4 adv:@max-regular:w-full";
+/** The totals end where the values above them end, also where those make room for the menu in the corner of their row. */
+const totalRow = "adv:font-medium adv:@max-regular:in-[table:has(>tbody>tr>[data-adv-corner])]:pr-12 adv:@max-regular:in-[table:has(>tbody>tr>[data-adv-corner])]:has-[>[data-adv-control]]:pr-25";
 const lastInRow = "adv:@max-regular:order-5 adv:@max-regular:w-full";
 
 /**
@@ -106,10 +110,25 @@ export interface TableBodyProps extends PartProps {
   faded?: boolean;
   children: React.ReactNode;
 }
+/** Whatever part of a report table is the last has its lower corners. Stacked, each part is a block of its own. */
+const tableEnd = "adv:last:[clip-path:var(--adv-table-shape)] adv:@max-regular:[clip-path:var(--adv-table-shape-stacked)]";
+const fading = "adv:transition-opacity adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none";
 /** The body part: holds the rows. */
 export function TableBody({ faded, children, ...rest }: TableBodyProps) {
   const report = useVariant() === "report";
-  return <tbody className={cx(stackBlock, report && "adv:[clip-path:var(--adv-table-shape)] adv:@max-regular:[clip-path:var(--adv-table-shape-stacked)]", "adv:transition-opacity adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none", faded && "adv:opacity-60")} {...own(rest)}>{children}</tbody>;
+  return <tbody className={cx(stackBlock, report && tableEnd, fading, faded && "adv:opacity-60")} {...own(rest)}>{children}</tbody>;
+}
+/**
+ * The foot of the table, after its TableBody: holds one TableRow with the totals. On paper it stands once, after the last row,
+ * and not at the foot of every page, where it would read as the sum of that page.
+ */
+export function TableFooter({ faded, children, ...rest }: TableBodyProps) {
+  const report = useVariant() === "report";
+  return (
+    <TotalContext.Provider value>
+      <tfoot className={cx(stackBlock, "adv:print:table-row-group", report && cx(tableEnd, "adv:@max-regular:mt-2"), fading, faded && "adv:opacity-60")} {...own(rest)}>{children}</tfoot>
+    </TotalContext.Provider>
+  );
 }
 export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowElement>> {
   /** Data variant: highlighted in light-green-50. */
@@ -120,10 +139,11 @@ export interface TableRowProps extends Locked<React.HTMLAttributes<HTMLTableRowE
 /** One row. In a narrow table it becomes a card. */
 export function TableRow({ selected, header, ...rest }: TableRowProps) {
   const report = useVariant() === "report";
+  const total = React.useContext(TotalContext);
   /* A row can go some time after the dialog that deleted it closed and gave the focus back to the row's menu. */
   const row = React.useRef<HTMLTableRowElement>(null);
   useKeepPlace(row, () => row.current?.parentElement, true);
-  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, shortRow, stackControlRoom, actionsLine, report ? groundTableRow : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
+  const cls = header ? cx(stackHeadRow, stackControlRoom, report ? "adv:@max-regular:hidden" : "adv:@max-regular:not-has-[button,input]:sr-only") : cx(stackRow, shortRow, stackControlRoom, actionsLine, total ? cx(totalRow, report && groundTableHead) : report ? groundTableRow : selected ? cx(groundSelected, currentBar) : "adv:hover:bg-surface-subtle");
   return <tr ref={row} aria-selected={report || header ? undefined : selected} className={cls} {...own(rest)} />;
 }
 
@@ -181,13 +201,17 @@ export interface TableCellProps extends CellOwn, CellLabel, Locked<React.TdHTMLA
 /** One cell of the body. */
 export function TableCell({ numeric, keyColumn, control, actions, stacked, label, href, children, ...rest }: TableCellProps) {
   const report = useVariant() === "report";
+  const total = React.useContext(TotalContext);
   const shape = useCellShape(numeric, actions);
+  /* The cell that says what the row is names the figures beside it. */
+  const names = total && stacked === "title";
+  const Cell = names ? "th" : "td";
   return (
-    <td ref={shape} data-adv-actions={actions ? "" : undefined} data-adv-stacked={actions || control ? undefined : stacked} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, lastInRow, stackCorner) : cx(stacked ? shortCell[stacked] : cx(stackCell, afterShort, aboveRowLink), "adv:group/cell"),
-      report ? cx("adv:@max-regular:px-4", keyColumn && "adv:border-r adv:border-r-table-key adv:font-bold") : "adv:border-b adv:border-hairline")} {...own(rest)}>
+    <Cell scope={names ? "row" : undefined} ref={shape} data-adv-actions={actions ? "" : undefined} data-adv-stacked={actions || control ? undefined : stacked} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, lastInRow, stackCorner) : cx(stacked ? shortCell[stacked] : cx(stackCell, afterShort, aboveRowLink), "adv:group/cell"),
+      report ? cx("adv:@max-regular:px-4", keyColumn && cx("adv:border-r adv:font-bold", total ? "adv:border-table-key-head" : "adv:border-r-table-key")) : total ? "adv:border-t adv:border-rule" : "adv:border-b adv:border-hairline")} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
       {control ? children : <div className={cx("adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40", !actions && cx(smallParts, onLine), numeric && "adv:@regular:justify-end")}>{actions ? <span className="adv:inline-flex adv:max-w-full adv:flex-wrap adv:items-center adv:justify-end adv:gap-2 adv:align-middle">{children}</span> : href === undefined ? children : <Anchor href={href} data-adv-row-link="" className={rowLink}>{children}</Anchor>}</div>}
-    </td>
+    </Cell>
   );
 }
 
@@ -220,7 +244,37 @@ export interface TableSort {
   direction: "ascending" | "descending";
 }
 
-interface TableColumnBase {
+/** What stands under a column in the total row: finished content, or a function of all the rows the total is of. */
+export type TableTotal<Row> = React.ReactNode | ((rows: Row[]) => React.ReactNode);
+
+export interface TotalColumn { id: string; label?: string; numeric?: boolean; actions?: boolean; stacked?: TableStacked; total?: React.ReactNode }
+/** A total is there unless a column says nothing. 0 is one. */
+const isTotal = (total: React.ReactNode) => total !== undefined && total !== null && total !== false;
+/**
+ * The total row of Table and DataTable. The column that names the rows holds its name. Stacked, a total stays beside that name if
+ * its values do, and the others follow with their label: also those whose values are hidden or have no label there.
+ */
+export function TotalRow({ columns, name, control, faded }: { columns: TotalColumn[]; name: string; control?: boolean; faded?: boolean }) {
+  const report = useVariant() === "report";
+  if (!columns.some((c) => isTotal(c.total))) return null;
+  const title = titleColumn(columns.map((c) => c.stacked));
+  /* The name may be longer than the values above it, and takes the empty places after it, so that no column changes its width. A report has a line there. */
+  let span = 1;
+  if (!report) while (title + span < columns.length && !isTotal(columns[title + span].total) && !columns[title + span].actions) span++;
+  return (
+    <TableFooter faded={faded}>
+      <TableRow>
+        {control && <TableCell control />}
+        {columns.map((c, i) => i > title && i < title + span ? null : (
+          <TableCell key={c.id} numeric={c.numeric && (i !== title || isTotal(c.total))} label={c.label} keyColumn={i === 0} colSpan={i === title && span > 1 ? span : undefined}
+            stacked={i === title ? "title" : !isTotal(c.total) ? "hidden" : c.stacked === "trailing" ? "trailing" : undefined}>{i === title && !isTotal(c.total) ? name : c.total}</TableCell>
+        ))}
+      </TableRow>
+    </TableFooter>
+  );
+}
+
+interface TableColumnBase<Row> {
   /** Name of the column. */
   header: string;
   /** Right-aligned, tabular figures. */
@@ -231,14 +285,16 @@ interface TableColumnBase {
   actions?: boolean;
   /** What the column is when the table stacks in a narrow place, for rows as short as in a List. */
   stacked?: TableStacked;
+  /** The column's total, in a row under the others: `(rows) => money(sum(rows))`. With one in any column the table has a total row. In the column that names the rows, it is the name of that row in place of "Total". */
+  total?: TableTotal<Row>;
 }
-interface TableFieldColumn<Row> extends TableColumnBase {
+interface TableFieldColumn<Row> extends TableColumnBase<Row> {
   /** Field of the row this column shows, and its id in `sort`. With `render`, any name that no other column has. */
   key: keyof Row & string;
   /** Cell content. Defaults to row[key]. */
   render?: (row: Row) => React.ReactNode;
 }
-interface TableDrawnColumn<Row> extends TableColumnBase {
+interface TableDrawnColumn<Row> extends TableColumnBase<Row> {
   key: string;
   render: (row: Row) => React.ReactNode;
 }
@@ -272,6 +328,7 @@ const nextSort = (key: string, direction: SortDirection): TableSort | null =>
 export function Table<Row extends object>({
   columns, data, getRowId, caption, sort, onSortChange, getRowHref, selectedIds = [], ...rest
 }: TableProps<Row>) {
+  const t = useStrings();
   const title = titleColumn(columns.map((c) => c.stacked));
   return (
     <TableRoot {...own(rest)}>
@@ -300,6 +357,7 @@ export function Table<Row extends object>({
           );
         })}
       </TableBody>
+      {data.length > 0 && <TotalRow name={t.total} columns={columns.map((c) => ({ id: c.key, label: c.header, numeric: c.numeric, actions: c.actions, stacked: c.stacked, total: typeof c.total === "function" ? c.total(data) : c.total }))} />}
     </TableRoot>
   );
 }
