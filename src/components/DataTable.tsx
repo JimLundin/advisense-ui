@@ -242,7 +242,7 @@ export function DataTable<Row>({
                 const { header, meta } = c.columnDef;
                 return (
                   <TableCell key={c.id} numeric={meta?.numeric} actions={meta?.actions} stacked={meta?.stacked} label={typeof header === "string" ? header : c.id}>
-                    {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}>&#8203;<Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
+                    {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}>{"\u200b"}<Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
                   </TableCell>
                 );
               })}
