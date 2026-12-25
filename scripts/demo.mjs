@@ -1,5 +1,5 @@
 // Builds the demo apps and the device lab into dist/demo/. Run `npm run build` first (it compiles the stylesheet).
-//   dist/demo/index.html      device lab: every demo at phone, foldable, landscape, tablet, laptop and desktop sizes
+//   dist/demo/index.html      device lab: a demo as the whole screen, or at phone, foldable, landscape, tablet, laptop and desktop sizes
 //   dist/demo/<name>.html     each demo on its own: open it on a real phone or tablet
 // The demos import "@advisense/ui" exactly as an app would; here it resolves to src/.
 import { build } from "esbuild";
@@ -16,12 +16,14 @@ mkdirSync(out, { recursive: true });
 copyFileSync("dist/advisense-ui.css", `${out}/advisense-ui.css`);
 cpSync("dist/fonts", `${out}/fonts`, { recursive: true });
 
+const bundle = (name) => build({
+  entryPoints: [`demo/${name}.tsx`], bundle: true, format: "iife", target: "es2020", minify: true, legalComments: "none",
+  jsx: "automatic", alias: { "@advisense/ui": "./src/index.ts" }, define: { "process.env.NODE_ENV": '"production"' },
+  outfile: `${out}/${name}.js`,
+});
+
 for (const d of demos) {
-  await build({
-    entryPoints: [`demo/${d.name}.tsx`], bundle: true, format: "iife", target: "es2020", minify: true, legalComments: "none",
-    jsx: "automatic", alias: { "@advisense/ui": "./src/index.ts" }, define: { "process.env.NODE_ENV": '"production"' },
-    outfile: `${out}/${d.name}.js`,
-  });
+  await bundle(d.name);
   writeFileSync(`${out}/${d.name}.html`, `<!doctype html>
 <html lang="en"${d.style ? ` data-adv-style="${d.style}"` : ""}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -32,6 +34,7 @@ for (const d of demos) {
 `);
 }
 
+await bundle("lab");
 const lab = readFileSync("demo/lab.html", "utf8").replace("/*DEMOS*/[]", JSON.stringify(demos));
 writeFileSync(`${out}/index.html`, lab);
 console.log(`demo: ${demos.map((d) => d.name).join(", ")} + device lab → ${out}/index.html`);
