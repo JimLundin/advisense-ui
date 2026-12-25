@@ -59,6 +59,9 @@ const shortCell: Record<TableStacked, string> = {
   description: cx(shortCellBase, "adv:@max-regular:order-3 adv:@max-regular:flex adv:@max-regular:text-ink-muted adv:@max-regular:[[data-adv-stacked=description]~&]:before:mx-1.5 adv:@max-regular:[[data-adv-stacked=description]~&]:before:content-['·'_/_'']"),
   hidden: "adv:@max-regular:hidden",
 };
+/** In such a row, what has no place in the short form comes after it, each on a line of its own: label and value first, row actions last. */
+const afterShort = "adv:@max-regular:order-4 adv:@max-regular:w-full";
+const lastInRow = "adv:@max-regular:order-5 adv:@max-regular:w-full";
 
 /**
  * The link of a row, on the text of one cell. On a touch screen its target is as high as a large control. Stacked, the whole row
@@ -180,7 +183,7 @@ export function TableCell({ numeric, keyColumn, control, actions, stacked, label
   const report = useVariant() === "report";
   const shape = useCellShape(numeric, actions);
   return (
-    <td ref={shape} data-adv-actions={actions ? "" : undefined} data-adv-stacked={actions || control ? undefined : stacked} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, stackCorner) : cx(stacked ? shortCell[stacked] : cx(stackCell, aboveRowLink), "adv:group/cell"),
+    <td ref={shape} data-adv-actions={actions ? "" : undefined} data-adv-stacked={actions || control ? undefined : stacked} data-label={actions ? undefined : label} data-adv-control={control ? "" : undefined} className={cx(cellBase, actions ? actionsPad : cellPad, numeric && "adv:text-right adv:tabular-nums", control && "adv:w-10 adv:pr-0", actions && "adv:text-right", control ? cx(stackBlock, stackCellControl) : actions ? cx(stackCellActions, lastInRow, stackCorner) : cx(stacked ? shortCell[stacked] : cx(stackCell, afterShort, aboveRowLink), "adv:group/cell"),
       report ? cx("adv:@max-regular:px-4", keyColumn && "adv:border-r adv:border-r-table-key adv:font-bold") : "adv:border-b adv:border-hairline")} {...own(rest)}>
       {/* One element, whatever the app puts in: stacked, the cell is a grid of a label and a value, and loose children would fall into both columns. */}
       {control ? children : <div className={cx("adv:min-w-0 adv:group-data-adv-short/cell:whitespace-nowrap adv:@regular:group-data-adv-long/cell:min-w-40", !actions && cx(smallParts, onLine), numeric && "adv:@regular:justify-end")}>{actions ? <span className="adv:inline-flex adv:max-w-full adv:flex-wrap adv:items-center adv:justify-end adv:gap-2 adv:align-middle">{children}</span> : href === undefined ? children : <Anchor href={href} data-adv-row-link="" className={rowLink}>{children}</Anchor>}</div>}
