@@ -80,8 +80,8 @@ export function useKeepPlace(inside: ElementRef<Element>, place: () => Element |
 }
 
 /**
- * Keeps what Tab reaches clear of the bars around it. The room is set as scroll margins (base.css), and Safari's engine
- * leaves those out when Tab moves the focus, though not when it is asked to scroll. Elsewhere this changes nothing.
+ * Keeps what Tab reaches clear of the bars around it, and the field a form goes to when it finds a fault. The room is set as scroll margins (base.css), and Safari's engine
+ * leaves those out when the focus moves, though not when it is asked to scroll. Elsewhere this changes nothing.
  */
 export function useTabClear<T extends HTMLElement>(): ElementRef<T> {
   const ref = React.useRef<T>(null);
@@ -90,7 +90,8 @@ export function useTabClear<T extends HTMLElement>(): ElementRef<T> {
     if (!place) return;
     let tabbed = false, frame = 0;
     /* The focus moves right after the key goes down, before any timer. (WebKit on Linux names Shift+Tab by its code only.) */
-    const key = (event: KeyboardEvent) => { if (event.key === "Tab" || event.code === "Tab") { tabbed = true; setTimeout(() => { tabbed = false; }); } };
+    const key = (event: KeyboardEvent) => { if (event.key === "Tab" || event.code === "Tab") go(); };
+    const go = () => { tabbed = true; setTimeout(() => { tabbed = false; }); };
     const focus = (event: FocusEvent) => {
       if (!tabbed) return;
       const el = event.target as HTMLElement;
@@ -99,8 +100,9 @@ export function useTabClear<T extends HTMLElement>(): ElementRef<T> {
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { if (document.activeElement === el) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" }); }); });
     };
     window.addEventListener("keydown", key, true);
+    place.addEventListener("submit", go, true);
     place.addEventListener("focusin", focus);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", key, true); place.removeEventListener("focusin", focus); };
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("keydown", key, true); place.removeEventListener("submit", go, true); place.removeEventListener("focusin", focus); };
   }, []);
   return ref;
 }

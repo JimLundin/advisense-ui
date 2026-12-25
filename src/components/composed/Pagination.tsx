@@ -18,17 +18,14 @@ export interface PaginationProps extends PartProps {
   label?: string;
 }
 
+/** Always as many places in a row, so that previous and next stay under the pointer of someone who goes through the pages. */
+const PLACES = 7;
 function pagesToShow(page: number, count: number): Array<number | "gap"> {
-  const set = new Set([1, count, page - 1, page, page + 1].filter((p) => p >= 1 && p <= count));
-  const sorted = [...set].sort((a, b) => a - b);
-  const out: Array<number | "gap"> = [];
-  sorted.forEach((p, i) => {
-    const prev = sorted[i - 1];
-    if (i && p - prev === 2) out.push(prev + 1); // one hidden page: show it instead of a gap
-    else if (i && p - prev > 2) out.push("gap");
-    out.push(p);
-  });
-  return out;
+  const span = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  if (count <= PLACES) return span(1, count);
+  if (page <= PLACES - 3) return [...span(1, PLACES - 2), "gap", count];
+  if (page > count - (PLACES - 3)) return [1, "gap", ...span(count - (PLACES - 3), count)];
+  return [1, "gap", page - 1, page, page + 1, "gap", count];
 }
 
 /**
@@ -48,7 +45,7 @@ export function Pagination({ page, pageCount, onPageChange, label, ...rest }: Pa
           <span className={cx(text.meta, "adv:whitespace-nowrap adv:px-2 adv:tabular-nums adv:@narrow:hidden")} aria-current="page">{t.pageOf(page, pageCount)}</span>
           <span className="adv:hidden adv:@narrow:contents">
             {pagesToShow(page, pageCount).map((p, i) => p === "gap"
-              ? <span key={`g${i}`} className={cx(text.meta, "adv:min-w-6 adv:text-center")}>…</span>
+              ? <span key={`g${i}`} className={cx(text.meta, "adv:min-w-(--adv-control-sm) adv:pointer-coarse:min-w-(--adv-control-lg) adv:text-center")}>…</span>
               : <Button key={p} variant="ghost" size="sm" aria-current={p === page ? "page" : undefined} onClick={() => onPageChange(p)}>{p}</Button>)}
           </span>
           <Button variant="ghost" size="sm" icon="chevron_right" aria-label={t.nextPage} aria-disabled={page >= pageCount || undefined} onClick={() => { if (page < pageCount) onPageChange(page + 1); }} />

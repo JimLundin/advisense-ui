@@ -194,12 +194,12 @@ export function DataTable<Row>({
   const starting = loading && rows.length === 0;
   const refreshing = loading && !starting;
   const chosen = existing(selectedIds);
-  const count = selectable && !(starting && total === 0) && <span className={text.meta} aria-live="polite">{t.selectedOf(chosen.length, total)}</span>;
+  const count = selectable && !(starting && total === 0) && <span className={text.meta} aria-live="polite" data-adv-steady={selectionActions ? "" : undefined}>{t.selectedOf(chosen.length, total)}</span>;
   const shownActions = (chosen.length > 0 && selectionActions?.(chosen)) || actions;
 
   return (
     <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3" {...own(rest)}>
-      {searchPlaceholder || filters || shownActions ? (
+      {searchPlaceholder || filters || shownActions || (selectable && selectionActions) ? (
         <Toolbar label={caption ?? t.tableTools} actions={(count || shownActions) && <>{count}{shownActions}</>}
           search={searchPlaceholder && (
             <Input icon="search" type="search" placeholder={searchPlaceholder} aria-label={searchPlaceholder}

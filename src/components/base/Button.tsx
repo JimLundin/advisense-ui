@@ -47,15 +47,15 @@ export interface ButtonOwnProps {
 /**
  * JoinedContext is set by ButtonGroup. Buttons in a group join into one pill: square inner corners, shared borders; when the group is
  * wider than its slot the buttons share the width and their labels go on a second line. The Button styles
- * itself from this ("last" means no button after it: an open popover leaves focus guards beside its trigger); the group never reaches into its children.
+ * itself from this ("last" means no button after it, "first" is begins in base.css: an open popover leaves focus guards beside its trigger); the group never reaches into its children.
  */
-const joined = "adv:h-auto adv:not-first:-ml-px adv:not-first:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
+const joined = "adv:h-auto adv:not-begins:-ml-px adv:not-begins:rounded-l-none adv:has-[~:is(a,button)]:rounded-r-none adv:hover:z-(--adv-layer-raised) adv:focus-visible:z-(--adv-layer-focus)";
 
 /** With words, a joined button gives way until the longest of them fits. One with an icon alone keeps its size. */
 const joinedWords = "adv:min-w-min adv:shrink adv:py-1 adv:text-balance adv:@max-narrow/slot:px-2.5";
 
 /** In the row of a Pagination (PagesContext): room for a figure or two, never narrower than it is high, and an end that is reached is faint but keeps the focus. */
-const page = "adv:min-w-(--adv-control-sm) adv:pointer-coarse:min-w-(--adv-control-lg) adv:px-1.75 adv:whitespace-nowrap";
+const page = "adv:min-w-(--adv-control-sm) adv:pointer-coarse:min-w-(--adv-control-lg) adv:px-1 adv:whitespace-nowrap";
 const pageOff = "adv:aria-disabled:cursor-not-allowed adv:aria-disabled:bg-transparent adv:aria-disabled:text-hairline";
 
 export interface ButtonProps extends ButtonOwnProps, Locked<React.ButtonHTMLAttributes<HTMLButtonElement>> { href?: undefined }
