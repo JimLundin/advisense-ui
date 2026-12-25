@@ -1036,12 +1036,12 @@ for (const [width, touch] of [[1920, 0], [1100, 0], [390, 1]]) {
   await page.setViewportSize({ width, height: 900 });
   await render(`h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend(){}, actionsAbove:h(A.Button, null, 'Approve')}))`);
   const m = await page.$eval("[data-adv-message-bar]", (e) => { const r = e.getBoundingClientRect(), b = e.querySelector("button").getBoundingClientRect(), t = e.querySelector("textarea").getBoundingClientRect(), p = e.parentElement.getBoundingClientRect();
-    const send = e.querySelector("button:last-child").getBoundingClientRect();
-    return { wide: send.right - b.left, middle: Math.abs(r.left + r.right - p.left - p.right), beside: t.top < b.bottom && t.left >= b.right, side: b.left - r.left, top: b.top - r.top }; });
+    const send = e.querySelector("button[aria-label=Send]").getBoundingClientRect();
+    return { wide: send.right - b.left, middle: Math.abs(r.left + r.right - p.left - p.right), beside: t.top < b.bottom && t.left >= b.right, side: b.left - r.left, top: b.top - r.top, under: r.bottom - send.bottom, end: r.right - send.right }; });
   check(`message bar: at ${width}px what is in it is no wider than 896px, and in the middle`, m.wide <= 896 && m.middle <= 1, JSON.stringify(m));
   check(`message bar: at ${width}px a button stands ${touch ? "above" : "beside"} the box`, m.beside === !touch, JSON.stringify(m));
   /* A public bar is a band, whose sides are the page's. */
-  if (byLook(true, false)) check(`message bar: at ${width}px a button is as far from the side as from the top`, Math.abs(m.side - m.top) <= 1, JSON.stringify(m));
+  if (byLook(true, false)) check(`message bar: at ${width}px a button at the start, and Send at the end, have the same room on every side`, [m.top, m.under, m.end].every((room) => Math.abs(room - m.side) < 0.1), JSON.stringify(m));
 }
 await page.setViewportSize({ width: 1280, height: 800 });
 
