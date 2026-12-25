@@ -594,7 +594,19 @@ Jim: "We should make sure that any form we present to a user also has an ai inte
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
 - **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.
 
-## Totals in tables, 0.45.0 (2026-12-26)
+## Agents first, 0.45.0 (2026-12-25)
+Jim asked whether the example apps assume "that the user will interact with it primarily using an agent? meaning the main interaction is reviewing work, issuing work and approving work. not actually doing the work". Only Tasks did. Jim: "we should target agent first ui and ux for all our examples and default components".
+
+- **The work is the unit, not the chat.** Engagements had an assistant in a tab of its own, beside an app that one used by hand. Now each piece of work has a page, and the conversation about it stands there. The Assistant tab is gone.
+- **Work is given from everywhere,** in one's own words: the start page, the main action, the search. The main action was "New engagement", a form; the form is still there, called "by hand".
+- **A plan before new work, none for work that comes back.** Agreeing on a plan takes one press and saves a wrong result. For a weekly report it would only be in the way.
+- **No new component for it.** Everything is made of parts that were there, which `demo/work.tsx` shows. What was missing was small and general: a change of a value in Facts, and work given from the Command. An "agent task" component would have fixed one app's order of things in the library.
+- **What agents may do is the person's to set,** for each agent, with sending outside as the exception that no one can switch off.
+- **By hand stays possible, and never leads.** People need it when an agent is wrong or away.
+- **`demo/website.tsx` is a public page** and is not part of this.
+- **The agents in the demos are pretend ones.** They go through their steps by the clock and always come to the same result, and say so.
+
+## Totals in tables, 0.46.0 (2026-12-26)
 Asked for by a finance app.
 
 - **The app does the sum, the table says what of.** Currencies, rounding and figures that can't be added up are the app's to know. Which rows match the search on all pages only the table knows, so it hands them over.
@@ -605,7 +617,7 @@ Asked for by a finance app.
 - **The look is what was there:** the line that opens a block of rows, and in a report the ground of the header. No new colours.
 - **On paper it stands once.** Browsers repeat the foot of a table on every page, where it would read as the sum of that page.
 
-## Room to write on a phone, 0.45.0 (2026-12-26)
+## Room to write on a phone, 0.46.0 (2026-12-26)
 Jim: "It gets cut off by the microphone and send button columns".
 
 - **From the second line on the words stand over the buttons.** Beside them, each line had about two thirds of a phone's width, and half of it with a button in front too. One line stays beside them, so the empty bar is as low as before.

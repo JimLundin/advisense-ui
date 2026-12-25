@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.45.0 (2026-12-26)
+## 0.46.0 (2026-12-26)
 
 A total row in tables, and more room to write on a phone. An app changes nothing.
 
@@ -12,6 +12,20 @@ A total row in tables, and more room to write on a phone. An app changes nothing
 
 ### Changed
 - **`MessageBar`:** in a narrow place, words that need more than one line get the whole width, and the buttons stand under them. Before, the buttons kept a third of a phone's width beside every line. It goes back to one line when the field is empty.
+
+## 0.45.0 (2026-12-25)
+
+Agents first: a person gives work, reviews it and approves it, and agents do it. The guide [How our apps behave](docs/apps.md#agents-do-the-work) now starts there, and the example apps work that way. Nothing changes in an app that upgrades.
+
+### Added
+- **`Facts`:** `before` on an item, the value it had. The row shows a change: what was, struck through, and what it becomes.
+- **`Command`, `CommandDialog`:** `onAsk` takes what was written as work for an agent. It is the last choice, and the only one when nothing was found.
+- Strings `askAgent`, `valueBefore`, `valueAfter`.
+
+### Changed
+- **`MessageBar`:** on a page without messages (`opensAtTop`), the button to the newest message no longer shows.
+- **Example apps:** "Engagements" and "Risk workspace" open with what waits for a decision. Each piece of work has a page with the task, the plan, the steps, the result and the question. New pages: Give a task, and what each agent may do. "Tasks" can be given work, and its review ends in a question.
+- **Guides:** the examples of AppShell, Board, Empty, MessageBar and Command have agents doing the work.
 
 ## 0.44.1 (2026-12-25)
 

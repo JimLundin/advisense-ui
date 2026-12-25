@@ -67,6 +67,8 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
     let turned = -Infinity;
     /* The page was made longer at its start, to bring a question to the field. Its end is then not what the person reads. */
     const lifted = () => place.style.getPropertyValue("--adv-lift") !== "";
+    /* A page to give work on has no messages, and so no newest one to go to. */
+    const talks = () => !opensAtTop || place.querySelector("article") !== null;
     const gapOf = (message: Element) => foot.getBoundingClientRect().top - message.getBoundingClientRect().bottom;
     const settle = () => {
       /* Out of sight (another tab, the other pane) nothing can be measured. It is put right when it shows again. */
@@ -84,7 +86,7 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
       if (atEnd) now.scrollTop = height;
       else if (resized && reading?.message.isConnected) now.scrollTop += reading.gap - gapOf(reading.message);
       top = now.scrollTop;
-      setAway(!atEnd && height - view >= 48);
+      setAway(!atEnd && height - view >= 48 && talks());
     };
     const observer = new ResizeObserver(settle);
     const watch = (next: HTMLElement | undefined) => {
@@ -100,7 +102,7 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
       if ((scroller.scrollHeight !== height && !up) || scroller.clientHeight !== view || scrollerOf(foot) !== scroller) return;
       top = scroller.scrollTop;
       atEnd = height - top - view < 48 && !lifted();
-      setAway(!atEnd);
+      setAway(!atEnd && talks());
       if (atEnd) return;
       const edge = foot.getBoundingClientRect().top;
       for (let message = foot.previousElementSibling; message; message = message.previousElementSibling) {

@@ -168,6 +168,7 @@ export function scenes(A, h) {
     "Table cell": each({ ...controls, ...signs }, (c) => h(A.Table, { variant: "data", getRowId: (r) => r.a, data: [{ a: "Payments" }], columns: [{ key: "a", header: "Team" }, { key: "b", header: "Value", render: () => c }] })),
     "Table total": each({ ...controls, ...signs }, (c) => h(A.Table, { variant: "data", getRowId: (r) => r.a, data: [{ a: "Payments", b: "12" }], columns: [{ key: "a", header: "Team" }, { key: "b", header: "Value", total: c }] })),
     "Facts value": each({ ...controls, ...signs }, (c) => h(A.Facts, { items: [{ label: "Before", value: "Text" }, { label: "Value", value: c }, { label: "After", value: "Text" }] })),
+    "Facts change": each({ line: signs.line, status: controls.status }, (c) => h(A.Facts, { items: [{ label: "Before", value: "Text" }, { label: "Value", before: c, value: c }, { label: "After", value: "Text" }] })),
     "Stat content": each({ line: signs.line,
     meter: () => h(A.Meter, { label: "Used", value: 40 }), button: controls.small, link: controls.arrow, status: controls.status }, (c) => h(A.Grid, { tile: "sm" }, h(A.Stat, { label: "Open", value: "1,284" }, c), h(A.Stat, { label: "New", value: "12", delta: "+4", trend: "up", accent: true }, c))),
     "Board trailing": each(signs, (c) => h(A.Board, { label: "Work", onMove: off, columns: [{ id: "a", label: "To do" }, { id: "b", label: "Done" }], items: [{ id: "1", column: "a", title, description, meta: "2027 / 03 / 05", trailing: c, href: "#a" }, { id: "2", column: "b", title, trailing: c }] })),

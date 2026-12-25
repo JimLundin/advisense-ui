@@ -2,7 +2,9 @@
 
 How a chat with an assistant is built, from small parts to a whole page. There is no "agent chat" component. Each part is general, does one thing and is used elsewhere too, and the app puts them together. An app that shows an agent's work without a chat (a queue of jobs, a review page) uses the same parts without the messages.
 
-*Demo: Assistant, in "Engagements" (`npm run demo`).*
+In our apps a conversation belongs to a piece of work: it begins with the task, and ends with a question to decide. Give it its page in the list of work, not a tab of its own beside the app. See [Agents do the work](apps.md#agents-do-the-work).
+
+*Demo: Work, in "Engagements" (`npm run demo`). The page of a piece of work is `demo/work.tsx`.*
 
 ## The layers
 
@@ -43,7 +45,7 @@ A part only knows the ones below it, and only by their props. A Message doesn't 
 - **One thing turns at a time,** the work that is going on now.
 - **It can be stopped.** Give [MessageBar](components/MessageBar.md) `onStop` as long as something is being done. What has come so far stays.
 - **One place to write.** Under a conversation it is the MessageBar. An open [Question](components/Question.md#over-a-message-box) scrolls to it and becomes one box with it: the options are rows, and the field is the last one. For an approval, set `hideOwnWords`: a remark is then a message, and never a yes.
-- **Nothing leaves without a yes.** See [Assistants](apps.md#assistants).
+- **Nothing leaves without a yes.** See [Agents do the work](apps.md#agents-do-the-work).
 - **What a model writes is not trusted.** Show it with `Markdown`, never as HTML.
 
 ## What the app does

@@ -137,6 +137,7 @@ for (const [name, code] of [
   ["page title", `h(A.Page, {title:'${word}'})`],
   ["section title", `h(A.Section, {title:'${word}', actions:h(A.Button, {size:'sm'}, 'Ask')})`],
   ["facts", `h(A.Facts, {items:[{label:'${word}', value:'${word}'}]})`],
+  ["facts with a change", `h(A.Facts, {items:[{label:'${word}', before:'${word}', value:'${word}'}]})`],
   ["info panel", `h(A.InfoPanel, {title:'${word}'})`],
   ["tile", `h(A.Tile, {icon:'gavel', title:'${word}', href:'#'})`],
   ["alert", `h(A.Alert, {title:'${word}'})`],

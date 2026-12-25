@@ -35,6 +35,8 @@ export interface CommandProps extends PartProps {
   placeholder?: string;
   /** Shown when nothing matches. Default: the provider's "No results." */
   emptyText?: string;
+  /** Takes what was written as work for an agent. It is then the last choice, under what was found, and the only one when nothing was. */
+  onAsk?: (text: string) => void;
   /** Called after an item runs (CommandDialog uses it to close). */
   onDone?: () => void;
 }
@@ -43,12 +45,16 @@ export interface CommandProps extends PartProps {
 const searchRowRing = "adv:has-[input:focus-visible]:outline-solid adv:has-[input:focus-visible]:-outline-offset-2 adv:has-[input:focus-visible]:outline-focus-ring";
 
 /** Search box over grouped actions. Arrow keys move, Enter runs. Inline: use CommandDialog for the ⌘K palette. */
-export function Command({ groups, placeholder: placeholderProp, emptyText, onDone, ...rest }: CommandProps) {
+export function Command({ groups, placeholder: placeholderProp, emptyText, onAsk, onDone, ...rest }: CommandProps) {
   const t = useStrings();
   const placeholder = placeholderProp ?? t.search;
   const hintId = React.useId();
+  const [query, setQuery] = React.useState("");
+  const words = query.trim();
+  /* It has the words of the search as its label, so the search always finds it. */
+  const shown = onAsk && words ? [...groups, { label: t.askAgent, items: [{ value: "adv-ask", label: query, icon: "auto_awesome", onClick: () => onAsk(words) }] }] : groups;
   return (
-    <BaseAutocomplete.Root open inline items={groups} autoHighlight="always" keepHighlight
+    <BaseAutocomplete.Root open inline items={shown} value={query} onValueChange={setQuery} autoHighlight="always" keepHighlight
       itemToStringValue={(i: CommandItem) => i.label}>
       <div {...own(rest)}>
       <div className={cx("adv:flex adv:items-center adv:gap-2 adv:rounded-t-(--adv-shape-surface) adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing, onDone ? "adv:has-[input:focus-visible]:outline-(length:--adv-search-ring)" : "adv:has-[input:focus-visible]:outline-2")}>

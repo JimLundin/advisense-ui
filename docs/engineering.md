@@ -59,7 +59,7 @@ npm install @advisense/ui
 import "@advisense/ui/styles.css";            // once, at the app root
 import { AppShell, Page, ActionBar, Button, Field, Input, Toaster } from "@advisense/ui";
 
-<AppShell title="Risk workspace" navigation={sections} primaryAction={{ label: "New risk", icon: "add", href: "/new" }}>
+<AppShell title="Risk workspace" navigation={sections} primaryAction={{ label: "Give a task", icon: "auto_awesome", href: "/give" }}>
   <Page title="New risk" width="narrow">
     <Field label="Title"><Input /></Field>
     <ActionBar><Button>Save</Button></ActionBar>

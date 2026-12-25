@@ -11,13 +11,13 @@ const sizes = [
   ["laptop", 1366, 768, 0], ["desktop", 1920, 1080, 0], ["short laptop", 1280, 460, 0],
 ];
 const views = [
-  ["workspace", "#/overview"], ["workspace", "#/risks"], ["workspace", "#/risks/R-104"], ["workspace", "#/new"],
+  ["workspace", "#/overview"], ["workspace", "#/risks"], ["workspace", "#/risks/R-104"], ["workspace", "#/new"], ["workspace", "#/work/W-22"], ["workspace", "#/give"],
   ["workspace", "#/controls"], ["workspace", "#/reports"], ["workspace", "#/map"],
   ["workspace", "#/client"], ["workspace", "#/inbox"], ["workspace", "#/inbox/2"], ["workspace", "#/team"], ["workspace", "#/settings"], ["website", "#"],
   // The public style has its own sizes and spacing. The website demo is in it already.
   ["workspace", "#/overview", "public"], ["workspace", "#/risks/R-104", "public"], ["workspace", "#/new", "public"], ["workspace", "#/controls", "public"], ["workspace", "#/client", "public"], ["workspace", "#/map", "public"], ["workspace", "#/reports", "public"],
-  ["app", "#/today"], ["app", "#/work"], ["app", "#/engagements"], ["app", "#/engagements/E-318"], ["app", "#/new/3"], ["app", "#/settings/look"], ["app", "#/assistant"], ["app", "#/assistant/run"], ["app", "#/states"], ["app", "#/signin"],
-  ["review", "#/"], ["review", "#/T-209"], ["review", "#/T-214"], ["review", "#/T-214/changes"],
+  ["app", "#/today"], ["app", "#/work"], ["app", "#/work/W-38"], ["app", "#/work/W-40"], ["app", "#/work/W-41"], ["app", "#/give"], ["app", "#/agents/planner"], ["app", "#/engagements"], ["app", "#/board"], ["app", "#/engagements/E-318"], ["app", "#/new/3"], ["app", "#/settings/look"], ["app", "#/states"], ["app", "#/signin"],
+  ["review", "#/"], ["review", "#/T-209"], ["review", "#/T-214"], ["review", "#/T-214/changes"], ["review", "#/give"],
 ];
 const MIN_TARGET = 44;
 
@@ -101,10 +101,11 @@ async function at(label, width, height, touch) {
   const pick = async (label, option) => { await phone.getByRole("combobox", { name: label }).click(); await phone.getByRole("option", { name: option, exact: true }).click(); };
   try {
     await app.getByRole("button", { name: "Lab options" }).click();
+    await pick("App", "Risk workspace");
     await pick("Page", "Reports");
     await app.getByRole("heading", { level: 1, name: "Reports", includeHidden: true }).waitFor();
     await pick("App", "Engagements");
-    await app.getByRole("heading", { level: 1, name: "Today", includeHidden: true }).waitFor();
+    await app.getByRole("heading", { level: 1, name: "For you", includeHidden: true }).waitFor();
     await phone.getByRole("button", { name: "Dark" }).click();
     await app.locator("html[data-adv-theme=dark]").waitFor({ state: "attached" });
     await phone.getByRole("button", { name: "All sizes" }).click();
