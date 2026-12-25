@@ -2,6 +2,18 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.38.0 (2026-12-25)
+
+A level above high, for organisations that have one. Nothing that exists looks different.
+
+### Added
+- **`Status`, `StatusDot`, `Chart`, `Matrix`:** the level `critical`. It is black, white in the dark theme, and its mark is a diamond.
+- Strings for the provider: `status.critical` ("Critical risk") and `rating.critical` ("Critical").
+
+### To check in your app
+- `StatusLevel` and `MatrixLevel` have one more value. TypeScript asks for it where an app has a `Record<StatusLevel, …>`.
+- A chart that adds critical to high can now have a series for each: `{ key: "critical", label: "Critical", level: "critical" }`.
+
 ## 0.37.3 (2026-12-25)
 
 ### Fixed

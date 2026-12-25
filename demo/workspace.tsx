@@ -23,7 +23,7 @@ interface Risk {
   summary: string; likelihood: string; impact: string; controls: string[];
 }
 const risks: Risk[] = [
-  { id: "R-104", title: "Sanctions screening gaps in correspondent banking", area: "AML", owner: "Anna Lindqvist", level: "high", due: "2027 / 01 / 15",
+  { id: "R-104", title: "Sanctions screening gaps in correspondent banking", area: "AML", owner: "Anna Lindqvist", level: "critical", due: "2027 / 01 / 15",
     summary: "Payments routed through two correspondent banks are screened against an outdated list. Alerts are reviewed manually, with a backlog of 9 days.", likelihood: "Likely", impact: "Severe", controls: ["C-12", "C-31"] },
   { id: "R-097", title: "Third-party cloud concentration", area: "Operational risk", owner: "Erik Hansen", level: "high", due: "2027 / 02 / 01",
     summary: "Core banking and the data warehouse run with one cloud provider in one region. No tested exit plan exists.", likelihood: "Possible", impact: "Severe", controls: ["C-08"] },
@@ -48,11 +48,11 @@ const controls = [
   { id: "C-22", name: "Incident classification", owner: "Anna Lindqvist", tested: "2026 / 09 / 01", result: "Partly effective" },
 ];
 const byArea = [
-  { area: "AML", high: 1, medium: 0, low: 1 },
-  { area: "Op risk", high: 1, medium: 0, low: 1 },
-  { area: "Cyber", high: 0, medium: 1, low: 0 },
-  { area: "Model", high: 0, medium: 1, low: 0 },
-  { area: "Regulatory", high: 0, medium: 1, low: 0 },
+  { area: "AML", critical: 1, high: 0, medium: 0, low: 1 },
+  { area: "Op risk", critical: 0, high: 1, medium: 0, low: 1 },
+  { area: "Cyber", critical: 0, high: 0, medium: 1, low: 0 },
+  { area: "Model", critical: 0, high: 0, medium: 1, low: 0 },
+  { area: "Regulatory", critical: 0, high: 0, medium: 1, low: 0 },
 ];
 
 /* ---------- Routing (hash) ---------- */
@@ -102,7 +102,7 @@ function Overview() {
       <Grid tile="lg">
         <Section title="Open risks by area">
           <Chart type="bar" stacked summary="Open risks by area and rating" xKey="area" height={260}
-            series={[{ key: "high", label: "High", level: "high" }, { key: "medium", label: "Medium", level: "medium" }, { key: "low", label: "Low", level: "low" }]} data={byArea} />
+            series={[{ key: "critical", label: "Critical", level: "critical" }, { key: "high", label: "High", level: "high" }, { key: "medium", label: "Medium", level: "medium" }, { key: "low", label: "Low", level: "low" }]} data={byArea} />
         </Section>
         <Section title="Due this month">
           <List label="Due this month">
@@ -121,7 +121,7 @@ function Overview() {
 const likelihoods = ["Rare", "Unlikely", "Possible", "Likely", "Frequent"] as const;
 const impacts = ["Minor", "Limited", "Moderate", "Major", "Severe"] as const;
 /** The bank's own rule: likelihood times impact. */
-const rate = (likelihood: number, impact: number) => (likelihood * impact >= 15 ? "high" : likelihood * impact >= 8 ? "medium" : "low");
+const rate = (likelihood: number, impact: number) => (likelihood * impact >= 20 ? "critical" : likelihood * impact >= 15 ? "high" : likelihood * impact >= 8 ? "medium" : "low");
 /** The place of a word on its scale. The risk that is still being assessed has none. */
 const step = (scale: readonly string[], word: string) => scale.indexOf(word) + 1 || null;
 /** A scale as rows or columns: its steps are numbered from 1. */
@@ -345,7 +345,7 @@ const docs: Doc[] = [
   { id: "D-4", name: "Board resolution", owner: "Erik Hansen", level: "low", due: "2027 / 02 / 02" },
 ];
 /** Ratings sort by how serious they are, not by the alphabet. */
-const severity: Record<StatusLevel, number> = { none: 0, info: 1, low: 2, medium: 3, high: 4 };
+const severity: Record<StatusLevel, number> = { none: 0, info: 1, low: 2, medium: 3, high: 4, critical: 5 };
 const docColumns: DataTableColumn<Doc>[] = [
   { accessorKey: "name", header: "Document" }, { accessorKey: "owner", header: "Owner" },
   { accessorKey: "level", header: "Risk", sortingFn: (a, b) => severity[a.original.level] - severity[b.original.level], cell: ({ row }) => <Status level={row.original.level} /> }, { accessorKey: "due", header: "Due" },

@@ -6,17 +6,19 @@ Risk and status indicator from the guide's status reporting & risk assessment pa
 
 | level | dot | default label |
 | --- | --- | --- |
+| critical | `status-ink`, a diamond | Critical risk |
 | high | `status-red` | High risk |
 | medium | `status-yellow` | Medium risk |
 | low | `status-green` | Low risk |
 | info | `status-blue` | In progress |
 | none | `warm-grey` | Not assessed |
 
+- **`critical` is for an organisation that has a level above high.** Leave it out where high is the top. Its mark is black, white in the dark theme, and a diamond, so it differs from high without red being seen, in high contrast and in grey print.
 - The label is always shown. Colour never carries the meaning on its own.
 - `pill` adds a quiet ground, for busy tables and cards.
 - `busy` says that something is being done right now: a ring spreads from the dot. The label still says what: `<Status level="info" busy>Running</Status>`. Use it where many things are listed; for the one that is open, use [Activity](Activity.md).
 - `StatusDot` is the dot alone, used inside Alert.
-- The four status colours were sampled from the PDF, which prints no codes for them. They are provisional until brand confirms them.
+- The guide has no colour above red, so critical is ours and uses its primary black and white. The other four status colours were sampled from the PDF, which prints no codes for them. They are provisional until brand confirms them.
 - In the dark theme the green and blue dots use lighter values so they show on black.
 
 ## Parts and props
@@ -30,7 +32,7 @@ Risk and status indicator from the status reporting palette: a coloured dot plus
 
 | Prop | Type | |
 | --- | --- | --- |
-| `level` (required) | `"high" \| "medium" \| "low" \| "info" \| "none"` | How serious it is; sets the colour of the dot. |
+| `level` (required) | `"critical" \| "high" \| "medium" \| "low" \| "info" \| "none"` | How serious it is; sets the colour of the dot. Critical is above high, and has a diamond. |
 | `children` | `string` | Label beside the dot. Defaults to the level's name; colour alone never carries the meaning. |
 | `pill` | `boolean` | Pill ground, for crowded tables and cards. |
 | `busy` | `boolean` | Something is being done right now: a ring spreads from the dot. Say what in the label: "Running". |
@@ -43,7 +45,7 @@ The status dot alone, for alerts and dense views. Decorative: pair it with text.
 
 | Prop | Type | |
 | --- | --- | --- |
-| `level` (required) | `"high" \| "medium" \| "low" \| "info" \| "none"` | How serious it is. |
+| `level` (required) | `"critical" \| "high" \| "medium" \| "low" \| "info" \| "none"` | How serious it is. |
 | `busy` | `boolean` | Something is being done right now: a ring spreads from the dot. |
 
 Also takes `id` and `data-` attributes.

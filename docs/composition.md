@@ -64,7 +64,7 @@ The same thing has the same name in every component, so what you learn from one 
 | `data`, `getRowId`, `selectedIds` | The rows of a table, the id of a row and the ids of the selected ones |
 | `value`, `page`, `sort`, `search`, `open` with `onValueChange`, `onPageChange`, `onSortChange`, `onSearchChange`, `onOpenChange` | A state the app can own. The handler has the name of the state and gets its new value, not an event |
 | `onClick`, `href` | Called on a press; makes it a link |
-| `level` | A rating or status: `high`, `medium`, `low`, `info` |
+| `level` | A rating or status: `critical`, `high`, `medium`, `low`, `info` |
 | `loading`, `busy` | Content or the answer to a press is on its way; the thing shown is being worked on right now |
 | `variant`, `size`, `tone`, `accent` | Looks to choose from: the shape, how large, which colour, and the one that stands out |
 | `emptyText`, `placeholder` | Shown when a list has nothing to show; shown in an empty box or pane |
