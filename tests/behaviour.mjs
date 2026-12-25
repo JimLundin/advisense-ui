@@ -1028,6 +1028,20 @@ await page.waitForTimeout(200);
   await page.waitForTimeout(200);
   check("message bar: opensAtTop goes to the end with a message of one's own", (await at()) > 500, `${await at()}`); }
 
+/* What stands with the box is on its line where both have room. The bar has a widest size, and a button in it is as far from the side as from the top. */
+for (const [width, touch] of [[1920, 0], [1100, 0], [390, 1]]) {
+  await page.setViewportSize({ width, height: 900 });
+  await render(`h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend(){}, actionsAbove:h(A.Button, null, 'Approve')}))`);
+  const m = await page.$eval("[data-adv-message-bar]", (e) => { const r = e.getBoundingClientRect(), b = e.querySelector("button").getBoundingClientRect(), t = e.querySelector("textarea").getBoundingClientRect(), p = e.parentElement.getBoundingClientRect();
+    const send = e.querySelector("button:last-child").getBoundingClientRect();
+    return { wide: send.right - b.left, middle: Math.abs(r.left + r.right - p.left - p.right), beside: t.top < b.bottom && t.left >= b.right, side: b.left - r.left, top: b.top - r.top }; });
+  check(`message bar: at ${width}px what is in it is no wider than 896px, and in the middle`, m.wide <= 896 && m.middle <= 1, JSON.stringify(m));
+  check(`message bar: at ${width}px a button stands ${touch ? "above" : "beside"} the box`, m.beside === !touch, JSON.stringify(m));
+  /* A public bar is a band, whose sides are the page's. */
+  if (byLook(true, false)) check(`message bar: at ${width}px a button is as far from the side as from the top`, Math.abs(m.side - m.top) <= 1, JSON.stringify(m));
+}
+await page.setViewportSize({ width: 1280, height: 800 });
+
 await render(`h(A.CodeBlock, {title:'Answer', lines:3, code:Array.from({length:9}, (_, i) => 'line ' + i).join('\\n')})`);
 check("code block: shows the first lines", (await page.locator("pre").innerText()).split("\n").length === 3);
 await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { if (window.__refuse) throw new Error(); window.__log.push([t.split("\n").length]); } } }); });

@@ -143,8 +143,8 @@ export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
   const away = React.useContext(UnsentContext) && sending === undefined;
   useKeepPlace(root, () => root.current?.parentElement);
   return (
-    <div ref={root} role="group" aria-labelledby={id} className="adv:flex adv:min-w-0 adv:flex-[1_1_auto] adv:flex-wrap adv:items-center adv:gap-x-4 adv:gap-y-2" {...own(rest)}>
-      <span id={id} className={cx(longWords, "adv:line-clamp-2 adv:min-w-0 adv:flex-[1_1_10rem] adv:type-body-sm adv:font-medium")}>{title}</span>
+    <div ref={root} role="group" aria-labelledby={id} className="adv:flex adv:min-w-0 adv:flex-[1_1_auto] adv:flex-wrap adv:items-center adv:gap-x-4 adv:gap-y-2 adv:pr-0.75 adv:pl-(--adv-write-side) adv:pointer-coarse:pr-0 adv:@max-regular:pt-2" {...own(rest)}>
+      <span id={id} className={cx(longWords, "adv:line-clamp-2 adv:min-w-0 adv:flex-auto adv:type-body-sm adv:font-medium")}>{title}</span>
       {/* Both in one place, and the one that is away keeps its room, so that nothing moves when someone starts to write. */}
       <span className="adv:grid adv:max-w-full adv:items-center">
         <span className={cx(actionRow, "adv:col-start-1 adv:row-start-1 adv:@regular:justify-self-end", away && "adv:invisible")}><OptionButtons options={options} sending={sending} onChoose={(value) => void answerWith({ values: [value], text: "" }, value)} /></span>

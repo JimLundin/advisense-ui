@@ -19,7 +19,7 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 - **Return a promise from `onSend`** to show that the message is being sent. The text leaves the box when the promise is done. If it fails, the text stays and nothing is lost: say why in a [toast](Toast.md).
 - **Back to the newest:** a round button above the bar shows while someone reads further up.
 - **Files:** `attachments` holds an [Attachment](Attachment.md) for each file that goes along, in a line above the box. With one of them a message can be sent without words. Empty it when `onSend` is called.
-- **A question that is open:** put its [Answers](Question.md) in `actionsAbove`. They stand above the box, and are put away while there is a message in it.
+- **A question that is open:** put its [Answers](Question.md) in `actionsAbove`. They stand beside the box where both have room, or above it, and are put away while there is a message in it. A Button of your own there stays lit beside Send while someone writes, so use Answers also for a single Approve.
 - **A message to one of two places** (this question, or a new task): a [ToggleGroup](Toggle.md) in `actionsAbove`. The app then changes `label`, `value` and `onSend`. On a phone it takes a line of its own, so a button elsewhere on the page is often better.
 - **`opensAtTop`** is for a page that one question fills, with the bar under it: it opens at its title, not at its end.
 - **Stopping an answer:** give `onStop` while an assistant works. A stop button takes the place of the send button, and stands beside it once there is text: someone can write on without waiting.
@@ -49,7 +49,7 @@ With a keyboard and mouse Enter sends and Shift+Enter starts a new line; on touc
 | `sendLabel` | `string` | Accessible name of the send button. Default: the provider's "Send". |
 | `actions` | `React.ReactNode` | Before the box: an icon-only ghost Button, to attach a file. |
 | `actionsAfter` | `React.ReactNode` | After the box, before the send button: a Dictation. |
-| `actionsAbove` | `React.ReactNode` | In a line above the box: the Answers to the question that is open, or a ToggleGroup for whom the message is to. |
+| `actionsAbove` | `React.ReactNode` | Beside the box where both have room, else in a line above it: the Answers to the question that is open, or a ToggleGroup for whom the message is to. |
 | `value` | `string` | The text, owned by the app: to keep a draft for each conversation. |
 | `onValueChange` | `(value: string) => void` | Called with the text on every change, and with "" once it is sent. |
 | `attachments` | `React.ReactNode` | Files that go along with the next message: Attachments with `onRemove`, in a line above the box. With one of them, a message can be sent without words. |

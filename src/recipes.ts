@@ -307,8 +307,8 @@ export const panelMotion = cx(
  */
 export const footBar = cx(
   "adv:[--adv-foot-safe:var(--adv-shell-safe-bottom,var(--adv-safe-bottom))] adv:[--adv-foot-room:calc(var(--adv-bar-inset)+var(--adv-foot-safe)*(1-var(--adv-bar-reach)))]",
-  "adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-foot-room))] adv:z-(--adv-layer-bar) adv:mr-[calc(var(--adv-gutter-right,0px)*var(--adv-bar-reach)*-1)] adv:ml-[calc(var(--adv-gutter-left,0px)*var(--adv-bar-reach)*-1)] adv:flex adv:screen-only",
-  "adv:rounded-(--adv-shape-bar) adv:border-t adv:border-bar-line adv:bg-bar adv:glass adv:rim adv:shadow-(--adv-shadow-bar) adv:pt-(--adv-bar-pad) adv:pr-[max(var(--adv-gutter-right,0px)*var(--adv-bar-reach),var(--adv-bar-pad)*(1-var(--adv-bar-reach)))] adv:pb-[calc(var(--adv-bar-pad)+var(--adv-foot-safe)*var(--adv-bar-reach))] adv:pl-[max(var(--adv-gutter-left,0px)*var(--adv-bar-reach),var(--adv-bar-pad)*(1-var(--adv-bar-reach)))]",
+  "adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-foot-room))] adv:z-(--adv-layer-bar) adv:mr-[calc(var(--adv-foot-side,0px)*(1-var(--adv-bar-reach))-var(--adv-gutter-right,0px)*var(--adv-bar-reach))] adv:ml-[calc(var(--adv-foot-side,0px)*(1-var(--adv-bar-reach))-var(--adv-gutter-left,0px)*var(--adv-bar-reach))] adv:flex adv:screen-only",
+  "adv:rounded-(--adv-shape-bar) adv:border-t adv:border-bar-line adv:bg-bar adv:glass adv:rim adv:shadow-(--adv-shadow-bar) adv:pt-(--adv-bar-pad) adv:pr-[calc(max(var(--adv-gutter-right,0px)*var(--adv-bar-reach),var(--adv-bar-pad)*(1-var(--adv-bar-reach)))+var(--adv-foot-side,0px)*var(--adv-bar-reach))] adv:pb-[calc(var(--adv-bar-pad)+var(--adv-foot-safe)*var(--adv-bar-reach))] adv:pl-[calc(max(var(--adv-gutter-left,0px)*var(--adv-bar-reach),var(--adv-bar-pad)*(1-var(--adv-bar-reach)))+var(--adv-foot-side,0px)*var(--adv-bar-reach))]",
 );
 
 /** Fades the end of a horizontally scrolling row that has more behind it (see useScrollEdges). */

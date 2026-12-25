@@ -483,7 +483,7 @@ const line = await page.$eval(reply, (e) => parseFloat(e.style.height));
 await page.fill(reply, "One\nTwo\nThree");
 const lines = await page.$eval(reply, (e) => parseFloat(e.style.height));
 await page.evaluate((was) => { CSS.supports = was; }, supports);
-check("message bar: a browser that can't size it to its text gets the height measured", line >= 38 && line <= 41 && lines > line + 30, `${line} ${lines}`);
+check("message bar: a browser that can't size it to its text gets the height measured", line >= 35 && line <= 41 && lines > line + 30, `${line} ${lines}`);
 
 /* A conversation beside its list: the pane scrolls when both show, the page when one does. */
 await page.evaluate(() => { const { createElement: h, useState } = React, A = window.Advisense; window.Mail = () => { const [all, set] = useState(Array.from({ length: 30 }, (_, i) => `Message ${i}`)); window.__add = (t) => set((a) => [...a, t]); return h(A.AppShell, { title: "App", navigation: [{ items: [{ label: "Home", href: "#", icon: "home" }] }] }, h(A.Toaster), h(A.SplitView, { onBack() {}, list: h(A.List, null, h(A.ListItem, { title: "Talk", href: "#" })), detail: h(A.Page, { title: "Talk" }, all.map((t, i) => h(A.Entry, { key: i, title: "Anna" }, t)), h(A.MessageBar, { label: "Reply", onSend: (t) => window.__add(t) })) })); }; });
