@@ -538,3 +538,17 @@ Jim asked for the library to be built in layers, base parts that are composed in
 - **Props that an app can use too, instead of a back door.** DatePicker needed a Popover without a fixed width and the command palette a Dialog near the top. Both are ordinary props with a guide. For page numbers a prop would only have served Pagination, so Button reads a context there, as in a ButtonGroup.
 - **Proof by picture.** Every preview and demo view, and the open and focused states, were compared with 0.39.1 in both looks, light and dark, on a phone and a desktop.
 - **MessageBar waits.** Its text box is still its own, because the bar was being redesigned at the same time.
+
+## A question that scrolls to the field, 0.41.0 (2026-12-25)
+Jim, on 0.39.0: "this is better. but i think we can look at something like t3 code. or something else. where the question card flows into the bottom bar when you select it or it scrolls into view", and "it should be like the question box scrolls into position with the text field at the bottom". On a first page to try: "the buttons are already occupying the last row. we want the card to expand to hold the text field. [...] we should research how other modern applications do it". Of three layouts: "i think glean got the closest to what i envisioned. and i am not sure about the list option. on wide screens you lose the connection between the button and the option".
+
+- **The field is the last answer.** Claude, Glean, VS Code and Lovable show answers as rows with a text field as the last of them. Where the field is apart from the answers (Cursor), people report that what they had chosen was lost.
+- **The mark stands beside the words,** and the column is 704px instead of 896px, so a row and its button are never far apart.
+- **Choosing and sending are two steps, with one button,** at the end of the last row. Only a single option answers in one press: there is nothing to choose, and the button has its name.
+- **The scrolling is the animation.** `--adv-joined` goes from 0 to 1 over the last 56px, and both parts draw every state in between. Nothing plays by itself, so it can't be late or in the way, and it goes back the same way.
+- **The last bit is done for the person** (within 72px, with the travel spring of 0.36 s), once they stop and only when they were on their way there. Never while there is text in the field. A touch or the wheel stops it.
+- **Near the start of a page** there is nothing to scroll back to. The conversation then moves down to the field, and back up once the question is answered.
+- **Nothing to write for apps.** The Page holds what is asked in it (`src/joining.ts`), Question and MessageBar find each other there. Where they can't be one box, because the question stands in a narrower place, it is answered in its own box as before.
+- **Words stay with the question they were begun for.** They are not taken for an answer to another question that scrolls by.
+- **`Answers` stays** for an app that wants one question in sight all the time.
+- **Checked** in Chromium, in both looks, with a mouse, touch and a keyboard. **Not checked:** Safari, Firefox, real phones, screen readers.

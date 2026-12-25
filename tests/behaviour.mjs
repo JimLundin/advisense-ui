@@ -1038,10 +1038,11 @@ await page.waitForTimeout(200);
   await page.waitForTimeout(200);
   check("message bar: opensAtTop goes to the end with a message of one's own", (await at()) > 500, `${await at()}`); }
 
-/* One box: the question, its answers, and the field under them. It is as wide as the page above it, and low. */
+/* One box: the question, its answers, and the field under them. It is as wide as the page above it, and low.
+   Four answers stand beside the question where they fit in the 704px of the column, and else on one line under it. */
 const oneBox = (options) => `h(A.Page, {title:'Talk'}, h(A.Section, {title:'Facts', surface:'outline'}, 'x'), h(A.MessageBar, {label:'What has to change first?', onSend(){}, actionsAbove:h(A.Answers, {title:'Approve this change?', options:${options}, onAnswer(){}})}))`;
 const yes = "[{value:'yes', label:'Approve', accent:true}]", four = "['Liquidity', 'Large exposures', 'Capital', 'All of them'].map((label, i) => ({value:label, label, accent:i === 3}))";
-for (const [width, one, more] of [[1920, 125, 125], [1100, 125, 125], [626, 125, 190], [390, 125, 240]]) {
+for (const [width, one, more] of [[1920, 125, 140], [1100, 125, 140], [626, 125, 190], [390, 125, 240]]) {
   await page.setViewportSize({ width, height: 900 });
   for (const [name, options, most] of [["one answer", yes, one], ["four answers", four, more]]) {
     await render(oneBox(options));

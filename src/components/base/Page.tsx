@@ -3,6 +3,7 @@ import { cx, text, longWords, slot, pageGutter, talkColumn, noGutter, rhythm, rh
 import { own, type Locked, type PartProps } from "../../lock";
 import { datesIn, wordsIn } from "../../content";
 import { EdgeRowsContext } from "../../contexts";
+import { createJoining, JoiningContext } from "../../joining";
 import { useReveal } from "../../focus";
 import { useRegisterBar } from "../../presence";
 import { Icon } from "./Icon";
@@ -38,12 +39,14 @@ export interface PageProps extends Locked<Omit<React.HTMLAttributes<HTMLElement>
  * It centres in its place unless that place publishes --adv-page-margin (a SplitView pane sets 0, to start at its edge).
  */
 export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", description, actions, width = "default", spacing = "working", position = "start", children, ...rest }: PageProps) {
+  /* The questions of a conversation and the box under it find each other here. */
+  const [joining] = React.useState(createJoining);
   return (
     <div data-adv-page className={slot}>
       <div className={cx(pageGutter, width === "default" && position === "start" && talkColumn, "adv:mx-(--adv-page-margin,auto) adv:w-full adv:type-body-ui adv:text-ink",
         spacing === "reading" ? "adv:flex adv:flex-col adv:gap-12 adv:[--adv-gutter-block:--spacing(12)] adv:@medium/slot:gap-16 adv:@medium/slot:[--adv-gutter-block:--spacing(16)] adv:@large/slot:gap-20 adv:@large/slot:[--adv-gutter-block:--spacing(20)]"
           : cx(rhythm, "adv:[--adv-gutter-block:--spacing(6)] adv:@medium/slot:[--adv-gutter-block:--spacing(8)] adv:@large/slot:[--adv-gutter-block:--spacing(12)] adv:short:[--adv-gutter-block:--spacing(4)]"),
-        "adv:py-(--adv-gutter-block)",
+        "adv:pt-[calc(var(--adv-gutter-block)+var(--adv-lift,0px))] adv:print:[--adv-lift:0px] adv:pb-(--adv-gutter-block) adv:talk-end",
         /* A conversation: the message box stands at the foot of the place, also when there is little to read. */
         "adv:has-[>[data-adv-message-bar]]:min-h-(--adv-fill,calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px))) adv:has-[>[data-adv-message-bar]]:pb-0 adv:print:has-[>[data-adv-message-bar]]:min-h-0",
         position === "center" && "adv:min-h-(--adv-fill,calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px))) adv:justify-center",
@@ -59,7 +62,7 @@ export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", descri
             {actions && <div className={cx(actionRow, quietEnd)}>{actions}</div>}
           </header>
         )}
-        <EdgeRowsContext.Provider value={false}>{children}</EdgeRowsContext.Provider>
+        <EdgeRowsContext.Provider value={false}><JoiningContext.Provider value={joining}>{children}</JoiningContext.Provider></EdgeRowsContext.Provider>
       </div>
     </div>
   );
