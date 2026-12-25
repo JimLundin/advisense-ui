@@ -975,6 +975,8 @@ await page.getByRole("button", { name: "Back" }).press("Enter");
 check("question: the way back leads to the options, and the focus stays", (await page.evaluate(() => document.activeElement.textContent)).includes("In my own words"));
 await page.getByRole("button", { name: "Send", exact: true }).press("Enter");
 await page.evaluate(() => window.__done());
+// What it held fades out over the answer: until then it is there twice.
+await page.waitForFunction(() => !document.querySelector("[data-adv-passing]"));
 await page.waitForTimeout(100);
 check("question: answered, it is one line, announced, and the focus stays with it", (await texts("[role=status]")).includes("Sent by Anna") && !(await page.getByText("The draft").isVisible()) && (await page.evaluate(() => document.activeElement.id)) === "q", await page.evaluate(() => document.activeElement.outerHTML.slice(0, 80)));
 await page.getByRole("button", { name: "Send it?" }).click();
