@@ -502,3 +502,10 @@ Jim, on the task app in a phone's browser: "We have the double row for approval 
 - **The answer goes with the first letter, not when the box gets the focus.** Android can put the keyboard away without taking the focus from the box, and the answer would then stay away from someone who wrote nothing.
 - **Two answers keep their line.** With the question and two labels there is no room for the box, and a menu would hide what is asked.
 - **The top bar keeps its room on touch screens.** It was taken out because the controls are 48px there. A plain icon shows no difference, but a filled button became as large as the ground. Now the button is 40px in a ground of 48px, and what can be pressed reaches to the edge.
+
+## The stylesheet in an app's build, 0.38.2 (2026-12-25)
+Foundry Admin, on their task app: the bottom bar was 9px high on phones, in a build with Vite's defaults.
+
+- **We write for minifiers too.** An app's bundler shortens our stylesheet again, and each does it in its own way. The faults were theirs, but only we can write the rule so that all of them keep it.
+- **A check, not a list of forbidden forms.** `npm run test:minified` lets the browser read the stylesheet before and after. It found a second fault that nobody had reported: with lightningcss the cover under the top bar was gone.
+- **`bottom-nav` is written out.** It must stay the exact opposite of `side-nav`: change the two together.

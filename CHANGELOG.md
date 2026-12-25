@@ -2,6 +2,17 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.38.2 (2026-12-25)
+
+The stylesheet survives an app's own minifier. No code has to change, and a workaround such as `build.cssMinify: false` in Vite can go.
+
+### Fixed
+- **`AppShell`:** in an app built with Vite's defaults (esbuild 0.25.12), the bottom bar of a phone was 9px high instead of 64px. The minifier drops the outer brackets of `not all and ((…) or (…))`, and the browser then skips the rule. The condition `bottom-nav` is now written without `not`.
+- **`AppShell`:** in an app that uses lightningcss, nothing covered the content that scrolls under the top bar. That minifier writes the scroll timeline into the short form of `animation`, which browsers don't take.
+
+### Added
+- `npm run test:minified`: the built stylesheet goes through esbuild and lightningcss, and the browser must still read every condition and every declaration.
+
 ## 0.38.1 (2026-12-25)
 
 The top bar and the message bar on phones. No code has to change.
