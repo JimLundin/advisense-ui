@@ -83,8 +83,9 @@ The modal surface: square, flat, over a scrim; focus is trapped and returned.
 
 | Prop | Type | |
 | --- | --- | --- |
-| `size` | `"sm" \| "md" \| "lg"` | Width: "sm" 400px, "md" 520px (default), "lg" 720px. |
+| `size` | `"sm" \| "md" \| "lg"` | Width in the middle: "sm" 400px, "md" 520px (default), "lg" 720px. |
 | `hideClose` | `boolean` | Hides the corner close button (for dialogs that must be answered). |
+| `placement` | `"center" \| "top"` | "center" (default): in the middle, and a sheet from the bottom on phones. "top": near the top at every size, 560px wide, for what one types in and that grows downwards, such as a search. |
 
 Also takes the props of Base UI's `Dialog.Popup`.
 

@@ -1160,5 +1160,19 @@ check("shell: the title opens the menu under it", same(await log(), [["fjord"]])
   check("density: a touch screen keeps its rows", before === after, `${before} ${after}`);
 }
 
+/* ---- What our own parts share with each other ---- */
+{
+  const box = (at) => page.$eval(at, (e) => { const r = e.getBoundingClientRect(); return { top: r.top, width: r.width, bottom: innerHeight - r.bottom, pad: getComputedStyle(e).paddingLeft }; });
+  await render(`h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, null, 'o'), h(A.PopoverContent, {size:'content'}, h('div', {style:{width:150, height:40}})))`);
+  const wide = await box("[role=dialog]");
+  check("popover: size content is as wide as what is in it", wide.width >= 150 && wide.width < 156 && wide.pad === "0px", JSON.stringify(wide));
+  for (const [name, el] of [["dialog, placement top", "h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, {placement:'top'}, h(A.DialogTitle, null, 'Find')))"], ["command dialog", "h(A.CommandDialog, {open:true, onOpenChange(){}, groups:[]})"]]) {
+    await render(el);
+    await page.waitForTimeout(300);
+    const top = await box("[role=dialog]");
+    check(`${name}: near the top, 560px wide`, Math.abs(top.top - 96) < 2 && top.width === 560, JSON.stringify(top));
+  }
+}
+
 await browser.close();
 report.done(`${count} assertions`);

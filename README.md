@@ -65,7 +65,9 @@ src/recipes.ts                shared patterns: focus ring, pill, selected, disab
 src/provider.tsx              app-wide settings: the router link (Anchor, Pressable) and the strings table
 src/lock.ts                   own() and locked(): no class or style from outside
 src/*.ts                      hooks, contexts and readers of text, one file per subject (docs/engineering.md)
-src/components/*.tsx          one file per component family; each has one variant map and composes recipes
+src/components/base/          parts that do one thing, one file per family; each has one variant map and composes recipes
+src/components/composed/      parts made from other parts
+src/components/frame/         what holds a whole screen: AppShell, NavBar
 src/styles/base.css           tiny hand-written base (isolation reset, forced colours, Material Symbols, toast stacking)
 src/styles/index.css          build entry: Tailwind v4 with prefix(adv), unlayered
 ```
@@ -73,6 +75,7 @@ src/styles/index.css          build entry: Tailwind v4 with prefix(adv), unlayer
 Rules for contributors:
 - Never type a colour, font, size, radius, z-index or duration into a component. If a value is missing, add a token to the design system.
 - If two components need the same styling, it becomes a recipe.
+- A component uses parts of its own layer or a lower one ([What is built from what](docs/composition.md#what-is-built-from-what)).
 - No `className`/`style` props, and no one-off variants.
 - Only AppShell and the floating surfaces read the window. A page, and everything in it, responds to the width it is given.
 - Never write `<a>` or a fixed English label: use `Anchor`/`Pressable` and `useStrings()` from `src/provider.tsx`.

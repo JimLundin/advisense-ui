@@ -36,6 +36,7 @@ Anchored panel for short, non-modal content: a filter form, a small explanation,
 
 | Prop | Type | |
 | --- | --- | --- |
+| `size` | `"md" \| "content"` | Width: "md" 288px (default), with space around the content. "content": as wide as what is in it, which brings its own space, such as a Calendar. |
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | Side of the trigger it opens on. It moves to another side when there is no room. |
 | `align` | `"start" \| "center" \| "end"` | How it lines up with the trigger along that side. |
 | `sideOffset` | `number` | Distance from the trigger in px. Default 8. |

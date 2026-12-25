@@ -33,7 +33,7 @@ Tailwind is the authoring tool only: apps receive plain CSS and don't need Tailw
 
 | File | What it holds |
 | --- | --- |
-| `components/*.tsx` | One file for each family of components |
+| `components/base/*.tsx`, `composed/`, `frame/` | One file for each family of components, in the layer it is built in ([What is built from what](composition.md#what-is-built-from-what)) |
 | `recipes.ts` | Shared classes, and nothing else |
 | `lock.ts` | `own()`, `locked()` and their types: no class or style from outside |
 | `provider.tsx` | The router's link and the strings |
@@ -92,7 +92,7 @@ None of these happens by accident. Closing them fully would need Shadow DOM, whi
 
 | Check | What it enforces |
 | --- | --- |
-| `npm run check` (`scripts/check.mjs`) | Window width variants and units (`vw`) only in the frame and surface components; no run of four or more classes written in two files; every forwarded-props spread goes through `own()`; no Base UI part re-exported outside the lock; every portal goes through `SurfacePortal`; no plain `<a>`; no raw `z-index` or duration; every custom property is `--adv-*` or one of Base UI's; no raw colours; prefixed theme classes; generated styles match `tokens.json`; one name for one thing ([Names](composition.md#names)); every exported part and prop has a comment and is in a guide, as the source has it; every part that draws something takes an `id` |
+| `npm run check` (`scripts/check.mjs`) | Window width variants and units (`vw`) only in the frame and surface components; no run of four or more classes written in two files; every forwarded-props spread goes through `own()`; no Base UI part re-exported outside the lock; every portal goes through `SurfacePortal`; no plain `<a>`; no raw `z-index` or duration; every custom property is `--adv-*` or one of Base UI's; no raw colours; prefixed theme classes; generated styles match `tokens.json`; components use only their own layer or a lower one, and never in a circle; one name for one thing ([Names](composition.md#names)); every exported part and prop has a comment and is in a guide, as the source has it; every part that draws something takes an `id` |
 | `npm run lint` (ESLint) | The React hooks rules, no unused imports or variables, no unexplained `any`, no promise left without an answer, one way of spacing. In the library, the demos, the scripts and the tests |
 | `npm run typecheck` | The library and the demos compile, with unused locals and parameters as errors. CI repeats it with the React 19 types |
 | `npm run test:types` (`tests/types.mjs`) | An app that imports the built package gets its types, with `moduleResolution` set to `bundler` and to `nodenext`; typed rows are accepted and a misspelt column key is not |

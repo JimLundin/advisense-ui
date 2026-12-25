@@ -2,9 +2,12 @@
 // Run: npm run check   (CI runs it on every pull request)
 import { readFileSync, readdirSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { basename, dirname, join } from "node:path";
 import { reference } from "./reference.mjs";
 
-const components = readdirSync("src/components").filter((f) => f.endsWith(".tsx")).map((f) => `src/components/${f}`);
+/* The layers of components, lowest first (docs/composition.md, "What is built from what"). */
+const layers = ["base", "composed", "frame"];
+const components = layers.flatMap((layer) => readdirSync(`src/components/${layer}`).map((f) => `src/components/${layer}/${f}`));
 const sources = [...components, ...readdirSync("src").filter((f) => /\.tsx?$/.test(f)).map((f) => `src/${f}`)];
 const problems = [];
 const scan = (files, pattern, message, allow = () => false) => {
@@ -18,7 +21,7 @@ const scan = (files, pattern, message, allow = () => false) => {
 // 1. Only the frame and surfaces read the window's width. Everything else responds to its own width or its slot's
 //    (container queries). One file per component family, so the list names components, not grab-bag files.
 //    The screen conditions `short` and `tall` are about the device, like `pointer-coarse`, and are allowed anywhere.
-const mayReadWindow = ["AppShell", "Dialog", "Sheet", "NavigationMenu", "Toast"].map((n) => `src/components/${n}.tsx`);
+const mayReadWindow = ["frame/AppShell", "composed/Dialog", "composed/OverlayParts", "composed/Sheet", "base/NavigationMenu", "composed/Toast"].map((n) => `src/components/${n}.tsx`);
 scan(sources.filter((f) => !mayReadWindow.includes(f)),
   /adv:(?:max-)?(?:medium|expanded|large|xlarge|side-nav|bottom-nav):/g, "window width variant outside the frame and surfaces");
 
@@ -82,6 +85,28 @@ for (const file of readdirSync("docs/components")) {
   const first = /<!-- parts: (\w+)/.exec(readFileSync(`docs/components/${file}`, "utf8"))?.[1];
   if (first && !readme.includes(`\`${first}\``)) problems.push(`README.md does not name ${first}: add it to the list of components`);
 }
+
+// 10. Components are built in layers. A part uses parts of its own layer or a lower one, never a higher one and never in a circle.
+//     A base part does one thing: inside itself it uses other parts only as marks. One that needs more is composed.
+//     What is not a component (recipes, hooks, contexts…) knows nothing of components.
+for (const f of readdirSync("src/components")) if (!layers.includes(f)) problems.push(`src/components/${f}  is in no layer: put it in ${layers.join(", ")}`);
+const marks = ["Icon", "Logo", "Typography", "Tag", "Feedback", "Breadcrumb"];
+const layerOf = (file) => file.split("/").at(-2);
+const uses = new Map(components.map((file) => [file, [...readFileSync(file, "utf8").matchAll(/^(?:import|export) (type )?[^;]*? from "(\.[^"]+)";/gms)]
+  .map(([, type, path]) => ({ type: !!type, file: `${join(dirname(file), path)}.tsx` })).filter((use) => components.includes(use.file))]));
+for (const [file, used] of uses) for (const use of used) {
+  if (layers.indexOf(layerOf(use.file)) > layers.indexOf(layerOf(file))) problems.push(`${file}  is ${layerOf(file)} and uses ${use.file}, from a higher layer`);
+  else if (layerOf(file) === "base" && !use.type && !marks.includes(basename(use.file, ".tsx"))) problems.push(`${file}  is base and is built on ${use.file}: move it to composed`);
+}
+const clear = new Set();
+const follow = (file, path) => {
+  if (path.includes(file)) return problems.push(`${[...path.slice(path.indexOf(file)), file].join(" → ")}  parts use each other in a circle`);
+  if (clear.has(file)) return;
+  for (const use of uses.get(file)) follow(use.file, [...path, file]);
+  clear.add(file);
+};
+for (const file of components) follow(file, []);
+scan(sources.filter((f) => !components.includes(f) && f !== "src/index.ts"), /from "\.\/components\//g, "only components use components");
 
 if (problems.length) {
   console.error(`check: ${problems.length} problem(s)`);
