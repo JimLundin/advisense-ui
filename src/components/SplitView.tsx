@@ -1,9 +1,11 @@
 import * as React from "react";
-import { cx, slot, own, type PartProps } from "../recipes";
-import { EdgeRowsContext, scrollerOf, useFillHeight, useLayout, useMergedRef } from "../hooks";
+import { cx, slot } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { useLayout, useMergedRef } from "../hooks";
+import { EdgeRowsContext } from "../contexts";
+import { scrollerOf, useFillHeight } from "../measure";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
-
 
 /* ---------- Split view (list and detail) ---------- */
 

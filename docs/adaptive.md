@@ -82,4 +82,4 @@ Every page can be printed as it is. Paper always gets the light theme, also from
 
 ## Overlays and resizing
 
-A drawer or menu sheet that was opened from a control which only exists at some sizes (the bottom bar's More, the NavBar's menu button) closes when that control disappears (`useWhenHidden` in `src/hooks.ts`). Otherwise it would stay open as a modal over a layout that has no way to have opened it.
+A drawer or menu sheet that was opened from a control which only exists at some sizes (the bottom bar's More, the NavBar's menu button) closes when that control disappears (`useWhenHidden` in `src/focus.ts`). Otherwise it would stay open as a modal over a layout that has no way to have opened it.

@@ -1,13 +1,11 @@
 import * as React from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import { emptyState,
-  cx, type Locked, controlHeight, controlSquare,
-  positioner, listPopup, optionLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagText, tagRemove, ground, own , locked, type PartProps } from "../recipes";
+import { emptyState, cx, controlHeight, controlSquare, positioner, listPopup, optionLabel, listSeparator, optionItem, optionIndicator, iconButton, controlGroup, groupInput, tagShape, tagText, tagRemove, ground } from "../recipes";
+import { own, locked, type Locked, type PartProps } from "../lock";
 import type { ElementRef } from "../hooks";
 import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
-
 
 /* ---------- Combobox: pick from a long list by typing ---------- */
 
@@ -159,4 +157,3 @@ export function ComboboxLabel(props: Locked<BaseCombobox.GroupLabel.Props>) {
 export function ComboboxSeparator(props: Locked<BaseCombobox.Separator.Props>) {
   return <BaseCombobox.Separator className={listSeparator} {...own(props)} />;
 }
-

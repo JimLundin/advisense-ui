@@ -1,5 +1,7 @@
 import * as React from "react";
-import { cx, text, ground, blocks, datesIn, keepDates, innerRhythm, actionRow, type Locked, own } from "../recipes";
+import { cx, text, ground, innerRhythm, actionRow } from "../recipes";
+import { own, type Locked } from "../lock";
+import { blocks, datesIn, keepDates } from "../content";
 import { useStrings } from "../provider";
 import { Writing } from "./Feedback";
 

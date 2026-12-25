@@ -1,9 +1,11 @@
 import * as React from "react";
 import {
   useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender,
-  type ColumnDef, type SortingState, type RowSelectionState, type RowData,
+  type ColumnDef, type SortingState, type RowSelectionState, type RowData, type Table as TanStackTable,
 } from "@tanstack/react-table";
-import { choiceLabel, cx, stackBlock, text, own, barTrack, barFill, barMoving, titleColumn, type PartProps } from "../recipes";
+import { choiceLabel, cx, stackBlock, text, barTrack, barFill, barMoving } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { titleColumn } from "../content";
 import { useControlled } from "../hooks";
 import { useStrings } from "../provider";
 import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort, type TableStacked } from "./Table";
@@ -148,7 +150,7 @@ export function DataTable<Row>({
   const pagination = { pageIndex: page - 1, pageSize: pageSize || Math.max(data.length, 1) };
   const next = <S,>(updater: S | ((old: S) => S), old: S): S => (typeof updater === "function" ? (updater as (old: S) => S)(old) : updater);
 
-  const table = useReactTable({
+  const table: TanStackTable<Row> = useReactTable({
     data, columns, getRowId,
     state: { sorting, globalFilter: search, rowSelection, pagination },
     onSortingChange: (u) => { const [first] = next(u, sorting); setSort(first ? { key: first.id, direction: first.desc ? "descending" : "ascending" } : null); if (page !== 1) setPage(1); },
@@ -160,7 +162,7 @@ export function DataTable<Row>({
     sortDescFirst: false,
     getColumnCanGlobalFilter: () => true,
     globalFilterFn: (row, columnId, query) => {
-      const shown = row.getAllCells().find((c) => c.column.id === columnId)?.column.columnDef.meta?.searchText?.(row.original);
+      const shown = table.getColumn(columnId)?.columnDef.meta?.searchText?.(row.original);
       return String(shown ?? row.getValue(columnId) ?? "").toLowerCase().includes(String(query).trim().toLowerCase());
     },
     autoResetPageIndex: false,

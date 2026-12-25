@@ -1,9 +1,9 @@
 import * as React from "react";
-import { cx, focusRing, focusRingInset, hoverQuiet, text, groundMarked, own, type PartProps } from "../recipes";
+import { cx, focusRing, focusRingInset, hoverQuiet, text, groundMarked } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { Anchor, useStrings } from "../provider";
 import { Icon } from "./Icon";
 import type { NavItem } from "./NavBar";
-
 
 /* ---------- Side navigation ---------- */
 
@@ -55,4 +55,3 @@ export function SideNav({ sections, label, onNavigate, ...rest }: SideNavProps) 
     </nav>
   );
 }
-

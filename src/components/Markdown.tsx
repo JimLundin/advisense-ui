@@ -1,5 +1,6 @@
 import * as React from "react";
-import { cx, text as roles, own, type PartProps } from "../recipes";
+import { cx, text as roles } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { decode, mend, readMarkdown, safeHref, type Token, type Tokens } from "../markdown";
 import { readGraph } from "../graph";
 import { useStrings } from "../provider";

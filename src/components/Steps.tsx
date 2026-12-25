@@ -1,5 +1,6 @@
 import * as React from "react";
-import { cx, text, focusRing, motion, own, touchTarget, type PartProps } from "../recipes";
+import { cx, text, focusRing, motion, touchTarget } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 

@@ -1,13 +1,12 @@
 import * as React from "react";
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { emptyState,
-  cx, listItem, listLabel, backdrop, overlaySurface, popMotion, shortcut, own, type PartProps } from "../recipes";
+import { emptyState, cx, listItem, listLabel, backdrop, overlaySurface, popMotion, shortcut } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { SurfacePortal } from "../surface";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 import { Kbd } from "./Feedback";
-
 
 /* ---------- Command: searchable list of actions ---------- */
 
@@ -108,4 +107,3 @@ export function CommandDialog({ open, onOpenChange, ...rest }: CommandDialogProp
     </BaseDialog.Root>
   );
 }
-

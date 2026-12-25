@@ -2,6 +2,19 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.37.2 (2026-12-25)
+
+A review of the whole code base. No code has to change, and nothing looks different.
+
+### Fixed
+- **`Markdown`:** a Mermaid text made to be slow (thousands of spaces or empty lines in the wrong place) could freeze the page. Such a text is now read at once, as any other.
+- **`Markdown`:** a graph where a few lines join very many boxes to each other is shown as its text, as other graphs that are too large are, and no longer uses up the memory first.
+- **`Dictation`:** a recording of an hour or more shows its hours: 1:02:05.
+- **`DataTable`:** searching a long table does less work for each row.
+
+### Added
+- The type `WorkState`, for the `state` of Activity and of a node in a NodeGraph. `TimelineState` is the same and stays.
+
 ## 0.37.1 (2026-12-25)
 
 ### Changed

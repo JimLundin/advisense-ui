@@ -1,6 +1,8 @@
 import * as React from "react";
-import { cx, own, text, type PartProps } from "../recipes";
-import { TextBoxContext, type TextBox } from "../hooks";
+import { cx, text } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { TextBoxContext, type TextBox } from "../contexts";
+import { clock } from "../format";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
@@ -26,8 +28,6 @@ const reason = (error: unknown): Problem => {
   const name = (error as { name?: unknown } | undefined)?.name;
   return name === "NotAllowedError" || name === "SecurityError" ? "blocked" : name === "NotFoundError" ? "missing" : "notStarted";
 };
-
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 /** Wide enough for the widest box; what doesn't fit is cut off at the start. */
 const BARS = 240;

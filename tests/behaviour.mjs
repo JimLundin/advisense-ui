@@ -446,7 +446,6 @@ for (const [name, [args, native]] of Object.entries(triggers)) {
 await render(`h(A.Collapsible, null, h(A.CollapsibleTrigger, {render:h('button', {id:'mine', className:'mine', style:{color:'red'}})}, 'x'))`);
 check("lock: a CollapsibleTrigger's render element carries no class or style", await page.$eval("#mine", (e) => !e.className && !e.getAttribute("style")));
 
-
 /* ---- 22. Layout parts: Section, Toolbar, Columns, list rows with controls, SplitView in any place ---- */
 const box = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
 await render(`h(A.Page, {title:'P'}, h(A.Section, {id:'s', title:'Members', actions:h(A.Button, {id:'invite', size:'sm'}, 'Invite')},
@@ -660,6 +659,10 @@ await render(`h('div', {style:{width:900}}, h(function Bar(){ const [long, set] 
 await render(`h(A.Stack, {direction:'row'}, h(A.Avatar, {name:'A B'}), h('div', {id:'one', style:{display:'contents'}}, h(A.Skeleton)))`);
 check("skeleton: a line in a row shows", (await page.$eval("#one > span", (e) => e.offsetWidth)) > 100);
 
+/* An app may give one word of a group, and nothing for another: the rest stay as they were, also from a provider further out. */
+await render(`h(A.AdvisenseProvider, {strings:{status:{high:'Hög risk'}, state:undefined}}, h(A.AdvisenseProvider, {strings:{status:{low:'Låg risk'}}}, h('div', {id:'x'}, h(A.Status, {level:'high'}), h(A.Status, {level:'low'}), h(A.Status, {level:'medium'}), h(A.Timeline, null, h(A.TimelineItem, {title:'Step', state:'done'})))))`);
+const xText = await page.$eval("#x", (e) => e.textContent);
+check("provider: a group of strings can be given in part", ["Hög risk", "Låg risk", "Medium risk", "Step, Done"].every((word) => xText.includes(word)), xText);
 await render(`h(A.AdvisenseProvider, {strings:{locale:'de-DE'}}, h(A.Meter, {label:'Used', value:1234.5, max:5000, format:{maximumFractionDigits:1}}), h(A.Progress, {label:'Done', value:1234.5, max:5000, format:{maximumFractionDigits:1}}))`);
 check("meter and progress: numbers follow the provider's locale", (await page.$eval("#root", (e) => e.textContent)).split("1.234,5").length === 3, await page.$eval("#root", (e) => e.textContent));
 

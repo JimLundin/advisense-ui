@@ -1,5 +1,3 @@
-import * as React from "react";
-
 /**
  * Shared style recipes. Every pattern used by more than one component is defined here, once.
  * Components compose these; they never restate them. Values come from the generated theme
@@ -9,53 +7,6 @@ import * as React from "react";
 /** Joins class names, skipping falsy values. Internal: components do not accept outside classes. */
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
-}
-
-/**
- * Strips the styling hooks from a props type: apps choose variants and content, never the look. Base UI's `render`
- * prop is narrowed to an element (the function form could ignore the library's classes).
- */
-export type Locked<T> = Omit<T, "className" | "style" | "render"> & (T extends { render?: unknown } ? { render?: React.ReactElement } : unknown);
-
-/**
- * What an app may say about any part besides its own props: an id and `data-` attributes, for tests, analytics and links.
- * Parts that forward more than this take their element's attributes through Locked, which has both.
- */
-export interface PartProps {
-  id?: string;
-  [data: `data-${string}`]: unknown;
-}
-
-/** Removes class and style from an element passed as `render`, so it can only choose the tag or the component. */
-function bare(render: unknown): unknown {
-  if (!React.isValidElement(render)) return undefined;
-  const props = render.props as Record<string, unknown>;
-  return "className" in props || "style" in props ? React.cloneElement(render, { className: undefined, style: undefined } as object) : render;
-}
-
-/**
- * The same lock at runtime. Every component passes the props it forwards through this, so a class or style that
- * reaches it anyway (plain JavaScript, a cast, a spread of untyped props, an element given as `render`) is dropped
- * instead of replacing the look. `also` names further styling hooks of a wrapped library (react-day-picker's
- * classNames, for example).
- */
-export function own<T extends object>(props: T, also: readonly string[] = []): T {
-  const out = { ...props } as Record<string, unknown>;
-  delete out.className;
-  delete out.style;
-  if ("render" in out) { const r = bare(out.render); if (r === undefined) delete out.render; else out.render = r; }
-  for (const key of also) delete out[key];
-  return out as T;
-}
-
-/**
- * A Base UI part that the library re-exports without adding anything (a trigger, a close, a group): the same part
- * behind the lock. The ref is forwarded, so one trigger can still be rendered as another.
- */
-export function locked<P extends object>(Part: React.ElementType, name: string) {
-  const Wrapped = React.forwardRef<HTMLElement, Locked<P>>((props, ref) => React.createElement(Part, { ...own(props), ref }));
-  Wrapped.displayName = name;
-  return Wrapped;
 }
 
 /** Keyboard focus: 2px focus-ring outline, offset 2px. On every interactive element. */
@@ -347,31 +298,6 @@ export const innerRhythm = "adv:flex adv:flex-col adv:[--adv-box-gap:var(--adv-r
 /** Headlines and labels: a word too long for its line is hyphenated or, failing that, broken. Ordinary words stay whole (base.css). */
 export const longWords = "adv:long-words";
 
-/** Keeps a date in the house style (2026 / 10 / 28) on one line, wherever it stands in a text. */
-export function keepDates<T>(node: T): T | string {
-  return typeof node === "string" ? node.replace(/(\d{2,4}) \/ (\d{2}) \/ (\d{2,4})/g, "$1\u00a0/\u00a0$2\u00a0/\u00a0$3") : node;
-}
-
-/** The same for the text a part is given as children: every piece of plain text in it. */
-export function datesIn(children: React.ReactNode): React.ReactNode {
-  return Array.isArray(children) ? React.Children.map(children, keepDates) : keepDates(children);
-}
-
-/** Children one by one, also those inside fragments, each with a stable key. */
-export function flatChildren(children: React.ReactNode, path = ""): Array<{ key: string; node: Exclude<React.ReactNode, boolean | null | undefined> }> {
-  return React.Children.toArray(children).flatMap((node, i) => {
-    const key = `${path}${React.isValidElement(node) && node.key !== null ? node.key : i}`;
-    return React.isValidElement<{ children?: React.ReactNode }>(node) && node.type === React.Fragment ? flatChildren(node.props.children, `${key}/`) : [{ key, node }];
-  });
-}
-/**
- * The spacing for a place that holds either blocks or a line of running text (a tab panel, a dialog's body). Blocks are
- * spaced; text with a link or a bold word in it has to stay one paragraph, so with loose text there is no spacing.
- */
-export function blocks(children: React.ReactNode, spacing: string): string | undefined {
-  return flatChildren(children).some(({ node }) => !React.isValidElement(node)) ? undefined : spacing;
-}
-
 /* ---------- Slots and gutters ---------- */
 
 /**
@@ -427,6 +353,3 @@ export const workIcon: Record<WorkState, string> = { waiting: "schedule", asking
 
 /** A list without bullets or space of its own, its items one under the other. */
 export const listPlain = "adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0";
-
-/** Which column holds the link to the row's page: the one that is the title of a stacked row, or else the first. */
-export const titleColumn = (stacked: (string | undefined)[]) => Math.max(stacked.indexOf("title"), 0);

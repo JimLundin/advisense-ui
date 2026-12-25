@@ -1,5 +1,7 @@
 import * as React from "react";
-import { longWords, keepDates, cx, text, own, type PartProps } from "../recipes";
+import { longWords, cx, text } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { keepDates } from "../content";
 
 export interface FactsProps extends PartProps {
   /** Label and value, one row each. */

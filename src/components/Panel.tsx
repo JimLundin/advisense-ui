@@ -1,5 +1,7 @@
 import * as React from "react";
-import { cx, longWords, keepDates, ground, text, slot, bandGutter, type Locked, own } from "../recipes";
+import { cx, longWords, ground, text, slot, bandGutter } from "../recipes";
+import { own, type Locked } from "../lock";
+import { keepDates } from "../content";
 import { Eyebrow, Heading } from "./Typography";
 
 export type PanelGround = "green" | "blue" | "white";

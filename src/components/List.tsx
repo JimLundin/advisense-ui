@@ -1,9 +1,11 @@
 import * as React from "react";
-import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, keepDates, slotGutter, firstLine, titleLines, own, groundSelected, currentBar, type PartProps } from "../recipes";
+import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, firstLine, titleLines, groundSelected, currentBar } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { keepDates } from "../content";
+import { EdgeRowsContext } from "../contexts";
+import { useKeepPlace } from "../focus";
 import { Pressable, type PressableProps } from "../provider";
-import { EdgeRowsContext, useKeepPlace } from "../hooks";
 import { Icon } from "./Icon";
-
 
 /* ---------- List ---------- */
 

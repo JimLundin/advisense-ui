@@ -82,7 +82,7 @@ function Work() {
   const [view, setView] = React.useState("board");
   const items: BoardItem[] = rows.map((e) => ({ id: e.id, column: e.stage, title: e.title, description: e.client, meta: e.due, href: `#/engagements/${e.id}`, trailing: <Avatar name={e.lead} size="sm" /> }));
   return (
-    <Page title="Work" actions={<ToggleGroup aria-label="View" value={[view]} onValueChange={(v) => { if (v[0]) setView(v[0] as string); }}><ToggleGroupItem value="board" icon="view_kanban">Board</ToggleGroupItem><ToggleGroupItem value="list" icon="list">List</ToggleGroupItem></ToggleGroup>}>
+    <Page title="Work" actions={<ToggleGroup aria-label="View" value={[view]} onValueChange={(v) => { if (v[0]) setView(v[0]); }}><ToggleGroupItem value="board" icon="view_kanban">Board</ToggleGroupItem><ToggleGroupItem value="list" icon="list">List</ToggleGroupItem></ToggleGroup>}>
       {view === "board"
         ? <Board label="Work by stage" columns={stages.map((s) => ({ id: s, label: s }))} items={items}
             onMove={(id, column) => { const before = rows; setRows(rows.map((r) => (r.id === id ? { ...r, stage: column } : r))); toast.add({ title: `Moved to ${column}`, actionProps: { children: "Undo", onClick: () => setRows(before) } }); }} />
@@ -177,7 +177,7 @@ function Settings({ area }: { area?: string }) {
       placeholder={<Empty icon="settings" title="Choose what to change" />}
       detail={it && <Page key={it[0]} title={it[1]} width="narrow">
         {area === "look" ? <>
-          <Section title="Theme"><Stack gap="sm"><ToggleGroup aria-label="Theme" value={[theme]} onValueChange={(v) => { if (v[0]) setTheme(v[0] as string); }}><ToggleGroupItem value="system">Like the device</ToggleGroupItem><ToggleGroupItem value="light">Light</ToggleGroupItem><ToggleGroupItem value="dark">Dark</ToggleGroupItem></ToggleGroup></Stack></Section>
+          <Section title="Theme"><Stack gap="sm"><ToggleGroup aria-label="Theme" value={[theme]} onValueChange={(v) => { if (v[0]) setTheme(v[0]); }}><ToggleGroupItem value="system">Like the device</ToggleGroupItem><ToggleGroupItem value="light">Light</ToggleGroupItem><ToggleGroupItem value="dark">Dark</ToggleGroupItem></ToggleGroup></Stack></Section>
           <Section title="Lists and tables"><List label="Lists and tables"><ListItem title="Compact" description="Shows more rows at once. Touch screens keep their larger rows." actions={<Switch aria-label="Compact" defaultChecked={document.documentElement.dataset.advDensity === "compact"} onCheckedChange={(on) => { if (on) document.documentElement.dataset.advDensity = "compact"; else delete document.documentElement.dataset.advDensity; }} />} /></List></Section>
           <Text>Changes are saved at once.</Text></>
         : <><Section title="By email"><List label="By email"><ListItem title="Something waits for my decision" actions={<Switch aria-label="Something waits for my decision" defaultChecked />} /><ListItem title="A client replies" actions={<Switch aria-label="A client replies" defaultChecked />} /><ListItem title="Weekly summary" description="Every Monday morning" actions={<Switch aria-label="Weekly summary" />} /></List></Section><Text>Changes are saved at once.</Text></>}

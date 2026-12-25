@@ -1,6 +1,8 @@
 import * as React from "react";
-import { cx, focusRing, longWords, motion, own, ownWidth, scrollFade, text, type PartProps } from "../recipes";
-import { useControlled, useLayout, useScrollEdges } from "../hooks";
+import { cx, focusRing, longWords, motion, ownWidth, scrollFade, text } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { useControlled, useLayout } from "../hooks";
+import { onFontsLoaded, useScrollEdges } from "../measure";
 import { useStrings } from "../provider";
 import { Status, type StatusLevel } from "./Tag";
 
@@ -100,9 +102,9 @@ function useTightNames(names: string) {
     };
     const observer = new ResizeObserver(measure);
     observer.observe(el);
-    document.fonts?.addEventListener("loadingdone", measure);
+    const forget = onFontsLoaded(measure);
     measure();
-    return () => { observer.disconnect(); document.fonts?.removeEventListener("loadingdone", measure); };
+    return () => { forget(); observer.disconnect(); };
   }, [names]);
   return ref;
 }

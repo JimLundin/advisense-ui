@@ -1,10 +1,13 @@
 import * as React from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
-import { cx, type Locked, overlayTitle, overlayDescription, datesIn, closeCorner, backdrop, overlaySurface, popMotion, own, locked, blocks, innerRhythm, type PartProps } from "../recipes";
+import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface, popMotion, innerRhythm } from "../recipes";
+import { own, locked, type Locked, type PartProps } from "../lock";
+import { datesIn, blocks } from "../content";
+import { promised } from "../hooks";
+import { OverlayFrameContext } from "../contexts";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 import { useStrings } from "../provider";
-import { OverlayFrameContext, promised } from "../hooks";
 import { Button } from "./Button";
 import { Alert } from "./Alert";
 
@@ -48,7 +51,7 @@ export interface DialogContentProps extends Locked<BaseDialog.Popup.Props> {
   hideClose?: boolean;
 }
 const dialogWidth = { sm: "adv:medium:max-w-100", md: "adv:medium:max-w-130", lg: "adv:medium:max-w-180" } as const;
-/** Phones: a bottom sheet across the full width. From sm up: centred over the scrim. One component, two shapes. */
+/** Phones: a bottom sheet across the full width. From medium up: centred over the scrim. One component, two shapes. */
 const centered = "adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:grid adv:items-end adv:medium:place-items-center adv:medium:py-6 adv:medium:pr-[max(var(--adv-space-3),var(--adv-safe-right))] adv:medium:pl-[max(var(--adv-space-3),var(--adv-safe-left))]";
 const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-sheet) adv:max-medium:rounded-b-none adv:max-medium:border-x-0 adv:max-medium:border-b-0 adv:max-medium:max-h-[90dvh] adv:max-medium:pb-(--adv-safe-bottom) adv:medium:max-h-[calc(100dvh-3rem)]", overlaySurface,
   popMotion, "adv:max-medium:data-starting-style:translate-y-full adv:max-medium:data-ending-style:translate-y-full adv:medium:data-starting-style:translate-y-2 adv:medium:data-ending-style:translate-y-2");

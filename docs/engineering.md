@@ -7,7 +7,7 @@ The Advisense components are built as one versioned React package, `@advisense/u
 1. **One source for every value.** `tokens/tokens.json` is the only place a colour, typeface, type size, spacing step, radius, control height or shadow is defined. The package's CSS variables, its Tailwind theme and its `type-*` text styles are generated from that file by `scripts/generate-tokens.mjs`. Nobody edits the generated files.
 2. **One definition per pattern.** Anything used by more than one component is a recipe in `src/recipes.ts`: focus ring, pill shape, selected state, quiet hover, disabled look, control box, control heights, text roles and grounds. Components compose recipes and never restate them.
 3. **One variant map per component.** If a variant isn't in the component's map, it doesn't exist. The library has no one-off sizes, colours or near-duplicates. For example, buttons and inputs share the same three control heights.
-4. **A locked look.** Components accept no `className` or `style`. The types leave them out, and `own()` in `src/recipes.ts` drops them at runtime from every set of props a component forwards, so plain JavaScript, a cast or a spread of untyped props can't get one through either. The same holds for the two other ways in: an element given as Base UI's `render` prop has its class and style removed (and the function form of `render` is not accepted), and a Base UI part the library re-exports as it is (a trigger, a close, a group) is wrapped with `locked()`. Apps choose `variant`, `size` and content. What every part that draws something does take is an `id` and `data-` attributes, on its main element, for tests, analytics and links; `npm run check` fails for a part that doesn't. (Options of a list take `data-` only: Base UI needs their ids.)
+4. **A locked look.** Components accept no `className` or `style`. The types leave them out, and `own()` in `src/lock.ts` drops them at runtime from every set of props a component forwards, so plain JavaScript, a cast or a spread of untyped props can't get one through either. The same holds for the two other ways in: an element given as Base UI's `render` prop has its class and style removed (and the function form of `render` is not accepted), and a Base UI part the library re-exports as it is (a trigger, a close, a group) is wrapped with `locked()`. Apps choose `variant`, `size` and content. What every part that draws something does take is an `id` and `data-` attributes, on its main element, for tests, analytics and links; `npm run check` fails for a part that doesn't. (Options of a list take `data-` only: Base UI needs their ids.)
 5. **Isolation.** Every class carries the `adv:` prefix and every custom property the `--adv-` prefix (theme classes are `adv-light` and `adv-dark`), so nothing collides with an app's own names. The stylesheet is compiled and unlayered, every utility and token declaration is `!important`, and a base reset with the weight of two ids clears app styles from library elements. An app's CSS can't outrank the library by layer, by a more specific selector or by redefining a variable on the page root. See [Where the lock ends](#where-the-lock-ends).
 6. **Accessible primitives.** Interactive behaviour comes from [Base UI](https://base-ui.com) (`@base-ui/react`), the primitive layer shadcn/ui has used by default since July 2026: focus management, keyboard navigation, ARIA, positioning, swipe gestures. The library follows shadcn's component list and compound API shapes (`Dialog`, `DialogTrigger`, `DialogContent`…), but every part is styled here and none takes a class.
 7. **Three layers.** Frame and surfaces adapt to the window; everything else, the page included, adapts to its own width or to the slot it is in; components compose only through each other's public API. See [How components compose](composition.md).
@@ -28,6 +28,24 @@ The Advisense components are built as one versioned React package, `@advisense/u
 Runtime dependencies, pinned: `@base-ui/react` 1.9.0 (behaviour), `@tanstack/react-table` 8.21.3 (DataTable), `react-day-picker` 9.14.0 (Calendar, DatePicker), `recharts` 3.11.3 (Chart), `marked` 18.4.4 (Markdown), `@dagrejs/dagre` 3.1.5 (the places in a NodeGraph).
 
 Tailwind is the authoring tool only: apps receive plain CSS and don't need Tailwind installed.
+
+### What is where in `src/`
+
+| File | What it holds |
+| --- | --- |
+| `components/*.tsx` | One file for each family of components |
+| `recipes.ts` | Shared classes, and nothing else |
+| `lock.ts` | `own()`, `locked()` and their types: no class or style from outside |
+| `provider.tsx` | The router's link and the strings |
+| `surface.tsx` | Portals: theme and context for what is drawn at the end of the page |
+| `content.ts` | What parts do with the text and children they are given |
+| `hooks.ts` | State, refs and handlers |
+| `measure.ts` | Does it fit? How tall is it? What scrolls it? |
+| `focus.ts` | Where the focus goes, and opening what hides a field |
+| `contexts.ts` | What a place tells the parts in it |
+| `presence.ts` | Which shells and foot bars are on the page |
+| `format.ts` | Clock and calendar figures |
+| `markdown.ts`, `graph.ts`, `diff.ts` | Readers of text. They know nothing of React or of how it is drawn |
 
 ## Using it in an app
 
@@ -75,9 +93,11 @@ None of these happens by accident. Closing them fully would need Shadow DOM, whi
 | Check | What it enforces |
 | --- | --- |
 | `npm run check` (`scripts/check.mjs`) | Window width variants and units (`vw`) only in the frame and surface components; no run of four or more classes written in two files; every forwarded-props spread goes through `own()`; no Base UI part re-exported outside the lock; every portal goes through `SurfacePortal`; no plain `<a>`; no raw `z-index` or duration; every custom property is `--adv-*` or one of Base UI's; no raw colours; prefixed theme classes; generated styles match `tokens.json`; one name for one thing ([Names](composition.md#names)); every exported part and prop has a comment and is in a guide, as the source has it; every part that draws something takes an `id` |
-| `npm run lint` (ESLint) | The React hooks rules, no unused imports or variables, no unexplained `any` |
+| `npm run lint` (ESLint) | The React hooks rules, no unused imports or variables, no unexplained `any`, no promise left without an answer, one way of spacing. In the library, the demos, the scripts and the tests |
 | `npm run typecheck` | The library and the demos compile, with unused locals and parameters as errors. CI repeats it with the React 19 types |
 | `npm run test:types` (`tests/types.mjs`) | An app that imports the built package gets its types, with `moduleResolution` set to `bundler` and to `nodenext`; typed rows are accepted and a misspelt column key is not |
+| `npm run test:text` (`tests/text.mjs`) | Text from a model or a stranger never holds up the page: the readers of Markdown, graphs and diffs get texts made to be slow, and each has to be done within a second. No browser |
+| `npm run test:package` (`tests/package.mjs`) | What npm would publish is whole: every file and dependency that a published file leads to is there, and nothing that was built for tests or previews |
 | `npm run test:isolation` (`tests/isolation.mjs`) | In a real browser: a class or style passed at runtime never reaches the DOM, whether as a prop, on an element given as `render`, or on a re-exported Base UI part; hostile app CSS (element, class, id, universal, layered, variable overrides) changes nothing; content components fit slots of 240 to 600px; NavBar with seven links folds into its menu instead of overflowing |
 | `npm run test:behaviour` (`tests/behaviour.mjs`) | Outcomes, not sweeps: every link goes through the provider's link; provider strings are used; Pagination shows and reports the right pages; DataTable sorts and selects by itself, obeys controlled state and leaves server data alone; a Page follows its slot, not the window; ActionBar never overflows; the shell's insets stay on the shell and a custom header is measured; Dialog returns focus; NumberField matches Input when invalid and on touch; parts composed with each other (a Form around a dialog, rich table cells, toasts over a dialog, popups from a pinned theme or a ButtonGroup, ten components as triggers) |
 | `npm run test:interactions` (`tests/interactions.mjs`) | One press or key does one thing and nothing typed is lost: Escape never clears a combobox; a press outside a dialog or sheet closes an open popup first; popups scroll on a short screen; a slider drags inside a sheet; SplitView keeps its place; DataTable's page, sort and count agree; closed tabs and sections keep their fields and open for a failed submit; menus, date ranges, InputGroup and NavBar |
@@ -87,7 +107,7 @@ None of these happens by accident. Closing them fully would need Shadow DOM, whi
 | `npm run test:styles` (`tests/styles.mjs`) | The app style in both themes: every text against the pixels behind it, at the top, scrolled under the bars and with a menu open; the contrast of every preview; solid surfaces for less transparency, more contrast and print. See [Styles](styles.md) |
 | `npm run test:a11y` (`tests/a11y.mjs`) | axe-core (WCAG 2.2 A and AA) on every preview and demo route in light and dark; a Tab walk that fails on a missing or low-contrast focus outline, an unnamed control or a focused element under a sticky bar; pressed state survives forced colours. See [Accessibility and themes](accessibility.md) |
 
-The browser checks run in the app style, which is the default. `npm run test:public` runs the ones that depend on the look again in the public style (`LOOK=public`), and a value that differs is written with `byLook(app, public)` from `tests/lib.mjs`. `test:styles` is about the app style alone.
+The browser checks run in the app style, which is the default. `npm run test:browser` (`tests/browser.mjs`), a part of `npm test`, runs them all, two at a time or more on a larger machine, and the ones that depend on the look once more in the public style (`LOOK=public`; `npm run test:public` for these alone), and a value that differs is written with `byLook(app, public)` from `tests/lib.mjs`. `test:styles` is about the app style alone.
 
 The browser checks need Chromium once: `npx playwright install chromium`. When you add a component, add it to the narrow-slot scene in `tests/isolation.mjs`, and if it holds state or decides something, assert that in `tests/behaviour.mjs`; if it opens over other parts or can be hidden with something typed in it, assert that in `tests/interactions.mjs`; when you add a demo view, add it to `tests/adaptive.mjs`.
 

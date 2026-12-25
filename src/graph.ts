@@ -1,7 +1,45 @@
 /** Reads a node graph that is written as text, and works out where its boxes and lines go. Kept apart from the drawing, as the reading of Markdown is. */
 import { Graph, layout } from "@dagrejs/dagre";
 import { decode } from "./markdown";
-import type { GraphDirection, GraphGroup, GraphLink, GraphNode } from "./components/NodeGraph";
+import type { WorkState } from "./recipes";
+
+/** Where the lines of a graph lead. */
+export type GraphDirection = "down" | "right" | "up" | "left";
+
+export interface GraphNode {
+  /** The id that links and groups refer to. */
+  id: string;
+  /** The words in the box. Keep them to a few: the box grows with them. A line break is kept. */
+  label: string;
+  /** What came of it or what it is about, in a few quiet words under the label: "14 contracts". */
+  description?: string;
+  /** How far it has come, when the graph shows work that is going on: the same states and signs as on a TimelineItem. */
+  state?: WorkState;
+  /** What it is: a "step" (default), a "decision" with several ways on, a "store" of data, or an "end", which is also where it starts. */
+  kind?: "step" | "decision" | "store" | "end";
+  /** The id of the group it stands in. */
+  group?: string;
+}
+export interface GraphLink {
+  /** The id of the node it starts at, or of a group. */
+  from: string;
+  /** The id of the node it leads to, or of a group. */
+  to: string;
+  /** A word or two on the line: "yes", "every night". */
+  label?: string;
+  /** Which ends have an arrowhead. Default "end". */
+  arrow?: "end" | "both" | "none";
+  /** A dashed line, for a link that is weaker or only happens at times. */
+  dashed?: boolean;
+}
+export interface GraphGroup {
+  /** The id that nodes refer to. */
+  id: string;
+  /** Its name, above the nodes in it. */
+  label: string;
+  /** The id of the group that this group stands in. */
+  group?: string;
+}
 
 /* ---------- Reading ---------- */
 
@@ -27,13 +65,26 @@ const shapes: Record<string, GraphNode["kind"]> = {
 const words = (text: string) => decode(text.trim().replace(/^"([^]*)"$/, "$1").replace(/^`([^]*)`$/, "$1").replace(/<br\s*\/?>|\\n/gi, "\n").replace(/<\/?(?:b|i|u|em|strong|small|code)>|\*\*|\bfa[bsr]?:fa-[\w-]+/gi, "").replace(/#(\w+);/g, (_, name: string) => (/^\d+$/.test(name) ? `&#${name};` : `&${name};`)))
   .split("\n").map((line) => line.trim()).filter(Boolean).join("\n");
 
+/** The longest name of a sign, as in "#quot;", with its "#". */
+const LONGEST_NAME = 32;
+
+/**
+ * The part between two lines of "---" at the top, if there is one, and the graph after it. Read line by line: every pattern in this
+ * file has to stay quick on a text made to be slow, so none tries the same spaces in two ways.
+ */
+function parts(text: string): { front: string; body: string } {
+  const lines = text.trimStart().split("\n");
+  const end = lines[0].trimEnd() === "---" ? lines.findIndex((line, i) => i > 0 && line.trim() === "---") : -1;
+  return end < 0 ? { front: "", body: text } : { front: lines.slice(1, end).join("\n"), body: lines.slice(end + 1).join("\n") };
+}
+
 /** The statements of a text. A line or a semicolon ends one, but not inside quotes. */
 function statements(text: string): string[] {
   const out = [""];
   let quoted = false;
   for (const sign of text) {
     if (sign === "\"") quoted = !quoted;
-    if (sign === "\n" || (sign === ";" && !quoted && !/#\w+$/.test(out[out.length - 1]))) { if (!quoted) { out.push(""); continue; } }
+    if (sign === "\n" || (sign === ";" && !quoted && !/#\w+$/.test(out[out.length - 1].slice(-LONGEST_NAME)))) { if (!quoted) { out.push(""); continue; } }
     out[out.length - 1] += sign;
   }
   return out.map((s) => s.trim()).filter(Boolean);
@@ -45,9 +96,9 @@ function statements(text: string): string[] {
  */
 export function readGraph(text: string): GraphText | undefined {
   if (text.length > MOST.signs) return undefined;
-  const [, front = "", body = ""] = /^\s*(?:---\s*\n([^]*?)\n\s*---\s*\n)?([^]*)$/.exec(text) ?? [];
-  let title = /^\s*title:\s*(.+)$/m.exec(front)?.[1];
-  const [first, ...rest] = statements(body.replace(/^((?:"[^"\n]*"|[^"\n])*?)(?:^|\s)%%.*$/gm, "$1").replace(/^\s*accDescr\s*\{[^}]*\}/gm, ""));
+  const { front, body } = parts(text);
+  let title = /^[ \t]*title:[ \t]*(\S.*)$/m.exec(front)?.[1];
+  const [first, ...rest] = statements(body.replace(/^((?:"[^"\n]*"|[^"\n])*?)(?:^|\s)%%.*$/gm, "$1").replace(/^[ \t]*accDescr\s*\{[^}]*\}/gm, ""));
   const head = /^(?:flowchart|graph)(?:-elk)?(?:\s+(TB|TD|BT|LR|RL))?$/.exec(first ?? "");
   if (!head) return undefined;
 
@@ -104,7 +155,8 @@ export function readGraph(text: string): GraphText | undefined {
       let forth: string | undefined = sign[3];
       let label = "";
       if (!forth && /^(?:--|==|-\.+)$/.test(stroke)) { // "A -- the words --> B"
-        const said = take(/^\s*("[^"]*"|[^]*?)\s*(-{2,}|={2,}|\.+-)([>xo])?/);
+        take(/^\s*/);
+        const said = take(/^("[^"]*"\s*(?=--|==|\.+-)|[^]*?)(-{2,}|={2,}|(?<!\.)\.+-)([>xo])?/);
         if (!said) return false;
         label = words(said[1]);
         forth = said[3];
@@ -113,6 +165,7 @@ export function readGraph(text: string): GraphText | undefined {
       if (named) label = words(named[1]);
       const to = boxes();
       if (!to) return false;
+      if (from.length * to.length > MOST.links) return false;
       if (stroke[0] !== "~") for (const a of from) for (const b of to) {
         links.push({ from: a, to: b, ...(label && { label }), ...(stroke[1] === "." && { dashed: true }), ...(back && forth ? { arrow: "both" as const } : !forth && { arrow: "none" as const }) });
       }
@@ -135,7 +188,7 @@ export function readGraph(text: string): GraphText | undefined {
       continue;
     }
     if (!read(line)) return undefined;
-    if (nodes.size > MOST.nodes || links.length > MOST.links) return undefined;
+    if (nodes.size > MOST.nodes || links.length > MOST.links || groups.size > MOST.nodes) return undefined;
   }
   for (const id of groups.keys()) nodes.delete(id); // a line can lead to a whole group by its id
   if (!nodes.size) return undefined;

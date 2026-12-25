@@ -1,14 +1,16 @@
 import * as React from "react";
-import { cx, focusRing, text, type Locked, own, touchTarget, slot, bandGutter, listPlain } from "../recipes";
+import { cx, focusRing, text, touchTarget, slot, bandGutter, listPlain } from "../recipes";
+import { own, type Locked } from "../lock";
+import { useLayout } from "../hooks";
+import { useFits } from "../measure";
+import { useWhenHidden } from "../focus";
 import { createPortal } from "react-dom";
 import { ModalPopups, useModalLayer } from "../surface";
 import { Anchor, useStrings } from "../provider";
-import { useFits, useLayout, useWhenHidden } from "../hooks";
 import { Logo } from "./Logo";
 import { Button } from "./Button";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "./Sheet";
 import { DialogHeader, DialogBody } from "./Dialog";
-
 
 /* ---------- Top navigation ---------- */
 
@@ -113,4 +115,3 @@ export function NavBar({ items, homeHref = "/", actions, ...rest }: NavBarProps)
     </div>
   );
 }
-

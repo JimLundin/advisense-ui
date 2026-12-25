@@ -1,8 +1,11 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { cx, focusRing, motion, text, type Locked, segmentedScroll, segmentedTrack, segmentedItem, segmentedOn, own, scrollFade, blocks, rhythm } from "../recipes";
-import { pressLabel, useReveal, useScrollEdges, useMergedRef } from "../hooks";
-
+import { cx, focusRing, motion, text, segmentedScroll, segmentedTrack, segmentedItem, segmentedOn, scrollFade, rhythm } from "../recipes";
+import { own, type Locked } from "../lock";
+import { blocks } from "../content";
+import { useMergedRef } from "../hooks";
+import { useScrollEdges } from "../measure";
+import { pressLabel, useReveal } from "../focus";
 
 /* ---------- Tabs ---------- */
 
@@ -58,7 +61,6 @@ export function TabsTrigger(props: Locked<BaseTabs.Tab.Props>) {
 /** The panel shown for the tab with the same value. Blocks in it are spaced as in a Page, or as in the Section or dialog the tabs are in. It stays mounted while hidden, so what was typed in it is kept; `keepMounted={false}` opts out. */
 export function TabsContent({ ref: appRef, children, ...rest }: Locked<BaseTabs.Panel.Props>) {
   const reveal = useReveal<HTMLDivElement>(pressLabel);
-  const ref = useMergedRef<HTMLDivElement>(reveal, appRef as React.Ref<HTMLDivElement> | undefined);
+  const ref = useMergedRef<HTMLDivElement>(reveal, appRef);
   return <BaseTabs.Panel keepMounted className={cx(focusRing, "adv:type-body-ui adv:text-ink")} {...own(rest)} ref={ref}><div className={blocks(children, rhythm)}>{children}</div></BaseTabs.Panel>;
 }
-

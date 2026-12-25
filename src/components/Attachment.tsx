@@ -1,5 +1,7 @@
 import * as React from "react";
-import { cx, text, focusRing, own, titleLines, keepDates, barFill, barTrack, type PartProps } from "../recipes";
+import { cx, text, focusRing, titleLines, barFill, barTrack } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { keepDates } from "../content";
 import { Anchor, useStrings } from "../provider";
 import { Button } from "./Button";
 import { Icon } from "./Icon";

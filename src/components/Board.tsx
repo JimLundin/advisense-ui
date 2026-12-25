@@ -1,5 +1,7 @@
 import * as React from "react";
-import { cx, text, focusRing, motion, own, keepDates, type PartProps } from "../recipes";
+import { cx, text, focusRing, motion } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { keepDates } from "../content";
 import { Anchor, useStrings } from "../provider";
 import { Button } from "./Button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "./Menus";

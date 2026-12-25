@@ -1,6 +1,7 @@
 import * as React from "react";
-import { actionRow, cx, flatChildren, type Locked, own } from "../recipes";
-
+import { actionRow, cx } from "../recipes";
+import { own, type Locked } from "../lock";
+import { flatChildren } from "../content";
 
 /* ---------- Toolbar ---------- */
 

@@ -1,12 +1,9 @@
 import * as React from "react";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import {
-  cx, type Locked, text, own, focusRingWithin } from "../recipes";
-import { InFieldContext } from "../hooks";
+import { cx, text, focusRingWithin } from "../recipes";
+import { own, type Locked } from "../lock";
+import { InFieldContext } from "../contexts";
 import { useStrings } from "../provider";
-
-
-/* ---------- Slider, number field, one-time code ---------- */
 
 export interface SliderProps extends Locked<BaseSlider.Root.Props> {
   /** Accessible name; shown above the track with the current value. Inside a Field, leave it out: the Field's label names the slider. */
@@ -14,7 +11,7 @@ export interface SliderProps extends Locked<BaseSlider.Root.Props> {
   /** Shows the value on the right of the label. Default true. */
   showValue?: boolean;
 }
-/** Pick a value or a range on a scale. Black track fill, square-cornered thumb in ink. */
+/** Pick a value or a range on a scale. The part up to the value is filled. */
 export function Slider({ label, showValue = true, ...rest }: SliderProps) {
   const t = useStrings();
   const inField = React.useContext(InFieldContext);
@@ -38,4 +35,3 @@ export function Slider({ label, showValue = true, ...rest }: SliderProps) {
     </BaseSlider.Root>
   );
 }
-

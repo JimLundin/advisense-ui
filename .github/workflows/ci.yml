@@ -20,9 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # Static rules, lint, typecheck, build, then the isolation, behaviour, adaptivity and accessibility checks in a real browser.
+      # Static rules, lint, typecheck, build, what is published, then every check in a real browser, in both styles.
       - run: npm test
       # The peer range allows React 19: its types must compile too. (The browser checks above run on React 18.)
       - name: Type check against React 19
