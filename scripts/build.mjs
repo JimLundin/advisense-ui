@@ -8,6 +8,7 @@ const run = (cmd) => execSync(cmd, { stdio: "inherit" });
 run("node scripts/generate-tokens.mjs");
 run("node scripts/fonts.mjs");
 run("npx @tailwindcss/cli -i src/styles/index.css -o dist/advisense-ui.css --minify");
+rmSync("dist/types", { recursive: true, force: true }); // the types of a file that is gone would still be published
 run("npx tsc -p .");
 // TypeScript leaves import paths as written ("./provider"). Apps set to Node's module rules ("nodenext") only follow paths with an ending.
 for (const file of readdirSync("dist/types", { recursive: true }).filter((f) => f.endsWith(".d.ts"))) {
@@ -23,7 +24,7 @@ const external = [...Object.keys(pkg.peerDependencies), ...Object.keys(pkg.depen
 // ESM for apps: one module per source file (plus shared chunks), not one bundle, so an app's bundler drops the
 // components it does not import. package.json marks every JS module free of side effects.
 for (const dir of ["dist/components", "dist/chunks"]) rmSync(dir, { recursive: true, force: true });
-const modules = ["src/index.ts", "src/recipes.ts", "src/hooks.ts", "src/diff.ts", "src/markdown.ts", "src/graph.ts", "src/provider.tsx", "src/surface.tsx", ...readdirSync("src/components").map((f) => `src/components/${f}`)];
+const modules = ["src", "src/components"].flatMap((dir) => readdirSync(dir).filter((f) => /\.tsx?$/.test(f)).map((f) => `${dir}/${f}`));
 await build({ ...common, entryPoints: modules, format: "esm", splitting: true, banner: { js: '"use client";' }, outdir: "dist", outbase: "src", chunkNames: "chunks/[name]-[hash]", external });
 
 // IIFE for the design system previews: every dependency is bundled, React comes from the page's globals.

@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Progress as BaseProgress } from "@base-ui/react/progress";
 import { Meter as BaseMeter } from "@base-ui/react/meter";
-import { cx, type Locked, own, barTrack, barFill, barMoving } from "../recipes";
+import { cx, barTrack, barFill, barMoving } from "../recipes";
+import { own, type Locked } from "../lock";
 import { useStrings } from "../provider";
 
 /* ---------- Progress and Meter ---------- */
@@ -54,4 +55,3 @@ export function Meter({ label, showValue = true, ...rest }: MeterProps) {
     </BaseMeter.Root>
   );
 }
-

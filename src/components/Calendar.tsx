@@ -2,10 +2,9 @@ import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Field as BaseField } from "@base-ui/react/field";
 import { DayPicker, rangeContainsModifiers, type DayPickerProps } from "react-day-picker";
-import {
-  cx, controlHeight, controlSquare, text, focusRing,
-  positioner, popup, popupFits,
-  pickerTrigger, iconButton, own, focusRingWithin, type PartProps } from "../recipes";
+import { cx, controlHeight, controlSquare, text, focusRing, positioner, popup, popupFits, pickerTrigger, iconButton, focusRingWithin } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { twoDigits } from "../format";
 import { SurfacePortal } from "../surface";
 import { useStrings, type Strings } from "../provider";
 import { Icon } from "./Icon";
@@ -13,10 +12,8 @@ import { Button } from "./Button";
 
 /** Brand date format: "2026 / 12 / 21". Use it wherever a date is printed. */
 export function formatDate(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()} / ${p(d.getMonth() + 1)} / ${p(d.getDate())}`;
+  return `${d.getFullYear()} / ${twoDigits(d.getMonth() + 1)} / ${twoDigits(d.getDate())}`;
 }
-
 
 /* ---------- Calendar ---------- */
 
@@ -121,8 +118,7 @@ export function Calendar(props: CalendarProps) {
 
 /** "2026-12-21": the value a date submits with its form, in local time. */
 function isoDate(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return `${d.getFullYear()}-${twoDigits(d.getMonth() + 1)}-${twoDigits(d.getDate())}`;
 }
 
 /** What both pickers take as a form control. */

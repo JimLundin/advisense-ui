@@ -1,5 +1,5 @@
 import * as React from "react";
-import { type Locked, own } from "../recipes";
+import { own, type Locked } from "../lock";
 
 export interface IconProps extends Locked<React.HTMLAttributes<HTMLSpanElement>> {
   /** Material Symbols name, e.g. "search", "arrow_forward". */

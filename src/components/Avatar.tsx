@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
-import { cx, focusRing, text, type Locked, own, type PartProps } from "../recipes";
+import { cx, focusRing, text } from "../recipes";
+import { own, type Locked, type PartProps } from "../lock";
 
 /* ---------- Avatar ---------- */
 
@@ -30,4 +31,3 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(function Av
 export function AvatarGroup({ children, ...rest }: PartProps & { children: React.ReactNode }) {
   return <div className="adv:flex adv:-space-x-2 adv:has-[>[data-adv-size=sm]]:-space-x-1 adv:*:ring-2 adv:*:ring-surface" {...own(rest)}>{children}</div>;
 }
-

@@ -1,47 +1,13 @@
 import * as React from "react";
-import { cx, focusRing, groundMarked, own, scrollFade, spinning, text, workIcon, type PartProps, type WorkState } from "../recipes";
-import { placeGraph, type GraphPlaces, type Size } from "../graph";
-import { useLayout, useScrollEdges } from "../hooks";
+import { cx, focusRing, groundMarked, scrollFade, spinning, text, workIcon } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { useLayout } from "../hooks";
+import { onFontsLoaded, useScrollEdges } from "../measure";
+import { placeGraph, type GraphDirection, type GraphGroup, type GraphLink, type GraphNode, type GraphPlaces, type Size } from "../graph";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 
-/** Where the lines of a graph lead. */
-export type GraphDirection = "down" | "right" | "up" | "left";
-
-export interface GraphNode {
-  /** The id that links and groups refer to. */
-  id: string;
-  /** The words in the box. Keep them to a few: the box grows with them. A line break is kept. */
-  label: string;
-  /** What came of it or what it is about, in a few quiet words under the label: "14 contracts". */
-  description?: string;
-  /** How far it has come, when the graph shows work that is going on: the same states and signs as on a TimelineItem. */
-  state?: WorkState;
-  /** What it is: a "step" (default), a "decision" with several ways on, a "store" of data, or an "end", which is also where it starts. */
-  kind?: "step" | "decision" | "store" | "end";
-  /** The id of the group it stands in. */
-  group?: string;
-}
-export interface GraphLink {
-  /** The id of the node it starts at, or of a group. */
-  from: string;
-  /** The id of the node it leads to, or of a group. */
-  to: string;
-  /** A word or two on the line: "yes", "every night". */
-  label?: string;
-  /** Which ends have an arrowhead. Default "end". */
-  arrow?: "end" | "both" | "none";
-  /** A dashed line, for a link that is weaker or only happens at times. */
-  dashed?: boolean;
-}
-export interface GraphGroup {
-  /** The id that nodes refer to. */
-  id: string;
-  /** Its name, above the nodes in it. */
-  label: string;
-  /** The id of the group that this group stands in. */
-  group?: string;
-}
+export type { GraphDirection, GraphGroup, GraphLink, GraphNode };
 
 export interface NodeGraphProps extends PartProps {
   /** What the graph shows: the point of it, in a sentence, for those who can't see it. Required. The boxes and links follow it as a list that only screen readers get. */
@@ -131,9 +97,9 @@ export function NodeGraph({ summary, nodes, links, groups = [], direction = "dow
     };
     const observer = new ResizeObserver(draw);
     observer.observe(place);
-    document.fonts?.addEventListener("loadingdone", draw);
+    const forget = onFontsLoaded(draw);
     draw();
-    return () => { observer.disconnect(); document.fonts?.removeEventListener("loadingdone", draw); };
+    return () => { forget(); observer.disconnect(); };
   }, [said, scroller]);
 
   const at = (p: { x: number; y: number } | undefined): React.CSSProperties => (p ? { left: p.x, top: p.y } : { visibility: "hidden" });

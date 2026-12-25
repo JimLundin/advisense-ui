@@ -2,7 +2,8 @@ import * as React from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
-import { cx, type Locked, popup, popupFits, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, own, locked, touchTarget } from "../recipes";
+import { cx, popup, popupFits, positioner, listItem, listLabel, listSeparator, listPadding, shortcut, focusRing, text, motion, touchTarget } from "../recipes";
+import { own, locked, type Locked } from "../lock";
 import { SurfacePortal } from "../surface";
 import { useLinkRender } from "../provider";
 import { Icon } from "./Icon";
@@ -156,7 +157,7 @@ export function Menubar({ onKeyDownCapture, onPointerDownCapture, ...props }: Lo
 export const MenubarTrigger = React.forwardRef<HTMLButtonElement, Locked<BaseMenu.Trigger.Props>>(function MenubarTrigger({ onFocus, ...props }, ref) {
   const lastKey = React.useContext(MenubarKeyContext);
   const follow = (event: React.FocusEvent<HTMLButtonElement>) => {
-    const fromMenu = (event.relatedTarget as Element | null)?.closest?.("[role=menu]");
+    const fromMenu = (event.relatedTarget)?.closest?.("[role=menu]");
     if (!/^Arrow(Left|Right)$/.test(lastKey.current) || !fromMenu || event.currentTarget.matches(":focus-visible")) return;
     const bar = event.currentTarget.closest("[role=menubar]");
     /* After this event: the old menu is closed by then, and the bar keeps count of its open menus in the right order. Going

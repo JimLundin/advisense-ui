@@ -1,5 +1,7 @@
 import * as React from "react";
-import { cx, text, keepDates, own, spinning, type PartProps } from "../recipes";
+import { cx, text, spinning } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { keepDates } from "../content";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 

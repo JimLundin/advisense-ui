@@ -36,15 +36,16 @@ export function Contact() {
 ## Components
 
 App-wide: `AdvisenseProvider`
-Foundations: `Logo`, `Icon`, `Heading`, `Eyebrow`, `Meta`, `Rule`
+Foundations: `Logo`, `Icon`, `Heading`, `Text`, `Eyebrow`, `Meta`, `Rule`
 Actions: `Button`, `ButtonGroup`, `Link`, `Toggle`, `ToggleGroup`
-Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Kbd`
+Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Facts`, `Entry`, `Attachment`, `Code`, `CodeBlock`, `CopyButton`, `Markdown`, `Kbd`
+Conversations: `Message`, `Question`, `Answers`, with `MessageBar`, `Activity` and `Timeline`
 Forms: `Form`, `Field`, `Input`, `InputGroup`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `DateRangePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`, `FileUpload`, `Dictation`
 Overlays: `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `DropdownMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog`, `Toaster` / `toast`
 App frame: `AppShell`, `Page`, `Section`, `Columns`, `Toolbar`, `Grid`, `Stack`, `SplitView`, `List`, `ListItem`, `ActionBar`, `MessageBar`
 Navigation: `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`, `Steps`
 Layout: `InfoPanel`, `Hero`, `Accordion`, `Collapsible`, `ScrollArea`, `Separator`, `Empty`
-Feedback: `Alert`, `Activity`, `Progress`, `Meter`, `Spinner`, `Skeleton`
+Feedback: `Alert`, `Activity`, `Progress`, `Meter`, `Spinner`, `Writing`, `Skeleton`
 Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts), `Sparkline`, `Matrix`, `NodeGraph`, `Board`, `Timeline`, `FileDiff`
 
 Helpers: `formatDate` prints the brand date format `YYYY / MM / DD`.
@@ -58,11 +59,12 @@ Guidelines for each are in [docs/components](docs/components/README.md); see [do
 ```
 tokens/tokens.json            the only source of design values (exported from the design system)
 scripts/generate-tokens.mjs   → src/styles/generated/tokens.css  (CSS variables, light + dark)
-scripts/fonts.mjs             → src/styles/generated/fonts.css + dist/fonts (self-hosted typefaces and icons)
                               → src/styles/generated/theme.css   (Tailwind theme + type-* styles)
+scripts/fonts.mjs             → src/styles/generated/fonts.css + dist/fonts (self-hosted typefaces and icons)
 src/recipes.ts                shared patterns: focus ring, pill, selected, disabled, control box, text roles, grounds
 src/provider.tsx              app-wide settings: the router link (Anchor, Pressable) and the strings table
-src/hooks.ts                  measuring and state hooks shared by components
+src/lock.ts                   own() and locked(): no class or style from outside
+src/*.ts                      hooks, contexts and readers of text, one file per subject (docs/engineering.md)
 src/components/*.tsx          one file per component family; each has one variant map and composes recipes
 src/styles/base.css           tiny hand-written base (isolation reset, forced colours, Material Symbols, toast stacking)
 src/styles/index.css          build entry: Tailwind v4 with prefix(adv), unlayered
@@ -74,7 +76,7 @@ Rules for contributors:
 - No `className`/`style` props, and no one-off variants.
 - Only AppShell and the floating surfaces read the window. A page, and everything in it, responds to the width it is given.
 - Never write `<a>` or a fixed English label: use `Anchor`/`Pressable` and `useStrings()` from `src/provider.tsx`.
-- `npm test` must pass: static rules, lint, typecheck, and the isolation, behaviour, adaptivity and accessibility checks in a browser. CI runs it on every pull request.
+- `npm test` must pass: static rules, lint, typecheck, what is published, and the isolation, behaviour, adaptivity and accessibility checks in a browser. CI runs it on every pull request.
 
 ## Build
 

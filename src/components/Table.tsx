@@ -1,6 +1,10 @@
 import * as React from "react";
-import { useKeepPlace, useScrollEdges, useLayout } from "../hooks";
-import { cx, scrollFade, focusRing, groundSelected, groundTableHead, groundTableRow, currentBar, mutedBefore, stackBlock, text, type Locked, own, touchTarget, titleColumn, type PartProps } from "../recipes";
+import { cx, scrollFade, focusRing, groundSelected, groundTableHead, groundTableRow, currentBar, mutedBefore, stackBlock, text, touchTarget } from "../recipes";
+import { own, type Locked, type PartProps } from "../lock";
+import { titleColumn } from "../content";
+import { useLayout } from "../hooks";
+import { useScrollEdges } from "../measure";
+import { useKeepPlace } from "../focus";
 import { Anchor } from "../provider";
 import { Icon } from "./Icon";
 

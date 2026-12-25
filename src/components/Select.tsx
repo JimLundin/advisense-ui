@@ -1,10 +1,9 @@
 import * as React from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
-import {
-  cx, type Locked, controlHeight, positioner, optionLabel, listSeparator, listPopup, optionItem, optionIndicator, pickerTrigger, own , locked } from "../recipes";
+import { cx, controlHeight, positioner, optionLabel, listSeparator, listPopup, optionItem, optionIndicator, pickerTrigger } from "../recipes";
+import { own, locked, type Locked } from "../lock";
 import { SurfacePortal } from "../surface";
 import { Icon } from "./Icon";
-
 
 /* ---------- Select ---------- */
 
@@ -14,7 +13,7 @@ export interface SelectTriggerProps extends Locked<BaseSelect.Trigger.Props> {
   /** Text shown when nothing is selected. */
   placeholder?: string;
 }
-/** The closed select: TextField box with the value and a chevron. */
+/** The closed select: a control box with the value and a chevron. */
 export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(function SelectTrigger({ placeholder, ...rest }, ref) {
   return (
     <BaseSelect.Trigger ref={ref} className={cx(pickerTrigger, controlHeight.md)} {...own(rest)}>
@@ -54,4 +53,3 @@ export function SelectLabel(props: Locked<BaseSelect.GroupLabel.Props>) {
 export function SelectSeparator(props: Locked<BaseSelect.Separator.Props>) {
   return <BaseSelect.Separator className={listSeparator} {...own(props)} />;
 }
-

@@ -1,9 +1,11 @@
 import * as React from "react";
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
-import { cx, type Locked, overlayTitle, overlayDescription, datesIn, closeCorner, backdrop, overlaySurface, own , locked } from "../recipes";
+import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface } from "../recipes";
+import { own, locked, type Locked } from "../lock";
+import { datesIn } from "../content";
+import { OverlayFrameContext } from "../contexts";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../surface";
 import { useStrings } from "../provider";
-import { OverlayFrameContext } from "../hooks";
 import { Button } from "./Button";
 
 /* ---------- Sheet (side panel / bottom drawer, swipe to dismiss) ---------- */
@@ -68,4 +70,3 @@ export function SheetTitle(props: Locked<BaseDrawer.Title.Props>) {
 export function SheetDescription(props: Locked<BaseDrawer.Description.Props>) {
   return <BaseDrawer.Description className={overlayDescription} {...own(props)}>{datesIn(props.children)}</BaseDrawer.Description>;
 }
-

@@ -1,7 +1,9 @@
 import * as React from "react";
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
-import { cx, focusRing, keepDates, text, type Locked, own } from "../recipes";
+import { cx, focusRing, text } from "../recipes";
+import { own, type Locked } from "../lock";
+import { keepDates } from "../content";
 
 /* ---------- Scroll area ---------- */
 
@@ -41,4 +43,3 @@ export function Separator({ label, ...props }: SeparatorProps) {
   );
   return <BaseSeparator className="adv:shrink-0 adv:bg-hairline adv:data-[orientation=horizontal]:h-px adv:data-[orientation=horizontal]:w-full adv:data-[orientation=vertical]:w-px adv:data-[orientation=vertical]:self-stretch" {...own(props)} />;
 }
-

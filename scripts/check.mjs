@@ -5,7 +5,7 @@ import { execSync } from "node:child_process";
 import { reference } from "./reference.mjs";
 
 const components = readdirSync("src/components").filter((f) => f.endsWith(".tsx")).map((f) => `src/components/${f}`);
-const sources = [...components, "src/recipes.ts", "src/hooks.ts", "src/diff.ts", "src/markdown.ts", "src/graph.ts", "src/surface.tsx"];
+const sources = [...components, ...readdirSync("src").filter((f) => /\.tsx?$/.test(f)).map((f) => `src/${f}`)];
 const problems = [];
 const scan = (files, pattern, message, allow = () => false) => {
   for (const file of files) {
@@ -75,6 +75,13 @@ for (const [run, files] of runs) if (files.size > 1) problems.push(`${[...files]
 const guides = reference();
 problems.push(...guides.problems);
 if (guides.changed.size) problems.push(`the parts and props in ${guides.changed.size} guide(s) are out of date: run npm run reference and commit the result`);
+
+// 9. The list of components in the README has them all: at least the first part of every guide.
+const readme = readFileSync("README.md", "utf8");
+for (const file of readdirSync("docs/components")) {
+  const first = /<!-- parts: (\w+)/.exec(readFileSync(`docs/components/${file}`, "utf8"))?.[1];
+  if (first && !readme.includes(`\`${first}\``)) problems.push(`README.md does not name ${first}: add it to the list of components`);
+}
 
 if (problems.length) {
   console.error(`check: ${problems.length} problem(s)`);

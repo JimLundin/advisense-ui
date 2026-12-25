@@ -1,5 +1,6 @@
 import * as React from "react";
-import { cx, text, longWords, own, type PartProps } from "../recipes";
+import { cx, text, longWords } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
 

@@ -7,17 +7,13 @@
 //  3. Content components must fit the slot they are given, down to 240px.
 //  4. With many links, NavBar must fold into its menu button instead of overflowing.
 // Run: npm run test:isolation
-import { mkdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { launch, fileUrl, reporter, root } from "./lib.mjs";
+import { launch, fileUrl, reporter, writePage } from "./lib.mjs";
 
 const report = reporter("isolation");
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on("pageerror", (e) => report.fail(`page error: ${String(e).slice(0, 200)}`));
-// The harness page is written next to the build so it can load the stylesheet and scripts from disk.
-mkdirSync(resolve(root, "dist/test"), { recursive: true });
-writeFileSync(resolve(root, "dist/test/harness.html"), `<!doctype html><html><head><meta charset="utf-8">
+writePage("harness.html", `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="../advisense-ui.css"><style id="app"></style></head>
 <body style="margin:0"><div id="root"></div>
 <script src="../../node_modules/react/umd/react.production.min.js"></script>

@@ -1,9 +1,12 @@
 import * as React from "react";
-import { cx, actionRow, writeBar, writeBox, own, type PartProps, footBar } from "../recipes";
-import { promised, scrollerOf, sendsNow, type ElementRef, useControlled, useLayout, useRegisterBar, TextBoxContext, UnsentContext, type DictationState } from "../hooks";
+import { cx, actionRow, writeBar, writeBox, footBar } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { promised, sendsNow, useControlled, useLayout, type ElementRef } from "../hooks";
+import { TextBoxContext, UnsentContext, type DictationState } from "../contexts";
+import { scrollerOf } from "../measure";
+import { useRegisterBar } from "../presence";
 import { useStrings } from "../provider";
 import { Button } from "./Button";
-
 
 /* ---------- Message bar ---------- */
 

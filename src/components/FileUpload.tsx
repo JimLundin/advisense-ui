@@ -1,5 +1,6 @@
 import * as React from "react";
-import { cx, text, focusRingWithin, motion, own, listPlain, type PartProps } from "../recipes";
+import { cx, text, focusRingWithin, motion, listPlain } from "../recipes";
+import { own, type PartProps } from "../lock";
 import { Attachment } from "./Attachment";
 import { Icon } from "./Icon";
 

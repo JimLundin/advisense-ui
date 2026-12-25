@@ -1,5 +1,8 @@
 import * as React from "react";
-import { cx, text, blocks, innerRhythm, firstLine, titleLines, keepDates, own, spinning, workIcon, type PartProps, type WorkState } from "../recipes";
+import { cx, text, innerRhythm, firstLine, titleLines, spinning, workIcon, type WorkState } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { blocks, keepDates } from "../content";
+import { clock } from "../format";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./Accordion";
 import { Icon } from "./Icon";
 
@@ -22,13 +25,6 @@ export interface ActivityProps extends PartProps {
   children?: React.ReactNode;
   /** Whether what it consists of shows from the start. */
   defaultOpen?: boolean;
-}
-
-/** Whole seconds as 0:07, 12:05 or 1:02:05. */
-function clock(seconds: number): string {
-  const two = (n: number) => String(n).padStart(2, "0");
-  const h = Math.floor(seconds / 3600), m = Math.floor(seconds / 60) % 60, s = seconds % 60;
-  return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
 /** The time since a moment. On its own, so that only these figures are drawn again each second. */

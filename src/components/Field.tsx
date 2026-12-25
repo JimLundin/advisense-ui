@@ -2,12 +2,12 @@ import * as React from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import { Form as BaseForm } from "@base-ui/react/form";
-import {
-  cx, type Locked, text, own } from "../recipes";
+import { cx, text } from "../recipes";
+import { own, type Locked } from "../lock";
+import { InFieldContext, OverlayFrameContext } from "../contexts";
+import { focusPlace, requestReveal } from "../focus";
 import { useStrings } from "../provider";
-import { InFieldContext, OverlayFrameContext, focusPlace, requestReveal } from "../hooks";
 import { Icon } from "./Icon";
-
 
 /* ---------- Form and Field: layout + validation ---------- */
 
@@ -137,7 +137,6 @@ export function Label(props: Locked<React.LabelHTMLAttributes<HTMLLabelElement>>
   return <label className={text.fieldLabel} {...own(props)} />;
 }
 
-
 export interface FieldsetProps extends Locked<BaseFieldset.Root.Props> {
   /** Heading of the group, and its accessible name. */
   legend: string;
@@ -155,4 +154,3 @@ export function Fieldset({ legend, description, children, ...rest }: FieldsetPro
     </BaseFieldset.Root>
   );
 }
-

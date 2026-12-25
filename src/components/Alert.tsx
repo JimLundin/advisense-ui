@@ -1,6 +1,8 @@
 import * as React from "react";
-import { cx, longWords, datesIn, firstLine, actionRow, type Locked, own } from "../recipes";
-import { useKeepPlace } from "../hooks";
+import { cx, longWords, firstLine, actionRow } from "../recipes";
+import { own, type Locked } from "../lock";
+import { datesIn } from "../content";
+import { useKeepPlace } from "../focus";
 import { useStrings } from "../provider";
 import { Icon } from "./Icon";
 import { Button } from "./Button";

@@ -206,6 +206,15 @@ export const defaultStrings: Strings = {
   status: { high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };
 
+/** What an app gives of the strings: any of them, and any part of a group (`status`, `dictation`). */
+export type GivenStrings = { [Key in keyof Strings]?: Strings[Key] extends string | ((...args: never[]) => string) ? Strings[Key] : Partial<Strings[Key]> };
+
+/** The strings with an app's own in place of some. In a group, the words that are not given stay as they were. */
+function withStrings(all: Strings, given: GivenStrings): Strings {
+  const groups = Object.entries(all).filter(([, value]) => typeof value === "object");
+  return { ...all, ...given, ...Object.fromEntries(groups.map(([key, value]) => [key, { ...value, ...(given[key as keyof Strings] as object | undefined) }])) } as Strings;
+}
+
 interface Settings { link: LinkComponent; strings: Strings }
 const SettingsContext = React.createContext<Settings>({ link: "a", strings: defaultStrings });
 
@@ -215,8 +224,8 @@ export interface AdvisenseProviderProps {
    * `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain `<a>`.
    */
   link?: LinkComponent;
-  /** Translations or other wording. Give only the strings that change; the rest stay English. */
-  strings?: Partial<Omit<Strings, "status" | "rating" | "dictation" | "state">> & { status?: Partial<Strings["status"]>; rating?: Partial<Strings["rating"]>; dictation?: Partial<Strings["dictation"]>; state?: Partial<Strings["state"]> };
+  /** Translations or other wording: any of the words in `Strings`, and any part of a group in it (`status`, `rating`, `state`, `dictation`). The rest stay English. */
+  strings?: GivenStrings;
   children: React.ReactNode;
 }
 
@@ -225,7 +234,7 @@ export function AdvisenseProvider({ link, strings, children }: AdvisenseProvider
   const parent = React.useContext(SettingsContext);
   const value = React.useMemo<Settings>(() => ({
     link: link ?? parent.link,
-    strings: strings ? { ...parent.strings, ...strings, status: { ...parent.strings.status, ...strings.status }, rating: { ...parent.strings.rating, ...strings.rating }, dictation: { ...parent.strings.dictation, ...strings.dictation }, state: { ...parent.strings.state, ...strings.state } } : parent.strings,
+    strings: strings ? withStrings(parent.strings, strings) : parent.strings,
   }), [parent, link, strings]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

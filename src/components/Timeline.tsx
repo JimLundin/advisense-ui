@@ -1,5 +1,7 @@
 import * as React from "react";
-import { cx, text, groundMarked, blocks, innerRhythm, keepDates, datesIn, own, listPlain, spinning, workIcon, type PartProps, type WorkState } from "../recipes";
+import { cx, text, groundMarked, innerRhythm, listPlain, spinning, workIcon, type WorkState } from "../recipes";
+import { own, type PartProps } from "../lock";
+import { blocks, keepDates, datesIn } from "../content";
 import { useStrings } from "../provider";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./Accordion";
 import { Icon } from "./Icon";

@@ -1,10 +1,10 @@
 import * as React from "react";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
-import { cx, focusRing, motion, text, type Locked, positioner, overlaySurface, popMotion, own,  locked } from "../recipes";
+import { cx, focusRing, motion, text, positioner, overlaySurface, popMotion } from "../recipes";
+import { own, locked, type Locked } from "../lock";
 import { SurfacePortal } from "../surface";
 import { useLinkRender } from "../provider";
 import { Icon } from "./Icon";
-
 
 /* ---------- Navigation menu (site sections with drop-down panels) ---------- */
 
@@ -81,4 +81,3 @@ export function NavigationMenuPlainLink(props: Locked<BaseNavigationMenu.Link.Pr
   const render = useLinkRender(props.href);
   return <BaseNavigationMenu.Link className={navTrigger} render={render} {...own(props)} />;
 }
-

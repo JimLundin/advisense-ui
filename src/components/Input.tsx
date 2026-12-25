@@ -1,14 +1,13 @@
 import * as React from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { Input as BaseInput } from "@base-ui/react/input";
-import {
-  cx, type Locked, controlBox, controlHeight, text,
-  controlFrame, controlGroup, groupInput, own, type PartProps } from "../recipes";
-import { TextBoxContext, useMergedRef } from "../hooks";
+import { cx, controlBox, controlHeight, text, controlFrame, controlGroup, groupInput } from "../recipes";
+import { own, type Locked, type PartProps } from "../lock";
+import { useMergedRef } from "../hooks";
+import { TextBoxContext } from "../contexts";
 import { Icon } from "./Icon";
 
 const nothing = () => {};
-
 
 /* ---------- Input and InputGroup ---------- */
 
@@ -77,7 +76,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
   if (!actions) return <BaseField.Control render={<textarea ref={both} rows={rows} />} className={cx(controlBox, "adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)} />;
   /* The control is still the textarea: its props, with what the Field says (disabled, invalid), go on it, inside the frame. */
   return (
-    <BaseField.Control ref={both as React.Ref<HTMLElement>} className={cx(groupInput, "adv:block adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)}
+    <BaseField.Control ref={both} className={cx(groupInput, "adv:block adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)}
       render={(control) => {
         const input = control as React.ComponentPropsWithRef<"textarea">;
         return (

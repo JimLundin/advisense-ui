@@ -1,5 +1,6 @@
 import * as React from "react";
-import { cx, ground, ownWidth, tagShape, tagText, tagRemove, text, type Locked, own, type PartProps } from "../recipes";
+import { cx, ground, ownWidth, tagShape, tagText, tagRemove, text } from "../recipes";
+import { own, type Locked, type PartProps } from "../lock";
 import { useStrings } from "../provider";
 
 export type TagTone = "neutral" | "green" | "blue";

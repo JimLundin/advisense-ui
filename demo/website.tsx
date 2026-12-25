@@ -2,7 +2,6 @@
  * Demo: the Advisense website, built only from @advisense/ui. No CSS, no inline styles, no breakpoints of its own.
  * The header folds into a menu, the hero panel, cards and figures reflow, and the footer stacks, all by themselves.
  */
-import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, NavBar, Hero, Page, Grid, Stack, InfoPanel, Card, Stat, Button, Heading, Eyebrow,

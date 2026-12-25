@@ -1,13 +1,13 @@
 import * as React from "react";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
-import {
-  cx, type Locked, focusRing, motion, text, pill, ownWidth, disabled, touchTarget, segmentedScroll, scrollFade, segmentedTrack, segmentedItem, segmentedOn, own } from "../recipes";
-import { useControlled, useScrollEdges } from "../hooks";
+import { cx, focusRing, motion, text, pill, ownWidth, disabled, touchTarget, segmentedScroll, scrollFade, segmentedTrack, segmentedItem, segmentedOn } from "../recipes";
+import { own, type Locked } from "../lock";
+import { useControlled } from "../hooks";
+import { useScrollEdges } from "../measure";
 import { Icon } from "./Icon";
 
 const none: readonly never[] = [];
-
 
 /* ---------- Toggle, toggle group ---------- */
 

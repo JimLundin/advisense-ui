@@ -1,7 +1,8 @@
 import * as React from "react";
-import { cx, focusRing, motion, actionShape, disabled, controlSquare, text, ownWidth, type ControlSize, type Locked, own, type PartProps } from "../recipes";
+import { cx, focusRing, motion, actionShape, disabled, controlSquare, text, ownWidth, type ControlSize } from "../recipes";
+import { own, type Locked, type PartProps } from "../lock";
+import { JoinedContext } from "../contexts";
 import { Pressable, useLink, useStrings, type PressableProps } from "../provider";
-import { JoinedContext } from "../hooks";
 import { Icon } from "./Icon";
 import { Spinner } from "./Feedback";
 

@@ -1,5 +1,7 @@
 import * as React from "react";
-import { cx, text, longWords, datesIn, keepDates, type Locked, own } from "../recipes";
+import { cx, text, longWords } from "../recipes";
+import { own, type Locked } from "../lock";
+import { datesIn, keepDates } from "../content";
 
 /** Information label in capitals: "OUR VISION", "ADVISENSE | OPERATIONAL RISK". */
 export const Eyebrow = React.forwardRef<HTMLParagraphElement, Locked<React.HTMLAttributes<HTMLParagraphElement>>>(function Eyebrow(props, ref) {
