@@ -67,7 +67,10 @@ export * from "./components/base/Avatar";
 export * from "./components/base/Feedback";
 
 /* Data */
-export * from "./components/base/Table";
+export {
+  TableRoot, TableCaption, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableSortButton, Table,
+  type TableVariant, type TableStacked, type TableRootProps, type TableBodyProps, type TableRowProps, type TableHeadProps, type TableCellProps, type SortDirection, type TableSortButtonProps, type TableSort, type TableTotal, type TableColumn, type TableProps,
+} from "./components/base/Table";
 export * from "./components/composed/DataTable";
 export * from "./components/base/Chart";
 export * from "./components/base/Sparkline";

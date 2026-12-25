@@ -60,6 +60,23 @@ Set `loading` for as long as the rows are on their way.
 - Columns can be written straight in the component or kept outside it: an open menu, a dialog or the text being typed in a cell stays as it is when the app renders again.
 - It stacks into cards on narrow widths, like Table, and its pagination turns compact.
 
+## Totals
+Give a column a `total` and the table has a total row under its rows:
+
+```tsx
+{ accessorKey: "amount", header: "Amount", cell: (c) => money(c.getValue()),
+  meta: { numeric: true, total: (rows) => money(sum(rows.map((r) => r.amount))) } }
+```
+
+- **The app does the sum.** Only it knows about currencies, rounding, and that a percentage is not added up. The function gets the rows, and returns what stands there. A finished value works too.
+- **The rows are all that match the search, on every page,** in the order of `data` or of the sort. When they are not just the ones in view, the row says how many: "Total of 40 rows". `filters` are the app's, so the table only knows the `data` it is given.
+- **Selecting rows does not change it.** For the sum of a selection, put a Text in `selectionActions`.
+- **With `rowCount`** the table has one page and can't add up the rest. Give the finished total from the server. A function is not called, and its column has no total, because a wrong one is worse than none.
+- **Its name** stands in the column with `stacked: "title"`, or else the first. A `total` on that column takes the place of the word: `total: "Net result"`.
+- **On a phone** the totals stand under the name, each with its label: also those of `hidden` columns. One alone stands beside the name if the column is `trailing`.
+- While the first rows load, placeholders hold its place. When nothing matches, it is not there. On paper it stands once, after the last row.
+- A total in every group of rows, and more than one total row, are not built in.
+
 ## Rows on a phone
 Without a word from the app, a narrow table shows every column of a row as a label and a value. For records that people look through, say what each column is there, and a row becomes as short as in a List:
 
