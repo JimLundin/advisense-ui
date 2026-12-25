@@ -18,7 +18,7 @@ function Changed({ before, children }: { before: React.ReactNode; children: Reac
   const t = useStrings();
   return (
     <span className="adv:flex adv:min-w-0 adv:flex-wrap adv:items-center adv:gap-x-2 adv:gap-y-1">
-      <del className={cx(text.muted, "adv:min-w-0")}><span className="adv:sr-only">{t.valueBefore} </span>{keepDates(before)}</del>
+      <del className={cx(text.muted, "adv:min-w-0 adv:**:line-through")}><span className="adv:sr-only">{t.valueBefore} </span>{keepDates(before)}</del>
       <span aria-hidden className="adv:flex adv:flex-none adv:text-ink-muted"><Icon name="arrow_forward" size={16} /></span>
       <ins className="adv:min-w-0 adv:font-medium adv:no-underline"><span className="adv:sr-only">{t.valueAfter} </span>{children}</ins>
     </span>

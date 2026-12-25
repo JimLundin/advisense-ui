@@ -9,7 +9,7 @@ This folder is the complete reference for the library. It does not depend on any
 - [Screens and form factors](adaptive.md): the size classes, what each form factor gets (phones, foldables, sideways phones, tablets, laptops, desktops) and the rules for apps.
 - [Styles](styles.md): the app look, which is the default, and the public look, and which one to use.
 - [Motion](motion.md): what moves, how, and the rules for it.
-- [How our apps behave](apps.md): where things open, how they save, what to show when something is missing, on a phone, and what an assistant may do.
+- [How our apps behave](apps.md): agents do the work and people give, review and approve it; where things open, how they save, what to show when something is missing, and on a phone.
 - [Conversations and agents](conversations.md): how a chat with an assistant, its steps and its questions are built up from the parts, and which part shows what.
 - [Accessibility and themes](accessibility.md): what is built in, what an app must do, the dark theme, what is tested and what has never been verified.
 - [Components](components/README.md): a guide for each component.

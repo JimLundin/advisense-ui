@@ -33,6 +33,17 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 
 **MessageBar or [Textarea](Textarea.md)?** A Textarea is one field of a form that is saved with the rest. A MessageBar sends by itself.
 
+## A page to give work
+
+A MessageBar also ends a page without messages: a start page, or one that only asks "What do you need done?". What is written there is a task for an agent. Set `opensAtTop`, name the box after what it takes ("Give a task about DORA readiness") and go to the page of the work once it is sent. See [Agents do the work](../apps.md#agents-do-the-work).
+
+```tsx
+<Page title="For you">
+  <Section title="Review and decide"><List label="Review and decide">…</List></Section>
+  <MessageBar opensAtTop label="What do you need done?" onSend={(task) => give(task)} actionsAfter={<Dictation {...recorder} />} />
+</Page>
+```
+
 ## Parts and props
 
 <!-- parts: MessageBar -->

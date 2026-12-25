@@ -117,7 +117,7 @@ for (const colorScheme of ["light", "dark"]) {
   /* A conversation is as tall as the window on a screen. On paper it starts right under its heading, on the first page. */
   const page = await open(`${APP}inbox/2`, 1280, 1400);
   await page.emulateMedia({ media: "print" });
-  const tall = await page.evaluate(() => { const talk = document.querySelector("article").closest("section"), list = document.querySelector("section li").closest("section"); return Math.round(talk.getBoundingClientRect().bottom - Math.max(...[...talk.querySelectorAll("article"), ...list.querySelectorAll("li")].map((e) => e.getBoundingClientRect().bottom))); });
+  const tall = await page.evaluate(() => { const talk = document.querySelector("article").closest("section"), list = document.querySelector("section li").closest("section"); return Math.round(talk.getBoundingClientRect().bottom - Math.max(...[...talk.querySelectorAll("article, [role=group]"), ...list.querySelectorAll("li")].map((e) => e.getBoundingClientRect().bottom))); });
   if (tall > 100) report.fail(`print of a conversation: ${tall}px of nothing under it, so the browser moves it to a page of its own`);
   await page.context().close();
 }

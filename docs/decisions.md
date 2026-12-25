@@ -593,3 +593,15 @@ Jim: "We should make sure that any form we present to a user also has an ai inte
 - **Not over one field,** nor where `hideFill` says so.
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
 - **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.
+
+## Agents first, 0.45.0 (2026-12-25)
+Jim asked whether the example apps assume "that the user will interact with it primarily using an agent? meaning the main interaction is reviewing work, issuing work and approving work. not actually doing the work". Only Tasks did. Jim: "we should target agent first ui and ux for all our examples and default components".
+
+- **The work is the unit, not the chat.** Engagements had an assistant in a tab of its own, beside an app that one used by hand. Now each piece of work has a page, and the conversation about it stands there. The Assistant tab is gone.
+- **Work is given from everywhere,** in one's own words: the start page, the main action, the search. The main action was "New engagement", a form; the form is still there, called "by hand".
+- **A plan before new work, none for work that comes back.** Agreeing on a plan takes one press and saves a wrong result. For a weekly report it would only be in the way.
+- **No new component for it.** Everything is made of parts that were there, which `demo/work.tsx` shows. What was missing was small and general: a change of a value in Facts, and work given from the Command. An "agent task" component would have fixed one app's order of things in the library.
+- **What agents may do is the person's to set,** for each agent, with sending outside as the exception that no one can switch off.
+- **By hand stays possible, and never leads.** People need it when an agent is wrong or away.
+- **`demo/website.tsx` is a public page** and is not part of this.
+- **The agents in the demos are pretend ones.** They go through their steps by the clock and always come to the same result, and say so.

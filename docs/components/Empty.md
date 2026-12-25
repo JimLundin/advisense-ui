@@ -4,6 +4,7 @@
 
 The empty state for lists, tables and search results with nothing to show: an icon, a Playfair title, one line and usually one Button in `actions`.
 
+- Where an agent can make what is missing, its button comes first ("Have them asked for") and doing it by hand is a quiet second one.
 - DataTable uses it when a search matches nothing.
 
 ## Shared rules

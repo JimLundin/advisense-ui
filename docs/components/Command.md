@@ -5,6 +5,12 @@
 A search box over grouped actions. It is built on Base UI Autocomplete, with the first match always highlighted, so Enter runs it.
 
 - **CommandDialog** is the ⌘K palette: Command in a dialog near the top of the screen. Bind the shortcut in the app and control `open`.
+- **`onAsk`** makes it a place to give work as well: what was written stands last in the list, under "Ask an agent", and Enter sends it when nothing else matched. Give it in every app where agents work.
+
+```tsx
+<CommandDialog open={open} onOpenChange={setOpen} placeholder="Find something, or say what you need done…" groups={groups} onAsk={(task) => give(task)} />
+```
+
 - Pass `groups` of `{ value, label, icon?, shortcut?, onClick }`.
 
 - The hint row shows "Esc to close" only in **CommandDialog**; a Command placed in the page has nothing to close.
@@ -29,6 +35,7 @@ Search box over grouped actions. Arrow keys move, Enter runs. Inline: use Comman
 | `groups` (required) | `CommandGroup[]` | The actions, in groups. |
 | `placeholder` | `string` | Text in the empty search box, and its accessible name. Default: the provider's "Search". |
 | `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
+| `onAsk` | `(text: string) => void` | Takes what was written as work for an agent. It is then the last choice, under what was found, and the only one when nothing was. |
 | `onDone` | `() => void` | Called after an item runs (CommandDialog uses it to close). |
 
 Also takes `id` and `data-` attributes.
@@ -44,6 +51,7 @@ The command palette: Command in a dialog near the top of the screen. Bind ⌘K /
 | `placeholder` | `string` | Text in the empty search box, and its accessible name. Default: the provider's "Search". |
 | `groups` (required) | `CommandGroup[]` | The actions, in groups. |
 | `emptyText` | `string` | Shown when nothing matches. Default: the provider's "No results." |
+| `onAsk` | `(text: string) => void` | Takes what was written as work for an agent. It is then the last choice, under what was found, and the only one when nothing was. |
 
 Also takes `id` and `data-` attributes.
 
