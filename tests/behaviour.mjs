@@ -1049,6 +1049,10 @@ for (const width of [1920, 1100, 390]) {
   /* A public bar is a band, whose sides are the page's. */
   if (byLook(true, false)) check(`message bar: at ${width}px a button at the start, and Send at the end, have the same room on every side`, [m.top, m.under, m.end].every((room) => Math.abs(room - m.side) < 0.1), JSON.stringify(m));
 }
+/* An open foldable held upright has room for the question, the answer and the box. */
+await page.setViewportSize({ width: 626, height: 890 });
+await render("h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend(){}, actionsAbove:h(A.Answers, {title:'Approve this change?', options:[{value:'yes', label:'Approve', accent:true}], onAnswer(){}})}))");
+check("message bar: on an open foldable one answer stands on the line of the box", (await barTall()) < 70, `${await barTall()}`);
 /* On a phone, one answer and Send are never there together. */
 await page.setViewportSize({ width: 390, height: 800 });
 for (const [name, above] of [["Button", "h(A.Button, null, 'Approve')"], ["Answers", "h(A.Answers, {title:'Approve this change?', options:[{value:'yes', label:'Approve', accent:true}], onAnswer(){}})"]]) {

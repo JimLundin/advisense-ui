@@ -173,7 +173,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
     void send();
   };
   return (
-    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:group/bar adv:mt-auto adv:mb-(--adv-foot-room) adv:flex-wrap adv:gap-x-2 adv:@max-regular:gap-x-0 adv:pointer-coarse:gap-y-2 adv:items-end adv:[--adv-foot-side:max(0px,(100%-56rem)/2)]")} {...own(rest)}>
+    <div ref={bar} data-adv-message-bar className={cx(footBar, writeBar, "adv:group/bar adv:mt-auto adv:mb-(--adv-foot-room) adv:flex-wrap adv:gap-x-2 adv:@max-panes:has-[[data-adv-above]>:is(a,button,[data-adv-one]):only-child]:gap-x-0 adv:pointer-coarse:gap-y-2 adv:items-end adv:[--adv-foot-side:max(0px,(100%-56rem)/2)]")} {...own(rest)}>
       {away && (
         <span className="adv:absolute adv:bottom-full adv:left-1/2 adv:mb-3 adv:-translate-x-1/2 adv:rounded-(--adv-shape-action) adv:bg-float adv:shadow-(--adv-shadow-overlay)">
           <Button variant="ghost" icon="arrow_downward" aria-label={t.toNewest} onClick={() => { showNewest(); if (matchMedia("(pointer: fine)").matches) toBox(); }} />
@@ -183,8 +183,8 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
           A button in it is as far from the side as from the top, as Send is at the other end, so text in it keeps its own distance (Answers).
           In a narrow place one answer shares the line with the box, and is put away while there is a message: the text gets the whole line, and is not taken for what is approved.
           Hidden and not removed, also while someone speaks: an answer may be on its way. */}
-      {actionsAbove && <div data-adv-above data-unsent={ready ? "" : undefined} className={cx(actionRow, "adv:min-h-(--adv-control-md) adv:flex-[1_1_auto] adv:gap-x-4 adv:@max-regular:data-unsent:has-[>:is(a,button,[data-adv-one]):only-child]:hidden", taken && "adv:hidden")}><UnsentContext.Provider value={ready}>{actionsAbove}</UnsentContext.Provider></div>}
-      <div className={cx("adv:flex adv:min-w-0 adv:flex-[999_1_22rem] adv:@max-regular:basis-40 adv:items-end adv:gap-(--adv-write-gap)", (taken || !!attachments) && "adv:flex-wrap")}>
+      {actionsAbove && <div data-adv-above data-unsent={ready ? "" : undefined} className={cx(actionRow, "adv:min-h-(--adv-control-md) adv:flex-[1_1_auto] adv:gap-x-4 adv:@max-panes:data-unsent:has-[>:is(a,button,[data-adv-one]):only-child]:hidden", taken && "adv:hidden")}><UnsentContext.Provider value={ready}>{actionsAbove}</UnsentContext.Provider></div>}
+      <div className={cx("adv:flex adv:min-w-0 adv:flex-[999_1_22rem] adv:@max-panes:group-has-[[data-adv-above]>:is(a,button,[data-adv-one]):only-child]/bar:basis-40 adv:items-end adv:gap-(--adv-write-gap)", (taken || !!attachments) && "adv:flex-wrap")}>
         {!taken && attachments && <div className={cx(actionRow, "adv:flex-[1_0_100%] adv:pt-1")}>{attachments}</div>}
         {!taken && actions}
         <textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} readOnly={sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
@@ -192,7 +192,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
         <TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider>
         {!taken && onStop && <Button variant={ready ? "ghost" : "primary"} icon="stop" aria-label={t.stop} onClick={() => { onStop(); toBox(); }} />}
         {/* Beside one answer in a narrow place it comes with the message: with nothing to send, its room is the box's. */}
-        {!taken && (!onStop || ready) && <span className={cx("adv:contents", !ready && "adv:@max-regular:group-has-[[data-adv-above]>:is(a,button,[data-adv-one]):only-child]/bar:hidden")}><Button icon="send" aria-label={sendLabel ?? t.send} disabled={!ready} loading={sending} onClick={() => void send()} /></span>}
+        {!taken && (!onStop || ready) && <span className={cx("adv:contents", !ready && "adv:@max-panes:group-has-[[data-adv-above]>:is(a,button,[data-adv-one]):only-child]/bar:hidden")}><Button icon="send" aria-label={sendLabel ?? t.send} disabled={!ready} loading={sending} onClick={() => void send()} /></span>}
       </div>
     </div>
   );

@@ -40,7 +40,7 @@ const title = "Send the draft to Lars Holm?";
 - **Only a button is an answer.** What is written goes to the bar's `onSend`. The app decides what it means: a question about the draft leaves the Question open; words that settle an open question become its `answer`.
 - **While there is a message in the bar, the buttons are put away,** and a line says how to get them back. Otherwise someone who has written a reply presses "Send" to send it, and sends the draft.
 - The `title` is that of the Question, because the Question may be scrolled away. Take the Answers out when it is answered.
-- **A single answer** stands on the line of the box on a phone, without the title. Its label must then say by itself what it does: "Approve", "Send the draft", never "Send" or "OK". Two or more keep the title and take a line above the box.
+- **A single answer** stands on the line of the box on a phone and an open foldable, without the title. Its label must then say by itself what it does: "Approve", "Send the draft", never "Send" or "OK". Two or more keep the title and take a line above the box.
 - One open question at a time stands in the bar.
 
 **Question, [Alert](Alert.md) or [Dialog](Dialog.md)?** A Question waits, and something goes on when it is answered. An Alert tells. A Dialog is for what the person started themselves and has to finish now.
