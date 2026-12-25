@@ -604,3 +604,10 @@ Asked for by a finance app.
 - **On a phone each total has its label,** also of columns that are hidden there. A row has a page of its own to look things up on, a total has none.
 - **The look is what was there:** the line that opens a block of rows, and in a report the ground of the header. No new colours.
 - **On paper it stands once.** Browsers repeat the foot of a table on every page, where it would read as the sum of that page.
+
+## Room to write on a phone, 0.45.0 (2026-12-26)
+Jim: "It gets cut off by the microphone and send button columns".
+
+- **From the second line on the words stand over the buttons.** Beside them, each line had about two thirds of a phone's width, and half of it with a button in front too. One line stays beside them, so the empty bar is as low as before.
+- **By share, not by width.** What matters is how much the buttons take, which the app decides with what it puts there: under 80% the words go over them.
+- **Back only when the field is empty.** The whole width holds more words than the width beside the buttons, so going back as soon as one line is enough would go to and fro at the end of a line.

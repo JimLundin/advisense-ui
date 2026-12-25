@@ -4,11 +4,14 @@ Versions before 0.8.0 are described in the pull requests and in [docs/decisions.
 
 ## 0.45.0 (2026-12-26)
 
-A total row in tables. Nothing changes in a table that doesn't ask for it.
+A total row in tables, and more room to write on a phone. An app changes nothing.
 
 ### Added
 - **`DataTable`, `Table`:** `total` on a column (`meta.total` in a DataTable) puts a total row under the rows. It is a finished value, or a function of all rows that match the search, on every page. When those are not just the rows in view, the row says how many they are. On a phone each total stands with its label. See [Totals](docs/components/DataTable.md#totals).
 - `TableFooter`, for tables built from the parts, and the type `TableTotal`. Strings: `total`, `totalOf`.
+
+### Changed
+- **`MessageBar`:** in a narrow place, words that need more than one line get the whole width, and the buttons stand under them. Before, the buttons kept a third of a phone's width beside every line. It goes back to one line when the field is empty.
 
 ## 0.44.1 (2026-12-25)
 

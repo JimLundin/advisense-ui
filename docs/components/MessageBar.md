@@ -26,6 +26,7 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 - **`opensAtTop`** is for a page that one question fills, with the bar under it: it opens at its title, not at its end.
 - **Stopping an answer:** give `onStop` while an assistant works. A stop button takes the place of the send button, and stands beside it once there is text: someone can write on without waiting.
 - **Speaking instead of typing:** put a [Dictation](Dictation.md) in `actionsAfter`. While someone speaks the bar belongs to the recording: it takes the place of an empty box, and a line of its own under one with text in it.
+- **More than one line on a phone:** the words then get the whole width, with the buttons under them, until the field is empty again. Where the buttons take little of the width, they stay beside the words.
 - **Keep the `label` short,** two to four words: it stands in one line on a phone beside up to three buttons. A longer one ends in an ellipsis.
 - **Drafts:** the bar keeps the text itself, and loses it when it leaves the screen. To keep a draft for each conversation, own it with `value` and `onValueChange`.
 - A page with a MessageBar has its main action already: leave out AppShell's `primaryAction` there, as with an [ActionBar](ActionBar.md). They don't go in the same Page.

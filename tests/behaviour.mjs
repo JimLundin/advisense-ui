@@ -1110,6 +1110,26 @@ await render("h('div', {style:{width:390}}, h(A.Page, {title:'Talk'}, h(A.Messag
   check("message bar: a label too long for the line ends in an ellipsis, with nothing to scroll sideways", field.wide === 0 && field.x === "hidden" && field.end === "ellipsis" && field.h < 60, JSON.stringify(field));
 }
 
+{
+  const bar = (width, actions = "") => `h('div', {style:{width:${width}}}, h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend(){}, ${actions} actionsAfter:h(A.Dictation, {onStart: async () => {}, onStop: async () => '', onDiscard(){}})})))`;
+  const at = () => page.evaluate(() => { const box = (e) => e.getBoundingClientRect(), row = box(document.querySelector("[data-adv-write-row]")), field = box(document.querySelector("textarea")), send = box(document.querySelector("button[aria-label=Send]")); return { share: field.width / row.width, over: send.top >= field.bottom - 1, end: Math.round(row.right - send.right), focus: document.activeElement.tagName }; });
+  for (const actions of ["", "actions:h(A.Button, {variant:'ghost', icon:'attach_file', 'aria-label':'Attach'}),"]) {
+    await render(bar(390, actions));
+    await page.fill("textarea", "Short");
+    const short = await at();
+    await page.locator("textarea").pressSequentially(" words that need more than the one line they have here");
+    const long = await at();
+    check("message bar: in a narrow place, more than a line of words has the whole width, over the buttons", !short.over && long.over && long.share > 0.98 && long.end === short.end && long.focus === "TEXTAREA", JSON.stringify([short, long]));
+    await page.fill("textarea", "Short");
+    const stays = await at();
+    await page.fill("textarea", "");
+    check("message bar: it goes back to one line when it is empty", stays.over && !(await at()).over);
+  }
+  await render(bar(900));
+  await page.fill("textarea", "Words ".repeat(60));
+  check("message bar: in a wide place the buttons stay beside the words", !(await at()).over);
+}
+
 await render(`h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend:(t) => log(t), onStop:() => log('stop')}))`);
 check("message bar: while someone answers, stop is in the place of send", (await page.getByRole("button", { name: "Stop" }).count()) === 1 && (await page.getByRole("button", { name: "Send" }).count()) === 0);
 await page.fill("textarea", "More");
