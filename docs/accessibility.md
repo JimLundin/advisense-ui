@@ -16,7 +16,7 @@ is built in, what an app still has to do, what is checked automatically and what
 | Text contrast | Text tokens are 4.5:1 or better on the grounds they are used on, in both themes. Muted text turns to ink on the subtle fill and on hover and highlight rows. |
 | Colour is never the only sign | Status pairs the dot with a label. Selected, pressed and checked states have `aria-*` state as well as a fill. |
 | Touch targets | 48px on touch screens (calendar days 44px). |
-| Reduced motion | Every transition and animation stops; the indeterminate progress bar becomes a slow pulse. |
+| Reduced motion | Nothing travels or changes size on the way. What opens and closes fades in its place, the rest is there at once ([Motion](motion.md)); the indeterminate progress bar becomes a slow pulse. |
 | Forced colours | In Windows contrast themes, fills disappear. The `fc-*` utilities in `src/styles/base.css` redraw selected, pressed, checked and current states and solid marks in system colours. Underline tabs mark the current tab with a thicker underline in the highlight colour and hide the underline the other tabs reserve. |
 | Charts | The drawing is one image named by `summary`, followed by a table of the values that only screen readers see. The drawing is not a Tab stop. |
 | Landmarks | AppShell renders banner, navigation, complementary (the side column) and main. |

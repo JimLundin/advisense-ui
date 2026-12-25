@@ -3,6 +3,8 @@ import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface } from "../../recipes";
 import { own, locked, type Locked } from "../../lock";
 import { datesIn } from "../../content";
+import { useMergedRef } from "../../hooks";
+import { useSmoothHeight } from "../../motion";
 import { OverlayFrameContext } from "../../contexts";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../../surface";
 import { useStrings } from "../../provider";
@@ -13,10 +15,10 @@ import { Button } from "../base/Button";
 export type SheetSide = "right" | "left" | "bottom" | "top";
 /* Against the edges of the screen, so the panel keeps its content clear of the camera, the status bar and the home indicator. */
 const sheetPlace: Record<SheetSide, string> = {
-  right: "adv:border-l adv:border-edge adv:rounded-l-(--adv-shape-sheet) adv:top-0 adv:right-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:data-starting-style:translate-x-full adv:data-ending-style:translate-x-full adv:pt-(--adv-safe-top) adv:pr-(--adv-safe-right) adv:pb-(--adv-safe-bottom)",
-  left: "adv:border-r adv:border-edge adv:rounded-r-(--adv-shape-sheet) adv:top-0 adv:left-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:data-starting-style:-translate-x-full adv:data-ending-style:-translate-x-full adv:pt-(--adv-safe-top) adv:pl-(--adv-safe-left) adv:pb-(--adv-safe-bottom)",
-  bottom: "adv:border-t adv:border-edge adv:rounded-t-(--adv-shape-sheet) adv:bottom-0 adv:inset-x-0 adv:max-h-[85dvh] adv:data-starting-style:translate-y-full adv:data-ending-style:translate-y-full adv:pr-(--adv-safe-right) adv:pl-(--adv-safe-left) adv:pb-(--adv-safe-bottom)",
-  top: "adv:border-b adv:border-edge adv:rounded-b-(--adv-shape-sheet) adv:top-0 adv:inset-x-0 adv:max-h-[85dvh] adv:data-starting-style:-translate-y-full adv:data-ending-style:-translate-y-full adv:pt-(--adv-safe-top) adv:pr-(--adv-safe-right) adv:pl-(--adv-safe-left)",
+  right: "adv:border-l adv:border-edge adv:rounded-l-(--adv-shape-sheet) adv:top-0 adv:right-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:[--adv-out:100%_0] adv:pt-(--adv-safe-top) adv:pr-(--adv-safe-right) adv:pb-(--adv-safe-bottom)",
+  left: "adv:border-r adv:border-edge adv:rounded-r-(--adv-shape-sheet) adv:top-0 adv:left-0 adv:h-dvh adv:w-[min(480px,100vw)] adv:[--adv-out:-100%_0] adv:pt-(--adv-safe-top) adv:pl-(--adv-safe-left) adv:pb-(--adv-safe-bottom)",
+  bottom: "adv:border-t adv:border-edge adv:rounded-t-(--adv-shape-sheet) adv:bottom-0 adv:inset-x-0 adv:max-h-[85dvh] adv:[--adv-out:0_100%] adv:pr-(--adv-safe-right) adv:pl-(--adv-safe-left) adv:pb-(--adv-safe-bottom)",
+  top: "adv:border-b adv:border-edge adv:rounded-b-(--adv-shape-sheet) adv:top-0 adv:inset-x-0 adv:max-h-[85dvh] adv:[--adv-out:0_-100%] adv:pt-(--adv-safe-top) adv:pr-(--adv-safe-right) adv:pl-(--adv-safe-left)",
 };
 const swipe: Record<SheetSide, "right" | "left" | "down" | "up"> = { right: "right", left: "left", bottom: "down", top: "up" };
 const SheetSideContext = React.createContext<SheetSide>("right");
@@ -42,14 +44,15 @@ export const SheetTrigger = locked<BaseDrawer.Trigger.Props>(BaseDrawer.Trigger,
 export const SheetClose = locked<BaseDrawer.Close.Props>(BaseDrawer.Close, "SheetClose");
 
 /** The panel: full height at the side, or up to 85% of the screen at the top or bottom. */
-export function SheetContent({ children, ...rest }: Locked<BaseDrawer.Popup.Props>) {
+export function SheetContent({ children, ref: appRef, ...rest }: Locked<BaseDrawer.Popup.Props>) {
+  const ref = useMergedRef<HTMLDivElement>(useSmoothHeight<HTMLDivElement>(), appRef);
   const t = useStrings();
   const side = React.useContext(SheetSideContext);
   return (
     <SurfacePortal part={BaseDrawer.Portal}>
       <BaseDrawer.Backdrop className={backdrop} />
       <BaseDrawer.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:pointer-events-none">
-        <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:transition-transform adv:duration-(--adv-duration-slow) adv:ease-out adv:motion-reduce:transition-none", overlaySurface, sheetPlace[side])} {...own(rest)}>
+        <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:move-sheet", overlaySurface, sheetPlace[side])} {...own(rest)} ref={ref}>
           {side === "bottom" && <span aria-hidden className="adv:mx-auto adv:mt-3 adv:h-1 adv:w-10 adv:flex-none adv:rounded-pill adv:bg-hairline" />}
           <BaseDrawer.Content className="adv:relative adv:flex adv:min-h-0 adv:flex-1 adv:flex-col">
             <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>

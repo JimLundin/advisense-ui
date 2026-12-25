@@ -2,6 +2,7 @@ import * as React from "react";
 import { cx, text, focusRing, motion, actionRow, quietEnd, inLine } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { keepDates } from "../../content";
+import { useMovingRows } from "../../motion";
 import { Anchor, useStrings } from "../../provider";
 import { Button } from "../base/Button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "../base/Menus";
@@ -39,6 +40,11 @@ export interface BoardProps extends PartProps {
   items: BoardItem[];
   /** Called when a person moves a card, by dragging it or from its menu. The app changes the card's `column`. Without it the cards stay where they are. */
   onMove?: (id: string, column: string) => void;
+}
+
+/** The cards of one column. They make room for one that comes and close up after one that goes. */
+function Cards({ children }: { children: React.ReactNode }) {
+  return <ul ref={useMovingRows<HTMLUListElement>()} className="adv:relative adv:m-0 adv:flex adv:min-h-16 adv:list-none adv:flex-col adv:gap-2 adv:p-0">{children}</ul>;
 }
 
 /**
@@ -80,7 +86,7 @@ export function Board({ label, columns, items, onMove, ...rest }: BoardProps) {
               onDrop={() => { if (held !== null) move(held, c.id); setHeld(null); setOver(null); }}
               className={cx(motion, "adv:flex adv:min-w-0 adv:flex-none adv:basis-[86%] adv:snap-start adv:flex-col adv:gap-2 adv:rounded-(--adv-shape-surface) adv:p-2 adv:@regular:basis-64 adv:@wide:flex-1 adv:@wide:basis-56", over === c.id ? "adv:bg-marked" : "adv:bg-surface-subtle/60")}>
               <h2 className={cx(text.action, "adv:m-0 adv:flex adv:items-center adv:gap-2 adv:px-2 adv:pt-1")}><span className="adv:min-w-0 adv:wrap-anywhere">{c.label}</span><span className={cx(text.meta, "adv:flex-none")}>{here.length}</span></h2>
-              <ul className="adv:m-0 adv:flex adv:min-h-16 adv:list-none adv:flex-col adv:gap-2 adv:p-0">
+              <Cards>
                 {here.map((i) => (
                   <li key={i.id} data-adv-card={i.id} draggable={!!onMove} onDragStart={() => setHeld(i.id)} onDragEnd={() => { setHeld(null); setOver(null); }}
                     className={cx("adv:relative adv:flex adv:flex-col adv:gap-1.5 adv:rounded-(--adv-shape-item) adv:border adv:border-edge adv:bg-panel adv:p-3 adv:text-ink adv:shadow-(--adv-shadow-panel)", held === i.id && "adv:opacity-50")}>
@@ -97,7 +103,7 @@ export function Board({ label, columns, items, onMove, ...rest }: BoardProps) {
                     {(i.meta || i.trailing) && <span className="adv:mt-1 adv:flex adv:flex-wrap adv:items-center adv:justify-between adv:gap-2"><span className={cx(text.meta, "adv:min-w-0 adv:wrap-anywhere")}>{i.meta && keepDates(i.meta)}</span>{i.trailing && <span className={cx(actionRow, "adv:type-body-sm")}>{i.trailing}</span>}</span>}
                   </li>
                 ))}
-              </ul>
+              </Cards>
             </section>
           );
         })}

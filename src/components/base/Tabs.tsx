@@ -1,9 +1,10 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { cx, focusRing, motion, text, segmentedScroll, segmentedTrack, segmentedItem, segmentedOn, scrollFade, rhythm } from "../../recipes";
+import { cx, focusRing, motion, text, segmentedScroll, segmentedTrack, segmentedMark, segmentedItem, segmentedOn, scrollFade, rhythm } from "../../recipes";
 import { own, type Locked } from "../../lock";
 import { blocks } from "../../content";
 import { useMergedRef } from "../../hooks";
+import { useSlidingMark } from "../../motion";
 import { useScrollEdges } from "../../measure";
 import { pressLabel, useReveal } from "../../focus";
 
@@ -27,8 +28,12 @@ export function Tabs({ variant = "underline", ...rest }: TabsProps) {
 }
 
 const tabsList: Record<TabsVariant, string> = {
-  underline: "adv:flex adv:w-fit adv:min-w-full adv:gap-(--adv-tab-gap) adv:border-b adv:border-tab-rule",
+  underline: "adv:move-marks adv:flex adv:w-fit adv:min-w-full adv:gap-(--adv-tab-gap) adv:border-b adv:border-tab-rule",
   segmented: segmentedTrack,
+};
+const tabsMark: Record<TabsVariant, string> = {
+  underline: "adv:sliding-mark adv:rounded-(--adv-shape-item) adv:border-b-2 adv:border-tab-line adv:bg-tab-on adv:shadow-(--adv-shadow-segment) adv:fc-underline",
+  segmented: segmentedMark,
 };
 /**
  * Around a row that scrolls sideways. A scroller cuts off the focus ring, so the padding leaves room for it. Tabs that
@@ -46,10 +51,11 @@ const tabsTrigger: Record<TabsVariant, string> = {
  * The row of tabs. Give it an aria-label. When the tabs don't fit their slot the row scrolls sideways and fades at
  * the end that has more tabs behind it.
  */
-export function TabsList(props: Locked<BaseTabs.List.Props>) {
+export function TabsList({ ref: appRef, ...rest }: Locked<BaseTabs.List.Props>) {
   const v = React.useContext(TabsVariantContext);
+  const mark = useMergedRef<HTMLDivElement>(useSlidingMark<HTMLDivElement>(tabsMark[v]), appRef);
   const [ref, edges, measured] = useScrollEdges<HTMLDivElement>();
-  return <div ref={ref} data-adv-segmented={v === "segmented" ? "" : undefined} className={cx(v === "segmented" ? segmentedScroll : measured && edges === "none" ? "adv:min-w-0" : underlineScroll, scrollFade[edges])}><BaseTabs.List activateOnFocus className={tabsList[v]} {...own(props)} /></div>;
+  return <div ref={ref} data-adv-segmented={v === "segmented" ? "" : undefined} className={cx(v === "segmented" ? segmentedScroll : measured && edges === "none" ? "adv:min-w-0" : underlineScroll, scrollFade[edges])}><BaseTabs.List activateOnFocus className={tabsList[v]} {...own(rest)} ref={mark} /></div>;
 }
 
 /** One tab. `value` links it to the TabsContent with the same value. */

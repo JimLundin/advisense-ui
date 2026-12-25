@@ -37,6 +37,22 @@ const PUBLIC = `:root[data-${P}style="${t.style.base.id}"]`;
 const colors = perTheme(t.color);
 const shadows = perTheme(t.shadow);
 const plain = ["spacing", "size", "radius", "shape", "container", "layer", "motion"].flatMap((f) => (t[f]?.tokens ?? []).map((x) => `  --${P}${x.name}: ${x.value}${I};`));
+/**
+ * A spring as CSS can play it: the time until it rests, and its path as a linear() curve. `response` and `damping` mean what they
+ * mean in SwiftUI. A transition that is turned round halfway starts from where it is, whatever its curve.
+ */
+const spring = ({ name, response, damping }) => {
+  const speed = (2 * Math.PI) / response;
+  const swing = speed * Math.sqrt(Math.max(0, 1 - damping ** 2));
+  const at = (s) => (damping >= 1 ? 1 - (1 + speed * s) * Math.exp(-speed * s) : 1 - Math.exp(-damping * speed * s) * (Math.cos(swing * s) + ((damping * speed) / swing) * Math.sin(swing * s)));
+  const step = 0.005;
+  let rest = 3;
+  while (Math.abs(1 - at(rest - step)) < 0.001) rest -= step;
+  const parts = 40;
+  const path = Array.from({ length: parts + 1 }, (_, i) => (i === 0 ? 0 : i === parts ? 1 : Number(at((rest * i) / parts).toFixed(4))));
+  return [`  --${P}motion-${name}: ${Math.round(rest * 1000)}ms${I};`, `  --${P}motion-${name}-ease: linear(${path.join(", ")})${I};`];
+};
+plain.push(...t.motion.springs.flatMap(spring));
 // A role (headline, label) is a family by another name, so that a style can give it another one.
 const fonts = [...Object.entries(t.type.families).map(([k, v]) => `  --${P}font-${k}: ${v}${I};`), ...Object.entries(t.type.roles).map(([k, v]) => `  --${P}font-${k}: var(--${P}font-${v})${I};`)];
 

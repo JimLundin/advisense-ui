@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, motion, actionShape, disabled, controlSquare, touchTarget, text, ownWidth, plainEdge, quiet, selected, type ButtonSize } from "../../recipes";
+import { cx, focusRing, actionShape, disabled, controlSquare, touchTarget, text, ownWidth, plainEdge, quiet, selected, type ButtonSize } from "../../recipes";
 import { own, type Locked, type PartProps } from "../../lock";
 import { JoinedContext, PagesContext } from "../../contexts";
 import { Pressable, useLink, useStrings, type PressableProps } from "../../provider";
@@ -75,7 +75,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
   const iconOnly = children == null && !!icon;
   const shape = inPages ? page : iconOnly ? cx(square[size], "adv:flex-none") : cx(ownWidth, fills, padding[size], !inGroup && wraps);
   const look = inPages ? (rest["aria-current"] ? cx("adv:border-transparent", selected) : cx(variants[variant], pageOff)) : variants[variant];
-  const className = cx(actionShape, text.action, motion, focusRing, disabled,
+  const className = cx(actionShape, text.action, "adv:move-press", focusRing, disabled,
     "adv:relative adv:cursor-pointer adv:border adv:no-underline", placed, height[size], shape, look,
     inGroup ? cx(joined, !iconOnly && joinedWords) : variant === "ghost" && !inPages && quiet(size, iconOnly), loading && "adv:cursor-progress");
   const glyph = size === "sm" && !inPages ? 16 : 20;
@@ -119,7 +119,7 @@ function WithArrow({ children }: { children?: React.ReactNode }) {
     <>
       {first}
       <span className={last === children ? undefined : "adv:whitespace-nowrap"}>
-        {last}<span aria-hidden className="adv:ml-1.5 adv:inline-block adv:transition-transform adv:group-hover:translate-x-0.5 adv:motion-reduce:transition-none">→</span>
+        {last}<span aria-hidden className="adv:ml-1.5 adv:inline-block adv:transition-[translate] adv:duration-(--adv-motion-quick) adv:ease-(--adv-motion-quick-ease) adv:group-hover:translate-x-0.5 adv:motion-reduce:transition-none">→</span>
       </span>
     </>
   );

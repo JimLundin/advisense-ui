@@ -2,7 +2,7 @@ import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { cx, overlayTitle, overlayDescription, popup, popupFits, looseParts, positioner, popMotion } from "../../recipes";
+import { cx, overlayTitle, overlayDescription, popup, popupFits, looseParts, positioner } from "../../recipes";
 import { own, locked, type Locked } from "../../lock";
 import { datesIn } from "../../content";
 import { ModalPopups, SurfacePortal, useModalLayer } from "../../surface";
@@ -89,7 +89,7 @@ export function TooltipContent({ side = "top", align = "center", sideOffset = 6,
   return (
     <SurfacePortal part={BaseTooltip.Portal}>
       <BaseTooltip.Positioner className={positioner} side={side} align={align} sideOffset={sideOffset}>
-        <BaseTooltip.Popup className={cx("adv:bg-ink adv:text-surface adv:fc-selected adv:type-label adv:z-(--adv-layer-overlay) adv:rounded-(--adv-shape-item) adv:px-2.5 adv:py-1.5 adv:origin-(--transform-origin)", popMotion)} {...own(rest)} />
+        <BaseTooltip.Popup className={cx("adv:bg-ink adv:text-surface adv:fc-selected adv:type-label adv:z-(--adv-layer-overlay) adv:rounded-(--adv-shape-item) adv:px-2.5 adv:py-1.5 adv:move-pop adv:[--adv-pop-from:0.8]")} {...own(rest)} />
       </BaseTooltip.Positioner>
     </SurfacePortal>
   );

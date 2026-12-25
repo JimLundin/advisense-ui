@@ -40,10 +40,10 @@ export function own<T extends object>(props: T, also: readonly string[] = []): T
 
 /**
  * A Base UI part that the library re-exports without adding anything (a trigger, a close, a group): the same part
- * behind the lock. The ref is forwarded, so one trigger can still be rendered as another.
+ * behind the lock. The ref is forwarded, so one trigger can still be rendered as another. `marks` tell the library's own styles which part it is.
  */
-export function locked<P extends object>(Part: React.ElementType, name: string) {
-  const Wrapped = React.forwardRef<HTMLElement, Locked<P>>((props, ref) => React.createElement(Part, { ...own(props), ref }));
+export function locked<P extends object>(Part: React.ElementType, name: string, marks?: Record<`data-adv-${string}`, string>) {
+  const Wrapped = React.forwardRef<HTMLElement, Locked<P>>((props, ref) => React.createElement(Part, { ...own(props), ...marks, ref }));
   Wrapped.displayName = name;
   return Wrapped;
 }

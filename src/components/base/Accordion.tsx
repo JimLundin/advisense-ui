@@ -27,7 +27,7 @@ export const AccordionTrigger = React.forwardRef<HTMLElement, Locked<BaseAccordi
       <BaseAccordion.Trigger ref={ref} className={cx(focusRing, motion,
         "adv:group adv:flex adv:w-full adv:cursor-pointer adv:items-center adv:justify-between adv:gap-4 adv:px-0 adv:py-4 adv:text-left adv:type-headline-xs adv:text-ink adv:hover:text-ink-muted adv:data-disabled:cursor-not-allowed adv:data-disabled:text-ink-muted")} {...own(rest)}>
         <span className="adv:min-w-0 adv:wrap-anywhere">{children}</span>
-        <span className="adv:flex adv:flex-none adv:transition-transform adv:duration-(--adv-duration-base) adv:group-data-panel-open:rotate-45 adv:motion-reduce:transition-none"><Icon name="add" /></span>
+        <span className="adv:flex adv:flex-none adv:move-turn adv:group-data-panel-open:rotate-45"><Icon name="add" /></span>
       </BaseAccordion.Trigger>
     </BaseAccordion.Header>
   );
@@ -62,7 +62,7 @@ export type CollapsibleTriggerProps = Locked<BaseCollapsible.Trigger.Props> & {
 export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, CollapsibleTriggerProps>(function CollapsibleTrigger({ variant = "text", children, ...rest }, appRef) {
   const ref = useMergedRef<HTMLButtonElement>(React.useContext(TriggerContext) as React.Ref<HTMLButtonElement>, appRef);
   if (rest.render) return <BaseCollapsible.Trigger ref={ref} {...own(rest)}>{children}</BaseCollapsible.Trigger>;
-  const chevron = (name: string, turn: string) => <span className={cx("adv:flex adv:flex-none adv:transition-transform adv:duration-(--adv-duration-fast) adv:motion-reduce:transition-none", turn)}><Icon name={name} /></span>;
+  const chevron = (name: string, turn: string) => <span className={cx("adv:flex adv:flex-none adv:move-turn", turn)}><Icon name={name} /></span>;
   if (variant === "row") return (
     <BaseCollapsible.Trigger ref={ref} className={cx(focusRingEdge, motion, touchTarget, "adv:group adv:flex adv:w-full adv:min-w-0 adv:cursor-pointer adv:items-start adv:gap-3 adv:rounded-(--adv-shape-mark) adv:text-left adv:text-ink adv:hover:text-ink-muted")} {...own(rest)}>
       {children}
