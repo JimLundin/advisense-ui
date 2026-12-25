@@ -104,7 +104,7 @@ for (const [name, options] of [["computer", mouse], ["phone", phone]]) {
   await s.page.fill("textarea", "Ask Erik");
   check(`${on}, with words in the field the options are off`, (await s.q("send").getByRole("radio", { name: "Don’t send" }).isDisabled().catch(() => null)) !== false && (await s.q("send").locator("[role=radio][data-checked]").count()) === 0 && (await s.button("Continue").count()) === 0);
   await s.page.fill("textarea", "Ask Erik\nfirst\nand then\nLars");
-  await s.page.waitForTimeout(150);
+  await s.rest();
   check(`${on}, a field that grows does not cover the question`, Math.abs(await s.gap("send")) < 1, await s.gap("send"));
   await s.near("why", 0);
   await s.rest();

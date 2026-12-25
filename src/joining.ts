@@ -49,8 +49,8 @@ interface State {
 const REACH = 56;
 /** So near, the last bit is done for the person once they stop. */
 const CATCH = 72;
-/** The travel spring of docs/decisions.md: 0.36 s, without a bounce. How far it has come after `t` seconds. */
-const spring = (t: number) => { const w = (2 * Math.PI) / 0.36, x = 1 - (1 + w * t) * Math.exp(-w * t); return x > 0.998 ? 1 : x; };
+/** The spring `edge` of tokens.json (npm run check compares them), played here because the place it goes to moves. It doesn't swing: the card must not pass the field. How far it has come after `t` seconds. */
+const spring = (t: number) => { const w = (2 * Math.PI) / 0.29, x = 1 - (1 + w * t) * Math.exp(-w * t); return x > 0.998 ? 1 : x; };
 
 export function createJoining() {
   const entries = new Map<string, Entry>();
@@ -137,7 +137,7 @@ export function useJoin(joining: Joining | null, bar: ElementRef<HTMLElement>, o
     let scroller = scrollerOf(foot);
     let frame = 0, going = 0, timer = 0, lift = 0, touching = false, top = scroller.scrollTop, way = 0;
     /* The box may have changed its height since the last look, and a card that lay against it has to follow. */
-    let tall = foot.offsetHeight, rest = 0;
+    let tall = foot.getBoundingClientRect().height, rest = 0, seen = scroller.scrollTop;
 
     const gapOf = (card: HTMLElement) => foot.getBoundingClientRect().top - card.getBoundingClientRect().bottom;
     const open = () => [...joining.entries].filter(([id]) => !joining.isApart(id));
@@ -193,8 +193,11 @@ export function useJoin(joining: Joining | null, bar: ElementRef<HTMLElement>, o
       const apart = [...joining.entries].filter(([, { card }]) => { const r = card.getBoundingClientRect(); return Math.abs(r.left - box.left) > 2 || Math.abs(r.right - box.right) > 2; }).map(([id]) => id).join(" ");
       joining.set({ apart });
       const { writing, held, joined: before } = joining.get();
-      const now = foot.offsetHeight;
-      if (now !== tall && !going && isOpen(before)) shift(gapOf(joining.entries.get(before!)!.card) - rest);
+      const now = foot.getBoundingClientRect().height;
+      const grows = now !== tall;
+      /* Not when the page was scrolled in the meantime: then the card is where someone put it. */
+      let last = seen;
+      if (grows && !going && isOpen(before) && scroller.scrollTop === seen) { shift(gapOf(joining.entries.get(before!)!.card) - rest); last = scroller.scrollTop; }
       tall = now;
       let most = 0, joined: string | undefined, moving = false;
       for (const [id, { card }] of joining.entries) {
@@ -204,7 +207,8 @@ export function useJoin(joining: Joining | null, bar: ElementRef<HTMLElement>, o
         const share = ease(card, want);
         if (share !== want) moving = true;
         most = Math.max(most, share);
-        if (want > 0.6) { joined = id; rest = gapOf(card); }
+        /* While the box changes size step by step, what is lost to whole pixels must not add up. */
+        if (want > 0.6) { joined = id; if (scroller.scrollTop !== last || id !== before) rest = going ? 0 : gapOf(card); }
       }
       for (const card of leaving) { if (ease(card, 0) > 0) moving = true; else leaving.delete(card); most = Math.max(most, shown.get(card) ?? 0); }
       foot.style.setProperty("--adv-joined", String(most));
@@ -218,6 +222,7 @@ export function useJoin(joining: Joining | null, bar: ElementRef<HTMLElement>, o
       const next = inSight ? undefined : (below ?? all[all.length - 1])?.id;
       joining.set({ joined, next, up: next !== undefined && !below });
       if (isOpen(before) !== (before !== undefined)) lower();
+      seen = scroller.scrollTop;
       if (moving) look();
     };
     /* What scrolling does is followed at once. What an answer does (the box lets go) takes a moment. */
@@ -252,7 +257,8 @@ export function useJoin(joining: Joining | null, bar: ElementRef<HTMLElement>, o
     const press = () => { touching = true; stop(); clearTimeout(timer); };
     const letGo = () => { touching = false; later(); };
     const resized = () => { scroller = scrollerOf(foot); top = scroller.scrollTop; look(); };
-    const size = new ResizeObserver(resized);
+    /* At once and not in the next frame: a box that grows step by step would stand over the card by one step. */
+    const size = new ResizeObserver(() => { resized(); cancelAnimationFrame(frame); paint(); });
     size.observe(place);
     size.observe(foot);
     const passive = { capture: true, passive: true } as const;

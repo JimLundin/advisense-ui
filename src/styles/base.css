@@ -264,6 +264,9 @@ body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrol
   to { transform: translateX(300%); }
 }
 
+/* The height of the box of a MessageBar while it changes (motion.ts). */
+@property --adv-tall { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
 /* How much of top-cover shows. An animation can't set what is marked important, as every utility is, so it sets this. */
 @property --adv-covered { syntax: "<number>"; inherits: false; initial-value: 0; }
 @keyframes adv-cover {

@@ -20,7 +20,7 @@ function run(el: Element, frames: Keyframe[], spring: Spring): Animation {
   return el.animate(frames, { duration: time(`motion-${spring}`), easing: token(`motion-${spring}-ease`) || "ease-out" });
 }
 const onItsWay = (a: Animation | undefined) => a !== undefined && a.playState !== "finished" && a.playState !== "idle";
-const fadeIn = (el: Element) => { el.animate([{ opacity: 0 }, {}], { duration: time("duration-fast"), easing: "ease-out" }); };
+const fadeIn = (el: Element, delay = 0) => { el.animate([{ opacity: 0 }, {}], { duration: time("duration-fast"), delay, easing: "ease-out", fill: "backwards" }); };
 
 /** What the motion itself adds for a moment. It is not content: not read, not reached, not counted as a change. */
 const PASSING = "data-adv-passing";
@@ -35,7 +35,7 @@ function pass(el: HTMLElement): void {
 /** Styles that hold against the classes of a part, which are all important. */
 const place = (el: HTMLElement, styles: Record<string, string>) => { for (const [name, value] of Object.entries(styles)) el.style.setProperty(name, value, "important"); };
 /** Changes to the content, without what the motion did. */
-const changes = (records: MutationRecord[]) => records.filter((r) => r.type === "attributes" || [...r.addedNodes, ...r.removedNodes].some((n) => !passing(n)));
+const changes = (records: MutationRecord[]) => records.filter((r) => !(r.target as Element).closest(`[${PASSING}]`) && (r.type === "attributes" || [...r.addedNodes, ...r.removedNodes].some((n) => !passing(n))));
 
 /** A ref that does something for as long as the element is there. `start` is called before the element is first painted, and returns how to stop. */
 function useWhileHere<T extends HTMLElement>(start: (el: T) => () => void): React.RefCallback<T> {
@@ -100,10 +100,12 @@ export function useGrowth<T extends HTMLElement>(): React.RefCallback<T> {
 /* ---------- Heights ---------- */
 
 /** Goes from one height to another, cutting off what doesn't fit yet. */
-function toHeight(el: HTMLElement, from: number, to: number): Animation {
+function toHeight(el: HTMLElement, from: number, to: number, foot = false): Animation {
   el.style.overflowY = "clip";
   el.setAttribute("data-adv-resizing", "");
-  const moving = run(el, [{ height: `${from}px` }, { height: `${to}px` }], "move");
+  /* What stands on a foot has something against its upper side that follows by scrolling: whole pixels, and never past the end. */
+  if (foot) el.style.height = "round(var(--adv-tall), 1px)";
+  const moving = foot ? run(el, [{ "--adv-tall": `${from}px` }, { "--adv-tall": `${to}px` }], "edge") : run(el, [{ height: `${from}px` }, { height: `${to}px` }], "move");
   moving.onfinish = () => atHeight(el, moving);
   return moving;
 }
@@ -111,7 +113,22 @@ function toHeight(el: HTMLElement, from: number, to: number): Animation {
 function atHeight(el: HTMLElement, moving: Animation | undefined): void {
   moving?.cancel();
   el.style.removeProperty("overflow-y");
+  el.style.removeProperty("height");
   el.removeAttribute("data-adv-resizing");
+}
+
+/** What a surface held until now, fading out before what it holds instead comes in, so that it is not empty at once. It is the part React has let go of. */
+function fadeOver(el: HTMLElement, old: HTMLElement): void {
+  const inside = getComputedStyle(el);
+  pass(old);
+  /* A name, a field or a message may not be there twice, not for a moment either. */
+  old.removeAttribute("id");
+  for (const part of old.querySelectorAll("[id], [role=status]")) { part.removeAttribute("id"); part.removeAttribute("role"); }
+  for (const field of old.querySelectorAll("input, textarea, select")) field.remove();
+  place(old, { position: "absolute", top: inside.paddingTop, left: inside.paddingLeft, right: inside.paddingRight, margin: "0" });
+  el.append(old);
+  const leaving = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: time("duration-appear"), easing: "ease-out", fill: "forwards" });
+  leaving.onfinish = () => old.remove();
 }
 
 /** More parts than this are not one change but another content. */
@@ -119,13 +136,16 @@ const MANY = 20;
 /**
  * A surface goes to its new height when parts of its content come or go, instead of jumping, and what is new in it fades
  * in. Attach the ref to the surface; it must not have a height of its own. Text that grows as it is typed is left alone.
+ * `foot`: it stands on its lower edge, with something lying against the upper one. `swaps`: it can hold one thing and then
+ * another, and the first fades out over the second.
  */
-export function useSmoothHeight<T extends HTMLElement>(): React.RefCallback<T> {
+export function useSmoothHeight<T extends HTMLElement>({ foot = false, swaps = false } = {}): React.RefCallback<T> {
   return useWhileHere<T>((el) => {
     if (typeof ResizeObserver === "undefined") return () => {};
     /* The height one sees now, halfway through a movement too: another change starts from there. */
     let seen = el.offsetHeight;
     let moving: Animation | undefined;
+    let way = { from: 0, to: 0 };
     const size = new ResizeObserver(() => { seen = el.offsetHeight; });
     size.observe(el);
     const content = new MutationObserver((records) => {
@@ -133,12 +153,20 @@ export function useSmoothHeight<T extends HTMLElement>(): React.RefCallback<T> {
       if (!real.length || still()) return;
       const from = seen;
       const wasMoving = onItsWay(moving);
+      const gone = moving?.currentTime ?? 0;
       if (wasMoving) atHeight(el, moving);
       const to = el.offsetHeight;
+      /* Content that keeps changing without another height (a recording, a counter) doesn't hold it up. */
+      if (wasMoving && Math.abs(way.to - to) < 1) { moving = toHeight(el, way.from, to, foot); moving.currentTime = gone; return; }
       if (Math.abs(from - to) < 2) return;
       const fresh = real.flatMap((r) => (r.type === "attributes" ? [r.target] : [...r.addedNodes])).filter((n): n is HTMLElement => n instanceof HTMLElement && !passing(n) && n.getClientRects().length > 0);
-      if (!wasMoving && fresh.length <= MANY) fresh.forEach(fadeIn);
-      moving = toHeight(el, from, to);
+      const old = real.find((r) => r.target === el && r.removedNodes.length === 1 && r.removedNodes[0] instanceof HTMLElement && !r.removedNodes[0].isConnected)?.removedNodes[0];
+      const instead = swaps && fresh.length > 0 && old;
+      if (instead) fadeOver(el, old as HTMLElement);
+      /* Two texts are never read through each other: the new one waits until the old one is gone. */
+      if (!wasMoving && fresh.length <= MANY) fresh.forEach((part) => fadeIn(part, instead ? time("duration-appear") : 0));
+      way = { from, to };
+      moving = toHeight(el, from, to, foot);
     });
     content.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
     return () => { size.disconnect(); content.disconnect(); };

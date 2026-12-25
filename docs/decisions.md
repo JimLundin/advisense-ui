@@ -546,7 +546,7 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **The mark stands beside the words,** and the column is 704px instead of 896px, so a row and its button are never far apart.
 - **Choosing and sending are two steps, with one button,** at the end of the last row. Only a single option answers in one press: there is nothing to choose, and the button has its name.
 - **The scrolling is the animation.** `--adv-joined` goes from 0 to 1 over the last 56px, and both parts draw every state in between. Nothing plays by itself, so it can't be late or in the way, and it goes back the same way.
-- **The last bit is done for the person** (within 72px, with the travel spring of 0.36 s), once they stop and only when they were on their way there. Never while there is text in the field. A touch or the wheel stops it.
+- **The last bit is done for the person** (within 72px, with the spring `edge`, 0.36 s before 0.43.0), once they stop and only when they were on their way there. Never while there is text in the field. A touch or the wheel stops it.
 - **Near the start of a page** there is nothing to scroll back to. The conversation then moves down to the field, and back up once the question is answered.
 - **Nothing to write for apps.** The Page holds what is asked in it (`src/joining.ts`), Question and MessageBar find each other there. Where they can't be one box, because the question stands in a narrower place, it is answered in its own box as before.
 - **Words stay with the question they were begun for.** They are not taken for an answer to another question that scrolls by.
