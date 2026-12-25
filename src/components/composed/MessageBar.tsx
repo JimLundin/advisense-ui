@@ -41,12 +41,16 @@ export interface MessageBarProps extends PartProps {
   opensAtTop?: boolean;
 }
 
+/** How long what opens or closes in a conversation may take, in ms. */
+const TURNING = 800;
+
 /**
  * A conversation opens at its newest message, and follows it as long as the person is at the end. Someone reading further
  * up stays there. What scrolls is not always the same: a SplitView's pane scrolls by itself, and with one pane at a time
  * the page does. So it is looked up each time, and the place is carried over when it changes or gets another height. Returns a function that goes
  * to the end, wherever the person is (for a message of their own), whether they are away from it now, and a function that lets go of
- * the end, for a page that is about to go somewhere else (joining.ts).
+ * the end, for a page that is about to go somewhere else (joining.ts). What a person opens in the conversation (steps, a file) opens
+ * under their finger: it stays where it is and pushes the rest down, also at the end.
  */
 function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => void, boolean, () => void] {
   const [away, setAway] = React.useState(false);
@@ -59,6 +63,8 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
     let scroller: HTMLElement | undefined, atEnd = !opensAtTop, height = 0, view = 0, top = 0;
     /* The last message in view above the bar, and how far its end is from the bar. */
     let reading: { message: Element; gap: number } | undefined;
+    /* When something in the conversation was last opened or closed by a press. */
+    let turned = -Infinity;
     /* The page was made longer at its start, to bring a question to the field. Its end is then not what the person reads. */
     const lifted = () => place.style.getPropertyValue("--adv-lift") !== "";
     const gapOf = (message: Element) => foot.getBoundingClientRect().top - message.getBoundingClientRect().bottom;
@@ -69,6 +75,7 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
       const moved = now !== scroller;
       if (!moved && now.scrollHeight === height && now.clientHeight === view) return;
       const resized = moved || now.clientHeight !== view;
+      if (!resized && performance.now() - turned < TURNING && !lifted()) atEnd = now.scrollHeight <= height && now.scrollHeight - now.scrollTop - now.clientHeight < 1;
       if (moved) watch(now);
       height = now.scrollHeight;
       view = now.clientHeight;
@@ -102,12 +109,17 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
         break;
       }
     };
-    goToEnd.current = () => { atEnd = true; setAway(false); if (scroller) { scroller.scrollTop = scroller.scrollHeight; top = scroller.scrollTop; } };
+    const turn = (event: Event) => {
+      const part = event.target instanceof Element ? event.target.closest("[aria-expanded]:not([aria-haspopup])") : null;
+      if (part && place.contains(part) && !foot.contains(part)) turned = performance.now();
+    };
+    goToEnd.current = () => { atEnd = true; turned = -Infinity; setAway(false); if (scroller) { scroller.scrollTop = scroller.scrollHeight; top = scroller.scrollTop; } };
     leaveEnd.current = () => { atEnd = false; };
     observer.observe(place);
     window.addEventListener("resize", settle);
+    document.addEventListener("click", turn, true);
     document.addEventListener("scroll", follow, { capture: true, passive: true });
-    return () => { observer.disconnect(); window.removeEventListener("resize", settle); document.removeEventListener("scroll", follow, true); };
+    return () => { observer.disconnect(); document.removeEventListener("click", turn, true); window.removeEventListener("resize", settle); document.removeEventListener("scroll", follow, true); };
   }, [bar, opensAtTop]);
   return [React.useCallback(() => goToEnd.current(), []), away, React.useCallback(() => leaveEnd.current(), [])];
 }

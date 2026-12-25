@@ -12,6 +12,19 @@ Every form can be filled in by writing or saying what one knows. An app connects
 - **`Field`:** `hideFill` keeps a value from the AI. Passwords, codes and card numbers are never told.
 - **`Dialog`, `Sheet`:** the focus starts in the first field of such a form, not on the pill.
 - Types `FillHandler`, `FillRequest`, `FillAnswer`, `FillField`, `FillOption`, `Recorder`. Strings: the group `fill`.
+## 0.43.1 (2026-12-25)
+
+What one presses stays under the finger. Every component and example app was used at a phone and a desktop size and recorded frame by frame. An app changes nothing.
+
+### Fixed
+- **A button that opens a menu or a popover** jumped up to 16px aside while it was open, and in a `ButtonGroup` it lost its round end. It did so wherever it was the first or last in a row: page and section actions, cards, boards, the top bar.
+- **`MessageBar`:** steps or a file opened at the end of a conversation slid up and away from the finger. They now stay, and what is below them moves down.
+- **`DataTable`:** in a narrow place, selecting a row pushed the whole table down. The line for the selection now has its room from the start.
+- **`Alert`, the message under a `Field`, the folded side column of `Columns`:** what is below moves down or up smoothly, instead of jumping.
+- **`Calendar` and the date pickers:** every month has six weeks, so the arrows and the days stay where they are.
+- **`Pagination`:** always as many places in the row, so previous and next stay under the pointer.
+- **`AppShell`:** the destinations keep their place on a page without a `primaryAction`.
+- **`Form`:** when it goes to a field at fault, the field's label is in view too. In Safari the whole field could end up under the top bar.
 
 ## 0.43.0 (2026-12-25)
 

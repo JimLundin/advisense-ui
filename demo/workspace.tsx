@@ -17,6 +17,7 @@ import {
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 import { pretendFill, pretendVoice } from "./filler";
+import { labButton } from "./lab-button";
 
 /* ---------- Data ---------- */
 
@@ -543,6 +544,7 @@ function App() {
   return (
     <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
       actions={<>
+        {labButton}
         <Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
         <Popover open={news} onOpenChange={setNews}>
           <PopoverTrigger render={<Button variant="ghost" icon="notifications" aria-label="Notifications" />} />

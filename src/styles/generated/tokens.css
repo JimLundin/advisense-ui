@@ -405,6 +405,8 @@
   --adv-shape-bar: 0px !important;
   --adv-bar-inset: 0px !important;
   --adv-bar-reach: 1 !important;
+  --adv-assist-line: var(--adv-ink), var(--adv-light-green), var(--adv-ink) !important;
+  --adv-assist-light: transparent, color-mix(in srgb, var(--adv-light-green) 40%, transparent), transparent !important;
   --adv-bar-pad: 12px !important;
   --adv-bar-pad-single: 12px !important;
   --adv-write-gap: 8px !important;
@@ -453,6 +455,7 @@
   --adv-duration-fast: 150ms !important;
   --adv-duration-appear: 70ms !important;
   --adv-duration-leave: 165ms !important;
+  --adv-duration-working: 1600ms !important;
   --adv-ease-leave: cubic-bezier(0.7, 0, 0.9, 0.5) !important;
   --adv-motion-move: 420ms !important;
   --adv-motion-move-ease: linear(0, 0.0202, 0.072, 0.1444, 0.2286, 0.318, 0.4077, 0.4941, 0.575, 0.6488, 0.7147, 0.7725, 0.8223, 0.8645, 0.8998, 0.9287, 0.9519, 0.9703, 0.9846, 0.9953, 1.0031, 1.0085, 1.0121, 1.0141, 1.015, 1.0151, 1.0146, 1.0137, 1.0125, 1.0112, 1.0098, 1.0085, 1.0072, 1.006, 1.0049, 1.004, 1.0031, 1.0024, 1.0018, 1.0013, 1) !important;
@@ -483,6 +486,8 @@
   --adv-tone-tint: 12% !important;
   --adv-capitals: none !important;
   --adv-glass: blur(12px) saturate(1.8) !important;
+  --adv-assist-line: var(--adv-data-periwinkle), var(--adv-data-sky), var(--adv-data-lime), var(--adv-data-blue), var(--adv-data-periwinkle) !important;
+  --adv-assist-light: transparent, color-mix(in srgb, var(--adv-data-periwinkle) 26%, transparent), color-mix(in srgb, var(--adv-data-sky) 34%, transparent), transparent !important;
   --adv-font-headline: var(--adv-font-sans) !important;
   --adv-font-label: var(--adv-font-sans) !important;
   --adv-gutter-large: 32px !important;

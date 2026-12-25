@@ -54,6 +54,7 @@
     "test:package": "node tests/package.mjs",
     "test:public": "node tests/browser.mjs public",
     "test:slots": "node tests/slots.mjs",
+    "test:steady": "node tests/steady.mjs",
     "test:styles": "node tests/styles.mjs",
     "test:text": "node tests/text.mjs",
     "test:types": "node tests/types.mjs",

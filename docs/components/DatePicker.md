@@ -91,7 +91,8 @@ Also takes `id` and `data-` attributes.
 
 Month grid with mono weekday and caption labels. Selected day = black circle; today = ink ring. Weeks start on
 Monday. The month and the year in the caption are lists, so a date years away is two choices, not sixty presses of
-the arrow. They reach from 100 years back to 10 years ahead; set `startMonth` and `endMonth` for another span.
+the arrow. Every month has six weeks, so the arrows and the days stay where they are from one month to the next.
+They reach from 100 years back to 10 years ahead; set `startMonth` and `endMonth` for another span.
 
 Also takes the props of react-day-picker's `DayPicker`.
 

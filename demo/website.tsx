@@ -7,6 +7,7 @@ import {
   AppShell, NavBar, Hero, Page, Grid, Stack, InfoPanel, Card, Stat, Button, Heading, Eyebrow,
   Accordion, AccordionItem, AccordionTrigger, AccordionContent, Footer,
 } from "@advisense/ui";
+import { labButton } from "./lab-button";
 
 /* Photography is not kept in the public repository: neutral placeholders stand in for the image library. */
 const shade = (a: string, b: string) => "data:image/svg+xml," + encodeURIComponent(
@@ -18,7 +19,7 @@ function Site() {
       <NavBar homeHref="#" items={[
         { label: "Services", href: "#services", current: true }, { label: "Insights", href: "#insights" },
         { label: "About us", href: "#about" }, { label: "Careers", href: "#careers" },
-      ]} actions={<><Button variant="ghost" icon="search" aria-label="Search" /><Button size="sm">Talk to an expert</Button></>} />
+      ]} actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" /><Button size="sm">Talk to an expert</Button></>} />
     }>
       <Hero image={shade("#2a2a28", "#b6b4ad")} panel={{
         ground: "green",

@@ -92,13 +92,14 @@ function dayLabel(date: Date, modifiers: { today?: boolean; selected?: boolean }
 /**
  * Month grid with mono weekday and caption labels. Selected day = black circle; today = ink ring. Weeks start on
  * Monday. The month and the year in the caption are lists, so a date years away is two choices, not sixty presses of
- * the arrow. They reach from 100 years back to 10 years ahead; set `startMonth` and `endMonth` for another span.
+ * the arrow. Every month has six weeks, so the arrows and the days stay where they are from one month to the next.
+ * They reach from 100 years back to 10 years ahead; set `startMonth` and `endMonth` for another span.
  */
 export function Calendar(props: CalendarProps) {
   const t = useStrings();
   const year = new Date().getFullYear();
   return (
-    <DayPicker weekStartsOn={1} showOutsideDays classNames={props.mode === "range" ? rangeClasses : calendarClasses} components={{ Chevron }}
+    <DayPicker weekStartsOn={1} showOutsideDays fixedWeeks classNames={props.mode === "range" ? rangeClasses : calendarClasses} components={{ Chevron }}
       captionLayout="dropdown" startMonth={new Date(year - 100, 0)} endMonth={new Date(year + 10, 11)}
       formatters={{
         formatWeekdayName: (d) => d.toLocaleDateString(t.locale, { weekday: "narrow" }),

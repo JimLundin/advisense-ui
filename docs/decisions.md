@@ -267,7 +267,7 @@ Jim saw that the scrollbar in dark looked the same as in light and stuck out. Th
 - **The page's bar has a track in the page's ground.** It had none, and behind that one bar is the browser's canvas, not the page: a white strip beside a black page inside a frame, and #121212 in a window. Bars inside the page still have no track, because what they lie on shows through.
 - **A scrollbar is not text, so it has its own colour.** Muted ink is light on black to be read (10:1). A bar only has to be found: 3.1:1, the value `track` already had. Light is unchanged.
 - **A page is pinned on `<html>`.** The page's bar belongs to that element. A theme set on an element further in leaves the page's bar on the device's setting, by design: a dark panel says nothing about the page around it.
-- **The device lab follows its own Dark theme switch**, on the library's tokens. It was light, with the browser's scrollbars, around dark frames.
+- **The device lab follows its own theme choice**, on the library's tokens. It was light, with the browser's scrollbars, around dark frames.
 
 ## The four missing pieces, 0.24.0 (2026-12-22)
 The third architecture review found four things that no part could do. Jim saw the first three in example screens on a canvas and chose to build all four.
@@ -563,6 +563,21 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **`Sheet` followed the finger late** because our utilities are important and so beat Base UI's `transition: none`. It is now said in our own styles.
 - **`MessageBar`, `Question` and `Answers`** are not part of it yet: they were being redesigned at the same time. The scrolling that joins a question to the field is their own.
 
+## The device lab's options (2026-12-25)
+- Jim: the section at the top "is now way too big. It would be better if those options were just integrated into the lab app itself". On a phone it took much of the screen.
+- **The options are a sheet of the library's own parts**, opened from a button in the demo's top bar. The section at the top is gone, and the lab is built with the library like the demos.
+- **A phone starts with the app as the whole screen**, because that is the size one holds. Larger windows start with all sizes, under a normal top bar.
+- **The button is only there inside the lab.** A demo opened on its own has the top bar an app would have.
+- **All sizes go to the same page together**, so the app's own navigation does what the row of views did.
+
+## Nothing jumps, 0.43.1 (2026-12-25)
+Jim: "Several elements jump around when interacted with". All demo views and previews were used at a phone and a desktop size, with the place of every element read in every frame, in Chromium and partly in WebKit.
+
+- **The main cause was `:first-child` and `:last-child`.** Base UI puts empty parts that hold the focus beside the trigger of an open menu, so a button at the end of a row was no longer the last one and lost the margin that lines it up. Now `begins:` and `ends:` leave those parts out.
+- **A conversation follows its end only for what comes by itself.** What a person opens in it stays where it was pressed.
+- **Room is held where the need for it is known** (the line for a selection, a sixth week, seven places for page numbers, the main action of an app), and **made smoothly where it isn't** (`useRooms` in `src/motion.ts`). It animates a margin, which costs a layout in each frame, but everything below follows by itself in whatever it stands.
+- **Left as it is:** closing something at the very end of a page makes the page shorter, so what is above comes down with it. Columns of a table still take the width their content needs, so they can shift when rows are filtered.
+
 ## Forms filled in from words, 0.44.0 (2026-12-25)
 Jim: "We should make sure that any form we present to a user also has an ai integration so that the use can write to the ai for it to populate the form or talk to it to populate the form".
 
@@ -573,7 +588,7 @@ Jim: "We should make sure that any form we present to a user also has an ai inte
 - **The answer is checked against the control, not trusted.** An option that isn't there is left out and named, never guessed.
 - **Speech fills in at once,** where a Dictation elsewhere only writes. Here it can be undone and nothing is sent.
 - **Over the form, not in it.** The first design was a box at the top of the form, the second a button there. Jim: "right now it just looks like another part of the form. the point is that it is an ai interaction that populates the entire thing for you". So it is a layer of its own: one glass pill that floats over the fields and is a box, a recording or a result when it needs to be.
-- **It has a light of its own,** in the brand's data colours, which nothing else has. The same light passes over the whole form while the AI works, because all of it is what the AI works on.
+- **It has a light of its own,** which nothing else has. Its colours are values of the style, like all others: the brand's data colours in the app look, black and light green in the public one. Glass, corners, shadow and springs are those of the other bars. The same light passes over the whole form while the AI works, because all of it is what the AI works on.
 - **It keeps its room and never takes more.** What is larger goes over the fields, so nothing moves.
 - **Not over one field,** nor where `hideFill` says so.
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.

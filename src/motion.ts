@@ -216,7 +216,7 @@ export function useSmoothHeight<T extends HTMLElement>({ foot = false, swaps = f
       way = { from, to };
       moving = toHeight(el, from, to, foot);
     });
-    content.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    content.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "data-adv-folded"] });
     return () => { size.disconnect(); content.disconnect(); };
   });
 }
@@ -274,6 +274,56 @@ export function useMovingRows<T extends HTMLElement>(): React.RefCallback<T> {
     const size = new ResizeObserver(look);
     size.observe(list);
     return () => { content.disconnect(); size.disconnect(); };
+  });
+}
+
+/* ---------- Something between the blocks of a page ---------- */
+
+/** What makes and gives back its own room: an Alert, the message under a Field. */
+const ROOM = "data-adv-room";
+/**
+ * An Alert that comes or goes, or the message under a field, pushes what is below it down or lets it up smoothly, instead of
+ * moving the page away from under the finger that pressed. Attach the ref to the Page. The room is made with a margin, so
+ * everything below follows by itself, in whatever it stands. Dialogs do it for themselves (useSmoothHeight).
+ */
+export function useRooms<T extends HTMLElement>(): React.RefCallback<T> {
+  return useWhileHere<T>((page) => {
+    const isRoom = (node: Node): node is HTMLElement => node instanceof HTMLElement && node.hasAttribute(ROOM) && !passing(node);
+    /** From no room at all, with the space to the next block, to all of it. */
+    const room = (el: HTMLElement): Keyframe[] | undefined => {
+      const around = getComputedStyle(el.parentElement!);
+      /* In a row it takes no room of its own from what is below. */
+      if (!el.offsetHeight || (around.display.endsWith("flex") && around.flexDirection.startsWith("row"))) return;
+      const gap = around.display.endsWith("flex") || around.display.endsWith("grid") ? parseFloat(around.rowGap) || 0 : 0;
+      return [{ marginBottom: `${-el.offsetHeight - gap}px`, clipPath: "inset(0 -9px 100% -9px)", opacity: 0 }, { marginBottom: getComputedStyle(el).marginBottom, clipPath: "inset(0 -9px 0% -9px)", opacity: 1 }];
+    };
+    const content = new MutationObserver((records) => {
+      const mine = records.filter((r) => [...r.addedNodes, ...r.removedNodes].some(isRoom));
+      if (!mine.length || still()) return;
+      for (const r of mine) {
+        /* One message instead of another is no change of place. */
+        const swapped = mine.some((o) => o.target === r.target && o !== r && (o.addedNodes.length > 0) !== (r.addedNodes.length > 0));
+        if (swapped || !r.target.isConnected) continue;
+        for (const el of r.addedNodes) {
+          const frames = isRoom(el) && el.isConnected ? room(el) : undefined;
+          if (frames) run(el as HTMLElement, frames, "edge");
+        }
+        /* It was between two others, or beside one, and they are still there: it went, and not the page around it. */
+        const before = r.previousSibling, after = r.nextSibling;
+        if (r.addedNodes.length || !(before ?? after) || (before && before.parentNode !== r.target) || (after && after.parentNode !== r.target)) continue;
+        for (const el of r.removedNodes) {
+          if (!isRoom(el) || el.isConnected) continue;
+          /* React is done with it, so it can be shown for one moment more, where it was. */
+          pass(el);
+          el.removeAttribute("role");
+          r.target.insertBefore(el, after);
+          const frames = room(el);
+          if (frames) run(el, frames.reverse(), "edge").onfinish = () => el.remove(); else el.remove();
+        }
+      }
+    });
+    content.observe(page, { childList: true, subtree: true });
+    return () => content.disconnect();
   });
 }
 

@@ -66,8 +66,8 @@ export function FormFill({ controls, onFill, createRecorder }: { controls: FormC
   const lifted = useOverBar(root);
   const surface = useMorph<HTMLDivElement>(working ? "working" : open ? (taken && covers ? "talk" : "write") : rounds.length ? "done" : "rest");
 
-  /* Someone who goes on to a field sees it: the box makes way, with what is written in it. A recording goes on. */
-  React.useEffect(() => {
+  /* Someone who goes on to a field sees it: the box makes way, with what is written in it. A recording goes on. In time for the very next press. */
+  useLayout(() => {
     const form = root.current?.closest("form");
     if (!open || taken || !form) return;
     const away = (event: FocusEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(undefined); };
@@ -148,9 +148,9 @@ export function FormFill({ controls, onFill, createRecorder }: { controls: FormC
       {working && <span aria-hidden style={light.current} className="adv:pointer-events-none adv:absolute adv:-inset-x-4 adv:top-(--adv-light-top) adv:h-(--adv-light-height) adv:z-(--adv-layer-raised) adv:light-passing adv:screen-only" />}
       {/* First in the form for a keyboard and a screen reader. It keeps its room at the end of it, and never takes more when it opens: what is larger goes over the fields. */}
       <div ref={root} data-adv-form-fill={working ? "working" : open ? state.at : "closed"} data-lifted={lifted ? "" : undefined}
-        className="adv:pointer-events-none adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom))*var(--adv-fill-safe,1)+var(--adv-fill-lift,0px)+--spacing(2))] adv:z-(--adv-layer-bar) adv:order-last adv:flex adv:h-12 adv:flex-none adv:items-end adv:justify-center adv:@container adv:data-lifted:mt-[calc(var(--adv-fill-over,0px)*-1-72px)] adv:data-lifted:mb-(--adv-fill-over) adv:screen-only">
+        className="adv:pointer-events-none adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom))*var(--adv-fill-safe,1)+var(--adv-fill-lift,0px)+--spacing(2))] adv:z-(--adv-layer-bar) adv:order-last adv:flex adv:h-12 adv:flex-none adv:items-end adv:justify-center adv:@container adv:data-lifted:mt-[calc(var(--adv-fill-over,0px)*-1---spacing(18))] adv:data-lifted:mb-(--adv-fill-over) adv:screen-only">
         <FormControlsContext.Provider value={null}><FillPlaceContext.Provider value={null}>
-          <div ref={surface} role="group" aria-label={t.open} className={cx(writeRing, "adv:[--adv-write-line:transparent] adv:[--adv-write-line-on:transparent] adv:[--adv-write:transparent] adv:[--adv-write-ring:0px]", "adv:pointer-events-auto adv:relative adv:flex-none adv:rounded-[min(24px,var(--adv-shape-bar))] adv:bg-float adv:glass adv:light-edge adv:shadow-(--adv-shadow-bar) adv:type-body-ui adv:text-ink")} data-working={working ? "" : undefined}>
+          <div ref={surface} role="group" aria-label={t.open} className={cx(writeRing, "adv:[--adv-write-line:transparent] adv:[--adv-write-line-on:transparent] adv:[--adv-write:transparent] adv:[--adv-write-ring:0px]", "adv:pointer-events-auto adv:relative adv:flex-none adv:rounded-(--adv-shape-bar) adv:bg-float adv:glass adv:light-edge adv:shadow-(--adv-shadow-bar) adv:type-body-ui adv:text-ink")} data-working={working ? "" : undefined}>
             {working ? (
               <div key="working" className={pill}>
                 <span className="adv:flex adv:items-center adv:gap-2 adv:pl-3"><Icon name="auto_awesome" />{t.working}</span>
@@ -163,7 +163,7 @@ export function FormFill({ controls, onFill, createRecorder }: { controls: FormC
                 {recorder && <Button ref={byTalking} variant="ghost" icon="mic" aria-label={t.talk} onClick={() => show("talk")} />}
               </div>
             ) : (
-              <div key="open" className="adv:flex adv:w-[min(100cqw,var(--adv-width-dialog,36rem))] adv:flex-col adv:p-1" onKeyDown={(event) => {
+              <div key="open" className="adv:flex adv:w-[min(100cqw,--spacing(130))] adv:flex-col adv:p-1" onKeyDown={(event) => {
                 /* Escape closes the box, not the dialog around it. */
                 if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
                 event.stopPropagation();
@@ -203,6 +203,9 @@ export function FormFill({ controls, onFill, createRecorder }: { controls: FormC
 
 const pill = "adv:flex adv:h-12 adv:w-max adv:max-w-[100cqw] adv:items-center adv:gap-1 adv:p-1";
 
+/** Its height and what it keeps clear of, as in its classes (h-12, --spacing(2)). */
+const TALL = 48, GAP = 8;
+
 /** Tells the Form how high the bar with its buttons stands at the foot of the screen, if it does: this floats over it, and what gets the focus keeps clear of both. */
 function useOverBar(root: { current: HTMLDivElement | null }): boolean {
   const [lifted, setLifted] = React.useState(false);
@@ -214,9 +217,9 @@ function useOverBar(root: { current: HTMLDivElement | null }): boolean {
       const up = bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) : 0;
       form.style.setProperty("--adv-fill-lift", up ? `calc(${up}px - var(--adv-shell-bottom, 0px))` : "0px");
       form.style.setProperty("--adv-fill-safe", up || root.current?.closest("[data-adv-dialog-body]") ? "0" : "1");
-      form.style.setProperty("--adv-fill-room", up ? "56px" : "0px");
+      form.style.setProperty("--adv-fill-room", `${up ? TALL + GAP : 0}px`);
       /* At the end of the page both stand where they belong, this above the bar by as much as before. */
-      form.style.setProperty("--adv-fill-over", `${up ? bar!.offsetHeight + 8 : 0}px`);
+      form.style.setProperty("--adv-fill-over", `${up ? bar!.offsetHeight + GAP : 0}px`);
       setLifted(up > 0);
     };
     look();

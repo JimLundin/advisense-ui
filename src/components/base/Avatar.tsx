@@ -29,5 +29,5 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(function Av
 
 /** Overlapping avatars (a team, the authors of a report). */
 export function AvatarGroup({ children, ...rest }: PartProps & { children: React.ReactNode }) {
-  return <div className="adv:flex adv:-space-x-2 adv:has-[>[data-adv-size=sm]]:-space-x-1 adv:*:ring-2 adv:*:ring-surface" {...own(rest)}>{children}</div>;
+  return <div className="adv:flex adv:*:not-ends:-mr-2 adv:has-[>[data-adv-size=sm]]:*:not-ends:-mr-1 adv:*:ring-2 adv:*:ring-surface" {...own(rest)}>{children}</div>;
 }

@@ -34,7 +34,7 @@ export function Alert({ tone = "info", title, children, onDismiss, actions, ...r
   const root = React.useRef<HTMLDivElement>(null);
   useKeepPlace(root, () => root.current?.parentElement);
   return (
-    <div ref={root} role={tone === "error" || tone === "warning" ? "alert" : "status"}
+    <div ref={root} data-adv-room="" role={tone === "error" || tone === "warning" ? "alert" : "status"}
       className={cx("adv:flex adv:items-start adv:gap-3 adv:border adv:type-body-ui adv:border-alert-line adv:border-l-(length:--adv-tone-bar) adv:border-l-[color-mix(in_srgb,var(--adv-tone)_var(--adv-tone-line),var(--adv-alert-line))] adv:bg-[color-mix(in_srgb,var(--adv-tone)_var(--adv-tone-tint),var(--adv-panel))] adv:rounded-(--adv-shape-surface) adv:px-4 adv:py-3.5 adv:text-ink", l.bar)} {...own(rest)}>
       <div className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-wrap adv:pl-8 adv:items-center adv:gap-x-6 adv:gap-y-3">
         {/* The icon hangs beside the title, so that it stays on its line when tall actions set the text lower. */}
