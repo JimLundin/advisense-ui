@@ -75,7 +75,7 @@ Without a word from the app, a narrow table shows every column of a row as a lab
 
 - One `title`, one `trailing` value beside it, and two or three `description` columns, which share the quiet line under them.
 - `hidden` is for what the record's own page shows. Give the row an address then, or it can't be read on a phone at all.
-- A column that says nothing follows as label and value.
+- A column that says nothing follows under them as label and value, wherever it stands in `columns`.
 - `getRowHref` makes the title a link to the row's page. On a phone the whole row is the target; its checkbox and its menu stay targets of their own. A `cell` in that column draws text only, no link or button.
 
 ## Search, sorting and row names
