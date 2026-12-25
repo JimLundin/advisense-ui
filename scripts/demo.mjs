@@ -7,8 +7,8 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "no
 
 const out = "dist/demo";
 const demos = [
+  { name: "app", title: "Engagements", routes: [["For you", "#/today"], ["Review and send", "#/work/W-38"], ["Choose a way", "#/work/W-40"], ["Agent at work", "#/work/W-41"], ["Conversation with an answer", "#/work/W-36"], ["All work", "#/work"], ["Give a task", "#/give"], ["What agents may do", "#/agents/planner"], ["Engagements", "#/engagements"], ["Board", "#/board"], ["Record", "#/engagements/E-318"], ["By hand, in steps", "#/new/3"], ["Settings", "#/settings/look"], ["Missing things", "#/states"], ["Sign in", "#/signin"]] },
   { name: "workspace", title: "Risk workspace", routes: [["Overview", "#/overview"], ["Risks", "#/risks"], ["Risk detail", "#/risks/R-104"], ["New risk", "#/new"], ["Controls", "#/controls"], ["Risk map", "#/map"], ["Reports", "#/reports"], ["Client file", "#/client"], ["Inbox", "#/inbox/2"], ["Team", "#/team"], ["Settings", "#/settings"]] },
-  { name: "app", title: "Engagements", routes: [["Today", "#/today"], ["Work", "#/work"], ["Register", "#/engagements"], ["Record", "#/engagements/E-318"], ["New, in steps", "#/new/3"], ["Settings", "#/settings/look"], ["Assistant", "#/assistant"], ["Agent at work", "#/assistant/run"], ["Missing things", "#/states"], ["Sign in", "#/signin"]] },
   { name: "review", title: "Tasks", routes: [["Review", "#/T-214"], ["Code changes", "#/T-214/changes"], ["One question", "#/T-209"], ["Work list", "#/"]] },
   { name: "website", title: "Website", style: "public", routes: [["Home", "#"]] },
 ];

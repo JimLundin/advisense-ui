@@ -1,17 +1,19 @@
 /**
- * Demo: "Engagements", a complete working app in the app look: a start page, a board, a register, a record, a task in
- * steps, settings, an assistant, sign-in and what is shown when something is missing. Built only from @advisense/ui.
+ * Demo: "Engagements", a complete working app in the app look. Agents do the work; the person gives it, reviews it and
+ * decides (demo/work.tsx). Around that: a register, a board, a record, what each agent may do, settings, a form for
+ * doing it by hand, sign-in and what is shown when something is missing. Built only from @advisense/ui.
  */
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
-  AdvisenseProvider, AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Alert, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton,
-  Tabs, TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, MessageBar, ToggleGroup, ToggleGroupItem, Meter,
-  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  Activity, Attachment, CodeBlock, CopyButton, FileDiff, Markdown, NodeGraph, Message, Question, Separator, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type QuestionAnswer, type UploadedFile, type BoardItem, type TimelineState, type DataTableColumn, type StatusLevel, type SideNavSection,
+  AdvisenseProvider, AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton, Tabs,
+  TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, MessageBar, ToggleGroup, ToggleGroupItem, Meter, DataTable,
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem, Attachment, CodeBlock, FileDiff,
+  Markdown, NodeGraph, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
 import { labButton } from "./lab-button";
 import { pretendRecorder } from "./recorder";
+import { Give, WorkProvider, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
 import { pretendFill, pretendVoice } from "./filler";
 
 const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
@@ -43,55 +45,43 @@ function useRoute() {
   return route;
 }
 
-/* ---------- Start: what waits for me ---------- */
+/* ---------- Start: give work, see what waits for me, see what is going on ---------- */
 function Today() {
+  const { all, give } = useDesk();
+  const waiting = all.filter(waits), going = all.filter(works);
+  const [undone, setUndone] = React.useState(false);
   return (
-    <Page title="Today" description="Wednesday 23 December. Two things wait for you.">
-      <Columns side={<>
-        <Section title="This week"><Stack gap="sm">
-          <Meter label="Time reported" value={26} max={40} format={{ style: "unit", unit: "hour" }} />
-          <Button variant="secondary" size="sm" icon="schedule" onClick={say("6 hours added to today")}>Report time</Button></Stack>
-        </Section>
-        <Section title="Latest">
-          <Timeline label="Latest">
-            <TimelineItem icon="check" title="Maja approved the test plan" meta="09:42">Baltic Lending, ICAAP support</TimelineItem>
-            <TimelineItem icon="upload" title="4 documents came in" meta="08:15">Nordic Bank, DORA readiness</TimelineItem>
-            <TimelineItem icon="chat" title="Lars Holm replied" meta="Yesterday">“The register is ready for your review.”</TimelineItem>
-          </Timeline>
-        </Section></>}>
-        <Section title="Waiting for you" actions={<Button variant="ghost" size="sm" onClick={() => go("work")}>All work</Button>}>
-          <List label="Waiting for you">
-            <ListItem icon="rate_review" title="Review findings before they go to the client" description="Nordic Bank · Sanctions screening test" meta="5 days late" trailing={<Status level="high">Late</Status>} href="#/engagements/E-311" />
-            <ListItem icon="draw" title="Approve the plan for phase 2" description="Nordic Bank · DORA readiness" meta="Today" trailing={<Status level="medium">At risk</Status>} href="#/engagements/E-318" />
-          </List>
-        </Section>
-        <Grid tile="sm">
-          <Stat label="My engagements" value="4" description="2 end in January"><Sparkline summary="Between 2 and 5 engagements in the last eight weeks" values={[2, 3, 3, 5, 5, 4, 4, 4]} /></Stat>
-          <Stat label="Open findings" value="17" delta="−5 this week" trend="down" accent><Sparkline summary="Open findings fell from 31 to 17 in eight weeks" values={[26, 28, 31, 30, 27, 24, 22, 17]} /></Stat>
-          <Stat label="Time left in Q4" value="38 h" description="Of 460 planned"><Sparkline summary="Time left fell evenly from 460 to 38 hours over the quarter" values={[460, 398, 341, 290, 226, 160, 101, 38]} /></Stat>
-        </Grid>
-        <Section title="My engagements">
-          <List label="My engagements">{engagements.filter((e) => e.lead === "Anna Lindqvist" && e.stage !== "Done").concat(engagements[4]).map((e) => <ListItem key={e.id} title={e.title} description={e.client} meta={e.due} trailing={<Status level={e.level}>{e.health}</Status>} href={`#/engagements/${e.id}`} />)}</List>
-        </Section>
-      </Columns>
+    <Page title="For you" description={`Wednesday 23 December. ${waiting.length === 0 ? "Nothing waits for you." : waiting.length === 1 ? "One thing waits for you." : `${waiting.length} things wait for you.`}`}>
+      {waiting.length > 0 && <Section title="Review and decide"><WorkRows label="Review and decide" items={waiting} /></Section>}
+      {going.length > 0 && <Section title="Being worked on"><WorkRows label="Being worked on" items={going} /></Section>}
+      <Section title="Done without asking you" description="You allowed these. You can take them back." actions={<Button variant="ghost" size="sm" onClick={() => go("agents")}>What they may do</Button>}>
+        <List label="Done without asking you">
+          <ListItem icon="sell" title={undone ? "Health of DORA readiness is On track again" : "Set DORA readiness to At risk"} description={undone ? "You took this back" : "The gap analysis is four days behind the plan"} meta="08:51" actions={<Button size="sm" variant="secondary" onClick={() => setUndone(!undone)}>{undone ? "Do it again" : "Undo"}</Button>} />
+          <ListItem icon="upload_file" title="Filed 4 documents from Nordic Bank" description="DORA readiness, Documents" meta="08:15" actions={<Button size="sm" variant="secondary" onClick={() => go("engagements/E-318")}>Look</Button>} />
+        </List>
+      </Section>
+      <Grid tile="sm">
+        <Stat label="Engagements at risk" value="3" description="Of 12"><Sparkline summary="Between 2 and 5 engagements at risk in the last eight weeks" values={[2, 3, 3, 5, 5, 4, 4, 3]} /></Stat>
+        <Stat label="Open findings" value="17" delta="−5 this week" trend="down" accent><Sparkline summary="Open findings fell from 31 to 17 in eight weeks" values={[26, 28, 31, 30, 27, 24, 22, 17]} /></Stat>
+        <Stat label="Time left in Q4" value="38 h" description="Of 460 planned"><Sparkline summary="Time left fell evenly from 460 to 38 hours over the quarter" values={[460, 398, 341, 290, 226, 160, 101, 38]} /></Stat>
+      </Grid>
+      <MessageBar opensAtTop label="What do you need done?" onSend={(task) => give(task)} actionsAfter={<Dictation {...askAloud} />} />
     </Page>
   );
 }
 
-/* ---------- Work in stages, or as a list ---------- */
-function Work() {
+/* ---------- The engagements by stage ---------- */
+function StageBoard() {
   const [rows, setRows] = React.useState(engagements);
-  const [view, setView] = React.useState("board");
   const items: BoardItem[] = rows.map((e) => ({ id: e.id, column: e.stage, title: e.title, description: e.client, meta: e.due, href: `#/engagements/${e.id}`, trailing: <Avatar name={e.lead} size="sm" /> }));
   return (
-    <Page title="Work" actions={<ToggleGroup aria-label="View" value={[view]} onValueChange={(v) => { if (v[0]) setView(v[0]); }}><ToggleGroupItem value="board" icon="view_kanban">Board</ToggleGroupItem><ToggleGroupItem value="list" icon="list">List</ToggleGroupItem></ToggleGroup>}>
-      {view === "board"
-        ? <Board label="Work by stage" columns={stages.map((s) => ({ id: s, label: s }))} items={items}
-            onMove={(id, column) => { const before = rows; setRows(rows.map((r) => (r.id === id ? { ...r, stage: column } : r))); toast.add({ title: `Moved to ${column}`, actionProps: { children: "Undo", onClick: () => setRows(before) } }); }} />
-        : stages.map((s) => <Section key={s} title={s}><List label={s}>{rows.filter((r) => r.stage === s).map((e) => <ListItem key={e.id} title={e.title} description={e.client} meta={e.due} href={`#/engagements/${e.id}`} />)}</List></Section>)}
+    <Page title="Engagements" actions={<ViewToggle view="board" />}>
+      <Board label="Engagements by stage" columns={stages.map((s) => ({ id: s, label: s }))} items={items}
+        onMove={(id, column) => { const before = rows; setRows(rows.map((r) => (r.id === id ? { ...r, stage: column } : r))); toast.add({ title: `Moved to ${column}`, actionProps: { children: "Undo", onClick: () => setRows(before) } }); }} />
     </Page>
   );
 }
+const ViewToggle = ({ view }: { view: string }) => <ToggleGroup aria-label="View" value={[view]} onValueChange={([next]) => { if (next) go(next === "board" ? "board" : "engagements"); }}><ToggleGroupItem value="list" icon="list">List</ToggleGroupItem><ToggleGroupItem value="board" icon="view_kanban">Board</ToggleGroupItem></ToggleGroup>;
 
 /* ---------- Register: many records ---------- */
 const columns: DataTableColumn<Engagement>[] = [
@@ -106,13 +96,14 @@ function Register() {
   const [tab, setTab] = React.useState("all");
   const shown = tab === "attention" ? engagements.filter((e) => health.includes(e.health)) : tab === "mine" ? engagements.filter((e) => e.lead === "Anna Lindqvist") : engagements;
   return (
-    <Page title="Engagements" actions={<><Button variant="ghost" icon="download" onClick={say("List exported")}>Export</Button><Button variant="secondary" icon="bookmark_add" onClick={say("View saved")}>Save view</Button></>}>
+    <Page title="Engagements" actions={<><ViewToggle view="list" />
+      <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" icon="more_horiz" aria-label="More actions" />} /><DropdownMenuContent align="end"><DropdownMenuItem icon="add" onClick={() => go("new")}>New engagement, by hand</DropdownMenuItem><DropdownMenuItem icon="bookmark_add" onClick={say("View saved")}>Save view</DropdownMenuItem><DropdownMenuItem icon="download" onClick={say("List exported")}>Export</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
       <Tabs value={tab} onValueChange={(v) => setTab(v as string)}>
         <TabsList aria-label="Saved views"><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="mine">Mine</TabsTrigger><TabsTrigger value="attention">Needs attention</TabsTrigger></TabsList>
         {["all", "mine", "attention"].map((v) => <TabsContent key={v} value={v}>
           {v === "attention" && <Stack direction="row" gap="xs">{health.map((h) => <Tag key={h} onRemove={() => setHealth(health.filter((x) => x !== h))}>{h}</Tag>)}</Stack>}
           <DataTable data={shown} columns={columns} getRowId={(e) => e.id} getRowHref={(e) => `#/engagements/${e.id}`} caption="12 engagements" searchPlaceholder="Search engagements" selectable pageSize={12}
-            selectionActions={() => <><Button size="sm" variant="secondary" onClick={say("Lead changed")}>Change lead</Button><Button size="sm" variant="secondary" onClick={say("Archived")}>Archive</Button></>} />
+            selectionActions={(ids) => <><Button size="sm" icon="auto_awesome" onClick={() => go(`give/${ids.join("+")}`)}>Give a task</Button><Button size="sm" variant="secondary" onClick={say("Archived")}>Archive</Button></>} />
         </TabsContent>)}
       </Tabs>
     </Page>
@@ -121,33 +112,33 @@ function Register() {
 
 /* ---------- One record ---------- */
 function Record({ item }: { item: Engagement }) {
-  const [open, setOpen] = React.useState(true);
+  const here = useDesk().all.filter((w) => w.about?.id === item.id);
   return (
     <Page breadcrumb={[{ label: "Engagements", href: "#/engagements" }, { label: item.title }]} title={item.title} description={`${item.client} · ${item.id}`}
-      actions={<><Status level={item.level} pill>{item.health}</Status><Button variant="secondary" icon="edit">Edit</Button>
-        <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" icon="more_horiz" aria-label="More actions" />} /><DropdownMenuContent align="end"><DropdownMenuItem icon="content_copy">Duplicate</DropdownMenuItem><DropdownMenuItem icon="archive">Archive</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
+      actions={<><Status level={item.level} pill>{item.health}</Status>
+        <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" icon="more_horiz" aria-label="More actions" />} /><DropdownMenuContent align="end"><DropdownMenuItem icon="edit">Edit by hand</DropdownMenuItem><DropdownMenuItem icon="content_copy">Duplicate</DropdownMenuItem><DropdownMenuItem icon="archive">Archive</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
       <Columns side={<>
         <Section title="Details"><Facts items={[{ label: "Client", value: item.client }, { label: "Lead", value: item.lead }, { label: "Stage", value: item.stage }, { label: "Due", value: item.due }, { label: "Team", value: <AvatarGroup><Avatar size="sm" name="Anna Lindqvist" /><Avatar size="sm" name="Erik Hansen" /><Avatar size="sm" name="Sofia Berg" /></AvatarGroup> }]} /></Section>
         <Section title="Hours"><Meter label="Used" value={item.hours} max={460} format={{ style: "unit", unit: "hour" }} /></Section></>}>
-        {open && <Alert tone="warning" title="Approve the plan for phase 2" actions={<Button size="sm" onClick={() => { setOpen(false); toast.add({ title: "Plan approved", type: "success", actionProps: { children: "Undo", onClick: () => setOpen(true) } }); }}>Approve</Button>}>Erik asks for 48 more hours. The client has agreed.</Alert>}
+        {here.length > 0 && <Section title="Work on this" actions={<Button variant="ghost" size="sm" onClick={() => go("work")}>All work</Button>}><WorkRows label="Work on this" items={here} /></Section>}
         <Tabs defaultValue="activity"><TabsList aria-label="Engagement"><TabsTrigger value="activity">Activity</TabsTrigger><TabsTrigger value="findings">Findings (3)</TabsTrigger><TabsTrigger value="documents">Documents</TabsTrigger></TabsList>
           <TabsContent value="activity"><Section title="Activity">
             <Timeline label="Activity">
-              <TimelineItem leading={<Avatar size="sm" name="Erik Hansen" />} title="Erik Hansen asked for approval" meta="Today, 08:51">Phase 2 needs 48 hours more, because the outsourcing register came in late.</TimelineItem>
-              <TimelineItem icon="swap_horiz" title="Health changed to At risk" meta="12 / 21">The gap analysis is four days behind the plan.</TimelineItem>
-              <TimelineItem icon="upload" title="4 documents came in from the client" meta="12 / 19" />
+              <TimelineItem icon="auto_awesome" title="The planner set health to At risk" meta="Today, 08:51">The gap analysis is four days behind the plan.</TimelineItem>
+              <TimelineItem icon="auto_awesome" title="The filing agent filed 4 documents from the client" meta="Today, 08:15" />
+              <TimelineItem leading={<Avatar size="sm" name="Anna Lindqvist" />} title="Anna Lindqvist approved the scope" meta="12 / 19">Drafted by the planner.</TimelineItem>
               <TimelineItem leading={<Avatar size="sm" name="Sofia Berg" />} title="Sofia Berg added 3 findings" meta="12 / 17" />
               <TimelineItem icon="flag" title="The engagement started" meta="11 / 02" />
             </Timeline></Section></TabsContent>
           <TabsContent value="findings"><Section title="Findings"><List label="Findings"><ListItem title="No tested exit plan for the cloud provider" description="ICT third-party risk" trailing={<Status level="high">High</Status>} href="#/engagements/E-318" /><ListItem title="Incident classification takes too long" description="Incident reporting" trailing={<Status level="medium">Medium</Status>} href="#/engagements/E-318" /><ListItem title="Register lacks two subcontractors" description="Register of information" trailing={<Status level="low">Low</Status>} href="#/engagements/E-318" /></List></Section></TabsContent>
-          <TabsContent value="documents"><Empty icon="description" title="No documents yet" description="Add the first one, or ask the client for it." actions={<Button variant="secondary" icon="upload">Add documents</Button>} /></TabsContent>
+          <TabsContent value="documents"><Empty icon="description" title="No documents yet" description="An agent can ask the client for them. You read the message before it goes." actions={<><Button icon="auto_awesome" onClick={() => go(`give/${item.id}`)}>Have them asked for</Button><Button variant="secondary" icon="upload">Add by hand</Button></>} /></TabsContent>
         </Tabs>
       </Columns>
     </Page>
   );
 }
 
-/* ---------- A task in steps ---------- */
+/* ---------- The same by hand: a form in steps ---------- */
 const steps = [{ label: "Client" }, { label: "Scope" }, { label: "Documents" }, { label: "Review" }];
 function New() {
   const [step, setStep] = React.useState(Number(window.location.hash.split("/")[2] ?? 1));
@@ -155,13 +146,13 @@ function New() {
   return (
     <Page title="New engagement" width="narrow">
       <Steps label="New engagement" items={steps} step={step} onStepChange={setStep} />
-      <Form onSubmit={(e) => { e.preventDefault(); if (step < 4) setStep(step + 1); else { toast.add({ title: "Engagement created", type: "success" }); go("work"); } }}>
+      <Form onSubmit={(e) => { e.preventDefault(); if (step < 4) setStep(step + 1); else { toast.add({ title: "Engagement created", type: "success" }); go("engagements"); } }}>
         <Stack>
           {step === 1 && <><Field label="Client"><Input defaultValue="Nordic Bank" /></Field><Field label="Contact at the client"><Input placeholder="Name" /></Field></>}
           {step === 2 && <><Field label="Name"><Input defaultValue="DORA readiness" /></Field><Grid><Field label="Lead"><Select items={{ a: "Anna Lindqvist", e: "Erik Hansen" }} defaultValue="a"><SelectTrigger /><SelectContent><SelectItem value="a">Anna Lindqvist</SelectItem><SelectItem value="e">Erik Hansen</SelectItem></SelectContent></Select></Field><Field label="Due"><DatePicker /></Field></Grid><Field label="Scope" optional><Textarea /></Field></>}
           {step === 3 && <Section title="Documents from the client" description="The team can read them as soon as they are here."><FileUpload label="Choose files or drop them here" description="PDF, Word or Excel, up to 50 MB each" multiple files={files} onRemove={(id) => setFiles(files.filter((f) => f.id !== id))} onFilesAdd={(add) => setFiles([...files, ...add.map((f) => ({ id: f.name, name: f.name, description: `${Math.ceil(f.size / 1024)} kB` }))])} /></Section>}
           {step === 4 && <Section title="Check before you create it"><Facts items={[{ label: "Client", value: "Nordic Bank" }, { label: "Name", value: "DORA readiness" }, { label: "Lead", value: "Anna Lindqvist" }, { label: "Documents", value: "2 files" }]} /></Section>}
-          <ActionBar><Button variant="secondary" onClick={() => (step > 1 ? setStep(step - 1) : go("work"))}>{step > 1 ? "Back" : "Cancel"}</Button><Button type="submit">{step < 4 ? "Continue" : "Create"}</Button></ActionBar>
+          <ActionBar><Button variant="secondary" onClick={() => (step > 1 ? setStep(step - 1) : go("engagements"))}>{step > 1 ? "Back" : "Cancel"}</Button><Button type="submit">{step < 4 ? "Continue" : "Create"}</Button></ActionBar>
         </Stack>
       </Form>
     </Page>
@@ -182,13 +173,13 @@ function Settings({ area }: { area?: string }) {
           <Section title="Theme"><Stack gap="sm"><ToggleGroup aria-label="Theme" value={[theme]} onValueChange={(v) => { if (v[0]) setTheme(v[0]); }}><ToggleGroupItem value="system">Like the device</ToggleGroupItem><ToggleGroupItem value="light">Light</ToggleGroupItem><ToggleGroupItem value="dark">Dark</ToggleGroupItem></ToggleGroup></Stack></Section>
           <Section title="Lists and tables"><List label="Lists and tables"><ListItem title="Compact" description="Shows more rows at once. Touch screens keep their larger rows." actions={<Switch aria-label="Compact" defaultChecked={document.documentElement.dataset.advDensity === "compact"} onCheckedChange={(on) => { if (on) document.documentElement.dataset.advDensity = "compact"; else delete document.documentElement.dataset.advDensity; }} />} /></List></Section>
           <Text>Changes are saved at once.</Text></>
-        : <><Section title="By email"><List label="By email"><ListItem title="Something waits for my decision" actions={<Switch aria-label="Something waits for my decision" defaultChecked />} /><ListItem title="A client replies" actions={<Switch aria-label="A client replies" defaultChecked />} /><ListItem title="Weekly summary" description="Every Monday morning" actions={<Switch aria-label="Weekly summary" />} /></List></Section><Text>Changes are saved at once.</Text></>}
+        : <><Section title="By email"><List label="By email"><ListItem title="Something waits for my decision" description="At once, or gathered every hour" actions={<Switch aria-label="Something waits for my decision" defaultChecked />} /><ListItem title="A client replies" actions={<Switch aria-label="A client replies" defaultChecked />} /><ListItem title="Weekly summary" description="Every Monday morning" actions={<Switch aria-label="Weekly summary" />} /></List></Section><Text>Changes are saved at once.</Text></>}
       </Page>} />
   );
 }
 
-/* ---------- Assistant ---------- */
-const askAloud = pretendRecorder("Which of them can we still finish on time if Erik gets help for two weeks?");
+/* ---------- The work: what is going on, and what waits ---------- */
+const askAloud = pretendRecorder("Write a status note on the outsourcing register for Skagen Pension, and tell me what is missing.");
 
 const finding = `Three of the 14 contracts have **no exit plan**. DORA asks for one where the service supports a critical function, and that is the case for two of them.
 
@@ -235,172 +226,135 @@ const clause = `diff --git a/Exit-plan-cloud.md b/Exit-plan-cloud.md
  12.5 Costs
 `;
 
-/** The steps of the first answer, as the app got them from its agent. */
-function StepsTaken() {
-  return (
-    <Timeline label="Steps">
-      <TimelineItem state="done" icon="search" title="Searched the client’s documents" meta="0:04" details={<><CodeBlock title="Asked for" code={search} /><CodeBlock title="Found" lines={6} code={hits} /></>}>14 contracts in 3 folders</TimelineItem>
-      <TimelineItem state="failed" title="Opened the old archive" meta="0:10" details={<CodeBlock code="503 The archive is closed for maintenance until 12:00." />}>The archive did not answer. Two contracts from 2019 are not in this answer.</TimelineItem>
-      <TimelineItem state="done" icon="description" title="Read 14 contracts" meta="0:41">212 pages</TimelineItem>
-      <TimelineItem state="done" icon="edit" title="Drafted a new clause 12.4" meta="0:12" details={<FileDiff diff={clause} titleAs="h2" />} />
-    </Timeline>
-  );
-}
+const about = (rows: Engagement[]): Work["about"] => ({ label: rows.length === 1 ? `${rows[0].title}, ${rows[0].client}` : `${rows.length} engagements`, href: `#/engagements/${rows[0].id}`, id: rows[0].id });
+const on = (id: string) => about(engagements.filter((e) => e.id === id));
 
-/** Something the assistant wants to do, which the person decides. What they write is a message about it and not a yes, so the question stays open. */
-const sendOptions = [{ value: "send", label: "Send it" }, { value: "no", label: "Don’t send" }];
-function SendQuestion({ sent, onAnswer }: { sent?: boolean; onAnswer: (answer: QuestionAnswer) => Promise<void> }) {
-  return (
-    <Question icon="mail" title="Send the draft to Lars Holm at Nordic Bank?" options={sendOptions} hideOwnWords onAnswer={onAnswer} description="It leaves Advisense. Nothing is sent until you have answered." answer={sent === undefined ? undefined : sent ? "Sent by Anna Lindqvist, 10:09" : "Not sent"} declined={sent === false}>
-      <Facts items={[{ label: "To", value: "lars.holm@nordicbank.example" }, { label: "Subject", value: "Exit plan for cloud hosting" }]} />
-      <Attachment name="Exit-plan-cloud.docx" description="24 kB" />
-    </Question>
-  );
-}
+/** The way through the contracts, drawn once they are read. */
+const outcome = (
+  <NodeGraph summary="Three of 14 contracts have no exit plan, and two of those support a critical function" nodes={[
+    { id: "all", label: "14 contracts", kind: "store" }, { id: "plan", label: "Exit plan in place?", kind: "decision" }, { id: "ok", label: "Meets the requirements", description: "11 contracts" },
+    { id: "critical", label: "Critical function?", kind: "decision" }, { id: "late", label: "Needs an exit plan now", description: "Cloud hosting, Payment messages" }, { id: "later", label: "At the next review", description: "Archive" },
+  ]} links={[{ from: "all", to: "plan" }, { from: "plan", to: "ok", label: "Yes" }, { from: "plan", to: "critical", label: "No" }, { from: "critical", to: "late", label: "Yes" }, { from: "critical", to: "later", label: "No" }]} />
+);
+const wording = `diff --git a/Findings-sanctions-screening.md b/Findings-sanctions-screening.md
+--- a/Findings-sanctions-screening.md
++++ b/Findings-sanctions-screening.md
+@@ -6,3 +6,4 @@
+ 2. Lists are updated too seldom
+-The bank fails to update its lists.
++The list was 14 days old when we tested it on 2026 / 12 / 16. The bank's own rule is one day.
+ Rating: High
++Suggested: update every night, and alert when an update fails.
+`;
 
-const ways = [
-  { value: "sofia", label: "Bring in Sofia Berg", description: "Free from 2027 / 01 / 11. Both can be done on time.", accent: true },
-  { value: "date", label: "Ask Nordic Bank for a new date", description: "Two weeks more. I write the message, you send it." },
-  { value: "scope", label: "Leave out the archive", description: "Saves about 20 hours. It has to be done before the summer." },
+const work: Work[] = [
+  {
+    id: "W-38", title: "Findings for Nordic Bank, before they go out", about: on("E-311"), agent: "Reviewer", stage: "asking", given: "Yesterday, 16:20", needs: "5 days late", level: "high",
+    task: "Go through Sofia’s findings on the sanctions screening. Make them ready for the client, and check every number against our tests.",
+    steps: [{ title: "Read the findings", now: "Reading 3 findings", result: "3 findings, 2 pages" }, { title: "Check the numbers", now: "Checking 11 numbers", result: "11 numbers against the test results. One was wrong and is corrected" }, { title: "Rewrite what is unclear", now: "Rewriting", result: "One finding rewritten", details: <FileDiff diff={wording} titleAs="h3" /> }], at: 3, since: 0, over: "Checked 3 findings and 11 numbers", seconds: 212,
+    result: <>
+      <Markdown text="The findings are ready. **I rewrote one of the three**, because it said that the bank fails but not how. The ratings are Sofia’s, and I agree with them." titleAs="h2" />
+      <FileDiff diff={wording} titleAs="h2" />
+      <Facts items={[{ label: "Alerts tested", before: "2,140", value: "2,410" }, { label: "Built on", value: "Test results of 2026 / 12 / 16, and Sofia Berg’s notes" }, { label: "Not checked", value: "Whether the bank has updated its list since the test" }]} />
+    </>,
+    question: { title: "Send the findings to Lars Holm at Nordic Bank?", description: "They leave Advisense. This can’t be taken back.", options: [{ value: "send", label: "Send them" }], answers: { send: "Sent to Lars Holm by Anna Lindqvist" }, children: <Attachment name="Findings-sanctions-screening.pdf" description="2 pages" /> },
+    talk: [],
+  },
+  {
+    id: "W-40", title: "DORA readiness needs more time", about: on("E-318"), agent: "Planner", stage: "asking", given: "08:51", from: "Every morning", needs: "Choose a way", level: "medium",
+    task: "Look at every engagement. If one won’t be done in time, tell me what we can do about it.",
+    steps: [{ title: "Compare hours with the plan", now: "Comparing hours", result: "12 engagements. One is behind" }, { title: "See who is free", now: "Looking at January", result: "Sofia Berg, from 2027 / 01 / 11" }, { title: "Work out the ways to go on", now: "Working out the ways", result: "3 ways" }], at: 3, since: 0, over: "Looked at 12 engagements", seconds: 48,
+    result: <>
+      <Markdown text="DORA readiness is **four days behind**, because the outsourcing register came in late. As it is now, it is done on 2027 / 02 / 04 and not on 2027 / 01 / 29. The other eleven are fine." titleAs="h2" />
+      <Facts items={[{ label: "Ready", before: "2027 / 01 / 29", value: "2027 / 02 / 04" }, { label: "Hours", before: "412", value: "460" }, { label: "Not known", value: "If Nordic Bank needs the report before its board meets" }]} />
+    </>,
+    question: { title: "How do you want to go on?", words: true, undo: true, options: [{ value: "sofia", label: "Bring in Sofia Berg", description: "Free from 2027 / 01 / 11. The date holds.", accent: true }, { value: "date", label: "Ask Nordic Bank for a new date", description: "I write the message, and you read it before it goes." }, { value: "scope", label: "Leave out the archive", description: "Saves about 20 hours. It has to be done before the summer." }], answers: { sofia: "Sofia Berg is planned in from 2027 / 01 / 11", date: "The message to Nordic Bank is being written", scope: "The archive is left out for now" } },
+    talk: [],
+  },
+  {
+    id: "W-36", title: "Exit plan for cloud hosting", about: on("E-318"), agent: "Contract reader", stage: "asking", given: "Yesterday, 10:04", needs: "Read and send", level: "medium",
+    task: "Which contracts in the register have no exit plan? Draft one for the most urgent.",
+    steps: [
+      { title: "Searched the client’s documents", now: "Searching", result: "14 contracts in 3 folders", details: <><CodeBlock title="Asked for" code={search} /><CodeBlock title="Found" lines={6} code={hits} /></> },
+      { title: "Read 14 contracts", now: "Reading", result: "212 pages. Two contracts from 2019 are missing, because the old archive was closed" },
+      { title: "Drafted a new clause 12.4", now: "Drafting", result: "From the template for exit plans", details: <FileDiff diff={clause} titleAs="h3" /> },
+    ], at: 3, since: 0, over: "Read 14 contracts and drafted a clause", seconds: 67,
+    result: <Markdown text={finding} />,
+    question: { title: "Send the draft to Lars Holm at Nordic Bank?", description: "It leaves Advisense. Nothing is sent until you have answered.", options: [{ value: "no", label: "Don’t send it" }, { value: "send", label: "Send it" }], no: "no", answers: { send: "Sent to Lars Holm by Anna Lindqvist", no: "Not sent" }, children: <><Facts items={[{ label: "To", value: "lars.holm@nordicbank.example" }, { label: "Subject", value: "Exit plan for cloud hosting" }]} /><Attachment name="Exit-plan-cloud.docx" description="24 kB" /></> },
+    talk: [],
+  },
+  {
+    id: "W-35", title: "Your hours for this week", agent: "Planner", stage: "asking", given: "07:30", from: "Every Wednesday", needs: "Ready", level: "low",
+    task: "Fill in my hours from my calendar and the documents I worked in.",
+    steps: [{ title: "Read your calendar", now: "Reading your calendar", result: "11 meetings" }, { title: "Match them with engagements", now: "Matching", result: "All but one" }], at: 2, since: 0, over: "Read 11 meetings and 6 documents", seconds: 21,
+    result: <Facts items={[{ label: "DORA readiness", before: "0 h", value: "14 h" }, { label: "Incident response exercise", before: "0 h", value: "9 h" }, { label: "Internal", before: "0 h", value: "3 h" }, { label: "Left out", value: "“Coffee with Maja”, Tuesday 14:00. I couldn’t tell what it was for" }]} />,
+    question: { title: "Report these 26 hours?", options: [{ value: "yes", label: "Report them" }], answers: { yes: "26 hours reported" }, undo: true }, talk: [],
+  },
+  {
+    id: "W-41", title: "Check the outsourcing register", about: on("E-326"), agent: "Contract reader", stage: "running", given: "10:06",
+    task: "Check Skagen’s outsourcing register against the DORA requirements, and write up what is missing.",
+    steps: [
+      { title: "Find the contracts", now: "Searching the client’s documents", about: "outsourcing, supplier, SLA", result: "14 contracts in 3 folders" },
+      { title: "Read the contracts", now: "Reading 14 contracts", about: "Contract-cloud-hosting-2026.pdf", result: "212 pages" },
+      { title: "Compare with the DORA requirements", now: "Comparing with the DORA requirements", about: "Article 28, exit strategies", result: "3 contracts have no exit plan" },
+      { title: "Write the findings", now: "Writing 3 findings", about: "Draft for Anna Lindqvist", result: "3 findings to review" },
+    ], at: 1, since: Date.now() - 74e3, over: "Read 14 contracts and wrote 3 findings", seconds: 0, needs: "3 findings",
+    result: <><Markdown text="**Three of 14 contracts have no exit plan.** Two of them support a critical function, so they need one now. The third can wait for the next review." titleAs="h2" />{outcome}</>,
+    question: { title: "Add the three findings to the engagement?", description: "The team sees them. Nothing goes to the client.", options: [{ value: "add", label: "Add them" }], answers: { add: "3 findings added" }, undo: true }, talk: [],
+  },
+  {
+    id: "W-33", title: "Weekly status report", agent: "Reporter", stage: "done", given: "Monday, 08:00", from: "Every Monday", task: "Write the status report for all engagements and send it to the partners.",
+    steps: [{ title: "Collect the reported hours", now: "Collecting", result: "2,747 hours" }, { title: "Write the report", now: "Writing", result: "2 pages" }], at: 2, since: 0, over: "Wrote 2 pages about 12 engagements", seconds: 95,
+    result: <Attachment name="Status-week-51.pdf" description="2 pages" />, question: { title: "Send the report to the partners?", options: [], answers: {} }, answer: "Sent to 4 partners by Anna Lindqvist, Monday 08:40", talk: [],
+  },
 ];
-/** Something only the person knows, with ways to go on. The message box is the last of them: something else, in their own words. */
-function WayQuestion({ answer, onAnswer }: { answer?: string; onAnswer: (answer: string) => void }) {
-  return <Question title="How do you want to go on?" options={ways} answer={answer} onAnswer={({ values: [value], text }) => onAnswer(text || ways.find((w) => w.value === value)!.label)} />;
-}
 
-const jobs = [["search", "Searching the reported hours", "Searched the reported hours"], ["groups", "Checking who is free in January", "Checked who is free in January"], ["calculate", "Working out the new dates", "Worked out the new dates"]];
-const reply = `**Two of the four** can still be done on time if Erik gets help for two weeks:
-
-- **DORA readiness**, due 2027 / 01 / 29. Sofia Berg is free from 2027 / 01 / 11.
-- **Model validation**, due 2027 / 02 / 12.
-
-The other two are late for reasons that more people don’t change:
-
-\`\`\`mermaid
-flowchart LR
-  subgraph bank [Waits for Nordic Bank]
-    A[Access to the archive] --> B[Data protection]
-  end
-  B -.->|same people| C[Outsourcing register]
-  D[New supplier list] --> C
-\`\`\``;
-
-const look = { jobs, over: "Looked at hours, people and dates", text: reply };
-/** A question beside the open one: a short answer, and nothing new to decide. */
-const aside = { jobs: [["description", "Reading the new clause", "Read the new clause"]], over: "Read the new clause", text: "Yes. The clause gives **180 days** and asks for all data in an open format. The draft is as it was, and has not been sent." };
-
-/** A turn as it comes from an agent: its steps, then the answer word by word, and it can be stopped. */
-function Turn({ work: { jobs, over: summary, text }, onEnd, stopped, children }: { work: typeof look; onEnd: () => void; stopped: boolean; children?: React.ReactNode }) {
-  const [at, setAt] = React.useState(0);
-  const [since] = React.useState(() => new Date());
-  const words = text.split(/(?<= )/);
-  const step = Math.floor(at / 25), written = Math.max(0, at - jobs.length * 25), over = written >= words.length;
-  React.useEffect(() => {
-    if (stopped) return;
-    if (over) { onEnd(); return; }
-    const timer = setTimeout(() => setAt(at + 1), 60);
-    return () => clearTimeout(timer);
-  }, [at, over, stopped, onEnd]);
-  const working = step < jobs.length;
-  return (
-    <>
-      <Message title="Assistant" busy={!working && !over && !stopped} meta={over ? "Now" : undefined} actions={over && <CopyButton value={text} label="Copy the answer" />}>
-        <Activity state={!working ? "done" : stopped ? "stopped" : "running"} label={!working ? summary : stopped ? "You stopped the work" : jobs[step][1]} since={since} seconds={working ? undefined : 5}>
-          <Timeline label="Steps">{jobs.slice(0, step + 1).map(([icon, now, done], i) => <TimelineItem key={icon} icon={icon} state={i < step ? "done" : stopped ? "stopped" : "running"} title={i < step ? done : now} />)}</Timeline>
-        </Activity>
-        {written > 0 && <Markdown text={words.slice(0, written).join("")} busy={!over && !stopped} titleAs="h2" />}
-      </Message>
-      {over && children}
-    </>
-  );
-}
-
-function Assistant() {
-  const [asked, setAsked] = React.useState<{ text: string; file?: string; stopped?: boolean; aside?: boolean; way?: string }[]>([]);
-  const [sent, setSent] = React.useState<boolean>();
-  const [busy, setBusy] = React.useState(false);
-  const [file, setFile] = React.useState<string>();
-  const end = React.useCallback(() => setBusy(false), []);
-  /* Words are not a yes: a question about the draft gets its answer, and the draft still waits. */
-  const decide = ({ values: [value] }: QuestionAnswer) => new Promise<void>((done) => setTimeout(() => { setSent(value === "send"); done(); }, 900));
-  const ask = (text: string) => { setAsked([...asked.map((a, i) => (busy && i === asked.length - 1 ? { ...a, stopped: true } : a)), { text, file, aside: sent === undefined }]); setFile(undefined); setBusy(true); };
-  return (
-    <Page title="Assistant" width="narrow">
-      <Separator label="Today" />
-      <Message own title="Anna Lindqvist" meta="10:04" attachments={<Attachment name="Outsourcing-register.xlsx" description="48 kB" icon="table" />}>Which contracts in the register have no exit plan? Draft one for the most urgent.</Message>
-      <Message title="Assistant" meta="10:06" actions={<><CopyButton value={finding} label="Copy the answer" /><Button variant="ghost" size="sm" icon="thumb_up" aria-label="Good answer" /><Button variant="ghost" size="sm" icon="thumb_down" aria-label="Bad answer" /><Button variant="ghost" size="sm" icon="refresh" aria-label="Answer again" /></>}>
-        <Activity state="done" label="Read 14 contracts and drafted a clause" seconds={67}><StepsTaken /></Activity>
-        <Markdown text={finding} />
-      </Message>
-      <SendQuestion sent={sent} onAnswer={decide} />
-      {asked.map((a, i) => (
-        <React.Fragment key={i}>
-          <Message own title="Anna Lindqvist" meta="Now" attachments={a.file && <Attachment name={a.file} />}>{a.text}</Message>
-          <Turn work={a.aside ? aside : look} onEnd={end} stopped={!!a.stopped}>
-            {!a.aside && <WayQuestion answer={a.way ?? asked[i + 1]?.text} onAnswer={(way) => setAsked((all) => all.map((one, at) => (at === i ? { ...one, way } : one)))} />}
-          </Turn>
-        </React.Fragment>
-      ))}
-      <MessageBar label="Ask the assistant" onSend={ask} actions={<Button variant="ghost" icon="attach_file" aria-label="Attach a file" onClick={() => setFile("Hours-december.xlsx")} />} actionsAfter={<Dictation {...askAloud} />}
-        attachments={file && <Attachment name={file} description="31 kB" icon="table" onRemove={() => setFile(undefined)} />}
-        onStop={busy ? () => { setAsked(asked.map((a, i) => (i === asked.length - 1 ? { ...a, stopped: true } : a))); setBusy(false); } : undefined} />
-    </Page>
-  );
-}
-
-/* ---------- An agent at work ---------- */
-const plan = [
-  { title: "Find the contracts", now: "Searching the client’s documents", about: "outsourcing, supplier, SLA", result: "14 contracts in 3 folders" },
-  { title: "Read the contracts", now: "Reading 14 contracts", about: "Contract-cloud-hosting-2026.pdf", result: "212 pages" },
-  { title: "Compare with the DORA requirements", now: "Comparing with the DORA requirements", about: "Article 28, exit strategies", result: "3 contracts have no exit plan" },
-  { title: "Write the findings", now: "Writing 3 findings", about: "Draft for Anna Lindqvist", result: "3 findings to review" },
+/** Tasks that come back. */
+const again = [
+  { title: "Status note", task: "Write a status note on DORA readiness for Nordic Bank, half a page." },
+  { title: "New engagement", task: "Set up a new engagement for Fjord Invest: AML model validation, Erik leads it, due 12 February." },
+  { title: "Meeting preparation", task: "Prepare me for the next meeting with Baltic Lending: what is open, what was promised, what they will ask." },
 ];
-function Run() {
-  const [step, setStep] = React.useState(1);
-  const [stopped, setStopped] = React.useState(false);
-  const [since, setSince] = React.useState(() => new Date(Date.now() - 74e3));
-  const over = step >= plan.length;
-  const working = !over && !stopped;
-  React.useEffect(() => {
-    if (!working) return;
-    const timer = setTimeout(() => setStep(step + 1), 6000);
-    return () => clearTimeout(timer);
-  }, [step, working]);
-  const again = () => { setStep(0); setStopped(false); setSince(new Date()); };
-  const stateOf = (i: number): TimelineState => (i < step ? "done" : i > step ? "waiting" : stopped ? "waiting" : "running");
+
+/** The pretend agent finds the engagement in what was written, and always writes a status note from its record. */
+const understand: React.ComponentProps<typeof WorkProvider>["understand"] = (task, given) => {
+  const hit = engagements.find((e) => e.id === given?.id) ?? engagements.find((e) => task.toLowerCase().includes(e.title.toLowerCase())) ?? engagements.find((e) => task.toLowerCase().includes(e.client.split(" ")[0].toLowerCase()));
+  const e = hit ?? engagements[0];
+  return {
+    title: task.length > 60 ? `${task.slice(0, 57).trimEnd()}…` : task, about: given ?? about([e]), agent: "Reporter", needs: "Read the draft",
+    plan: [{ label: "About", value: hit ? `${e.title}, ${e.client}` : `${e.title}, ${e.client}. You named none, so this is my guess` }, { label: "You get", value: "A note of half a page" }, { label: "I read", value: "The plan, the reported hours and the open findings" }, { label: "Ready", value: "In less than a minute" }, { label: "I ask you", value: "Before anything is saved or sent" }],
+    steps: [{ title: "Read the record", now: `Reading ${e.title}`, about: e.id, result: `${e.stage}, ${e.health.toLowerCase()}, due ${e.due}` }, { title: "Read hours and findings", now: "Reading hours and findings", about: "Last 8 weeks", result: `${e.hours} hours` }, { title: "Write the note", now: "Writing the note", result: "Half a page" }],
+    over: "Read the record and wrote a note", seconds: 0,
+    result: <Markdown titleAs="h2" text={`### ${e.title}, ${e.client}\n\n**${e.health}.** The work is ${e.stage === "Done" ? "done" : `due ${e.due}`}, and ${e.lead} leads it. ${e.hours ? `${e.hours} hours are reported so far` : "No hours are reported yet"}.\n\n- Next: agree on the next step with ${e.client}\n- Not checked: what was said in meetings without minutes\n\n*This demo’s agent always writes a status note, whatever you ask for.*`} />,
+    question: { title: "Save the note with the engagement?", description: "The team can read it. Nothing goes to the client.", options: [{ value: "save", label: "Save it" }], answers: { save: `Saved with ${e.title}` }, undo: true },
+  };
+};
+
+/* ---------- What each agent may do without asking ---------- */
+const may = { self: "Does it itself", ask: "Asks first", never: "Never" };
+const agents = [
+  { id: "reader", name: "Contract reader", does: "Reads contracts and compares them with rules", icon: "description", rules: [["Read the client’s documents", "self"], ["Add findings to an engagement", "ask"], ["Change a rating", "never"]] },
+  { id: "planner", name: "Planner", does: "Follows hours and dates, and warns early", icon: "event", rules: [["Change the health of an engagement", "self"], ["Move a date", "ask"], ["Plan people in", "ask"], ["Report your hours", "ask"]] },
+  { id: "reviewer", name: "Reviewer", does: "Checks what others wrote before it goes out", icon: "rate_review", rules: [["Correct spelling and numbers", "self"], ["Rewrite a finding", "ask"]] },
+  { id: "reporter", name: "Reporter", does: "Writes notes, minutes and reports", icon: "summarize", rules: [["Save a draft", "self"], ["Share a note with the team", "ask"]] },
+];
+function Agents({ selected }: { selected?: string }) {
+  const { all } = useDesk();
+  const agent = agents.find((a) => a.id === selected);
+  const jobs = all.filter((w) => w.agent === agent?.name);
   return (
-    <Page title="Check the outsourcing register" description="Nordic Bank · asked by Anna Lindqvist" actions={<Button variant="secondary" size="sm" icon="arrow_back" onClick={() => go("assistant")}>Assistant</Button>}>
-      <Columns side={<Section title="Other agents">
-        <List label="Other agents">
-          <ListItem title="Weekly status report" description="Collecting reported hours" trailing={<Status level="info" busy>Running</Status>} />
-          <ListItem title="Sanctions list update" description="Waits for Sofia Berg’s approval" trailing={<Status level="medium">Needs you</Status>} />
-          <ListItem title="Minutes from Tuesday" description="Sent to 6 people" trailing={<Status level="low">Done</Status>} />
-        </List>
-      </Section>}>
-        <Section title="Now">
-          {working ? <Activity label={plan[step].now} description={plan[step].about} since={since} actions={<Button size="sm" variant="secondary" icon="stop" onClick={() => setStopped(true)}>Stop</Button>} />
-            : <Alert tone={over ? "success" : "info"} title={over ? "The check is done" : "You stopped the check"} actions={<Button size="sm" variant="secondary" onClick={again}>Run again</Button>}>{over ? "3 findings wait for your review." : "What was found so far is kept."}</Alert>}
+    <SplitView listLabel="Agents" onBack={() => go("agents")} backLabel="Agents"
+      list={<><Page title="Agents" titleAs={agent ? "h2" : "h1"} /><List label="Agents">{agents.map((a) => <ListItem key={a.id} icon={a.icon} title={a.name} description={a.does} trailing={all.some((w) => w.agent === a.name && works(w)) && <Status level="info" busy>Working</Status>} href={`#/agents/${a.id}`} selected={a.id === selected} />)}</List></>}
+      placeholder={<Empty icon="smart_toy" title="Select an agent" description="What it may do without asking you, and what it has done." />}
+      detail={agent && <Page key={agent.id} title={agent.name} description={agent.does} width="narrow">
+        <Section title="What it may do" description="Changes are saved at once.">
+          <List label="What it may do">
+            {agent.rules.map(([rule, now]) => <ListItem key={rule} title={rule} actions={<Select items={may} defaultValue={now}><SelectTrigger aria-label={rule} /><SelectContent>{Object.entries(may).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select>} />)}
+            <ListItem title="Send something to a client" description="The same for every agent. It can’t be changed." trailing={<Tag>Asks first</Tag>} />
+          </List>
         </Section>
-        <Section title="Steps">
-          <Timeline>
-            {plan.map((p, i) => <TimelineItem key={p.title} state={stateOf(i)} title={p.title}>{i < step ? p.result : i === step && stopped ? "Stopped before it was finished" : undefined}</TimelineItem>)}
-          </Timeline>
-        </Section>
-        {over
-          ? <Section title="What was found">
-            <NodeGraph summary="Three of 14 contracts have no exit plan, and two of those support a critical function" nodes={[
-              { id: "all", label: "14 contracts", kind: "store" }, { id: "plan", label: "Exit plan in place?", kind: "decision" }, { id: "ok", label: "Meets the requirements", description: "11 contracts" },
-              { id: "critical", label: "Critical function?", kind: "decision" }, { id: "late", label: "Needs an exit plan now", description: "Cloud hosting, Payment messages" }, { id: "later", label: "At the next review", description: "Archive" },
-            ]} links={[{ from: "all", to: "plan" }, { from: "plan", to: "ok", label: "Yes" }, { from: "plan", to: "critical", label: "No" }, { from: "critical", to: "late", label: "Yes" }, { from: "critical", to: "later", label: "No" }]} />
-          </Section>
-          : <Section title="How the work fits together">
-            <NodeGraph summary="The contracts and the DORA requirements are compared, and the findings come from that" groups={[{ id: "in", label: "What it reads" }]} nodes={[
-              { id: "folder", label: "Nordic Bank’s folder", kind: "store", group: "in" }, { id: "dora", label: "DORA, article 28", kind: "store", group: "in" },
-              ...plan.map((p, i) => ({ id: String(i), label: p.title, state: stateOf(i), ...(i < step && { description: p.result }) })), { id: "review", label: "Review by Anna Lindqvist", kind: "end" },
-            ]} links={[{ from: "folder", to: "0" }, { from: "0", to: "1" }, { from: "1", to: "2" }, { from: "dora", to: "2" }, { from: "2", to: "3" }, { from: "3", to: "review" }]} />
-          </Section>}
-      </Columns>
-    </Page>
+        {jobs.length > 0 && <Section title="Its work"><WorkRows label="Its work" items={jobs} /></Section>}
+      </Page>} />
   );
 }
 
@@ -427,27 +381,31 @@ function SignIn() {
 function App() {
   const [view, sub] = useRoute();
   const [search, setSearch] = React.useState(false);
+  const { all, give } = useDesk();
   const at = (v: string) => view === v;
   const [client, setClient] = React.useState("all");
   if (at("signin")) return <SignIn />;
   const navigation: SideNavSection[] = [
     { items: [
-      { label: "Today", href: "#/today", icon: "today", current: at("today") || view === "" }, { label: "Work", href: "#/work", icon: "view_kanban", current: at("work") || at("new"), count: 2 },
-      { label: "Register", href: "#/engagements", icon: "work", current: at("engagements") }, { label: "Assistant", href: "#/assistant", icon: "auto_awesome", current: at("assistant") }, { label: "Settings", href: "#/settings/look", icon: "settings", current: at("settings") },
+      { label: "For you", href: "#/today", icon: "inbox", current: at("today") || view === "", count: all.filter(waits).length || undefined }, { label: "Work", href: "#/work", icon: "rate_review", current: at("work") || at("give") },
+      { label: "Engagements", href: "#/engagements", icon: "work", current: at("engagements") || at("board") || at("new") }, { label: "Agents", href: "#/agents", icon: "smart_toy", current: at("agents") },
     ] },
   ];
   const item = engagements.find((e) => e.id === sub);
+  const chosen = engagements.filter((e) => sub?.split("+").includes(e.id));
+  /* Where one can write, that is the way to give a task. Everywhere else it is the main action, and knows what one looks at. */
+  const canWrite = at("today") || view === "" || at("give") || (at("work") && sub);
   return (
-    <AppShell title={client === "all" ? "All clients" : client} homeHref="#/today" navigation={navigation} primaryAction={at("new") || at("settings") || at("assistant") || at("states") || item ? undefined : { label: "New engagement", icon: "add", href: "#/new" }}
+    <AppShell title={client === "all" ? "All clients" : client} homeHref="#/today" navigation={navigation} primaryAction={canWrite || at("new") || at("settings") ? undefined : { label: "Give a task", icon: "auto_awesome", href: item ? `#/give/${item.id}` : "#/give" }}
       titleMenu={<DropdownMenuRadioGroup value={client} onValueChange={(v) => setClient(v as string)}><DropdownMenuRadioItem value="all">All clients</DropdownMenuRadioItem>{["Nordic Bank", "Fjord Invest", "Baltic Lending"].map((c) => <DropdownMenuRadioItem key={c} value={c}>{c}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>}
       actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
         <DropdownMenu><DropdownMenuTrigger render={<Avatar name="Anna Lindqvist" size="sm" />} /><DropdownMenuContent align="end"><DropdownMenuGroup label="Anna Lindqvist"><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator /><DropdownMenuItem icon="logout" onClick={() => go("signin")}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
-      {at("work") ? <Work /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("assistant") ? (sub === "run" ? <Run /> : <Assistant />) : at("states") ? <States /> : <Today />}
-      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Search engagements and pages…" groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "Do", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />
+      {at("work") ? <WorkView selected={sub} /> : at("give") ? <Give key={sub} about={chosen.length ? about(chosen) : undefined} again={again} /> : at("agents") ? <Agents selected={sub} /> : at("board") ? <StageBoard /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("states") ? <States /> : <Today />}
+      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={(task) => give(task)} groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "By hand", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />
       <Toaster />
     </AppShell>
   );
 }
 const fill = pretendFill({ Client: "Fjord Invest", "Contact at the client": "Ingrid Solberg", Name: "AML model validation", Lead: "e", Due: "2027-02-12", Scope: "Validate the transaction monitoring model, and report to the board in March." });
 const voice = pretendVoice("AML model validation for Fjord Invest, Erik leads it, due 12 February.");
-createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><App /></AdvisenseProvider>);
+createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><WorkProvider start={work} understand={understand}><App /></WorkProvider></AdvisenseProvider>);

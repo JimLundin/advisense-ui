@@ -1,0 +1,247 @@
+/**
+ * Demo: work that agents do and a person gives, reviews and approves. Used by every demo app where agents work, so that the
+ * way there is the same in all of them: give a task, agree on the plan, follow it, read what came out, decide.
+ * The agents are pretend ones: they go through their steps by the clock and always come to the same result.
+ */
+import * as React from "react";
+import {
+  Activity, Button, CopyButton, Dictation, Facts, List, ListItem, Markdown, Message, MessageBar, Page, Question, Section, SplitView, Status, Empty, Timeline, TimelineItem, toast,
+  type FactsProps, type QuestionOption, type StatusLevel, type TimelineState,
+} from "@advisense/ui";
+import { pretendRecorder } from "./recorder";
+
+/** Where a piece of work is. "asking" waits for the person, and so does "planned". */
+export type Stage = "reading" | "planned" | "running" | "asking" | "done" | "stopped";
+
+export interface Step { title: string; now: string; about?: string; result: string; details?: React.ReactNode }
+/** What the person said about the work, and what came back. `early`: before there was a result. */
+export interface Said { early?: boolean; text: string; jobs: string[]; over: string; reply: string }
+export interface Work {
+  id: string;
+  title: string;
+  /** What it is for: a client, a risk. With its address and its id in the app. */
+  about?: { label: string; href: string; id: string };
+  agent: string;
+  stage: Stage;
+  /** What the person asked for, and when. */
+  task: string;
+  given: string;
+  /** Who gave it, when it was not the person: a schedule. */
+  from?: string;
+  /** What the person is asked to do, in a few words, and how much it presses. */
+  needs?: string;
+  level?: StatusLevel;
+  plan?: FactsProps["items"];
+  steps: Step[];
+  at: number;
+  since: number;
+  /** The steps in one line, once they are over. */
+  over: string;
+  seconds: number;
+  result: React.ReactNode;
+  question: { title: string; description?: string; options: QuestionOption[]; /** What happened, for each option. */ answers: Record<string, string>; no?: string; /** Words are an answer, not a remark about it. */ words?: boolean; /** Nothing has left the house, so it can be taken back. */ undo?: boolean; children?: React.ReactNode };
+  answer?: string;
+  declined?: boolean;
+  talk: Said[];
+}
+
+export const waits = (w: Work) => w.stage === "asking" || w.stage === "planned";
+export const works = (w: Work) => w.stage === "running" || w.stage === "reading";
+
+export function WorkStatus({ work }: { work: Work }) {
+  if (waits(work)) return <Status level={work.level ?? "medium"}>{work.stage === "planned" ? "Agree on the plan" : work.needs ?? "Review"}</Status>;
+  if (works(work)) return <Status level="info" busy>Working</Status>;
+  return <Status level={work.stage === "done" && !work.declined ? "low" : "none"}>{work.stage === "stopped" ? "Stopped" : work.declined ? "Not done" : "Done"}</Status>;
+}
+
+/* ---------- The work of an app, and what the pretend agents do with it ---------- */
+
+type Change = Partial<Work> | ((work: Work) => Partial<Work>);
+interface Desk {
+  all: Work[];
+  change: (id: string, change: Change) => void;
+  /** Gives a task and goes to it. */
+  give: (task: string, about?: Work["about"]) => void;
+}
+const DeskContext = React.createContext<Desk | null>(null);
+export const useDesk = () => React.useContext(DeskContext)!;
+
+interface WorkProviderProps {
+  start: Work[];
+  /** How the app's agent understands a task: everything but what the person gave. */
+  understand: (task: string, about?: Work["about"]) => Omit<Work, "id" | "task" | "given" | "stage" | "at" | "since" | "talk">;
+  children: React.ReactNode;
+}
+
+/** Someone who looks at a piece of work sees by themselves that it is ready. */
+const looksAt = (id: string) => window.location.hash === `#/work/${id}`;
+
+export function WorkProvider({ start, understand, children }: WorkProviderProps) {
+  const [all, setAll] = React.useState(start);
+  const change = React.useCallback((id: string, next: Change) => setAll((now) => now.map((w) => (w.id === id ? { ...w, ...(typeof next === "function" ? next(w) : next) } : w))), []);
+  const give = (task: string, about?: Work["about"]) => {
+    const id = `W-${Math.max(...all.map((w) => Number(w.id.slice(2)))) + 1}`;
+    setAll((now) => [{ ...understand(task, about), id, task, given: "Now", stage: "reading", at: 0, since: Date.now(), talk: [] }, ...now]);
+    window.location.hash = `/work/${id}`;
+  };
+  /* Each piece of work that is going on takes its next step when its time has come. */
+  const going = all.filter(works).map((w) => `${w.id}:${w.stage}:${w.at}`).join();
+  React.useEffect(() => {
+    const timers = all.filter(works).map((w) => setTimeout(() => {
+      if (w.stage === "reading") { change(w.id, { stage: "planned" }); return; }
+      const ready = w.at + 1 >= w.steps.length;
+      change(w.id, { at: w.at + 1, ...(ready && { stage: "asking", seconds: Math.round((Date.now() - w.since) / 1000) }) });
+      if (ready && !looksAt(w.id)) toast.add({ title: `${w.title} is ready for you`, type: "info", actionProps: { children: "Review", onClick: () => { window.location.hash = `/work/${w.id}`; } } });
+    }, w.stage === "reading" ? 2200 : 6000));
+    return () => timers.forEach(clearTimeout);
+    // Only what is going on starts the clocks again, not every change to the rest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [going, change]);
+  return <DeskContext.Provider value={{ all, change, give }}>{children}</DeskContext.Provider>;
+}
+
+/* ---------- Lists of work ---------- */
+
+export function WorkRows({ label, items, selected }: { label: string; items: Work[]; selected?: string }) {
+  return (
+    <List label={label}>
+      {items.map((w) => (
+        <ListItem key={w.id} title={w.title} description={works(w) && w.stage === "running" ? `${w.agent} · ${w.steps[w.at].now}` : [w.agent, w.about?.label].filter(Boolean).join(" · ")}
+          meta={w.given} trailing={<WorkStatus work={w} />} href={`#/work/${w.id}`} selected={w.id === selected} />
+      ))}
+    </List>
+  );
+}
+
+/** The list of all work, with the open one beside it. */
+export function WorkView({ selected }: { selected?: string }) {
+  const { all } = useDesk();
+  const item = all.find((w) => w.id === selected);
+  const groups = [["For you", all.filter(waits)], ["Working", all.filter(works)], ["Finished", all.filter((w) => !waits(w) && !works(w))]] as const;
+  return (
+    <SplitView listLabel="Work" onBack={() => { window.location.hash = "/work"; }} backLabel="All work"
+      list={<Page title="Work" titleAs={item ? "h2" : "h1"}>{groups.map(([title, items]) => items.length > 0 && <Section key={title} title={title} surface="none"><WorkRows label={title} items={items} selected={selected} /></Section>)}</Page>}
+      detail={item && <WorkPage key={item.id} work={item} />}
+      placeholder={<Empty icon="rate_review" title="Select a piece of work" description="What was asked, what was done and what you decide open here." />} />
+  );
+}
+
+/* ---------- One piece of work: the task, what was done, what came out, the decision ---------- */
+
+const words = pretendRecorder("Please say in one line why this matters to the client.");
+
+function Steps({ work }: { work: Work }) {
+  const stateOf = (i: number): TimelineState => (i < work.at ? "done" : i > work.at ? "waiting" : work.stage === "stopped" ? "stopped" : work.stage === "running" ? "running" : "waiting");
+  return (
+    <Timeline label="Steps">
+      {work.steps.map((s, i) => <TimelineItem key={s.title} state={stateOf(i)} title={s.title} details={i < work.at && s.details}>{i < work.at ? s.result : undefined}</TimelineItem>)}
+    </Timeline>
+  );
+}
+
+/** What the agent does with a remark: a step or two, then its answer word by word. */
+function Reply({ said, agent, onEnd }: { said: Said; agent: string; onEnd: () => void }) {
+  const [at, setAt] = React.useState(0);
+  const parts = said.reply.split(/(?<= )/);
+  const pause = 22;
+  const written = Math.max(0, at - said.jobs.length * pause), over = written >= parts.length;
+  const step = Math.min(said.jobs.length - 1, Math.floor(at / pause));
+  React.useEffect(() => {
+    if (over) { onEnd(); return; }
+    const timer = setTimeout(() => setAt(at + 1), 60);
+    return () => clearTimeout(timer);
+  }, [at, over, onEnd]);
+  return (
+    <Message title={agent} meta={over ? "Now" : undefined} actions={over && <CopyButton value={said.reply} label="Copy the answer" />}>
+      <Activity state={written ? "done" : "running"} label={written ? said.over : said.jobs[step]} />
+      {written > 0 && <Markdown text={parts.slice(0, written).join("")} busy={!over} titleAs="h2" />}
+    </Message>
+  );
+}
+
+export function WorkPage({ work }: { work: Work }) {
+  const { all, change, give } = useDesk();
+  const { id, stage, question } = work;
+  /* The replies that were written before this page was opened are not written again. */
+  const [replied, setReplied] = React.useState(work.talk.length);
+  const answering = replied < work.talk.length;
+  const replyEnd = React.useCallback(() => setReplied((n) => n + 1), []);
+  const over = stage === "done" || stage === "stopped";
+  const next = all.filter((w) => waits(w) && w.id !== id);
+
+  const say = (text: string) => {
+    if (over) { give(text, work.about); return; }
+    const planned = stage === "planned", running = works(work);
+    change(id, (w) => ({
+      ...(planned && { plan: [...(w.plan ?? []), { label: "You added", value: text }] }),
+      talk: [...w.talk, planned ? { early: true, text, jobs: ["Changing the plan"], over: "Changed the plan", reply: "It is in the plan now. I start when you agree." }
+        : running ? { early: true, text, jobs: ["Reading your message"], over: "Read your message", reply: "I take that with me from this step on. What is done already is checked against it at the end." }
+          : { text, jobs: ["Reading your message", "Changing the draft"], over: "Changed the draft", reply: "I have changed it as you said, and checked the rest against it. **Nothing has been sent or saved.** It still waits for you." }],
+    }));
+  };
+  const decide = (value: string, own?: string) => {
+    const no = value === question.no;
+    const before = { stage: work.stage, answer: work.answer, declined: work.declined };
+    change(id, { stage: "done", answer: own ? `You said: ${own}` : question.answers[value], declined: no });
+    if (question.undo && !no) toast.add({ title: question.answers[value], type: "success", actionProps: { children: "Undo", onClick: () => change(id, before) } });
+  };
+
+  const plan = work.plan && (stage === "planned" || (!work.from && work.given === "Now" && stage !== "reading")) && (
+    <Message title={work.agent}>
+      <Markdown text="This is how I understand it:" />
+      <Facts items={work.plan} />
+      {stage === "planned" && <Steps work={work} />}
+    </Message>
+  );
+  const talk = work.talk.slice(0, replied + 1).map((said, i) => [i, said, (
+    <React.Fragment key={i}>
+      <Message own title="Anna Lindqvist" meta="Now">{said.text}</Message>
+      {i < replied ? <Message title={work.agent} meta="Now"><Activity state="done" label={said.over} /><Markdown text={said.reply} titleAs="h2" /></Message>
+        : <Reply said={said} agent={work.agent} onEnd={replyEnd} />}
+    </React.Fragment>
+  )] as const);
+  return (
+    <Page eyebrow={[id, work.about?.label].filter(Boolean).join(" · ")} title={work.title} actions={<WorkStatus work={work} />}>
+      <Message own={!work.from} title={work.from ?? "Anna Lindqvist"} meta={[work.from, work.given].filter(Boolean).join(" · ")}>{work.task}</Message>
+      {stage === "reading" && <Message title={work.agent}><Activity label="Reading your task" description={work.about ? `Looking up ${work.about.label}` : "Looking up what it is about"} /></Message>}
+      {plan}
+      {/* In the order it was said: what came before the result stands before it. */}
+      {talk.filter(([, said]) => said.early).map(([, , part]) => part)}
+      {stage === "planned" || stage === "reading" ? null : (
+        <Message title={work.agent}>
+          {stage === "running" ? <Activity key="now" label={work.steps[work.at].now} description={work.steps[work.at].about} since={new Date(work.since)} defaultOpen><Steps work={work} /></Activity>
+            : <Activity key="over" state={stage === "stopped" ? "stopped" : "done"} label={stage === "stopped" ? "You stopped the work. What was found so far is kept." : work.over} seconds={stage === "stopped" ? undefined : work.seconds}
+              actions={stage === "stopped" && <Button size="sm" variant="secondary" onClick={() => change(id, { stage: "running", since: Date.now() })}>Go on</Button>}><Steps work={work} /></Activity>}
+          {(stage === "asking" || stage === "done") && work.result}
+        </Message>
+      )}
+      {talk.filter(([, said]) => !said.early).map(([, , part]) => part)}
+      {/* The question is always the last thing said. While the agent changes something there is nothing to decide yet. */}
+      {stage === "planned" && !answering && <Question title="Start with this plan?" description="You can say what to change, before or while it works." options={[{ value: "start", label: "Start" }]} hideOwnWords onAnswer={() => change(id, { stage: "running", since: Date.now() })} />}
+      {((stage === "asking" && !answering) || (stage === "done" && work.answer)) && (
+        <Question title={question.title} description={question.description} options={question.options} hideOwnWords={!question.words} answer={work.answer} declined={work.declined}
+          onAnswer={({ values: [value], text }) => decide(value, text)}>{question.children}</Question>
+      )}
+      {over && next.length > 0 && <Section title="Next for you" surface="none"><WorkRows label="Next for you" items={next.slice(0, 1)} /></Section>}
+      <MessageBar opensAtTop={!!work.answer || stage === "asking"} label={over ? "What do you need done next?" : works(work) ? "Say what else matters" : "Ask, or say what to change"} onSend={say}
+        onStop={stage === "running" ? () => change(id, { stage: "stopped" }) : undefined} actionsAfter={<Dictation {...words} />} />
+    </Page>
+  );
+}
+
+/* ---------- Give a task ---------- */
+
+/** A page for one thing: saying what is needed. `again` holds tasks that come back; a press puts one in the box, to change before it is sent. */
+export function Give({ about, again }: { about?: Work["about"]; again: { title: string; task: string }[] }) {
+  const { give } = useDesk();
+  const [text, setText] = React.useState("");
+  return (
+    <Page eyebrow={about?.label} title="What do you need done?" description="Say it as you would to a colleague. An agent makes a plan, and starts when you agree.">
+      <Section title="Asked for before">
+        <List label="Asked for before">{again.map((a) => <ListItem key={a.title} icon="history" title={a.title} description={a.task} whole onClick={() => setText(a.task)} />)}</List>
+      </Section>
+      <MessageBar opensAtTop label={about ? `Give a task about ${about.label}` : "Give a task"} value={text} onValueChange={setText} onSend={(task) => give(task, about)} actionsAfter={<Dictation {...pretendTask} />} />
+    </Page>
+  );
+}
+const pretendTask = pretendRecorder("Write a status note on the outsourcing register for Skagen Pension, and tell me what is missing.");

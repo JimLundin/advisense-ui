@@ -42,6 +42,8 @@ export interface Strings {
   noData: string;
   search: string;
   commandPalette: string;
+  /** Command with `onAsk`: the heading over what was written, as work for an agent. */
+  askAgent: string;
   toMove: string;
   toRun: string;
   toClose: string;
@@ -84,6 +86,9 @@ export interface Strings {
   selected: string;
   datePlaceholder: string;
   dateRangePlaceholder: string;
+  /** Facts: before the old value and the new one of a change, for screen readers. */
+  valueBefore: string;
+  valueAfter: string;
   /** FileDiff: the columns that only screen readers get, and what happened to a line or a file. */
   lineBefore: string;
   lineAfter: string;
@@ -156,6 +161,7 @@ export const defaultStrings: Strings = {
   noData: "No data.",
   search: "Search…",
   commandPalette: "Command palette",
+  askAgent: "Ask an agent",
   toMove: "to move",
   toRun: "to run",
   toClose: "to close",
@@ -192,6 +198,8 @@ export const defaultStrings: Strings = {
   selected: "selected",
   datePlaceholder: "YYYY / MM / DD",
   dateRangePlaceholder: "Start – end",
+  valueBefore: "Before:",
+  valueAfter: "After:",
   lineBefore: "Line before",
   lineAfter: "Line after",
   change: "Change",
