@@ -8,7 +8,7 @@ import {
   AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, Avatar, Button, FileDiff, Checkbox,
   Field, Textarea, Dictation, ActionBar, Empty, Toaster, toast, Tabs, Question, Facts, Message, MessageBar, TabsList, TabsTrigger, TabsContent, type StatusLevel,
 } from "@advisense/ui";
-import { LabButton } from "./lab-button";
+import { labButton } from "./lab-button";
 import { pretendRecorder } from "./recorder";
 
 const sayWhy = pretendRecorder("Please add a test for two imports that start in the same second.");
@@ -167,7 +167,7 @@ function App() {
     <ListItem key={w.id} title={w.title} description={w.repos} meta={w.wait} trailing={<Status level={w.level}>{w.state}</Status>} href={`#/${w.id}`} selected={w.id === id} />
   ));
   return (
-    <AppShell title="Tasks" homeHref="#/" actions={<><LabButton /><Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
+    <AppShell title="Tasks" homeHref="#/" actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
       navigation={[{ items: [
         { label: "Review", href: "#/T-214", icon: "rate_review", current: true, count: 3 }, { label: "Board", href: "#/", icon: "view_kanban" },
         { label: "Agents", href: "#/", icon: "smart_toy" }, { label: "History", href: "#/", icon: "history" },

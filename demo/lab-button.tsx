@@ -6,7 +6,7 @@ export const LAB_FRAME = "advisense-lab";
 /** What the button tells the lab. */
 export const LAB_OPTIONS = "advisense-lab-options";
 
-export function LabButton() {
-  if (window.name !== LAB_FRAME || window.parent === window) return null;
-  return <Button variant="ghost" icon="tune" aria-label="Lab options" onClick={() => window.parent.postMessage(LAB_OPTIONS, "*")} />;
-}
+/** An element or nothing, not a component that draws nothing: a top bar given that would keep an empty group for it. */
+export const labButton = window.name === LAB_FRAME && window.parent !== window
+  ? <Button variant="ghost" icon="tune" aria-label="Lab options" onClick={() => window.parent.postMessage(LAB_OPTIONS, "*")} />
+  : undefined;
