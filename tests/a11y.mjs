@@ -32,7 +32,19 @@ async function axe(page, where, off) {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
       rules: Object.fromEntries(off.map((id) => [id, { enabled: false }])),
     });
-    return res.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0].html.slice(0, 120)}`);
+    /* A target that lies half under a bar that stays on the screen is only small where the page happens to be scrolled to: look again with it in the middle. */
+    for (const v of res.violations.filter((one) => one.id === "target-size")) {
+      const small = [];
+      for (const node of v.nodes) {
+        const el = document.querySelector(node.target[0]);
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        const again = await window.axe.run(el, { runOnly: { type: "rule", values: ["target-size"] } });
+        if (again.violations.length) small.push(node);
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+      v.nodes = small;
+    }
+    return res.violations.filter((v) => v.nodes.length).map((v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0].html.slice(0, 120)}`);
   }, [...always, ...off]);
   for (const v of violations) report.fail(`${where}: axe ${v}`);
 }

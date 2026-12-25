@@ -566,13 +566,14 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 ## Forms filled in from words, 0.44.0 (2026-12-25)
 Jim: "We should make sure that any form we present to a user also has an ai integration so that the use can write to the ai for it to populate the form or talk to it to populate the form".
 
-- **Connected once, there in every form.** A part to place in each form would be forgotten in some. So the Form has the box itself, and the provider has the AI.
+- **Connected once, there in every form.** A part to place in each form would be forgotten in some. So the Form has it itself, and the provider has the AI.
 - **The controls describe themselves.** The app writes no second list of its fields for the AI, which would soon differ from the form. What a control says is what it can hold.
 - **The library calls nothing.** Which model, where the text goes and what it may see is the app's to decide, as with Dictation.
 - **Values go in as if the person had put them there:** through the control's own change, one at a time, each drawn before the next. An app that owns the values hears of them as always.
 - **The answer is checked against the control, not trusted.** An option that isn't there is left out and named, never guessed.
 - **Speech fills in at once,** where a Dictation elsewhere only writes. Here it can be undone and nothing is sent.
-- **The line under the box is always there,** so that nothing moves when it changes: first what to expect, then what happened. Only a longer word from the AI takes more room.
+- **A button, not a box that is always there.** The first design had the box open over every form. Jim: "I think it should just be a button. That maybe expands a text area? Or a voice button." So there are two, and either opens the box in its place. It closes when the fields are filled in, with what happened in a line under the buttons.
+- **Going to a field doesn't close the box.** What one presses would move away under the finger.
 - **Not over one field,** nor where `hideFill` says so.
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
 - **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.

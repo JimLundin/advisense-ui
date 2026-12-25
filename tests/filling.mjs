@@ -13,8 +13,11 @@ const settle = () => page.waitForTimeout(80);
 const box = "[data-adv-form-fill] textarea";
 const says = () => page.$eval("[data-adv-form-fill] > [role=status]", (e) => e.textContent);
 const marks = () => page.$$eval("[data-adv-filled]", (all) => all.length);
-/** Writes in the box and presses Enter. */
-const ask = async (text) => { await page.fill(box, text); await page.press(box, "Enter"); await settle(); };
+/** Opens the box if it is closed, writes in it and presses Enter. */
+const opener = "[data-adv-form-fill=closed] button";
+const ask = async (text) => { if (await page.$(opener)) await page.click(opener); await page.fill(box, text); await page.press(box, "Enter"); await settle(); };
+const state = () => page.$eval("[data-adv-form-fill]", (e) => e.getAttribute("data-adv-form-fill"));
+const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent.replace(/^auto_awesome/, ""));
 const press = (name) => page.getByRole("button", { name, exact: true }).first().click();
 
 /** The provider with an AI that answers with window.__answer (a value, or a promise), and notes what it was asked. */
@@ -133,11 +136,45 @@ await page.evaluate(() => { window.__down = false; });
 /* ---- 5. Speaking ---- */
 await render(withAi(form(...two), ", createRecorder: () => ({onStart: async () => {}, onStop: async () => 'Ann in Oslo', onDiscard(){}})"));
 await answer({ values: { name: "Ann", city: "Oslo" } });
-await press("Dictate");
+await press("Talk to fill in the form");
+await settle();
+check("it listens from the first press", (await page.$("[data-adv-dictation=listening]")) !== null);
+await press("Discard recording");
+await settle();
+eq("a recording thrown away closes the box again", [await state(), await focused()], ["closed", "Talk to fill in the form"]);
+await press("Talk to fill in the form");
 await settle();
 await press("Done");
 await page.waitForTimeout(200);
 eq("what is said fills in the form at once", [(await asked()).text, await page.inputValue("#name"), await page.inputValue("#city")], ["Ann in Oslo", "Ann", "Oslo"]);
+eq("and the form has its place back", [await state(), await focused(), await says()], ["closed", "Talk to fill in the form", "2 fields filled in. Check them before you save."]);
+await render(withAi(form(...two), ", createRecorder: () => ({onStart: () => Promise.reject(Object.assign(new Error(), {name:'NotAllowedError'})), onStop: async () => '', onDiscard(){}})"));
+await press("Talk to fill in the form");
+await settle();
+check("a microphone that is blocked is said", (await page.$("[data-adv-dictation=problem]")) !== null);
+await press("Dismiss");
+await settle();
+eq("and put aside", await state(), "closed");
+
+/* ---- 5b. The button and the box it opens ---- */
+await render(withAi(form(...two)));
+eq("at rest there is one button and no box", [await page.$$eval("[data-adv-form-fill] button", (all) => all.map((e) => e.textContent.replace(/^auto_awesome/, ""))), (await page.$(box)) === null], [["Fill in with AI"], true]);
+await press("Fill in with AI");
+check("it opens the box, with the focus in it", await page.$eval(box, (e) => e === document.activeElement));
+await page.fill(box, "Half a thought");
+await page.press(box, "Escape");
+await settle();
+eq("Escape closes it, and the focus is back", [await state(), await focused()], ["closed", "Fill in with AI"]);
+await press("Fill in with AI");
+eq("what was written is still there", await page.inputValue(box), "Half a thought");
+await press("Close");
+eq("so does its Close", await state(), "closed");
+await answer({ values: { name: "Ann" } });
+await ask("Ann");
+eq("done, it is a button again", [await page.$$eval("[data-adv-form-fill] button", (all) => all.map((e) => e.textContent.replace(/^auto_awesome/, ""))), await focused()], [["Change with AI", "Undo"], "Change with AI"]);
+await press("Undo");
+await settle();
+eq("undo works from there", [await page.inputValue("#name"), await state(), await focused()], ["", "closed", "Fill in with AI"]);
 
 /* ---- 6. Where the box is ---- */
 const shown = () => page.$$eval("[data-adv-form-fill]", (e) => e.length);
@@ -146,6 +183,11 @@ await render(withAi(form(two[0]))); eq("not over one field", await shown(), 0);
 await render(withAi(`h(A.Form, {hideFill:true}, ${two.join(", ")})`)); eq("not where it is hidden", await shown(), 0);
 await render(withAi(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit')), h(A.DialogBody, null, ${two.join(", ")}), h(A.DialogFooter, null, h(A.Button, null, 'Save')))))`));
 eq("in a dialog it is first in the body", await page.$eval("[data-adv-dialog-body]", (e) => e.firstElementChild.querySelector("[data-adv-form-fill]") !== null), true);
+eq("the focus starts in the first field", await page.evaluate(() => document.activeElement?.id), "name");
+await press("Fill in with AI");
+await page.press(box, "Escape");
+await settle();
+check("Escape in the box leaves the dialog open", (await page.$("[role=dialog]")) !== null && (await state()) === "closed");
 await answer({ values: { name: "Ann" } });
 await ask("Ann");
 eq("and works there", await page.inputValue("#name"), "Ann");

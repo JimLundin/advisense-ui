@@ -41,7 +41,7 @@ const OwnEventsForm = React.forwardRef<HTMLFormElement, React.FormHTMLAttributes
 export interface FormProps extends Locked<React.ComponentProps<typeof BaseForm>> {
   /** Fills in this form in its own way, for example with more to go by than the fields say. Default: the provider's `onFill`. */
   onFill?: FillHandler;
-  /** Leaves out the box that fills in the form from words: for signing in, and for filters. */
+  /** Leaves out the button that fills in the form from words: for signing in, and for filters. */
   hideFill?: boolean;
 }
 
@@ -53,7 +53,7 @@ export interface FormProps extends Locked<React.ComponentProps<typeof BaseForm>>
  * `defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
  * form's content is mounted afresh instead, and the focus stays on the control that had it. Values the app owns (`value` props) are the app's to reset, in `onReset`.
  *
- * With `onFill` on the provider, a form of two fields or more begins with a box: the person writes or says what they know, and the app's AI fills in the fields.
+ * With `onFill` on the provider, a form of two fields or more begins with a button, and one to talk with a recorder: the person writes or says what they know, and the app's AI fills in the fields.
  * Each filled field has a mark until the person changes it, all of it can be undone, and nothing is ever sent by itself.
  */
 export function Form({ children, onReset, onSubmit, onSubmitCapture, onFill, hideFill, ...rest }: FormProps) {

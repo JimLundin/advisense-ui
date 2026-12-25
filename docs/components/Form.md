@@ -14,7 +14,7 @@ Put it around the [Fields](Field.md) and the button that sends them. It validate
 
 ## Filling in from words
 
-Connect the app's AI once, at the root. Every Form then begins with a box to write in, with a microphone if there is a recorder. The forms themselves need no code for it.
+Connect the app's AI once, at the root. Every Form then begins with a button, **Fill in with AI**, that opens a box to write in. With a recorder there is a microphone beside it, which listens from the first press. The forms themselves need no code for it.
 
 ```tsx
 <AdvisenseProvider onFill={fill} createRecorder={() => createRecorder(transcribe)}>
@@ -23,6 +23,7 @@ Connect the app's AI once, at the root. Every Form then begins with a box to wri
 ```
 
 - **The library describes the form.** Each control tells what it is: its label, group, help text, kind, options, unit, limits and what it holds now. `onFill` gets this as plain data with the person's words, and returns the values to change.
+- **It takes little room.** The box opens where the button was and closes by itself when the fields are filled in. It stays open when the AI asks something, when nothing matched and when it failed. Closed with its button or Escape, it keeps what was written.
 - **The app asks its AI.** The library calls no service. `createRecorder` returns what a [Dictation](Dictation.md) takes; there is one to copy in that guide. Return undefined where the browser can't record.
 - **Nothing is sent by itself.** The person checks the fields and presses the button of the form. What they say with the microphone goes to the AI as soon as they press "Done", because it can be undone.
 - **What was filled in is marked,** with a sign after the label, until the person changes it. **Undo** gives back the values and the words. It leaves alone what the person has changed since.
@@ -30,8 +31,8 @@ Connect the app's AI once, at the root. Every Form then begins with a box to wri
 - **What doesn't fit is left out, and said:** an option that isn't there, a number outside `min` and `max`, a day that can't be picked. A wrong answer never puts a field in a state a person could not.
 - **They can go on:** "make it April instead", or an answer to a question from the AI (`message`). What was asked before goes along in `earlier`.
 - **Not told to the AI:** passwords, one-time codes, card numbers, files, search boxes, and what is disabled or read-only. Put `hideFill` on a Field for anything else that must stay in the browser. The other values do leave it, so say so where the app tells about its AI.
-- **No box** over a form with one field, where writing in the field is as quick, or with `hideFill` on the Form: for signing in, and for filters.
-- In a dialog or sheet the box is the first thing in the DialogBody. In a form with steps it fills in the step that is shown.
+- **No button** over a form with one field, where writing in the field is as quick, or with `hideFill` on the Form: for signing in, and for filters.
+- In a dialog or sheet the button is the first thing in the DialogBody, and the focus still starts in the first field. In a form with steps it fills in the step that is shown.
 - A Select or Combobox needs its options in `items`; without them it can't be filled in. Of a long list the first 200 are sent, with `moreOptions`, and an answer with the label of any other is understood.
 - `onFill` on one Form replaces the provider's: to send along the record it belongs to, or a document to read.
 
@@ -84,12 +85,12 @@ A reset (a `type="reset"` button, or `form.reset()`) returns every control that 
 `defaultValue` and clears the validation messages. The browser's own reset only reaches native inputs, so the
 form's content is mounted afresh instead, and the focus stays on the control that had it. Values the app owns (`value` props) are the app's to reset, in `onReset`.
 
-With `onFill` on the provider, a form of two fields or more begins with a box: the person writes or says what they know, and the app's AI fills in the fields.
+With `onFill` on the provider, a form of two fields or more begins with a button, and one to talk with a recorder: the person writes or says what they know, and the app's AI fills in the fields.
 Each filled field has a mark until the person changes it, all of it can be undone, and nothing is ever sent by itself.
 
 | Prop | Type | |
 | --- | --- | --- |
 | `onFill` | `FillHandler` | Fills in this form in its own way, for example with more to go by than the fields say. Default: the provider's `onFill`. |
-| `hideFill` | `boolean` | Leaves out the box that fills in the form from words: for signing in, and for filters. |
+| `hideFill` | `boolean` | Leaves out the button that fills in the form from words: for signing in, and for filters. |
 
 <!-- /parts -->

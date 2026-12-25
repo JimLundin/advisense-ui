@@ -45,7 +45,7 @@ Put once around the app. Nested providers inherit what they don't set.
 | --- | --- | --- |
 | `link` | `LinkComponent` | The app router's link, so navigation does not reload the page. Next.js: `link={NextLink}`. React Router: `link={({ href, ...rest }) => <RouterLink to={href} {...rest} />}`. Default: a plain `<a>`. |
 | `strings` | `GivenStrings` | Translations or other wording: any of the words in `Strings`, and any part of a group in it (`status`, `rating`, `state`, `dictation`, `fill`). The rest stay English. |
-| `onFill` | `FillHandler` | The app's AI, connected once: every Form then has a box to write or talk to, and is filled in from it. See the guide of Form. Keep it outside the component, or in `useCallback`. |
+| `onFill` | `FillHandler` | The app's AI, connected once: every Form then has a button to write or talk to it, and is filled in from it. See the guide of Form. Keep it outside the component, or in `useCallback`. |
 | `createRecorder` | `() => Recorder \| undefined` | Makes a recorder (what a Dictation takes), so that one can talk to the forms too. Called once for each form. Return undefined where the browser can't record. |
 
 ### Type Recorder

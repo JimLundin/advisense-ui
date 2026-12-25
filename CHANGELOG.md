@@ -7,9 +7,10 @@ Versions before 0.8.0 are described in the pull requests and in [docs/decisions.
 Every form can be filled in by writing or saying what one knows. An app connects its AI once, on the provider; until then nothing changes.
 
 ### Added
-- **`AdvisenseProvider`:** `onFill`, the app's AI, and `createRecorder`, its recorder. With `onFill` every `Form` of two fields or more begins with a box to write in or talk to. The library describes the fields to the AI and puts its answer in them. See [Form](docs/components/Form.md).
-- **`Form`:** marks what was filled in until the person changes it, can undo it, and says what didn't fit. It never sends itself. `onFill` for one form in its own way, `hideFill` for a form without the box.
+- **`AdvisenseProvider`:** `onFill`, the app's AI, and `createRecorder`, its recorder. With `onFill` every `Form` of two fields or more begins with a button that opens a box to write in, and one to talk. The library describes the fields to the AI and puts its answer in them. See [Form](docs/components/Form.md).
+- **`Form`:** marks what was filled in until the person changes it, can undo it, and says what didn't fit. It never sends itself. `onFill` for one form in its own way, `hideFill` for a form without the button.
 - **`Field`:** `hideFill` keeps a value from the AI. Passwords, codes and card numbers are never told.
+- **`Dialog`, `Sheet`:** the focus starts in the first field of such a form, not on the button above it.
 - Types `FillHandler`, `FillRequest`, `FillAnswer`, `FillField`, `FillOption`, `Recorder`. Strings: the group `fill`.
 
 ## 0.43.0 (2026-12-25)

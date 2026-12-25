@@ -1,17 +1,19 @@
-<!-- @dsCard group="Forms" height=760 -->
+<!-- @dsCard group="Forms" height=1100 -->
 <div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
 <script>
 const h = React.createElement, A = window.Advisense;
 const voice = () => ({ onStart: () => Promise.resolve(), onStop: () => new Promise(() => {}), onDiscard() {} });
-const fill = (request) => Promise.resolve({ values: { client: 'Nordic Bank', lead: 'a', due: '2027-01-29' }, message: request.text === 'x' ? undefined : 'Which of the two contacts should it be?' });
+const fill = () => Promise.resolve({ values: { client: 'Nordic Bank', lead: 'a', due: '2027-01-29' }, message: 'Which of the two contacts should it be?' });
 const form = (id) => h('div', { id }, h(A.Form, null,
   h(A.Field, { label: 'Client', name: 'client' }, h(A.Input, null)),
   h(A.Grid, { tile: 'sm' },
     h(A.Field, { label: 'Lead', name: 'lead' }, h(A.Select, { items: { a: 'Anna Lindqvist', e: 'Erik Hansen' } }, h(A.SelectTrigger, { placeholder: 'Choose' }), h(A.SelectContent, null, h(A.SelectItem, { value: 'a' }, 'Anna Lindqvist'), h(A.SelectItem, { value: 'e' }, 'Erik Hansen')))),
     h(A.Field, { label: 'Due', name: 'due' }, h(A.DatePicker, null)))));
-ReactDOM.createRoot(document.getElementById('root')).render(h(A.AdvisenseProvider, { onFill: fill, createRecorder: voice }, h('div', { style: { display: 'grid', gap: 48, maxWidth: 480 } }, form('empty'), form('filled'))));
-/* The second one is filled in by writing in its box, as a person would. */
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.AdvisenseProvider, { onFill: fill, createRecorder: voice }, h('div', { style: { display: 'grid', gap: 48, maxWidth: 480 } }, form('closed'), form('open'), form('filled'))));
+/* The second is opened, and the third filled in by writing in its box, as a person would. */
 setTimeout(() => {
+  document.querySelector('#open button').click();
+  document.querySelector('#filled button').click();
   const box = document.querySelector('#filled textarea');
   Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, 'DORA readiness for Nordic Bank, Anna leads it, due 29 January');
   box.dispatchEvent(new Event('input', { bubbles: true }));

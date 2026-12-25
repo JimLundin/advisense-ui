@@ -27,6 +27,10 @@ export interface TextBox {
   onDictation: (state: DictationState) => void;
   /** Called with the whole text once something was said and written in it: for a box where that is the end of it (FormFill). */
   onSaid?: (text: string) => void;
+  /** The microphone was what opened the box: it listens from the start. */
+  begins?: boolean;
+  /** Called once a recording was thrown away, or a problem put aside. */
+  onDiscarded?: () => void;
 }
 export type DictationState = "ready" | "busy" | "problem";
 export const TextBoxContext = React.createContext<TextBox | null>(null);

@@ -97,6 +97,18 @@ export function useGrowth<T extends HTMLElement>(): React.RefCallback<T> {
   });
 }
 
+/** A box in place of the button that opened it: it is uncovered from there to its full width, and what is in it stands still. */
+export function useUnfolding<T extends HTMLElement>(): React.RefCallback<T> {
+  return useWhileHere<T>((el) => {
+    const from = pressed && performance.now() - pressed.at < SOON && pressed.box.width > 0 ? pressed.box : undefined;
+    if (!from || still()) return () => {};
+    const { left, right } = el.getBoundingClientRect(), round = getComputedStyle(el).borderTopLeftRadius;
+    /* A little more than the box at the end, so that its focus ring is there too. */
+    const moving = run(el, [{ clipPath: `inset(0 ${Math.max(0, right - from.right)}px 0 ${Math.max(0, from.left - left)}px round ${round})` }, { clipPath: `inset(-4px -4px -4px -4px round ${round})` }], "move");
+    return () => moving.cancel();
+  });
+}
+
 /* ---------- Heights ---------- */
 
 /** Goes from one height to another, cutting off what doesn't fit yet. */

@@ -85,7 +85,7 @@ function useTextBox(): TextBox {
  */
 export function Dictation({ onStart, onStop, onDiscard, getLevel, maxSeconds, ...rest }: DictationProps) {
   const { dictation: t, dismiss } = useStrings();
-  const { box, off, onDictation, onSaid } = useTextBox();
+  const { box, off, onDictation, onSaid, begins, onDiscarded } = useTextBox();
   const saidIn = React.useRef(onSaid);
   saidIn.current = onSaid;
   const [phase, setPhase] = React.useState<Phase>({ at: "ready" });
@@ -132,7 +132,14 @@ export function Dictation({ onStart, onStop, onDiscard, getLevel, maxSeconds, ..
     held.current = false;
     go({ at: "ready" });
     main.current?.focus({ preventScroll: true });
+    onDiscarded?.();
   };
+  const first = React.useRef(begins ? start : undefined);
+  React.useEffect(() => {
+    if (!first.current) return;
+    main.current?.focus({ preventScroll: true });
+    void first.current();
+  }, []);
 
   React.useEffect(() => {
     const el = box.current;
