@@ -2,6 +2,11 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.37.3 (2026-12-25)
+
+### Fixed
+- **`MessageBar`, `ActionBar`:** what is in the bar has the same room above as below. The line at the top of the bar had made it one pixel more above.
+
 ## 0.37.2 (2026-12-25)
 
 A review of the whole code base. No code has to change, and nothing looks different.
