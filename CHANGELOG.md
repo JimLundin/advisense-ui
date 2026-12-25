@@ -4,7 +4,10 @@ Versions before 0.8.0 are described in the pull requests and in [docs/decisions.
 
 ## 0.41.1 (2026-12-25)
 
-An app changes nothing, and nothing looks different.
+An app changes nothing.
+
+### Fixed
+- **`MessageBar` under a `Question` with one long option:** on a narrow phone the text field was only 14px wide beside the button. It now keeps 44px, and the words of the button wrap.
 
 ### Changed
 - **`MessageBar`:** its text field is now our own `Textarea`, so a fix in one is a fix in both.

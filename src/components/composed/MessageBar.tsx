@@ -223,7 +223,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
           {!taken && actions && <div className={barActions}>{actions}</div>}
           {/* Under a question the field is one of its rows, with a sign where the others have their marks. */}
           {!taken && !actions && <span aria-hidden className="adv:pointer-events-none adv:absolute adv:top-0 adv:left-[calc(--spacing(4)-var(--adv-foot-pad))] adv:grid adv:h-(--adv-control-md) adv:place-items-center adv:text-ink-muted adv:opacity-[calc(var(--adv-joined,0)*2.5-1.5)] adv:pointer-coarse:h-(--adv-control-lg)"><Icon name="edit" size={20} /></span>}
-          <div className={cx(taken ? (covers ? "adv:hidden" : "adv:flex-[1_0_100%]") : "adv:flex-1", "adv:min-w-0", !taken && (actions ? "adv:[--adv-field-in:calc(var(--adv-write-side)*(var(--adv-bar-reach)-1))]" : "adv:[--adv-field-in:calc(--spacing(11.5)-var(--adv-foot-pad)-var(--adv-write-side))]"))}>
+          <div className={cx(taken ? (covers ? "adv:hidden" : "adv:flex-[1_0_100%]") : "adv:flex-1", "adv:min-w-11", !taken && (actions ? "adv:[--adv-field-in:calc(var(--adv-write-side)*(var(--adv-bar-reach)-1))]" : "adv:[--adv-field-in:calc(--spacing(11.5)-var(--adv-foot-pad)-var(--adv-write-side))]"))}>
             <InBarContext.Provider value>
               <Textarea ref={box} rows={1} aria-label={named} aria-describedby={asked && to} placeholder={named} value={value} readOnly={sending || asked?.sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown} />
             </InBarContext.Provider>
