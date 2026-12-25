@@ -58,9 +58,9 @@ const probe = () => {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
   if (el.hasAttribute("data-base-ui-focus-guard")) return { guard: true };
-  // The outline is on the element, or on the frame that holds it (an input inside an InputGroup, a slider thumb).
+  // The outline is on the element, or on the frame that holds it (an input inside an InputGroup, a slider thumb, the text of a MessageBar three levels down).
   let ring = null;
-  for (let p = el, i = 0; p && i < 3 && !ring; p = p.parentElement, i++) {
+  for (let p = el, i = 0; p && i < 4 && !ring; p = p.parentElement, i++) {
     const cs = getComputedStyle(p);
     if (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2) {
       // A ring drawn inside the edge sits on the element's own ground; one drawn outside sits on what is around it.

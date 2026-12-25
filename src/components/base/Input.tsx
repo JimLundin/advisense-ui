@@ -1,10 +1,10 @@
 import * as React from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { Input as BaseInput } from "@base-ui/react/input";
-import { cx, controlBox, controlHeight, text, controlFrame, controlGroup, groupInput, actionRow, looseEnds, plainEdge } from "../../recipes";
+import { cx, controlBox, controlHeight, text, controlFrame, controlGroup, groupInput, actionRow, looseEnds, plainEdge, writeBox } from "../../recipes";
 import { own, type Locked, type PartProps } from "../../lock";
-import { useMergedRef } from "../../hooks";
-import { TextBoxContext } from "../../contexts";
+import { useLayout, useMergedRef, type ElementRef } from "../../hooks";
+import { InBarContext, TextBoxContext } from "../../contexts";
 import { wordsIn } from "../../content";
 import { Icon } from "./Icon";
 
@@ -69,6 +69,30 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
   );
 });
 
+/** Browsers without `field-sizing` need the height of the text measured, on every change of the text and of the width. Only while `on`. */
+function useTextHeight(box: ElementRef<HTMLTextAreaElement>, on: boolean, value: unknown) {
+  const fit = React.useCallback(() => {
+    const el = box.current;
+    if (!on || !el || CSS.supports("field-sizing", "content")) return;
+    el.style.height = "0";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [box, on]);
+  useLayout(fit, [fit, value]);
+  React.useEffect(() => {
+    if (!on) return;
+    let width = 0;
+    const observer = new ResizeObserver(([entry]) => { if (entry.contentRect.width !== width) { width = entry.contentRect.width; fit(); } });
+    if (box.current) observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [box, on, fit]);
+}
+
+/**
+ * In a MessageBar (InBarContext) the bar is the frame. The text starts as one line and grows, up to 160px, and then scrolls.
+ * The bar says in --adv-field-in how much further in the text starts once a question has joined it.
+ */
+const inBar = cx(writeBox, "adv:block adv:w-full adv:pl-[calc(var(--adv-write-side)+var(--adv-joined,0)*var(--adv-field-in,0px))] adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:resize-none adv:placeholder:whitespace-nowrap adv:placeholder:-mr-(--adv-write-side) adv:placeholder:mask-r-from-[calc(100%-var(--adv-write-side))] adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20");
+
 export interface TextareaProps extends Locked<React.TextareaHTMLAttributes<HTMLTextAreaElement>> {
   /** Under the text, inside the box: a Dictation, or icon-only ghost Buttons. */
   actions?: React.ReactNode;
@@ -77,7 +101,9 @@ export interface TextareaProps extends Locked<React.TextareaHTMLAttributes<HTMLT
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ rows = 4, actions, ...rest }, ref) {
   const box = React.useRef<HTMLTextAreaElement>(null);
   const both = useMergedRef(ref, box);
-  if (!actions) return <BaseField.Control render={<textarea ref={both} rows={rows} />} className={cx(controlBox, "adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)} />;
+  const bar = React.useContext(InBarContext);
+  useTextHeight(box, bar, rest.value);
+  if (!actions) return <BaseField.Control render={<textarea ref={both} rows={rows} />} className={bar ? inBar : cx(controlBox, "adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)} />;
   /* The control is still the textarea: its props, with what the Field says (disabled, invalid), go on it, inside the frame. */
   return (
     <BaseField.Control ref={both} className={cx(groupInput, "adv:block adv:w-full adv:resize-y adv:py-2.5")} {...own(rest as object)}
