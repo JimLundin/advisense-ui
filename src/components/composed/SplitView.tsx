@@ -3,6 +3,7 @@ import { cx, slot } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { useLayout, useMergedRef } from "../../hooks";
 import { EdgeRowsContext } from "../../contexts";
+import { useViews } from "../../motion";
 import { scrollerOf, useFillHeight } from "../../measure";
 import { useStrings } from "../../provider";
 import { Button } from "../base/Button";
@@ -35,11 +36,17 @@ function usePanePlaces(open: boolean, detailKey: React.Key | null) {
   const list = React.useRef<HTMLElement>(null);
   const detail = React.useRef<HTMLElement>(null);
   const place = React.useRef<number | undefined>(undefined);
+  /* Where the view stands now, whichever pane shows: once the other one is drawn, a shorter one has moved it. */
+  const latest = React.useRef(0);
   const was = React.useRef({ open, detailKey });
+  const views = useViews(root, list, detail);
   /* Followed as it scrolls: once the detail is drawn, the list is gone and its place with it. */
   React.useEffect(() => {
     const follow = () => {
-      if (!root.current || !list.current?.getClientRects().length) return;
+      if (!root.current || !list.current) return;
+      latest.current = scrollerOf(root.current).scrollTop;
+      /* On its way out of sight (useViews) it is not where a person left it. */
+      if (list.current.inert || !list.current.getClientRects().length) return;
       const alone = getComputedStyle(list.current).overflowY === "auto";
       place.current = (alone ? list.current : scrollerOf(root.current)).scrollTop;
     };
@@ -52,17 +59,22 @@ function usePanePlaces(open: boolean, detailKey: React.Key | null) {
     was.current = { open, detailKey };
     if (before.open === open && before.detailKey === detailKey) return;
     if (!root.current || !list.current || !detail.current) return;
+    views.settle();
     const go = (el: Element, top: number) => el.scrollTo({ top, behavior: "instant" });
     if (open) go(detail.current, 0);
     const onePane = (open ? list : detail).current!.getClientRects().length === 0;
     if (!onePane) return;
     const scroller = scrollerOf(root.current);
+    if (before.open !== open) {
+      const edge = scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top;
+      views.changed(open, { top: root.current.getBoundingClientRect().top + scroller.scrollTop - latest.current, view: scroller.clientHeight, edge });
+    }
     if (!open && place.current !== undefined) { go(scroller, place.current); return; }
     /* The top of the view, under the shell's bar; not further up, where an app may have put something above it. */
     const edge = parseFloat(getComputedStyle(root.current).scrollMarginTop) + (scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top);
     const over = root.current.getBoundingClientRect().top - edge;
     if (over < 0) go(scroller, scroller.scrollTop + over);
-  }, [open, detailKey]);
+  }, [open, detailKey, views]);
   return { root, list, detail };
 }
 
@@ -91,15 +103,16 @@ export function SplitView({ list, detail, placeholder, onBack, backLabel, listLa
           <EdgeRowsContext.Provider value={true}>{list}</EdgeRowsContext.Provider>
         </section>
         <section ref={panes.detail} className={cx(slot, pane, "adv:@panes/split:[--adv-fill:max(var(--adv-pane-height-min),var(--adv-split-height,0px))] adv:[--adv-back-height:calc(var(--adv-control-md)+var(--adv-space-1)+1px)] adv:pointer-coarse:[--adv-back-height:calc(var(--adv-control-lg)+var(--adv-space-1)+1px)] adv:@max-panes/split:[--adv-fill:calc(100dvh-var(--adv-shell-top,0px)-var(--adv-shell-bottom,0px)-var(--adv-back-height))] adv:@max-panes/split:has-[[data-adv-message-bar]]:mb-[calc(var(--adv-gutter-block,0px)*-1)] adv:[--adv-page-margin:0px] adv:[--adv-end-gutter:var(--adv-gutter-right)] adv:@panes/split:[--adv-edge-left:0px]", !open && "adv:@max-panes/split:hidden")}>
+          {/* With a key, so that nothing of it is used again for the placeholder: useViews shows it on its way out. */}
           {open ? (
-            <>
+            <React.Fragment key="detail">
               <div className="adv:sticky adv:top-[var(--adv-shell-top,0px)] adv:z-(--adv-back-layer) adv:short:z-(--adv-layer-sticky) adv:border-b adv:border-top-line adv:bg-top adv:pr-2 adv:pl-[max(var(--adv-back-side),var(--adv-edge-left))] adv:py-1 adv:screen-only adv:@panes/split:hidden">
                 <div className="adv:relative adv:w-fit adv:max-w-full adv:rounded-(--adv-shape-action) adv:bg-bar adv:glass adv:rim adv:shadow-(--adv-shadow-bar)">
                   <Button variant="ghost" icon="arrow_back" onClick={onBack}>{backLabel ?? t.back}</Button>
                 </div>
               </div>
               <EdgeRowsContext.Provider value={false}>{detail}</EdgeRowsContext.Provider>
-            </>
+            </React.Fragment>
           ) : placeholder && <div className="adv:grid adv:h-full adv:place-items-center adv:p-6">{placeholder}</div>}
         </section>
       </div>

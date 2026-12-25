@@ -82,7 +82,7 @@ export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch
     <label className={cx(label ? choiceLabel : cx(choiceLine, touchTarget), ownWidth, "adv:items-center")}>
       <BaseSwitch.Root ref={ref} className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-field adv:p-[calc((22px-var(--adv-switch-knob-size))/2)]", motion,
         "adv:data-checked:border-switch-on-line adv:data-checked:bg-switch-on adv:data-checked:fc-selected adv:data-disabled:cursor-not-allowed adv:data-disabled:opacity-50", focusRing)} {...own(rest)}>
-        <BaseSwitch.Thumb className="adv:size-(--adv-switch-knob-size) adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:transition-transform adv:duration-(--adv-duration-fast) adv:data-checked:translate-x-4 adv:data-checked:bg-switch-knob adv:data-checked:fc-mark-selected adv:motion-reduce:transition-none" />
+        <BaseSwitch.Thumb className="adv:size-(--adv-switch-knob-size) adv:rounded-full adv:bg-ink-muted adv:fc-mark adv:move-knob adv:data-checked:translate-x-4 adv:data-checked:bg-switch-knob adv:data-checked:fc-mark-selected" />
       </BaseSwitch.Root>
       {label && <span className="adv:min-w-0 adv:wrap-anywhere">{label}</span>}
     </label>

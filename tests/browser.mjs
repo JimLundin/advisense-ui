@@ -7,8 +7,8 @@ import { resolve } from "node:path";
 import { root } from "./lib.mjs";
 
 /* The longest first, so that none of them is left running alone at the end. */
-const app = ["styles", "adaptive", "a11y", "interactions", "slots", "behaviour", "joining", "conditions", "content", "isolation"];
-const open = ["a11y", "interactions", "slots", "behaviour", "joining", "conditions", "content", "isolation"];
+const app = ["styles", "adaptive", "a11y", "interactions", "slots", "behaviour", "joining", "conditions", "content", "motion", "isolation"];
+const open = ["a11y", "interactions", "slots", "behaviour", "joining", "conditions", "content", "motion", "isolation"];
 const jobs = [...(process.argv[2] === "public" ? [] : app.map((name) => [name])), ...open.map((name) => [name, "public"])];
 
 const run = ([name, look]) => new Promise((done) => {

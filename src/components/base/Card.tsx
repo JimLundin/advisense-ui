@@ -40,7 +40,7 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card({ acc
     <article ref={ref} className={cx("adv:group adv:relative adv:flex adv:min-w-0 adv:flex-col adv:gap-3", accent ? cx(groundMarked, "adv:rounded-(--adv-shape-surface) adv:p-6") : "adv:text-ink")} {...own(rest)}>
       {image && !accent && (
         <div className="adv:aspect-4/3 adv:rounded-(--adv-shape-surface) adv:overflow-hidden adv:bg-surface-subtle">
-          <img src={image} alt={imageAlt} className="adv:size-full adv:object-cover adv:transition-transform adv:duration-(--adv-duration-slow) adv:group-hover:scale-103 adv:motion-reduce:transition-none" />
+          <img src={image} alt={imageAlt} className="adv:size-full adv:object-cover adv:transition-transform adv:duration-(--adv-motion-move) adv:ease-(--adv-motion-move-ease) adv:group-hover:scale-103 adv:motion-reduce:transition-none" />
         </div>
       )}
       {eyebrow && <p className={accent ? text.eyebrow : text.eyebrowMuted}>{eyebrow}</p>}

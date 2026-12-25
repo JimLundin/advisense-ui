@@ -171,15 +171,10 @@ export const currentBar = "adv:shadow-[inset_var(--adv-current-bar)_0_0_var(--ad
 
 /* ---------- Floating and overlay surfaces (Base UI parts) ---------- */
 
-/** Enter/exit transition driven by Base UI's data-starting-style / data-ending-style. */
-export const popMotion =
-  "adv:transition-[opacity,scale,translate] adv:duration-(--adv-duration-fast) adv:ease-out adv:data-starting-style:opacity-0 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none";
-
 /** Every floating surface: menus, popovers, select and combobox lists, hover cards. Square, hairline, overlay shadow. */
 export const popup = cx(
   "adv:z-(--adv-layer-overlay) adv:min-w-(--anchor-width) adv:max-w-(--available-width) adv:border adv:border-edge adv:bg-float adv:glass adv:rounded-(--adv-shape-surface) adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none",
-  "adv:origin-(--transform-origin) adv:data-starting-style:scale-97 adv:data-ending-style:scale-97",
-  popMotion,
+  "adv:move-pop",
 );
 
 /** Keeps a floating surface inside the room beside its trigger: it scrolls instead of running off a short screen. */
@@ -192,7 +187,7 @@ export const positioner = "adv:z-(--adv-layer-overlay) adv:outline-none";
 export const overlaySurface = "adv:[--adv-edge-left:0px] adv:[--adv-edge-right:0px] adv:bg-float adv:glass adv:text-ink adv:shadow-(--adv-shadow-overlay) adv:outline-none";
 
 /** Scrim behind modal surfaces. */
-export const backdrop = cx("adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:bg-scrim", popMotion);
+export const backdrop = cx("adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:bg-scrim adv:move-scrim");
 
 /** A row in any list of choices: menu items, select options, combobox and command items, navigation links. */
 export const listItem = cx(
@@ -218,10 +213,13 @@ export const shortcut = `adv:ml-auto adv:pl-4 adv:type-label ${muted}`;
 /* ---------- Segmented control (ToggleGroup, Tabs "segmented") ---------- */
 /** Around the track: when the options are wider than their place, they scroll sideways in it. The padding leaves room for the focus ring and the touch targets; the margin takes it back. */
 export const segmentedScroll = "adv:-m-2.5 adv:max-w-[calc(100%+var(--adv-space-1)*2.5)] adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-2.5 adv:pointer-events-none adv:*:pointer-events-auto adv:[scrollbar-width:none]";
-export const segmentedTrack = cx(actionCorners, "adv:inline-flex adv:w-fit adv:gap-0.5 adv:border adv:border-segment-line adv:bg-segment adv:p-0.75");
+export const segmentedTrack = cx(actionCorners, "adv:move-marks adv:inline-flex adv:w-fit adv:gap-0.5 adv:border adv:border-segment-line adv:bg-segment adv:p-0.75");
 export const segmentedItem = cx(actionShape, "adv:whitespace-nowrap", text.action, focusRing, motion, touchTarget, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
 /** Pressed / selected segment. Base UI marks it with data-pressed (toggles) or data-active (tabs). */
 export const segmentedOn = "adv:data-pressed:bg-segment-on adv:data-pressed:text-segment-on-ink adv:data-pressed:shadow-(--adv-shadow-segment) adv:data-pressed:fc-selected adv:data-active:bg-segment-on adv:data-active:text-segment-on-ink adv:data-active:shadow-(--adv-shadow-segment) adv:data-active:fc-selected";
+
+/** The mark of a segmented control while it slides from one segment to the next (useSlidingMark). */
+export const segmentedMark = cx(actionCorners, "adv:sliding-mark adv:bg-segment-on adv:shadow-(--adv-shadow-segment) adv:fc-selected");
 
 /** The 18px box shared by checkbox and radio. Checked = chosen. */
 export const choiceBox = cx(
@@ -248,7 +246,7 @@ export const iconButton = cx(focusRing, motion, hoverQuiet, "adv:grid adv:flex-n
 
 /** Height transition of everything that folds: Accordion, Collapsible, FileDiff (Base UI measures the height). */
 export const panelMotion = cx(
-  "adv:flow-root adv:overflow-y-clip adv:transition-[height] adv:duration-(--adv-duration-base) adv:ease-out adv:motion-reduce:transition-none",
+  "adv:flow-root adv:overflow-y-clip adv:move-fold",
   "adv:data-starting-style:h-0 adv:data-ending-style:h-0 adv:[&[hidden]:not([hidden='until-found'])]:hidden",
 );
 
@@ -406,7 +404,7 @@ export const emptyState = cx(text.muted, "adv:px-3 adv:py-6 adv:text-center adv:
 
 /** Track and bar of everything that shows progress: square, ink on subtle. */
 export const barTrack = "adv:w-full adv:overflow-hidden adv:bg-track";
-export const barFill = "adv:block adv:h-full adv:bg-chosen adv:fc-mark adv:transition-[width] adv:duration-(--adv-duration-slow) adv:motion-reduce:transition-none";
+export const barFill = "adv:block adv:h-full adv:bg-chosen adv:fc-mark adv:transition-[width] adv:duration-(--adv-motion-edge) adv:ease-(--adv-motion-edge-ease) adv:motion-reduce:transition-none";
 /** A bar with no value to show: a third of the track, moving; under reduced motion the whole track pulses. */
 export const barMoving = "adv:w-1/3 adv:animate-[adv-indeterminate_1.2s_ease-in-out_infinite] adv:motion-reduce:w-full adv:motion-reduce:animate-pulse";
 

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cx, hoverQuiet, focusRing, focusRingInset, motion, text, slotGutter, firstLine, firstLineSlot, titleLines, actionRow, quietEnd, inLine, groundSelected, currentBar } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { keepDates } from "../../content";
+import { useMovingRows } from "../../motion";
 import { EdgeRowsContext } from "../../contexts";
 import { useKeepPlace } from "../../focus";
 import { Pressable, type PressableProps } from "../../provider";
@@ -17,7 +18,7 @@ export interface ListProps extends PartProps {
 
 /** A list of rows, for list panes and simple collections. Rows are ListItems. */
 export function List({ label, children, ...rest }: ListProps) {
-  return <ul aria-label={label} className="adv:m-0 adv:list-none adv:p-0" {...own(rest)}>{children}</ul>;
+  return <ul ref={useMovingRows<HTMLUListElement>()} aria-label={label} className="adv:relative adv:m-0 adv:list-none adv:p-0" {...own(rest)}>{children}</ul>;
 }
 
 /** The line above a selected row belongs to the row before it. */

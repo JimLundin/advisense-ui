@@ -1,6 +1,6 @@
 import * as React from "react";
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
-import { cx, focusRing, motion, text, positioner, overlaySurface, popMotion } from "../../recipes";
+import { cx, focusRing, motion, text, positioner, overlaySurface } from "../../recipes";
 import { own, locked, type Locked } from "../../lock";
 import { SurfacePortal } from "../../surface";
 import { useLinkRender } from "../../provider";
@@ -25,8 +25,8 @@ export function NavigationMenuList({ children, ...rest }: Locked<BaseNavigationM
       <BaseNavigationMenu.List className="adv:relative adv:m-0 adv:flex adv:list-none adv:gap-1 adv:p-0" {...own(rest)}>{children}</BaseNavigationMenu.List>
       <SurfacePortal popup part={BaseNavigationMenu.Portal}>
         <BaseNavigationMenu.Positioner sideOffset={8} collisionPadding={16}
-          className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-h-(--available-height) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-(--adv-duration-base) adv:ease-out adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
-          <BaseNavigationMenu.Popup className={cx(overlaySurface, "adv:relative adv:h-(--popup-height) adv:max-h-(--available-height) adv:w-(--popup-width) adv:origin-(--transform-origin) adv:border adv:border-edge adv:rounded-(--adv-shape-surface) adv:transition-[opacity,scale,width,height] adv:duration-(--adv-duration-base) adv:ease-out adv:data-starting-style:scale-97 adv:data-starting-style:opacity-0 adv:data-ending-style:scale-97 adv:data-ending-style:opacity-0 adv:motion-reduce:transition-none")}>
+          className={cx(positioner, "adv:h-(--positioner-height) adv:w-(--positioner-width) adv:max-h-(--available-height) adv:max-w-(--available-width) adv:transition-[top,left,right,bottom] adv:duration-(--adv-motion-move) adv:ease-(--adv-motion-move-ease) adv:data-instant:transition-none adv:motion-reduce:transition-none")}>
+          <BaseNavigationMenu.Popup className={cx(overlaySurface, "adv:relative adv:h-(--popup-height) adv:max-h-(--available-height) adv:w-(--popup-width) adv:border adv:border-edge adv:rounded-(--adv-shape-surface) adv:move-pop adv:[--adv-pop-size:var(--adv-motion-move)]")}>
             <BaseNavigationMenu.Viewport className="adv:relative adv:size-full adv:max-h-[calc(var(--available-height)-2px)] adv:overflow-x-hidden adv:overflow-y-auto adv:overscroll-contain" />
           </BaseNavigationMenu.Popup>
         </BaseNavigationMenu.Positioner>
@@ -40,7 +40,7 @@ export function NavigationMenuTrigger({ children, ...rest }: Locked<BaseNavigati
   return (
     <BaseNavigationMenu.Trigger className={navTrigger} {...own(rest)}>
       {children}
-      <BaseNavigationMenu.Icon className="adv:flex adv:transition-transform adv:duration-(--adv-duration-fast) adv:data-popup-open:rotate-180 adv:motion-reduce:transition-none">
+      <BaseNavigationMenu.Icon className="adv:flex adv:move-turn adv:data-popup-open:rotate-180">
         <Icon name="expand_more" size={16} />
       </BaseNavigationMenu.Icon>
     </BaseNavigationMenu.Trigger>
@@ -50,7 +50,7 @@ export function NavigationMenuTrigger({ children, ...rest }: Locked<BaseNavigati
 /** The panel of a section: a grid of NavigationMenuLink cards. */
 export function NavigationMenuContent({ children, ...rest }: Locked<BaseNavigationMenu.Content.Props>) {
   return (
-    <BaseNavigationMenu.Content className={cx("adv:w-max adv:max-w-130 adv:p-2", popMotion)} {...own(rest)}>
+    <BaseNavigationMenu.Content className={"adv:w-max adv:max-w-130 adv:p-2 adv:transition-opacity adv:duration-(--adv-duration-fast) adv:data-starting-style:opacity-0 adv:data-ending-style:opacity-0"} {...own(rest)}>
       <ul className="adv:m-0 adv:grid adv:list-none adv:grid-cols-2 adv:gap-1 adv:p-0 adv:max-medium:grid-cols-1">{children}</ul>
     </BaseNavigationMenu.Content>
   );

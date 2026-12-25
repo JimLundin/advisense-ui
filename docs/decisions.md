@@ -537,7 +537,7 @@ Jim asked for the library to be built in layers, base parts that are composed in
 - **Base has one more rule than "nothing higher":** a base part uses others only as marks. Without it everything but the frame could be called base.
 - **Props that an app can use too, instead of a back door.** DatePicker needed a Popover without a fixed width and the command palette a Dialog near the top. Both are ordinary props with a guide. For page numbers a prop would only have served Pagination, so Button reads a context there, as in a ButtonGroup.
 - **Proof by picture.** Every preview and demo view, and the open and focused states, were compared with 0.39.1 in both looks, light and dark, on a phone and a desktop.
-- **MessageBar waits.** Its text box is still its own, because the bar was being redesigned at the same time. Done in 0.41.1: the field is a Textarea that reads a context (`InBarContext`), since growing without a box of its own only serves the bar.
+- **MessageBar waits.** Its text box is still its own, because the bar was being redesigned at the same time. Done in 0.42.1: the field is a Textarea that reads a context (`InBarContext`), since growing without a box of its own only serves the bar.
 
 ## A question that scrolls to the field, 0.41.0 (2026-12-25)
 Jim, on 0.39.0: "this is better. but i think we can look at something like t3 code. or something else. where the question card flows into the bottom bar when you select it or it scrolls into view", and "it should be like the question box scrolls into position with the text field at the bottom". On a first page to try: "the buttons are already occupying the last row. we want the card to expand to hold the text field. [...] we should research how other modern applications do it". Of three layouts: "i think glean got the closest to what i envisioned. and i am not sure about the list option. on wide screens you lose the connection between the button and the option".
@@ -552,3 +552,13 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **Words stay with the question they were begun for.** They are not taken for an answer to another question that scrolls by.
 - **`Answers` stays** for an app that wants one question in sight all the time.
 - **Checked** in Chromium, in both looks, with a mouse, touch and a keyboard. **Not checked:** Safari, Firefox, real phones, screen readers.
+
+## Motion, 0.42.0 (2026-12-25)
+- Jim asked for "smooth transitions and apple like expand and contractions". The rules and what they cover are in [motion.md](motion.md).
+- **The speed was tried, not reasoned.** Jim compared versions on a page: the first was too slow and not lively enough, the second still a little slow. The third is in the tokens: a menu is there after about 160 ms, before it was 130.
+- **Springs in CSS.** They are sampled into `linear()` curves, so the browser plays them and a transition turns round by itself. A library for springs would keep the speed when something is turned round, but adds weight and runs on the main thread.
+- **Heights are measured**, because `interpolate-size` is only in Chromium (December 2026).
+- **The mark of a choice is there only on its way.** At rest each choice draws its own, as before, so nothing has to follow a change of size, forced colours or a server's first page.
+- **A row that leaves is React's own element, put back for a moment.** A copy would answer twice for its ids and radio buttons.
+- **`Sheet` followed the finger late** because our utilities are important and so beat Base UI's `transition: none`. It is now said in our own styles.
+- **`MessageBar`, `Question` and `Answers`** are not part of it yet: they were being redesigned at the same time. The scrolling that joins a question to the field is their own.

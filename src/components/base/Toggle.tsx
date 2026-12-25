@@ -1,9 +1,10 @@
 import * as React from "react";
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
-import { cx, focusRing, motion, text, pill, tagText, ownWidth, disabled, touchTarget, segmentedScroll, scrollFade, segmentedTrack, segmentedItem, segmentedOn } from "../../recipes";
+import { cx, focusRing, motion, text, pill, tagText, ownWidth, disabled, touchTarget, segmentedScroll, scrollFade, segmentedTrack, segmentedMark, segmentedItem, segmentedOn } from "../../recipes";
 import { own, type Locked } from "../../lock";
-import { useControlled } from "../../hooks";
+import { useControlled, useMergedRef } from "../../hooks";
+import { useSlidingMark } from "../../motion";
 import { useScrollEdges } from "../../measure";
 import { Icon } from "./Icon";
 
@@ -29,11 +30,12 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function 
  * Segmented control: one (or with `multiple`, several) of a few options. Items are ToggleGroupItem. A group of one
  * choice keeps a choice: pressing the selected option again leaves it selected, as a radio group would.
  */
-export function ToggleGroup({ value: valueProp, defaultValue, onValueChange, ...rest }: Locked<React.ComponentProps<typeof BaseToggleGroup>>) {
+export function ToggleGroup({ value: valueProp, defaultValue, onValueChange, ref: appRef, ...rest }: Locked<React.ComponentProps<typeof BaseToggleGroup>>) {
   const [value, setValue] = useControlled(valueProp, defaultValue ?? none);
+  const mark = useMergedRef<HTMLDivElement>(useSlidingMark<HTMLDivElement>(segmentedMark), appRef);
   const [scroller, edges] = useScrollEdges<HTMLDivElement>();
   return (
-    <div ref={scroller} data-adv-segmented className={cx(segmentedScroll, scrollFade[edges])}><BaseToggleGroup className={segmentedTrack} {...own(rest)} value={value}
+    <div ref={scroller} data-adv-segmented className={cx(segmentedScroll, scrollFade[edges])}><BaseToggleGroup className={segmentedTrack} {...own(rest)} ref={mark} value={value}
       onValueChange={(next, details) => {
         if (!rest.multiple && next.length === 0) return;
         setValue(next);

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cx, text, focusRingWithin, motion, listPlain } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { Attachment } from "./Attachment";
+import { useMovingRows } from "../../motion";
 import { Icon } from "../base/Icon";
 
 /** A file in the list of a FileUpload. */
@@ -37,6 +38,7 @@ export interface FileUploadProps extends PartProps {
 /** Adds files by choosing or dropping them, and shows how far each has come. */
 export function FileUpload({ label, description, accept, multiple, onFilesAdd, files = [], onRemove, ...rest }: FileUploadProps) {
   const [over, setOver] = React.useState(false);
+  const rows = useMovingRows<HTMLUListElement>();
   const take = (list: FileList | null) => { if (list?.length) onFilesAdd(multiple ? [...list] : [list[0]]); };
   return (
     <div className="adv:flex adv:w-full adv:min-w-0 adv:flex-col adv:gap-3 adv:text-ink" {...own(rest)}>
@@ -48,7 +50,7 @@ export function FileUpload({ label, description, accept, multiple, onFilesAdd, f
         {description && <span className={cx(text.help, "adv:max-w-full")}>{description}</span>}
       </label>
       {files.length > 0 && (
-        <ul className={listPlain}>
+        <ul ref={rows} className={cx(listPlain, "adv:relative")}>
           {files.map((f) => (
             <li key={f.id} className="adv:border-0 adv:border-b adv:border-hairline adv:py-(--adv-row-space) adv:last:border-b-0">
               <Attachment surface="none" name={f.name} description={f.description} progress={f.progress} error={f.error} onRemove={onRemove && (() => onRemove(f.id))} />

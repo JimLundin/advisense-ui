@@ -103,7 +103,7 @@ export function FileDiff({ diff, name: nameProp, titleAs: Title = "h3", defaultO
         <div className="adv:flex adv:flex-wrap adv:items-center adv:justify-end">
           <Title className="adv:m-0 adv:min-w-0 adv:flex-[1_1_16rem]">
             <CollapsibleTrigger render={<HeaderButton />}>
-              <span className="adv:flex adv:flex-none adv:transition-transform adv:duration-(--adv-duration-fast) adv:group-data-panel-open:rotate-90 adv:motion-reduce:transition-none"><Icon name="chevron_right" /></span>
+              <span className="adv:flex adv:flex-none adv:move-turn adv:group-data-panel-open:rotate-90"><Icon name="chevron_right" /></span>
               <span className="adv:flex adv:min-w-0 adv:flex-1 adv:flex-wrap adv:items-center adv:gap-x-3 adv:gap-y-1">
                 <span className="adv:min-w-0 adv:type-code adv:wrap-anywhere">
                   {file.from && file.from !== name && <span className={text.muted}><Folders path={file.from} /> → </span>}
