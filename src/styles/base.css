@@ -85,7 +85,9 @@
       mask: linear-gradient(#000 calc(100% - 28px), transparent);
       opacity: var(--adv-covered);
       animation: adv-cover linear both;
-      animation-timeline: scroll(root);
+      /* Through a variable: a minifier (lightningcss) else writes the timeline into "animation", which browsers don't take. */
+      --adv-cover-timeline: scroll(root);
+      animation-timeline: var(--adv-cover-timeline);
       animation-range: 0px 24px;
     }
   }
