@@ -169,7 +169,16 @@ async function look(touch, widths) {
       ReactDOM.render(h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 24, padding: 16 } },
         cases.map(([name, draw]) => h("div", { key: name, "data-content": name, style: { width, position: "relative", container: "slot / inline-size" } }, draw()))), host);
       await new Promise((done) => setTimeout(done, 150));
-      return [...host.querySelectorAll("[data-content]")].flatMap((box) => window.faultsIn(box, touch).map((fault) => [box.dataset.content, ...fault]));
+      const faults = [];
+      for (const box of host.querySelectorAll("[data-content]")) {
+        /* A Page with a bar is as high as the window. It is looked at as one sees it, with the bar at the foot, and not half out of sight. */
+        if (box.querySelector("[data-adv-message-bar]")) {
+          box.scrollIntoView({ block: "end", behavior: "instant" });
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 30))));
+        }
+        faults.push(...window.faultsIn(box, touch).map((fault) => [box.dataset.content, ...fault]));
+      }
+      return faults;
     }, [place, width, touch]);
     note(`${width}px, ${touch ? "touch" : "mouse"}`, place, faults);
     count++;

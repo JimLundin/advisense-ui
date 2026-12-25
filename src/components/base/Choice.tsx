@@ -1,14 +1,14 @@
 import * as React from "react";
-import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
+import type { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
-import { Radio as BaseRadio } from "@base-ui/react/radio";
+import type { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Field as BaseField } from "@base-ui/react/field";
-import { cx, focusRing, motion, text, choiceBox, choiceLabel, choiceLine, touchTarget, ownWidth } from "../../recipes";
+import { cx, focusRing, motion, text, choiceLabel, choiceLine, touchTarget, ownWidth } from "../../recipes";
 import { own, type Locked } from "../../lock";
 import { InFieldContext } from "../../contexts";
-import { Icon } from "./Icon";
+import { CheckMark, RadioMark } from "./Marks";
 
 /* ---------- Checkbox, radio, switch ---------- */
 
@@ -45,11 +45,7 @@ export interface CheckboxProps extends ChoiceText, Locked<BaseCheckbox.Root.Prop
 export const Checkbox = React.forwardRef<HTMLElement, CheckboxProps>(function Checkbox({ label, description, ...rest }, ref) {
   return (
     <ChoiceLabel own={!!label}>
-      <BaseCheckbox.Root ref={ref} className={choiceBox} {...own(rest)}>
-        <BaseCheckbox.Indicator className="adv:flex">
-          {rest.indeterminate ? <Icon name="remove" size={16} /> : <Icon name="check" size={16} />}
-        </BaseCheckbox.Indicator>
-      </BaseCheckbox.Root>
+      <CheckMark ref={ref} {...own(rest)} />
       <ChoiceText label={label} description={description} />
     </ChoiceLabel>
   );
@@ -65,9 +61,7 @@ export interface RadioProps extends ChoiceText, Locked<BaseRadio.Root.Props> {}
 export const Radio = React.forwardRef<HTMLElement, RadioProps>(function Radio({ label, description, ...rest }, ref) {
   return (
     <ChoiceLabel own={!!label}>
-      <BaseRadio.Root ref={ref} className={cx(choiceBox, "adv:rounded-full")} {...own(rest)}>
-        <BaseRadio.Indicator className="adv:block adv:size-2 adv:rounded-full adv:bg-surface adv:data-unchecked:hidden" />
-      </BaseRadio.Root>
+      <RadioMark ref={ref} {...own(rest)} />
       <ChoiceText label={label} description={description} />
     </ChoiceLabel>
   );

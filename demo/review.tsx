@@ -6,7 +6,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, Avatar, Button, FileDiff, Checkbox,
-  Field, Textarea, Dictation, ActionBar, Empty, Toaster, toast, Tabs, Answers, Facts, Message, MessageBar, TabsList, TabsTrigger, TabsContent, type StatusLevel,
+  Field, Textarea, Dictation, ActionBar, Empty, Toaster, toast, Tabs, Question, Facts, Message, MessageBar, TabsList, TabsTrigger, TabsContent, type StatusLevel,
 } from "@advisense/ui";
 import { pretendRecorder } from "./recorder";
 
@@ -130,9 +130,8 @@ function Review({ item, tab }: { item: Work; tab: string }) {
   );
 }
 
-const approval = [{ value: "open", label: "Not yet" }, { value: "approve", label: "Approve", accent: true }];
 /**
- * One question that fills a page. The answers and the one place to write stay at its foot.
+ * One question that fills a page. It is asked at the end, where it is one box with the place to write: approve, or say something else.
  */
 function Decision({ item }: { item: Work }) {
   const [said, setSaid] = React.useState<string[]>([]);
@@ -140,7 +139,6 @@ function Decision({ item }: { item: Work }) {
   const fresh = answer !== undefined;
   return (
     <Page eyebrow={`${item.id} · ${item.repos}`} title={item.title} description="Approve it. The history of a task now says who approved each change, and when. Nothing else is different.">
-      {answer && <Alert tone="success" title={answer} />}
       <Facts items={[{ label: "Does it work?", value: "All 152 tests pass, 3 of them are new" }, { label: "Who sees it", value: "Everyone who can open the task" }, { label: "Not checked", value: "Tasks that were approved before November" }]} />
       <FileDiff titleAs="h2" name="task-app/src/history.ts" diff={`@@ -4,3 +4,3 @@
  export function line(change: Change) {
@@ -153,9 +151,10 @@ function Decision({ item }: { item: Work }) {
           <Message title="Agent" meta="Now">For those the history says “Approved” without a name. I can look the names up, which takes about an hour. The change waits for you as before.</Message>
         </React.Fragment>
       ))}
+      {/* What is written is about the change and not a yes, so it goes as a message, and the question stays. */}
+      <Question title="Approve this change?" description="It goes live tonight." options={[{ value: "approve", label: "Approve" }]} hideOwnWords answer={answer} onAnswer={() => setAnswer("Approved by Anna Lindqvist")} />
       <MessageBar opensAtTop label={fresh ? "What do you need done?" : "Ask, or say what to change"} actionsAfter={<Dictation {...sayWhy} />}
-        onSend={(text) => { if (fresh) toast.add({ title: "An agent is on it", description: text, type: "success" }); else setSaid([...said, text]); }}
-        actionsAbove={!answer && <Answers title="Approve this change?" options={approval} onAnswer={({ values: [value] }) => setAnswer(value === "approve" ? "Approved by Anna Lindqvist" : "Not approved yet")} />} />
+        onSend={(text) => { if (fresh) toast.add({ title: "An agent is on it", description: text, type: "success" }); else setSaid([...said, text]); }} />
     </Page>
   );
 }
