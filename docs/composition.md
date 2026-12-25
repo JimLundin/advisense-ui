@@ -21,14 +21,13 @@ The folders of `src/components` are the layers a component is built in. Each one
 | Folder | What is in it | May use |
 | --- | --- | --- |
 | `frame/` | What holds a whole screen: AppShell, NavBar | Everything below, and its own layer |
-| `composed/` | Parts made from other parts: Dialog (Button), DataTable (Table, Input, Checkbox, Pagination), DatePicker (Popover, Button), CommandDialog (Dialog), FileDiff (Collapsible) | Base and its own layer |
+| `composed/` | Parts made from other parts: Dialog (Button), DataTable (Table, Input, Checkbox, Pagination), DatePicker (Popover, Button), CommandDialog (Dialog), FileDiff (Collapsible), MessageBar (Textarea, Button) | Base and its own layer |
 | `base/` | Parts that do one thing: Button, Input, Table, Popover, Page | Other base parts as **marks** only: Icon, Logo, the type parts, Tag and Status, the spinner and its family, Breadcrumb |
 | `src/*.ts` | Recipes, the lock, hooks, contexts, readers of text | No components |
 
-- **A part that opens, closes, folds or is pressed is one of ours.** A composed part does not go to Base UI for something that a base part does already: a fix in Popover is then a fix in DatePicker. What it needs and our part lacks is added to our part, as a prop that is useful to an app too (`size="content"` on PopoverContent, `placement="top"` on DialogContent), or as a context the child reads (`PagesContext`, by which a Button is a page number).
+- **A part that opens, closes, folds or is pressed is one of ours.** A composed part does not go to Base UI for something that a base part does already: a fix in Popover is then a fix in DatePicker. What it needs and our part lacks is added to our part, as a prop that is useful to an app too (`size="content"` on PopoverContent, `placement="top"` on DialogContent), or as a context the child reads (`PagesContext`, by which a Button is a page number, and `InBarContext`, by which a Textarea is the field of a MessageBar).
 - **What draws the pressed thing can differ.** The box of a DatePicker is a component given as `render` to PopoverTrigger, as an app does it.
 - `npm run check` fails for a part that uses a higher layer, for a base part built on another, for parts that use each other in a circle, and for a file in no layer.
-- Still outside the rule: the text box of MessageBar is its own and not Textarea.
 
 ## The rules
 

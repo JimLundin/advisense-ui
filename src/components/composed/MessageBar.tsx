@@ -1,8 +1,8 @@
 import * as React from "react";
-import { cx, actionRow, looseEnds, writeRing, writeBox, footBand, footBox, joinedBox } from "../../recipes";
+import { cx, actionRow, looseEnds, writeRing, footBand, footBox, joinedBox } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { promised, sendsNow, useControlled, useLayout, type ElementRef } from "../../hooks";
-import { TextBoxContext, UnsentContext, type DictationState } from "../../contexts";
+import { InBarContext, TextBoxContext, UnsentContext, type DictationState } from "../../contexts";
 import { focusPlace } from "../../focus";
 import { scrollerOf } from "../../measure";
 import { useJoin, useOpenQuestions } from "../../joining";
@@ -11,6 +11,7 @@ import { useStrings } from "../../provider";
 import { wordsIn } from "../../content";
 import { Button } from "../base/Button";
 import { Icon } from "../base/Icon";
+import { Textarea } from "../base/Input";
 
 /* ---------- Message bar ---------- */
 
@@ -123,23 +124,6 @@ function useBarHeight(bar: ElementRef<HTMLElement>) {
   }, [bar]);
 }
 
-/** Browsers without `field-sizing` need the height of the text measured, on every change of the text and of the width. */
-function useTextHeight(box: ElementRef<HTMLTextAreaElement>, value: string) {
-  const fit = React.useCallback(() => {
-    const el = box.current;
-    if (!el || CSS.supports("field-sizing", "content")) return;
-    el.style.height = "0";
-    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
-  }, [box]);
-  useLayout(fit, [fit, value]);
-  React.useEffect(() => {
-    let width = 0;
-    const observer = new ResizeObserver(([entry]) => { if (entry.contentRect.width !== width) { width = entry.contentRect.width; fit(); } });
-    if (box.current) observer.observe(box.current);
-    return () => observer.disconnect();
-  }, [box, fit]);
-}
-
 /** What stands before and after the field: on its last line, in the middle of it, and never wider than the words need. */
 const barActions = cx(looseEnds, "adv:flex adv:flex-wrap adv:min-h-(--adv-control-md) adv:max-w-1/2 adv:flex-none adv:items-center adv:gap-1 adv:pointer-coarse:min-h-(--adv-control-lg)");
 
@@ -164,7 +148,6 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
   const [showNewest, away, leaveEnd] = useNewest(bar, opensAtTop);
   useRegisterBar(bar);
   useBarHeight(bar);
-  useTextHeight(box, value);
   const text = value.trim();
   /* While someone speaks, and when that went wrong, the bar is the recording's: it takes the place of an empty box, and stands under one with text in it. */
   const [speech, setSpeech] = React.useState<DictationState>("ready");
@@ -240,8 +223,11 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
           {!taken && actions && <div className={barActions}>{actions}</div>}
           {/* Under a question the field is one of its rows, with a sign where the others have their marks. */}
           {!taken && !actions && <span aria-hidden className="adv:pointer-events-none adv:absolute adv:top-0 adv:left-[calc(--spacing(4)-var(--adv-foot-pad))] adv:grid adv:h-(--adv-control-md) adv:place-items-center adv:text-ink-muted adv:opacity-[calc(var(--adv-joined,0)*2.5-1.5)] adv:pointer-coarse:h-(--adv-control-lg)"><Icon name="edit" size={20} /></span>}
-          <textarea ref={box} rows={1} aria-label={named} aria-describedby={asked && to} placeholder={named} value={value} readOnly={sending || asked?.sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown}
-            className={cx(writeBox, !taken && "adv:pl-[calc(var(--adv-write-side)+var(--adv-joined,0)*var(--adv-field-in))]", actions ? "adv:[--adv-field-in:calc(var(--adv-write-side)*(var(--adv-bar-reach)-1))]" : "adv:[--adv-field-in:calc(--spacing(11.5)-var(--adv-foot-pad)-var(--adv-write-side))]", taken ? (covers ? "adv:hidden" : "adv:block adv:flex-[1_0_100%]") : "adv:block adv:flex-1", "adv:min-h-(--adv-control-md) adv:pointer-coarse:min-h-(--adv-control-lg) adv:min-w-0 adv:resize-none adv:placeholder:whitespace-nowrap adv:placeholder:-mr-(--adv-write-side) adv:placeholder:mask-r-from-[calc(100%-var(--adv-write-side))] adv:field-sizing-content adv:max-h-40 adv:overflow-y-auto adv:py-[max(calc((var(--adv-control-md)-1lh)/2-1px),4px)] adv:pointer-coarse:py-[max(calc((var(--adv-control-lg)-1lh)/2-1px),4px)] adv:short:max-h-20")} />
+          <div className={cx(taken ? (covers ? "adv:hidden" : "adv:flex-[1_0_100%]") : "adv:flex-1", "adv:min-w-0", !taken && (actions ? "adv:[--adv-field-in:calc(var(--adv-write-side)*(var(--adv-bar-reach)-1))]" : "adv:[--adv-field-in:calc(--spacing(11.5)-var(--adv-foot-pad)-var(--adv-write-side))]"))}>
+            <InBarContext.Provider value>
+              <Textarea ref={box} rows={1} aria-label={named} aria-describedby={asked && to} placeholder={named} value={value} readOnly={sending || asked?.sending} onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown} />
+            </InBarContext.Provider>
+          </div>
           {actionsAfter && <div className={taken ? "adv:contents" : cx(barActions, "adv:not-has-[[data-adv-dictation]]:pr-1")}><TextBoxContext.Provider value={{ box, off: sending, onDictation }}>{actionsAfter}</TextBoxContext.Provider></div>}
           {!taken && onStop && <span className={cx(sendRoom, "adv:flex-none")}><Button variant={ready ? "ghost" : "primary"} icon="stop" aria-label={t.stop} onClick={() => { onStop(); toBox(); }} /></span>}
           {/* Under answers it comes with the message: with nothing to send, what can be pressed is an answer. */}

@@ -2,6 +2,13 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.41.1 (2026-12-25)
+
+An app changes nothing, and nothing looks different.
+
+### Changed
+- **`MessageBar`:** its text field is now our own `Textarea`, so a fix in one is a fix in both.
+
 ## 0.41.0 (2026-12-25)
 
 A question scrolls to the message box and becomes one box with it. An app that has `Answers` in the bar changes nothing. One that has a `Question` with `onAnswer` over a `MessageBar` gets the new form by itself: see the first point.

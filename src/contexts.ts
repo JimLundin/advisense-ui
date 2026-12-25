@@ -29,6 +29,9 @@ export interface TextBox {
 export type DictationState = "ready" | "busy" | "problem";
 export const TextBoxContext = React.createContext<TextBox | null>(null);
 
+/** True around the text box of a MessageBar: a Textarea there has no box of its own and grows with its text. */
+export const InBarContext = React.createContext(false);
+
 /** True above the box of a MessageBar while there is something in it to send. Answers put their buttons away then. */
 export const UnsentContext = React.createContext(false);
 
