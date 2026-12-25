@@ -1,0 +1,10 @@
+<!-- @dsCard group="Data" height=560 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const money = (n) => n.toLocaleString('en-US'), sum = (key) => (rows) => money(rows.reduce((all, r) => all + r[key], 0));
+const data = [{n:'Consulting fees',s:'Closed',b:1180000,a:1240000},{n:'Travel',s:'Open',b:92000,a:86500},{n:'Licences',s:'Closed',b:300000,a:312400},{n:'Training',s:'Open',b:60000,a:45000}];
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'grid',gap:32}},
+  h(A.DataTable,{caption:'Cost, 2026',selectable:true,pageSize:3,getRowId:r=>r.n,data,columns:[{accessorKey:'n',header:'Account',meta:{stacked:'title'}},{accessorKey:'s',header:'Period',meta:{stacked:'description'}},{accessorKey:'b',header:'Budget',cell:c=>money(c.getValue()),meta:{numeric:true,stacked:'hidden',total:sum('b')}},{accessorKey:'a',header:'Actual',cell:c=>money(c.getValue()),meta:{numeric:true,stacked:'trailing',total:sum('a')}}]}),
+  h(A.Table,{caption:'Cost, 2026',getRowId:r=>r.n,data,columns:[{key:'n',header:'Account'},{key:'b',header:'Budget',numeric:true,render:r=>money(r.b),total:sum('b')},{key:'a',header:'Actual',numeric:true,render:r=>money(r.a),total:sum('a')}]})));
+</script>

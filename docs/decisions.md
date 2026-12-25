@@ -606,7 +606,25 @@ Jim asked whether the example apps assume "that the user will interact with it p
 - **`demo/website.tsx` is a public page** and is not part of this.
 - **The agents in the demos are pretend ones.** They go through their steps by the clock and always come to the same result, and say so.
 
-## Everything said to an agent is feedback (2026-12-26)
+## Totals in tables, 0.46.0 (2026-12-26)
+Asked for by a finance app.
+
+- **The app does the sum, the table says what of.** Currencies, rounding and figures that can't be added up are the app's to know. Which rows match the search on all pages only the table knows, so it hands them over.
+- **A total that differs from what one can add up on the screen says so:** "Total of 40 rows" with pages or a search. Without that, a filtered figure in a screenshot would pass for the whole.
+- **A function is not called for server data.** It would add up one page, and nobody would see that it is wrong.
+- **A selection does not change it.** The figure at the foot would then mean different things at different times, and the app has `selectionActions` for the sum of a selection.
+- **On a phone each total has its label,** also of columns that are hidden there. A row has a page of its own to look things up on, a total has none.
+- **The look is what was there:** the line that opens a block of rows, and in a report the ground of the header. No new colours.
+- **On paper it stands once.** Browsers repeat the foot of a table on every page, where it would read as the sum of that page.
+
+## Room to write on a phone, 0.46.0 (2026-12-26)
+Jim: "It gets cut off by the microphone and send button columns".
+
+- **From the second line on the words stand over the buttons.** Beside them, each line had about two thirds of a phone's width, and half of it with a button in front too. One line stays beside them, so the empty bar is as low as before.
+- **By share, not by width.** What matters is how much the buttons take, which the app decides with what it puts there: under 80% the words go over them.
+- **Back only when the field is empty.** The whole width holds more words than the width beside the buttons, so going back as soon as one line is enough would go to and fro at the end of a line.
+
+## Everything said to an agent is feedback, 0.46.1 (2026-12-26)
 Jim: "We should also make feedback a central point of these uis", and "It might even be necessary to integrate it into the ai centric parts to really get access to it. Since asking people to open a dedicated section and write out their feedback is much higher than just writing free text or speech to an ai".
 
 - **All of it is kept, and nothing is sorted.** In the first version the agent told feedback from a task, and a menu under the message corrected it. Jim: "i approve of the idea that every agent textbox is also the feedback. in the sense that we just collect it all to use as feedback". The menu is gone: it asked people to think about something that is of no use to them.

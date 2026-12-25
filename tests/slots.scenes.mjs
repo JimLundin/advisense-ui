@@ -166,6 +166,7 @@ export function scenes(A, h) {
     selectionActions: () => c, columns: [{ accessorKey: "a", header: "Team" }], data: [{ a: "Payments" }] })),
     "DataTable row actions": each(controls, (c) => h(A.DataTable, { getRowId: (r) => r.a, selectable: true, columns: [{ accessorKey: "a", header: "Team" }, { id: "c", header: "Actions", enableSorting: false, meta: { actions: true }, cell: () => c }], data: [{ a: "Payments", b: "12" }] })),
     "Table cell": each({ ...controls, ...signs }, (c) => h(A.Table, { variant: "data", getRowId: (r) => r.a, data: [{ a: "Payments" }], columns: [{ key: "a", header: "Team" }, { key: "b", header: "Value", render: () => c }] })),
+    "Table total": each({ ...controls, ...signs }, (c) => h(A.Table, { variant: "data", getRowId: (r) => r.a, data: [{ a: "Payments", b: "12" }], columns: [{ key: "a", header: "Team" }, { key: "b", header: "Value", total: c }] })),
     "Facts value": each({ ...controls, ...signs }, (c) => h(A.Facts, { items: [{ label: "Before", value: "Text" }, { label: "Value", value: c }, { label: "After", value: "Text" }] })),
     "Facts change": each({ line: signs.line, status: controls.status }, (c) => h(A.Facts, { items: [{ label: "Before", value: "Text" }, { label: "Value", before: c, value: c }, { label: "After", value: "Text" }] })),
     "Stat content": each({ line: signs.line,

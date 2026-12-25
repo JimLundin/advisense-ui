@@ -9,7 +9,7 @@ import { titleColumn } from "../../content";
 import { useControlled } from "../../hooks";
 import { useStrings } from "../../provider";
 import { FormControlsContext } from "../../filling";
-import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort, type TableStacked } from "../base/Table";
+import { TableRoot, TableCaption, TableHeader, TableBody, TableRow, TableHead, TableCell, TableSortButton, type TableSort, TotalRow, type TableStacked, type TableTotal } from "../base/Table";
 import { Checkbox } from "../base/Choice";
 import { Input } from "../base/Input";
 import { Toolbar } from "../base/Toolbar";
@@ -33,6 +33,11 @@ declare module "@tanstack/react-table" {
      * (a status "high" shown as "High risk", an id shown as a name).
      */
     searchText?: (row: TData) => string;
+    /**
+     * The column's total, in a row under the others: `(rows) => money(sum(rows))`. The rows are all that match the search, on every
+     * page. With `rowCount` the table has only one page, so give the finished total from the server: a function is not called.
+     */
+    total?: TableTotal<TData>;
   }
 }
 
@@ -106,6 +111,8 @@ const none: string[] = [];
 
 /** Uneven, as text is, and the same on every render: the first column longest. */
 const placeholderWidth = (row: number, column: number, numeric?: boolean) => (numeric ? 32 : column === 0 ? 104 + ((row * 53) % 64) : 56 + ((row * 31 + column * 17) % 32));
+
+const placeholderLine = "adv:flex adv:h-[1lh] adv:items-center";
 
 /**
  * What a column's `cell` or `header` draws. TanStack's flexRender makes a component of the function itself, so columns written
@@ -191,6 +198,18 @@ export function DataTable<Row>({
 
   const title = titleColumn(table.getVisibleLeafColumns().map((c) => c.columnDef.meta?.stacked));
 
+  /* The total is of every row that matches, not of the page. Its name says how many those are when they are not the ones in view. */
+  const matching = table.getPrePaginationRowModel().rows;
+  const matches = rowCount ?? matching.length;
+  const totals = () => {
+    const all = matching.map((r) => r.original);
+    return table.getVisibleLeafColumns().map(({ id, columnDef: { header, meta } }) => {
+      const total = typeof meta?.total === "function" ? (server ? undefined : starting ? "" : meta.total(all)) : meta?.total;
+      return { id, label: typeof header === "string" ? header : id, numeric: meta?.numeric, actions: meta?.actions, stacked: meta?.stacked,
+        total: starting && total !== undefined ? <span className={cx(placeholderLine, meta?.numeric && "adv:@regular:justify-end")}>{"\u200b"}<Skeleton width={48} /></span> : total };
+    });
+  };
+
   /* Nothing to show yet, or rows from before while new ones are fetched. */
   const starting = loading && rows.length === 0;
   const refreshing = loading && !starting;
@@ -245,7 +264,7 @@ export function DataTable<Row>({
                   const { header, meta } = c.columnDef;
                   return (
                     <TableCell key={c.id} numeric={meta?.numeric} actions={meta?.actions} stacked={meta?.stacked} label={typeof header === "string" ? header : c.id}>
-                      {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx("adv:flex adv:h-[1lh] adv:items-center", meta?.numeric && "adv:@regular:justify-end")}>{"\u200b"}<Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
+                      {meta?.actions ? <span className="adv:inline-block adv:h-(--adv-control-sm) adv:pointer-coarse:h-(--adv-control-lg) adv:@max-regular:hidden" /> : <span className={cx(placeholderLine, meta?.numeric && "adv:@regular:justify-end")}>{"\u200b"}<Skeleton width={placeholderWidth(i, j, meta?.numeric)} /></span>}
                     </TableCell>
                   );
                 })}
@@ -265,6 +284,7 @@ export function DataTable<Row>({
               <tr className={stackBlock}><td colSpan={colCount} className={cx("adv:pt-3", stackBlock)}><Empty icon="search_off" title={emptyText ?? t.noResults} /></td></tr>
             )}
           </TableBody>
+          {(starting || rows.length > 0) && <TotalRow name={starting || (rows.length === matches && matches === total) ? t.total : t.totalOf(matches)} columns={totals()} control={selectable} faded={refreshing} />}
         </TableRoot>
         {pageCount > 1 && (
           <Pagination page={shownPage} pageCount={pageCount} onPageChange={setPage} />
