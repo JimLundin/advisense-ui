@@ -168,7 +168,7 @@ export function Dictation({ onStart, onStop, onDiscard, getLevel, maxSeconds, ..
   const again = problem === "notWritten" ? stop : start;
   return (
     <div ref={root} data-adv-dictation={phase.at} className={cx("adv:flex adv:items-center adv:gap-2",
-      busy || problem ? "adv:@container adv:min-h-10 adv:min-w-0 adv:flex-[1_1_12rem] adv:pointer-coarse:min-h-(--adv-control-lg)" : "adv:ml-auto adv:flex-none")} {...own(rest)}>
+      busy || problem ? "adv:@container adv:min-h-(--adv-control-md) adv:min-w-0 adv:flex-[1_1_12rem] adv:pointer-coarse:min-h-(--adv-control-lg)" : "adv:ml-auto adv:flex-none")} {...own(rest)}>
       {(busy || problem) && <Button variant="ghost" icon="close" aria-label={busy || problem === "notWritten" ? t.discard : dismiss} onClick={discard} />}
       {phase.at === "listening" && <Listening words={t.listening} getLevel={getLevel} maxSeconds={maxSeconds} onEnd={() => void stop()} />}
       {phase.at === "writing" && <span className={cx(text.muted, "adv:min-w-0 adv:flex-1 adv:type-body-sm")}>{t.writing}</span>}
