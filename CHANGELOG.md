@@ -2,6 +2,19 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.38.1 (2026-12-25)
+
+The top bar and the message bar on phones. No code has to change.
+
+### Changed
+- **`MessageBar`, `Answers`:** on a phone, one answer (or one Button) in `actionsAbove` stands on the line of the box and no longer above it. Send comes when there is something to send, and the answer goes until the message is sent or cleared. Two or more answers stand above the box as before.
+- **`MessageBar`:** a label that is too long for its box fades at the end of the line. It no longer makes the empty box two lines high.
+
+### Fixed
+- **`AppShell`:** on touch screens a filled Button in `actions` covered the whole end of the ground behind it. It now stands inside it with the same room on every side, as with a mouse. What can be pressed is still 48px high.
+- **`AppShell`:** words beside the buttons in `actions` end in an ellipsis where there is no room. They no longer make the page wider than a phone.
+- **`AppShell`:** a ToggleGroup alone in `actions` had a second ground around its own.
+
 ## 0.38.0 (2026-12-25)
 
 A level above high, for organisations that have one. Nothing that exists looks different.

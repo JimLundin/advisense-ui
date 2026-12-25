@@ -137,7 +137,7 @@ export interface AnswersProps extends PartProps {
 /**
  * The answers to an open Question as buttons, above the box of a MessageBar (`actionsAbove`), where they stay in sight while
  * the person reads. While there is a message in the box they are put away, so that nobody approves something when they meant
- * to send what they wrote.
+ * to send what they wrote. A single answer stands on the line of the box on a phone too, without the title.
  */
 export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
   const t = useStrings();
@@ -146,13 +146,15 @@ export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
   const [sending, answerWith] = useAnswering(onAnswer);
   const away = React.useContext(UnsentContext) && sending === undefined;
   useKeepPlace(root, () => root.current?.parentElement);
+  /* One answer says by itself what it does, so in a narrow place it stands on the line of the box, without the question (MessageBar). */
+  const one = options.length === 1;
   return (
-    <div ref={root} role="group" aria-labelledby={id} className="adv:flex adv:min-w-0 adv:flex-[1_1_auto] adv:flex-wrap adv:items-center adv:gap-x-4 adv:gap-y-2 adv:pr-0.75 adv:pl-(--adv-write-side) adv:pointer-coarse:pr-0 adv:@max-regular:pt-2" {...own(rest)}>
-      <span id={id} className={cx(longWords, "adv:line-clamp-2 adv:min-w-0 adv:flex-auto adv:type-body-sm adv:font-medium")}>{title}</span>
+    <div ref={root} role="group" aria-labelledby={id} data-adv-one={one ? "" : undefined} className={cx("adv:flex adv:min-w-0 adv:flex-[1_1_auto] adv:flex-wrap adv:items-center adv:gap-x-4 adv:gap-y-2 adv:pr-0.75 adv:pl-(--adv-write-side) adv:pointer-coarse:pr-0", one ? "adv:@max-regular:p-0" : "adv:@max-regular:pt-2")} {...own(rest)}>
+      <span id={id} className={cx(longWords, "adv:line-clamp-2 adv:min-w-0 adv:flex-auto adv:type-body-sm adv:font-medium", one && "adv:@max-regular:sr-only")}>{title}</span>
       {/* Both in one place, and the one that is away keeps its room, so that nothing moves when someone starts to write. */}
       <span className="adv:grid adv:max-w-full adv:items-center">
         <span className={cx(actionRow, "adv:col-start-1 adv:row-start-1 adv:@regular:justify-self-end", away && "adv:invisible")}><OptionButtons options={options} sending={sending} onChoose={(value) => void answerWith({ values: [value], text: "" }, value)} /></span>
-        <span className={cx(text.muted, "adv:col-start-1 adv:row-start-1 adv:type-body-sm", !away && "adv:invisible")}>{t.clearToAnswer}</span>
+        <span className={cx(text.muted, "adv:col-start-1 adv:row-start-1 adv:type-body-sm", !away && "adv:invisible", one && "adv:@max-regular:hidden")}>{t.clearToAnswer}</span>
       </span>
     </div>
   );

@@ -1041,14 +1041,41 @@ for (const [width, touch] of [[1920, 0], [1100, 0], [390, 1]]) {
   await page.setViewportSize({ width, height: 900 });
   await render(`h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend(){}, actionsAbove:h(A.Button, null, 'Approve')}))`);
   const m = await page.$eval("[data-adv-message-bar]", (e) => { const r = e.getBoundingClientRect(), b = e.querySelector("button").getBoundingClientRect(), t = e.querySelector("textarea").getBoundingClientRect(), p = e.parentElement.getBoundingClientRect();
-    const send = e.querySelector("button[aria-label=Send]").getBoundingClientRect();
+    /* In a narrow place Send comes with the message, and the box ends where it stood. */
+    const button = e.querySelector("button[aria-label=Send]").getBoundingClientRect(), send = button.width ? button : t;
     return { wide: send.right - b.left, middle: Math.abs(r.left + r.right - p.left - p.right), beside: t.top < b.bottom && t.left >= b.right, side: b.left - r.left, top: b.top - r.top, under: r.bottom - send.bottom, end: r.right - send.right }; });
   check(`message bar: at ${width}px what is in it is no wider than 896px, and in the middle`, m.wide <= 896 && m.middle <= 1, JSON.stringify(m));
-  check(`message bar: at ${width}px a button stands ${touch ? "above" : "beside"} the box`, m.beside === !touch, JSON.stringify(m));
+  check(`message bar: at ${width}px a button stands beside the box`, m.beside, JSON.stringify(m));
   /* A public bar is a band, whose sides are the page's. */
   if (byLook(true, false)) check(`message bar: at ${width}px a button at the start, and Send at the end, have the same room on every side`, [m.top, m.under, m.end].every((room) => Math.abs(room - m.side) < 0.1), JSON.stringify(m));
 }
+/* On a phone, one answer and Send are never there together. */
+await page.setViewportSize({ width: 390, height: 800 });
+for (const [name, above] of [["Button", "h(A.Button, null, 'Approve')"], ["Answers", "h(A.Answers, {title:'Approve this change?', options:[{value:'yes', label:'Approve', accent:true}], onAnswer(){}})"]]) {
+  await render(`h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'What has to change first in this one?', onSend(){}, actionsAbove:${above}}))`);
+  const shown = async () => [await page.getByRole("button", { name: "Approve", exact: true }).count(), await page.getByRole("button", { name: "Send", exact: true }).count()].join();
+  const empty = await shown(), height = await barTall();
+  await page.fill("textarea", "Why?");
+  const written = await shown();
+  check(`message bar: on a phone, ${name} goes when Send comes, at the same height`, empty === "1,0" && written === "0,1" && (await barTall()) === height && height < 70, `${empty} → ${written}, ${height} → ${await barTall()}`);
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  check(`message bar: on a phone, ${name} is back once the message is sent, with the focus in the box`, (await shown()) === "1,0" && (await page.evaluate(() => document.activeElement.tagName)) === "TEXTAREA", await shown());
+}
+await render("h(A.Page, {title:'Talk'}, h(A.MessageBar, {label:'Ask', onSend(){}, actionsAbove:h(A.ToggleGroup, {'aria-label':'To', defaultValue:['a']}, h(A.ToggleGroupItem, {value:'a'}, 'This question'), h(A.ToggleGroupItem, {value:'b'}, 'New task'))}))");
+await page.fill("textarea", "Why?");
+check("message bar: on a phone, the choice of whom a message is to stays while one writes", await page.getByRole("button", { name: "New task" }).isVisible());
 await page.setViewportSize({ width: 1280, height: 800 });
+
+/* The actions of the top bar: a filled one stands inside their ground, on touch screens too. */
+for (const [name, on] of [["a mouse", { page, render }], ["touch", touch]]) {
+  await on.render("h(A.AppShell, {title:'Tasks', actions:h(React.Fragment, null, h(A.Button, {size:'sm', variant:'secondary'}, 'Talk'), h(A.Button, {size:'sm', variant:'ghost'}, 'Other work'))}, h(A.Page, {title:'x'}))");
+  const m = await on.page.$eval("[data-adv-actions]", (e) => { const r = e.getBoundingClientRect(), b = e.querySelector("button").getBoundingClientRect(), hit = (y) => e.querySelector("button").contains(document.elementFromPoint(b.left + b.width / 2, y));
+    return { room: [b.left - r.left, b.top - r.top, r.bottom - b.bottom], height: r.height, reach: hit(r.top + 1) && hit(r.bottom - 1) }; });
+  check(`top bar: with ${name}, a filled action has the same room on every side`, m.room.every((room) => Math.abs(room - byLook(4, 0)) < 0.6), JSON.stringify(m));
+  await on.render("h(A.AppShell, {title:'Tasks', actions:h(React.Fragment, null, h('div', {role:'status'}, h(A.Text, null, 'Connecting to the voice service, please wait a little while longer until it has started')), h(A.Button, {size:'sm', variant:'secondary'}, 'Stop'), h(A.Button, {variant:'ghost'}, 'Other work'))}, h(A.Page, {title:'x'}))");
+  check(`top bar: with ${name}, words beside the actions don't make the page wider`, await on.page.evaluate(() => { const last = [...document.querySelectorAll("[data-adv-actions] button")].pop().getBoundingClientRect(); return document.documentElement.scrollWidth <= document.documentElement.clientWidth && last.right <= innerWidth && last.height < 50; }));
+  if (name === "touch") check("top bar: on touch screens an action is pressed over 48px", m.height === 48 && m.reach, JSON.stringify(m));
+}
 
 await render(`h(A.CodeBlock, {title:'Answer', lines:3, code:Array.from({length:9}, (_, i) => 'line ' + i).join('\\n')})`);
 check("code block: shows the first lines", (await page.locator("pre").innerText()).split("\n").length === 3);

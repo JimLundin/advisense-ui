@@ -189,12 +189,18 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
             {title ? <><span className="adv:flex adv:medium:hidden"><Logo variant="symbol" height={24} /></span><span className="adv:hidden adv:medium:flex"><Logo height={20} /></span></> : <Logo height={20} />}
           </Anchor>
           {title && (titleMenu ? (
-            <span className="adv:flex adv:min-w-0 adv:border-l adv:border-hairline adv:pl-1"><DropdownMenu>
+            <span className="adv:flex adv:min-w-0 adv:shrink-999 adv:border-l adv:border-hairline adv:pl-1"><DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="ghost" size="sm" iconAfter="unfold_more">{title}</Button>} />
               <DropdownMenuContent>{titleMenu}</DropdownMenuContent>
             </DropdownMenu></span>
-          ) : <span className={cx(text.action, "adv:min-w-0 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>)}
-          {actions && <div className="adv:screen-only adv:ml-auto adv:flex adv:flex-none adv:items-center adv:relative adv:gap-1 adv:rounded-pill adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:pointer-coarse:p-0 adv:[&>[data-adv-size=sm]:last-child]:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]:last-child]:mr-(--adv-group-end) adv:shadow-(--adv-shadow-bar)">{actions}</div>}
+          ) : <span className={cx(text.action, "adv:min-w-0 adv:shrink-999 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>)}
+          {actions && <div data-adv-actions className={cx("adv:screen-only adv:ml-auto adv:flex adv:min-w-min adv:shrink adv:items-center adv:relative adv:gap-1 adv:rounded-pill adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:[&>[data-adv-size=sm]:last-child]:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]:last-child]:mr-[calc(var(--adv-group-end)-var(--adv-group-inset))] adv:shadow-(--adv-shadow-bar)",
+            /* On touch screens the ground is as tall as one control, and a button in it stands inside that by the same room as elsewhere: a filled one would cover its end. What is pressed reaches to the edge. */
+            "adv:pointer-coarse:[--adv-control-lg:calc(--spacing(12)-2*var(--adv-group-inset))] adv:[&>[data-adv-segmented]]:[--adv-control-lg:--spacing(12)] adv:pointer-coarse:[&>:is(a,button)]:after:absolute adv:pointer-coarse:[&>:is(a,button)]:after:-inset-x-0.75 adv:pointer-coarse:[&>:is(a,button)]:after:inset-y-[calc(-1px-var(--adv-group-inset))]",
+            /* Words beside the buttons (what is going on) end in an ellipsis before they make the page wider than the screen. The app name gives up its room first. */
+            "adv:[&>:is(a,button)]:whitespace-nowrap adv:[&_p]:ml-2 adv:[&_p]:line-clamp-1 adv:[&_p]:break-all",
+            /* A ToggleGroup has its own ground. Alone here it needs no second one around it. */
+            "adv:has-[>[data-adv-segmented]:only-child]:rounded-none adv:has-[>[data-adv-segmented]:only-child]:bg-transparent adv:has-[>[data-adv-segmented]:only-child]:no-glass adv:has-[>[data-adv-segmented]:only-child]:p-0 adv:has-[>[data-adv-segmented]:only-child]:shadow-none adv:has-[>[data-adv-segmented]:only-child]:after:hidden")}>{actions}</div>}
         </header>
       )}
 
