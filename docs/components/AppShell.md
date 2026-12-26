@@ -41,7 +41,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
 - **primaryAction** is the one main action of the current view. In an app where agents work it gives them work, about what the view shows ([Agents do the work](../apps.md#agents-do-the-work)). Leave it out on pages that end in an ActionBar or a MessageBar.
 - **The end of the top bar is the same in every app:** this app's own `actions`, then `search`, `apps` and `account`. AppShell draws them, so their order, icons and words can't differ.
   - `search` draws the button and the palette ([Command](Command.md)), and opens it on Ctrl K, or ⌘K on Apple devices. Don't add a CommandDialog of your own.
-  - `apps` is what this person may open, from wherever your access is kept. Home (`homeHref`) comes first by itself. The one with `current` has a check mark; on Home itself none has. Leaving an app out of the list is a convenience: the lock is on the app.
+  - `apps` is what belongs together with this app and this person may open, from wherever your access is kept. Home (`homeHref`) comes first by itself. The one with `current` has a check mark; on Home itself none has. Leaving an app out of the list is a convenience: the lock is on the app.
   - `account` is the person's own menu. Your items come first, and "Sign out" is always last.
 - **view** is the name of what is open, for the browser's tab: "Overview · Risk workspace".
 - **actions** holds what only this app has: icon-only ghost Buttons, such as notifications or voice. An app with two views and no `navigation` can switch between them here with a [ToggleGroup](Toggle.md): it tells a screen reader which one is shown, which two Buttons of different variants don't.
@@ -83,14 +83,14 @@ A foldable is one continuous screen: it gets the size class of whichever screen 
 | `title` | `string` | App name beside the logo in the top bar: "Risk workspace". |
 | `view` | `string` | What is open now, for the browser's tab: "Work" gives "Work · Tasks". Set it on every view. Without it the tab keeps the title of the document. |
 | `titleMenu` | `React.ReactNode` | Menu items under the app name, to change what the app shows: the client, the workspace. DropdownMenuItems. |
-| `homeHref` | `string` | Where the logo leads. Default "/". With `apps` it is the Home that all apps share, and the first one in the list. |
+| `homeHref` | `string` | Where the logo leads. Default "/". With `apps` it is the Home of the apps in that list, and stands first in it. |
 | `navigation` | `SideNavSection[]` | Destinations. The first section holds the main ones (3 to 5, each with an icon): they make the bottom bar and the rail. The side column shows every section. Anything that does not fit is reached through "More". |
 | `navLabel` | `string` | Accessible name of the navigation. Default: the provider's "Main". |
 | `skipLabel` | `string` | Text of the link that jumps past the shell to the page content. It is the first Tab stop and shows only on keyboard focus. Default "Skip to content". |
 | `sidebarLabel` | `string` | Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". |
 | `primaryAction` | `PrimaryAction` | The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. |
 | `search` | `ShellSearch` | What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. |
-| `apps` | `ShellApp[]` | The other apps this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. |
+| `apps` | `ShellApp[]` | The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. |
 | `account` | `ShellAccount` | The person who is signed in. Draws their menu, which ends in "Sign out". |
 | `actions` | `React.ReactNode` | This app's own top-bar actions, before search, the apps and the person: notifications, voice. Use icon-only ghost Buttons. |
 | `header` | `React.ReactNode` | Replaces the built-in top bar, usually with a website NavBar. |

@@ -64,7 +64,7 @@ Built from [MessageBar](components/MessageBar.md), an [Alert](components/Alert.m
 
 ## Start here
 
-- An app stands in one [AppShell](components/AppShell.md): three to five destinations, one main action, which gives work, and at the end of the top bar search, "Your apps" and the person's own menu, in that order (`search`, `apps`, `account`). The logo leads to the Home that all apps share.
+- An app stands in one [AppShell](components/AppShell.md): three to five destinations, one main action, which gives work, and at the end of the top bar search, "Your apps" and the person's own menu, in that order (`search`, `apps`, `account`). The logo leads to the Home of these apps. Apps that are kept apart, such as those for clients and those for ourselves, each have a list and a Home of their own.
 - Run [the check for apps](check.md) with your tests. It says where the app goes around the library.
 - It looks like an app without any setting. See [Styles](styles.md).
 - The first destination answers "what should I do now?": what waits for this person's decision, then what is being worked on, then what was done without asking and a few key figures. It ends in the box to give work, or has it as its main action when it is a wide page of figures. *Demo: For you; Overview in "Risk workspace".*

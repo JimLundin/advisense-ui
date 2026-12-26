@@ -49,7 +49,7 @@ export interface AppShellProps extends PartProps {
   view?: string;
   /** Menu items under the app name, to change what the app shows: the client, the workspace. DropdownMenuItems. */
   titleMenu?: React.ReactNode;
-  /** Where the logo leads. Default "/". With `apps` it is the Home that all apps share, and the first one in the list. */
+  /** Where the logo leads. Default "/". With `apps` it is the Home of the apps in that list, and stands first in it. */
   homeHref?: string;
   /**
    * Destinations. The first section holds the main ones (3 to 5, each with an icon): they make the bottom bar and
@@ -66,7 +66,7 @@ export interface AppShellProps extends PartProps {
   primaryAction?: PrimaryAction;
   /** What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. */
   search?: ShellSearch;
-  /** The other apps this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. */
+  /** The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. */
   apps?: ShellApp[];
   /** The person who is signed in. Draws their menu, which ends in "Sign out". */
   account?: ShellAccount;

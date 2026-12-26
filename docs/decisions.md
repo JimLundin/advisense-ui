@@ -645,7 +645,7 @@ Jim wants the apps that are built on the library to be "better. more cohesive". 
 
 - **What every app has is a prop, not a slot.** An app gives the data of its search, its apps and its person. It can't choose the order, the icon or the words. `actions` is left for what only that app has.
 - **The library holds no list of apps.** It draws what it is given. Who may open what is known elsewhere.
-- **Home is where the logo leads.** One address instead of two: with `apps`, `homeHref` is the Home that all apps share.
+- **Home is where the logo leads.** One address instead of two: with `apps`, `homeHref` is the Home of the apps in the list. Collections of apps that are kept apart each have their own.
 - **The error can't be forgotten.** `Loaded` asks for it in its type. A comment in a guide had not been enough.
 - **A check instead of more guides.** It runs with the app's tests and names what to use instead. It has a way out with a reason, because an app sometimes needs what the library lacks, and the reason tells us what to build.
 - **The check is one file with its parser in it,** since apps copy the library and don't install it.
