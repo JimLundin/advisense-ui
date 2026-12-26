@@ -2,6 +2,16 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.48.2 (2026-12-26)
+
+The person's menu in the top bar works by keyboard. An app that upgrades changes nothing.
+
+### Fixed
+- **`AppShell`:** the menu from `account` opens with Enter and Space, and a screen reader hears a button instead of an image. The accessibility check now fails on anything that opens a menu or a panel without being a button.
+
+### Changed
+- **`AppShell`:** `account.name` can be left out by an app that can't read who is signed in. A person icon and "Your account" show instead. New string: `yourAccount`.
+
 ## 0.48.1 (2026-12-26)
 
 Scrollbars without arrows on Windows. An app changes nothing.

@@ -14,7 +14,7 @@ export interface Strings {
   /** BCP 47 locale for dates and numbers the library formats: "en-GB", "sv-SE"… */
   locale: string;
   home: string;
-  /** AppShell: the button that opens the search, the menu of apps, the first one in it, and the last item of the person's own menu. */
+  /** AppShell: the button that opens the search, the menu of apps, the person's menu when the app gives no name, the first app, and the last item of the person's menu. */
   openSearch: string;
   yourApps: string;
   yourAccount: string;

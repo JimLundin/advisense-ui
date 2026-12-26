@@ -42,7 +42,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
 - **The end of the top bar is the same in every app:** this app's own `actions`, then `search`, `apps` and `account`. AppShell draws them, so their order, icons and words can't differ.
   - `search` draws the button and the palette ([Command](Command.md)), and opens it on Ctrl K, or ⌘K on Apple devices. Don't add a CommandDialog of your own.
   - `apps` is what belongs together with this app and this person may open, from wherever your access is kept. Home (`homeHref`) comes first by itself. The one with `current` has a check mark; on Home itself none has. Leaving an app out of the list is a convenience: the lock is on the app.
-  - `account` is the person's own menu. Your items come first, and "Sign out" is always last.
+  - `account` is the person's own menu. Your items come first, and "Sign out" is always last. When the app can't read who is signed in, leave `name` out: a person icon and "Your account" show instead. Don't pass a word such as "You", which would show as the initial of a name.
 - **view** is the name of what is open, for the browser's tab: "Overview · Risk workspace".
 - **actions** holds what only this app has: icon-only ghost Buttons, such as notifications or voice. An app with two views and no `navigation` can switch between them here with a [ToggleGroup](Toggle.md): it tells a screen reader which one is shown, which two Buttons of different variants don't.
 - **header** replaces the built-in top bar, for example with a website `NavBar`. Without `navigation`, AppShell is just a sticky header over the content.
@@ -142,7 +142,7 @@ The person who is signed in.
 
 | Prop | Type | |
 | --- | --- | --- |
-| `name` (required) | `string` | Full name. |
+| `name` | `string` | Full name. An app that doesn't know it leaves it out: a person icon and "Your account" show instead. |
 | `src` | `string` | Portrait URL. Initials show without one. |
 | `menu` | `React.ReactNode` | More items for the menu, above "Sign out": settings, feedback, help. DropdownMenuItems. |
 | `onSignOut` (required) | `() => void` | Signs the person out. Every app has it. |
