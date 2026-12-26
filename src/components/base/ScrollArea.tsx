@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
-import { cx, focusRing, text } from "../../recipes";
+import { cx, focusRing, noScrollbar, text } from "../../recipes";
 import { own, type Locked } from "../../lock";
 import { keepDates } from "../../content";
 
@@ -16,7 +16,7 @@ export interface ScrollAreaProps extends Locked<BaseScrollArea.Root.Props> {
 export function ScrollArea({ maxHeight, children, ...rest }: ScrollAreaProps) {
   return (
     <BaseScrollArea.Root className="adv:relative adv:flex adv:min-h-0 adv:w-full adv:flex-col" {...own(rest)}>
-      <BaseScrollArea.Viewport className={cx(focusRing, "adv:min-h-0 adv:flex-1 adv:overscroll-contain")} style={maxHeight ? { maxHeight } : undefined}>
+      <BaseScrollArea.Viewport className={cx(focusRing, noScrollbar, "adv:min-h-0 adv:flex-1 adv:overscroll-contain")} style={maxHeight ? { maxHeight } : undefined}>
         <BaseScrollArea.Content>{children}</BaseScrollArea.Content>
       </BaseScrollArea.Viewport>
       {(["vertical", "horizontal"] as const).map((o) => (

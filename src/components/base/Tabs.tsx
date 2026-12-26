@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { cx, focusRing, motion, text, segmentedScroll, segmentedTrack, segmentedMark, segmentedItem, segmentedOn, scrollFade, rhythm } from "../../recipes";
+import { cx, focusRing, motion, noScrollbar, text, segmentedScroll, segmentedTrack, segmentedMark, segmentedItem, segmentedOn, scrollFade, rhythm } from "../../recipes";
 import { own, type Locked } from "../../lock";
 import { blocks } from "../../content";
 import { useMergedRef } from "../../hooks";
@@ -39,7 +39,7 @@ const tabsMark: Record<TabsVariant, string> = {
  * Around a row that scrolls sideways. A scroller cuts off the focus ring, so the padding leaves room for it. Tabs that
  * all fit are in no scroller, and their ring stands free.
  */
-const underlineScroll = "adv:-my-1 adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-1 adv:[scrollbar-width:none]";
+const underlineScroll = cx(noScrollbar, "adv:-my-1 adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-1");
 const tabsTrigger: Record<TabsVariant, string> = {
   underline: cx(text.action, focusRing, motion,
     "adv:-mb-px adv:flex-none adv:cursor-pointer adv:whitespace-nowrap adv:text-left adv:pointer-coarse:min-h-(--adv-control-lg) adv:pointer-coarse:min-w-(--adv-control-lg) adv:border-0 adv:border-b-2 adv:border-transparent adv:fc-underline-off adv:rounded-(--adv-shape-item) adv:px-(--adv-tab-pad) adv:pt-2.5 adv:pb-(--adv-tab-foot) adv:text-ink-muted adv:hover:text-ink",
