@@ -4,7 +4,7 @@ import { cx, focusRing, motion, noScrollbar, text, segmentedScroll, segmentedTra
 import { own, type Locked } from "../../lock";
 import { blocks } from "../../content";
 import { useMergedRef } from "../../hooks";
-import { useSlidingMark } from "../../motion";
+import { useChosenInView, useSlidingMark } from "../../motion";
 import { useScrollEdges } from "../../measure";
 import { pressLabel, useReveal } from "../../focus";
 
@@ -49,12 +49,13 @@ const tabsTrigger: Record<TabsVariant, string> = {
 
 /**
  * The row of tabs. Give it an aria-label. When the tabs don't fit their slot the row scrolls sideways and fades at
- * the end that has more tabs behind it.
+ * the end that has more tabs behind it. The chosen tab is always brought into view.
  */
 export function TabsList({ ref: appRef, ...rest }: Locked<BaseTabs.List.Props>) {
   const v = React.useContext(TabsVariantContext);
   const mark = useMergedRef<HTMLDivElement>(useSlidingMark<HTMLDivElement>(tabsMark[v]), appRef);
-  const [ref, edges, measured] = useScrollEdges<HTMLDivElement>();
+  const [scroller, edges, measured] = useScrollEdges<HTMLDivElement>();
+  const ref = useMergedRef<HTMLDivElement>(scroller, useChosenInView<HTMLDivElement>());
   return <div ref={ref} data-adv-segmented={v === "segmented" ? "" : undefined} className={cx(v === "segmented" ? segmentedScroll : measured && edges === "none" ? "adv:min-w-0" : underlineScroll, scrollFade[edges])}><BaseTabs.List activateOnFocus className={tabsList[v]} {...own(rest)} ref={mark} /></div>;
 }
 

@@ -15,6 +15,7 @@ Rows for list panes and simple collections: an optional icon, a title, one or tw
 - `actions` holds the row's own controls: a Button, a Switch, a menu. They are never part of the row's target, so a row can open something and still have a Remove button. Name each after its row (`aria-label="Remove Anna Lindqvist"`).
 - `leading` takes an Avatar in place of the icon. `trailing` is for a Status or Tag and belongs to the row's target.
 - A settings row is a title with a Switch in `actions`; leave out the switch's `label` and give it an `aria-label`.
+- `numbered` on the List numbers its rows from 1, for the sources that a text refers to by number, or steps whose order matters. A numbered list inside a text an agent wrote is [Markdown](Markdown.md).
 - `selected` marks the item open in the detail pane. It sits on the half-strength green with a black bar on its leading edge, so it is quieter than the current page in navigation, which has the full green.
 - In a row that opens something, the title and the description take at most two lines each, so rows keep a steady rhythm. Plain rows show their full text, and so does a row with `whole`: a choice, which has to be read before it is pressed.
 - Rows line up with the title of the place they are in: a Page, a Section, a dialog, a tab. The hover and selected fill reaches 12px past the text on both sides. Straight in AppShell and in the list pane of a SplitView, rows reach the edges instead.
@@ -37,6 +38,7 @@ A list of rows, for list panes and simple collections. Rows are ListItems.
 | Prop | Type | |
 | --- | --- | --- |
 | `label` | `string` | Accessible name, when no heading names the list. |
+| `numbered` | `boolean` | Numbers the rows, from 1. For a list that a text refers to by number (sources), or whose order means something. |
 
 Also takes `id` and `data-` attributes.
 

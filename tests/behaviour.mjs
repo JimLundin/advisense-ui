@@ -1395,6 +1395,16 @@ await page.waitForTimeout(100);
 await page.keyboard.press("Enter");
 await page.waitForSelector("[role=dialog]", { state: "detached" });
 check("frame: Ctrl K opens the search from anywhere, and it closes after a choice", same(await log(), [["alpha"]]));
+check("frame: the focus goes back to where it was after a search", (await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) === "Free");
+const soon = await page.evaluate(async () => {
+  document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
+  /* What the browser does between two keys at the very least: the microtasks. No frame has been drawn. */
+  await null; await null; await null;
+  return document.activeElement?.closest("[role=dialog]") ? document.activeElement.tagName : "outside";
+});
+check("frame: the search takes what is typed right after Ctrl K", soon === "INPUT", soon);
+await page.keyboard.press("Escape");
+await page.waitForSelector("[role=dialog]", { state: "detached" });
 await render(framed("h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogTitle, null, 'Delete?')))"));
 await page.waitForSelector("[role=dialog]");
 await page.keyboard.press("Control+k");
@@ -1440,6 +1450,55 @@ for (const [width, rows] of [[340, 2], [900, 1]]) {
 }
 await render("h(A.Markdown, {text:'[Out](https://example.com/a) and [in](#/work/1)'})");
 check("markdown: another site gets a tab of its own, the app does not", same(await page.$$eval("#root a", (e) => e.map((a) => a.getAttribute("target"))), ["_blank", null]));
+
+/* ---- The chosen one of a row that scrolls sideways ---- */
+{
+  const eight = (part) => `...Array.from({length:8}, (_, i) => h(${part}, {key:i, value:'t'+i}, 'Tab name '+i))`;
+  const rowsOf = {
+    "underline tabs": [`h(A.Tabs, {defaultValue:'t6'}, h(A.TabsList, {'aria-label':'x'}, ${eight("A.TabsTrigger")}))`, "[role=tab]", "[aria-selected=true]"],
+    "segmented tabs": [`h(A.Tabs, {variant:'segmented', defaultValue:'t6'}, h(A.TabsList, {'aria-label':'x'}, ${eight("A.TabsTrigger")}))`, "[role=tab]", "[aria-selected=true]"],
+    "a toggle group": [`h(A.ToggleGroup, {'aria-label':'x', defaultValue:['t6']}, ${eight("A.ToggleGroupItem")})`, "#narrow button", "[aria-pressed=true]"],
+  };
+  for (const [name, [row, item, on]] of Object.entries(rowsOf)) {
+    await render(`h('div', {id:'narrow', style:{width:340}}, ${row})`);
+    /** How far the chosen one is from the nearer end of its row, or a negative number when it is cut off. */
+    const clear = () => page.$eval(`${item}${on}`, (e) => {
+      let s = e.parentElement;
+      while (s.scrollWidth <= s.clientWidth + 1) s = s.parentElement;
+      const [a, b] = [e.getBoundingClientRect(), s.getBoundingClientRect()];
+      return Math.round(Math.min(a.left - b.left, b.right - a.right));
+    });
+    await page.waitForTimeout(100);
+    check(`${name}: the chosen one is in view from the start, past the fade`, (await clear()) >= 40, await clear());
+    for (const n of [3, 0, 7]) {
+      await page.evaluate(([sel, i]) => document.querySelectorAll(sel)[i].click(), [item, n]);
+      await page.waitForTimeout(700);
+      check(`${name}: number ${n + 1} is brought into view when it is chosen`, (await clear()) >= (n === 3 ? 40 : 0), await clear());
+    }
+  }
+}
+
+/* ---- Numbered rows ---- */
+await render("h(A.List, {numbered:true, label:'Sources'}, h(A.ListItem, {title:'First', href:'#a'}), h(A.ListItem, {title:'Second'}))");
+check("list: numbered rows are an ordered list", (await page.locator("ol[aria-label=Sources] > li").count()) === 2);
+check("list: a row shows its number", (await page.$$eval("ol > li", (els) => els.map((e) => [...e.querySelectorAll("span")].filter((s) => getComputedStyle(s, "::before").content.includes("counter")).length))).join() === "1,1");
+
+/* ---- The page keeps the room of its scrollbar ---- */
+{
+  const wide = await launch([], { ignoreDefaultArgs: ["--hide-scrollbars"] });
+  const { page, render } = await harness(wide);
+  const width = () => page.evaluate(() => document.body.getBoundingClientRect().width);
+  const holding = (tall) => `h(A.Page, {title:'P'}, h('div', {style:{height:${tall}}}), h(A.Dialog, null, h(A.DialogTrigger, {render:h(A.Button, null, 'Open')}), h(A.DialogContent, null, h(A.DialogTitle, null, 'T'))))`;
+  await render(holding(3000));
+  const long = await width();
+  await render(holding(10));
+  const short = await width();
+  await page.click("button:text-is('Open')");
+  await page.waitForSelector("[role=dialog]");
+  await page.waitForTimeout(100);
+  check("scrollbars: a short page, a long one and one behind a dialog are as wide", same([long, short, await width()], [long, long, long]) && long < page.viewportSize().width, [long, short, await width()].join());
+  await wide.close();
+}
 
 await browser.close();
 report.done(`${count} assertions`);

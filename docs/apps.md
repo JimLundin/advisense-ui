@@ -156,6 +156,7 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 - A button says what it does: "Approve", "Send to client". One verb, no "Click here".
 - Short sentences and everyday words, in the "you" form. No capitals for emphasis and no exclamation marks.
 - Dates as 2027 / 01 / 29 (`formatDate`), and "Today" or "Yesterday" with the time for what is recent. Figures always with their unit.
+- The exact moment where it is evidence, with its zone: 2027 / 01 / 29, 14:05 UTC (`formatDateTime`).
 - Time passed as "5 h" ([Age](components/Age.md)), large amounts in one unit for the whole column (`formatAmount`), and the states of work with the same words and colours (`WorkStatus` in [Status](components/Status.md)).
 - One name for one thing in the whole app, in the menu, the title and the button.
 

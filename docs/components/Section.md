@@ -14,6 +14,7 @@ A titled part of a page that holds anything: form fields, a list, a chart, a tab
 ```
 
 - `surface`: `outline` (default) draws a thin box with a black top edge, padded 16px, or 24px from 600px of its own width. `none` leaves the section open, with a black line under the title; use it for a table, or for the main content of a page beside boxed sections.
+- A Section always has a title. A table, a list or a toolbar that needs none stands straight in the Page, which spaces it. Give a table a `caption` or an `aria-label`, and a list a `label`.
 - `actions` act on the whole section and sit beside the title. Use small Buttons.
 - `folds` lets it fold to its title: `"open"` or `"closed"` is how it starts. For what is needed now and then, such as what is finished. Its fields keep what was typed, and it opens by itself when a search in the page finds something in it.
 - `titleAs` is "h2" by default. Set "h3" for a section inside a section.

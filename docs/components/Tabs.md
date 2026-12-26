@@ -4,7 +4,7 @@
 
 Switch between panels with Tabs, TabsList, TabsTrigger and TabsContent. Arrow keys move between tabs and show the tab they land on.
 
-- **underline** (default): sections of a page. When the tabs don't fit their slot the row scrolls sideways and fades at the end that has more tabs behind it. Tabs are 48px tall on touch screens.
+- **underline** (default): sections of a page. When the tabs don't fit their slot the row scrolls sideways and fades at the end that has more tabs behind it. The chosen tab is brought into view, also when the page opens on it. Tabs are 48px tall on touch screens.
 - **segmented**: views of the same data (table or chart). It shares its shape with ToggleGroup.
 - Blocks in a TabsContent are spaced as in a Page (or as in the Section or dialog around the tabs), so several Sections need no Stack. Loose text stays one paragraph.
 - Every panel stays mounted while it is hidden, so what was typed in one tab is there when the person returns. Give a TabsContent `keepMounted={false}` when its content is costly and holds nothing to lose. In a Form, fields in hidden tabs are validated and submitted too; a failed submit opens the tab with the first field at fault.
@@ -31,7 +31,7 @@ Also takes the props of Base UI's `Tabs.Root`.
 ### TabsList
 
 The row of tabs. Give it an aria-label. When the tabs don't fit their slot the row scrolls sideways and fades at
-the end that has more tabs behind it.
+the end that has more tabs behind it. The chosen tab is always brought into view.
 
 Also takes the props of Base UI's `Tabs.List`.
 
