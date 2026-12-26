@@ -1349,7 +1349,7 @@ for (const [name, first, there] of [["without messages", "h(A.Text, null, 'Hi')"
 
 /* ---- One frame for all apps: the end of the top bar ---- */
 const framed = (extra = "") => `h(A.AppShell, {title:'Tasks', view:'Work', homeHref:'#home', navigation:${nav}, actions:h(A.Button, {variant:'ghost', icon:'mic', 'aria-label':'Talk'}), search:{groups:[{label:'Go', items:[{value:'a', label:'Alpha', onClick(){ log('alpha'); }}]}]}, apps:[{label:'Tasks', icon:'rate_review', href:'#tasks', current:true}, {label:'Risks', icon:'warning', href:'#risks'}], account:{name:'Anna Lindqvist', menu:h(A.DropdownMenuItem, null, 'Settings'), onSignOut(){ log('out'); }}}, h(A.Page, {title:'Work'}, h(A.Input, {'aria-label':'Free'}), ${extra || "null"}))`;
-const barNames = () => page.$$eval("[data-adv-actions] > *", (els) => els.map((e) => e.getAttribute("aria-label")));
+const barNames = () => page.$$eval("[data-adv-actions] > *", (els) => els.map((e) => (e.matches("[aria-label]") ? e : e.querySelector("[aria-label]"))?.getAttribute("aria-label")));
 const items = () => page.$$eval("[role=menuitem]", (els) => els.map((e) => [e.querySelector("span:not([aria-hidden])")?.textContent.trim(), e.getAttribute("href"), e.getAttribute("aria-current")]));
 await render(framed());
 check("frame: the app's own first, then search, the apps and the person", same(await barNames(), ["Talk", "Search", "Your apps", "Anna Lindqvist"]), JSON.stringify(await barNames()));

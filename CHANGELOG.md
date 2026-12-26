@@ -8,6 +8,7 @@ The person's menu in the top bar works by keyboard. An app that upgrades changes
 
 ### Fixed
 - **`AppShell`:** the menu from `account` opens with Enter and Space, and a screen reader hears a button instead of an image. The accessibility check now fails on anything that opens a menu or a panel without being a button.
+- **`Avatar`:** as the button of a menu or popover, it has its name from the portrait in it, so the initials no longer count as a name of their own.
 
 ### Changed
 - **`AppShell`:** `account.name` can be left out by an app that can't read who is signed in. A person icon and "Your account" show instead. New string: `yourAccount`.

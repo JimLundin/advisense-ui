@@ -18,11 +18,16 @@ const avatarSize = { sm: "adv:size-7", md: "adv:size-10", lg: "adv:size-16" } as
 /** Round portrait for experts and authors; initials on the quiet neutral ground when there is no photo, so an avatar never adds a second accent to a view. */
 export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(function Avatar({ name, src, size = "md", ...rest }, ref) {
   const initials = name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+  const portrait = { role: "img", "aria-label": name };
+  const drawn = <>
+    {src && <BaseAvatar.Image src={src} alt="" className="adv:size-full adv:object-cover adv:grayscale" />}
+    <BaseAvatar.Fallback>{initials}</BaseAvatar.Fallback>
+  </>;
   return (
-    <BaseAvatar.Root ref={ref} aria-label={name} role="img" data-adv-small="button" data-adv-size={size}
+    <BaseAvatar.Root ref={ref} {...(rest.role ? {} : portrait)} data-adv-small="button" data-adv-size={size}
       className={cx("adv:inline-grid adv:flex-none adv:select-none adv:place-items-center adv:overflow-hidden adv:rounded-full adv:align-middle", "adv:bg-surface-subtle adv:text-ink", text.fieldLabel, focusRing, avatarSize[size])} {...own(rest)}>
-      {src && <BaseAvatar.Image src={src} alt="" className="adv:size-full adv:object-cover adv:grayscale" />}
-      <BaseAvatar.Fallback>{initials}</BaseAvatar.Fallback>
+      {/* As a button, it is a button with the portrait in it, and has its name from there: the initials alone don't name it. */}
+      {rest.role ? <span {...portrait} className="adv:grid adv:size-full adv:place-items-center">{drawn}</span> : drawn}
     </BaseAvatar.Root>
   );
 });
