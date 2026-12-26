@@ -79,7 +79,7 @@
   --adv-place-ink: var(--adv-ink-muted) !important;
   --adv-foot: var(--adv-surface) !important;
   --adv-write-ground: transparent !important;
-  --adv-joined-ground: var(--adv-surface) !important;
+  --adv-joined-ground: transparent !important;
   --adv-write-well: transparent !important;
   --adv-write: var(--adv-field) !important;
   --adv-write-line: var(--adv-control-border) !important;
@@ -160,7 +160,6 @@
   --adv-frame-line: var(--adv-hairline) !important;
   --adv-place-ink: var(--adv-ink-muted) !important;
   --adv-foot: var(--adv-surface) !important;
-  --adv-joined-ground: var(--adv-surface) !important;
   --adv-write: var(--adv-field) !important;
   --adv-write-line: var(--adv-control-border) !important;
   --adv-write-line-on: var(--adv-ink) !important;
@@ -257,7 +256,7 @@
   --adv-place-ink: var(--adv-ink-muted) !important;
   --adv-foot: var(--adv-surface) !important;
   --adv-write-ground: transparent !important;
-  --adv-joined-ground: var(--adv-surface) !important;
+  --adv-joined-ground: transparent !important;
   --adv-write-well: transparent !important;
   --adv-write: var(--adv-field) !important;
   --adv-write-line: var(--adv-control-border) !important;
@@ -337,7 +336,6 @@
   --adv-frame-line: var(--adv-hairline) !important;
   --adv-place-ink: var(--adv-ink-muted) !important;
   --adv-foot: var(--adv-surface) !important;
-  --adv-joined-ground: var(--adv-surface) !important;
   --adv-write: var(--adv-field) !important;
   --adv-write-line: var(--adv-control-border) !important;
   --adv-write-line-on: var(--adv-ink) !important;
