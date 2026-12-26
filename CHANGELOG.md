@@ -15,6 +15,7 @@ Reports by agents: graphs that stand in the middle and can be pressed, and small
 ### Changed
 - **`NodeGraph`:** stands in the middle of its place instead of at the left. Without a `direction` it leads down or to the right, whichever makes it lower. Before, it always led down when there was room; `direction="down"` keeps that.
 - **`Markdown`:** a link that is only a number of one or two digits, `[1](https://…)`, is a mark for a source.
+
 ## 0.52.1 (2026-12-26)
 
 Two faults that made a page wider than the screen. An app changes nothing.
