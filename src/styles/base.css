@@ -91,12 +91,24 @@
   }
 }
 /* The shadow of the upper and the lower half of a box that is made of two: each is drawn as if the box went on, and cut where the
-   other begins. */
+   other begins. Before that the card has a whole one, which comes in as it nears the field. */
+@utility joining-shadow {
+  &::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: var(--adv-shadow-bar); opacity: var(--adv-joined, 0); }
+}
 @utility joined-shadow-top {
   &::before { content: ""; position: absolute; inset: -1px -1px -45px; clip-path: inset(-40px -40px 44px); border-radius: inherit; pointer-events: none; box-shadow: var(--adv-shadow-bar); }
 }
 @utility joined-shadow-foot {
-  &::before { content: ""; position: absolute; inset: -60px 0 0; clip-path: inset(60px -40px -40px); border-radius: inherit; pointer-events: none; box-shadow: var(--adv-shadow-bar); }
+  &::before { content: ""; position: absolute; inset: -60px 0 0; clip-path: inset(calc(60px - var(--adv-joined-gap, 0px)) -40px -40px); border-radius: inherit; pointer-events: none; box-shadow: var(--adv-shadow-bar); }
+}
+/* The last 3px of the card and 9px more, over what is left between it and the box and on behind that: a part of its own, since a shadow begins where the card ends, with the same half pixel. */
+@utility joined-tail {
+  &::after { content: ""; position: absolute; inset: auto -1px -10px; height: 12px; box-sizing: border-box; pointer-events: none; background: var(--adv-joined-ground); border: 0 solid var(--adv-edge); border-width: 0 1px; }
+}
+/* The line of the card, drawn on around the lower half. In the public style the band has its own line. */
+@utility joined-rim {
+  --adv-rim: none;
+  &::after { top: -60px; clip-path: inset(calc(60px - max(0px, var(--adv-joined-gap, 0px))) 0 0); border: calc((1 - var(--adv-bar-reach)) * 1px) solid var(--adv-edge); }
 }
 /* A Page that ends with an open Question and a MessageBar: the question lies against the field, at the foot of a short page and at
    the end of a long one. It can be the end of a Message too, when nothing stands under it there. */
