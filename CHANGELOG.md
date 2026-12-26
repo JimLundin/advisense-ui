@@ -2,6 +2,13 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.48.1 (2026-12-26)
+
+Scrollbars without arrows on Windows. An app changes nothing.
+
+### Fixed
+- **Every part that scrolls** (the page, the panes of a SplitView, dialogs and sheets, lists, tables, text areas): Chromium on Windows and Linux drew an arrow at each end of our thin scrollbar. It is now the bar of a ScrollArea: 8px, a rounded thumb and nothing else. Places that an app scrolls itself get it too. Nothing changes on a Mac, a phone, in Firefox or in a contrast theme.
+
 ## 0.48.0 (2026-12-26)
 
 Bars that lead somewhere, and key figures without a hole in the last row. An app that upgrades changes nothing, and can take out its own rules for the columns of key figures.

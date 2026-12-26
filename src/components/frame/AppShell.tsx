@@ -13,7 +13,7 @@ import { cx, focusRing, looseEnds, motion, text, groundPlace, selected as select
 import { wordsIn } from "../../content";
 import { own, type PartProps } from "../../lock";
 import { EdgeRowsContext, HomeContext, ShellRootContext } from "../../contexts";
-import { useHeight } from "../../measure";
+import { useHeight, useScrollbars } from "../../measure";
 import { useTabClear, useWhenHidden } from "../../focus";
 import { useRegisterShell } from "../../presence";
 import { Anchor, Pressable, useStrings } from "../../provider";
@@ -158,6 +158,7 @@ export function AppShell({ title, view, titleMenu, homeHref = "/", navigation, n
   const navLabel = navLabelProp ?? t.mainNavigation;
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
   useRegisterShell(root);
+  useScrollbars();
   const main = useTabClear<HTMLElement>();
   const [headerRef, headerHeight] = useHeight();
   const [moreOpen, setMoreOpen] = React.useState(false);

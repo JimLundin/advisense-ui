@@ -5,6 +5,7 @@ import { datesIn, wordsIn } from "../../content";
 import { EdgeRowsContext } from "../../contexts";
 import { createJoining, JoiningContext } from "../../joining";
 import { useReveal } from "../../focus";
+import { useScrollbars } from "../../measure";
 import { useRegisterBar } from "../../presence";
 import { useRooms, useSmoothHeight } from "../../motion";
 import { Icon } from "./Icon";
@@ -43,6 +44,7 @@ export function Page({ breadcrumb, eyebrow, title, titleAs: Title = "h1", descri
   /* The questions of a conversation and the box under it find each other here. */
   const [joining] = React.useState(createJoining);
   const rooms = useRooms<HTMLDivElement>();
+  useScrollbars();
   return (
     <div ref={rooms} data-adv-page className={slot}>
       <div className={cx(pageGutter, width === "default" && position === "start" && talkColumn, "adv:mx-(--adv-page-margin,auto) adv:w-full adv:type-body-ui adv:text-ink",
