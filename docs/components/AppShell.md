@@ -90,7 +90,7 @@ A foldable is one continuous screen: it gets the size class of whichever screen 
 | `sidebarLabel` | `string` | Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". |
 | `primaryAction` | `PrimaryAction` | The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. |
 | `search` | `ShellSearch` | What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. |
-| `apps` | `ShellApp[]` | The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. |
+| `apps` | `ShellApp[]` | The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. An app at the address of Home takes its place. |
 | `account` | `ShellAccount` | The person who is signed in. Draws their menu, which ends in "Sign out". |
 | `actions` | `React.ReactNode` | This app's own top-bar actions, before search, the apps and the person: notifications, voice. Use icon-only ghost Buttons. |
 | `header` | `React.ReactNode` | Replaces the built-in top bar, usually with a website NavBar. |

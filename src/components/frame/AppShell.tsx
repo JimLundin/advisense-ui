@@ -66,7 +66,7 @@ export interface AppShellProps extends PartProps {
   primaryAction?: PrimaryAction;
   /** What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. */
   search?: ShellSearch;
-  /** The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. */
+  /** The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. An app at the address of Home takes its place. */
   apps?: ShellApp[];
   /** The person who is signed in. Draws their menu, which ends in "Sign out". */
   account?: ShellAccount;

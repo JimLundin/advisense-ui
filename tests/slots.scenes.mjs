@@ -124,6 +124,7 @@ export function scenes(A, h) {
     "ListItem trailing": each(signs, (c) => h(A.List, null, h(A.ListItem, { title, description, onClick: off, meta: "2027 / 03 / 05", trailing: c }), h(A.ListItem, { title, trailing: c }))),
     "Entry actions": each(controls, (c) => h(A.Entry, { leading: h(A.Avatar, { name: "Anna Lindqvist" }), title: "Anna Lindqvist", meta: "10:04", actions: c }, "Looks right to me.")),
     "Entry leading": each(signs, (c) => h(A.Entry, { leading: c, title: "Anna Lindqvist", meta: "10:04" }, "Looks right to me.")),
+    "ListItem meta": () => h(A.List, null, h(A.ListItem, { title, description, onClick: off, meta: h(A.Age, { date: Date.now() - 18e6 }) }), h(A.ListItem, { title, meta: "5 h" })),
     "Entry content": each(blocks, (c) => h(A.Entry, { leading: h(A.Avatar, { name: "Anna Lindqvist" }), title: "Anna Lindqvist", busy: true }, c)),
     "Message actions": each(controls, (c) => h(A.Message, { title, meta: "10:04", actions: c }, "Three contracts have no exit plan.")),
     "Message actions, own": each(controls, (c) => h(A.Message, { title, own: true, meta: "10:04", actions: c }, "Which contracts?")),

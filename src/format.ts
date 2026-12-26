@@ -31,16 +31,19 @@ export interface FormatAmountOptions {
   among?: readonly number[];
   /** A difference: what is more has a plus. */
   signed?: boolean;
-  /** Digits after the point of a shortened amount. Default 1. */
+  /** Digits after the point of a shortened amount. Default 1, or 2 for all of `among` when one of them would otherwise be written as 0.0. */
   digits?: number;
   /** BCP 47 locale for the marks in the number. Default "en-GB". */
   locale?: string;
 }
 const units = [[1e9, "B"], [1e6, "M"], [1e3, "k"]] as const;
 /** A large amount, short: "140.2M", "−2.0M", "+0.3M". Under a thousand it is written out. The currency belongs in the heading. */
-export function formatAmount(value: number, { among, signed, digits = 1, locale = "en-GB" }: FormatAmountOptions = {}): string {
+export function formatAmount(value: number, { among, signed, digits: asked, locale = "en-GB" }: FormatAmountOptions = {}): string {
   const largest = Math.max(...(among ?? [value]).map(Math.abs), Math.abs(value));
   const [size, unit] = units.find(([from]) => largest >= from) ?? [1, ""];
+  /* A small one beside large ones gets a second digit, and all the others with it, so that the points still stand under each other. */
+  const vanishes = [...(among ?? []), value].some((v) => v !== 0 && Math.abs(v / size) < 0.05);
+  const digits = asked ?? (vanishes ? 2 : 1);
   const text = Math.abs(value / size).toLocaleString(locale, unit ? { minimumFractionDigits: digits, maximumFractionDigits: digits } : { maximumFractionDigits: digits });
   /* What rounds to nothing has no sign. */
   const sign = !/[1-9]/.test(text) ? "" : value < 0 ? "\u2212" : signed ? "+" : "";

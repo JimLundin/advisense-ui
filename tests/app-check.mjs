@@ -15,10 +15,13 @@ function app(name, files, expected = [], css = readFileSync(resolve(root, "dist/
     mkdirSync(dirname(resolve(dir, path)), { recursive: true });
     writeFileSync(resolve(dir, path), text);
   }
-  copyFileSync(resolve(root, "dist/check.mjs"), resolve(dir, "check.mjs"));
+  for (const f of ["check.mjs", "check-small.mjs"]) copyFileSync(resolve(root, "dist", f), resolve(dir, f));
   const run = spawnSync("node", ["check.mjs"], { cwd: dir, encoding: "utf8" });
   const found = run.stderr.trim().split("\n").filter((line) => /^\S+:\d+ {2}/.test(line));
   count++;
+  /* The small one finds the same, with the parser of the folder it stands in: here that of this repository. */
+  const small = spawnSync("node", ["check-small.mjs"], { cwd: dir, encoding: "utf8" });
+  if (small.status !== run.status || small.stderr !== run.stderr) report.fail(`${name}: the small check says something else: ${small.stdout}${small.stderr}`);
   if (found.length !== expected.length || expected.some((text, i) => !found[i].includes(text)) || run.status !== (expected.length ? 1 : 0)) report.fail(`${name}: expected ${JSON.stringify(expected)}, got exit ${run.status}\n${run.stdout}${run.stderr}`);
 }
 const frame = (inside, shell = "search={s} apps={a} account={me} ") => `import { AppShell, Text } from "./advisense-ui";\nexport const App = () => <AppShell navigation={n} ${shell}>${inside}</AppShell>;\n`;
@@ -30,6 +33,7 @@ app("own colour", { "src/b.ts": "export const c = ['#1a2b3c', 'rgb(1, 2, 3)', '#
 app("own CSS", { "src/b.css": "/* a note */\n.mine { color: red }\n@media (min-width: 600px) {\n  body { margin: 0; color: red }\n}\n/* advisense-allow: the map has no part yet */\n.map { height: 10px }" }, ["b.css:2  own CSS: .mine", "b.css:4  own CSS: body"]);
 app("other parts", { "src/b.ts": "import { Menu } from '@base-ui/react/menu';\nimport type { X } from 'recharts';\nexport { Menu };\n" }, ["@base-ui/react/menu"]);
 app("a reason", { "src/B.tsx": "export const B = () => <>\n{/* advisense-allow: the voice panel is drawn here */}\n<div />\n<div /> {/* advisense-allow */}\n</>;\n" }, ["B.tsx:4  advisense-allow needs a reason", "B.tsx:4  <div>"]);
+app("a reason with a capital", { "src/B.tsx": "export const B = () => <>\n{/* Advisense-allow: the voice panel is drawn here */}\n<div />\n<div /> {/* Drawn elsewhere. advisense-allow: the voice panel */}\n</>;\n", "src/b.css": "/* Advisense-allow: the map has no part yet */\n.map { height: 10px }" });
 app("the frame", { "src/App.tsx": frame("", "search={s} ") }, ["without apps, account"]);
 app("a page before the app", { "src/App.tsx": "import { AppShell } from '@advisense/ui';\nexport const App = () => <AppShell title='Sign in' />;\n" });
 app("no frame", { "src/App.tsx": "export const App = 1;\n" }, ["no AppShell"]);

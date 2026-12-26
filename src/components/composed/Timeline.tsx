@@ -23,8 +23,8 @@ export type TimelineState = WorkState;
 export interface TimelineItemProps extends PartProps {
   /** What happened: "Erik Hansen approved the plan". */
   title: string;
-  /** When: a time or a date. */
-  meta?: string;
+  /** When: a time, a date, or an Age. */
+  meta?: React.ReactNode;
   /** How far it has come, when the Timeline follows work that is going on. Its sign takes the place of `leading`, and of `icon` until the step is done. */
   state?: TimelineState;
   /** Material Symbols name for what kind of event it is. */

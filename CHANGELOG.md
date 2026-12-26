@@ -2,6 +2,20 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.49.0 (2026-12-26)
+
+What three apps missed when they took in the shared frame. An app that upgrades changes nothing.
+
+### Added
+- **`Announce`:** says a state aloud to a screen reader and draws nothing, for what an app shows by other means.
+- **`dist/check-small.mjs`:** the check for apps without its parser, for a repository that can't hold the large file. It uses the app's own `@babel/parser`. See [The check for apps](docs/check.md).
+
+### Changed
+- **`ListItem`, `Entry`, `Message`, `TimelineItem`, `Board`:** `meta` takes an `Age` too, as the guide said it did, also after a word.
+- **`AppShell`:** an app at the address of Home takes its place in "Your apps", instead of standing there twice.
+- **`formatAmount`:** when an amount beside larger ones would be written as 0.0M, it and the others get a second digit. `digits` still sets the number.
+- **The check for apps:** the comment may start with a capital letter: `Advisense-allow: why`.
+
 ## 0.48.2 (2026-12-26)
 
 The person's menu in the top bar works by keyboard. An app that upgrades changes nothing.

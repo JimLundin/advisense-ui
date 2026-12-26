@@ -10,8 +10,8 @@ export interface MessageProps extends Locked<Omit<React.HTMLAttributes<HTMLEleme
   title: string;
   /** Written by the person who reads: a filled box at the end side. */
   own?: boolean;
-  /** When: a time or a date. Under the message, in quiet text. */
-  meta?: string;
+  /** When: a time, a date, or an Age. Under the message, in quiet text. */
+  meta?: React.ReactNode;
   /** What can be done with it, under it: a CopyButton, small ghost Buttons. */
   actions?: React.ReactNode;
   /** What was sent along: Attachments. They stand above the words. */

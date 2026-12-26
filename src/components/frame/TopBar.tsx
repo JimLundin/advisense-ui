@@ -66,7 +66,8 @@ function SearchAction(search: ShellSearch) {
 /** Home first, then the apps this person may open. */
 function AppsAction({ apps, homeHref }: { apps: ShellApp[]; homeHref: string }) {
   const t = useStrings();
-  const all: ShellApp[] = [{ label: t.homeApp, icon: "home", href: homeHref, current: !apps.some((a) => a.current) }, ...apps];
+  /* A Home of its own, unless one of the apps stands at that address: until there is a Home, the only app is it. */
+  const all: ShellApp[] = apps.some((a) => a.href === homeHref) ? apps : [{ label: t.homeApp, icon: "home", href: homeHref, current: !apps.some((a) => a.current) }, ...apps];
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" icon="apps" aria-label={t.yourApps} />} />

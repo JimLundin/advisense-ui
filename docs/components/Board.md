@@ -57,7 +57,7 @@ One card on a Board.
 | `column` (required) | `string` | The column it is in. |
 | `title` (required) | `string` | What it is about. |
 | `description` | `string` | One quiet line: the client, the area. |
-| `meta` | `string` | An id or a date. |
+| `meta` | `React.ReactNode` | An id, a date, or an Age. |
 | `trailing` | `React.ReactNode` | A Status, a Tag or a small Avatar at the foot of the card. |
 | `href` | `string` | Makes the card a link. |
 

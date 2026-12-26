@@ -11,8 +11,8 @@ export interface EntryProps extends Locked<Omit<React.HTMLAttributes<HTMLElement
   leading: React.ReactNode;
   /** The person's name, or what happened. */
   title: string;
-  /** When: a time or a date. */
-  meta?: string;
+  /** When: a time, a date, or an Age. */
+  meta?: React.ReactNode;
   /** The entry's own controls, at the end of its first line: a ghost Button or a menu. */
   actions?: React.ReactNode;
   /** The text is still being written: three dots follow it, or stand alone until there is some. */

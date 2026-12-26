@@ -38,7 +38,7 @@ A person beside what they wrote: a comment, a note, a step in a log. The text ke
 | --- | --- | --- |
 | `leading` (required) | `React.ReactNode` | Who it is from: an Avatar, or an Icon for an event. |
 | `title` (required) | `string` | The person's name, or what happened. |
-| `meta` | `string` | When: a time or a date. |
+| `meta` | `React.ReactNode` | When: a time, a date, or an Age. |
 | `actions` | `React.ReactNode` | The entry's own controls, at the end of its first line: a ghost Button or a menu. |
 | `busy` | `boolean` | The text is still being written: three dots follow it, or stand alone until there is some. |
 | `children` | `React.ReactNode` | What they wrote. Text, or blocks, which are spaced as in a Section. |

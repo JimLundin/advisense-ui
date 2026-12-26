@@ -49,7 +49,7 @@ With `href` or `onClick` everything but the `actions` is one target; without eit
 | --- | --- | --- |
 | `title` (required) | `string` | The row's main text. |
 | `description` | `string` | Second line, in quiet text. |
-| `meta` | `string` | Mono metadata at the top right: an id or a date. |
+| `meta` | `React.ReactNode` | Mono metadata at the top right: an id, a date, or an Age. |
 | `icon` | `string` | Material Symbols name, shown before the title, on its line. |
 | `leading` | `React.ReactNode` | Leading content in place of an icon: an Avatar. |
 | `trailing` | `React.ReactNode` | Trailing content under the meta: a Status or Tag. Part of the row's target, so not for anything pressable. |

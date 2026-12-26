@@ -10,6 +10,8 @@ npx advisense-check --latest   # also asks GitHub whether there is a newer versi
 
 Where the library is copied into the app instead of installed, copy `dist/check.mjs` with it and run `node path/to/check.mjs`. It is one file and needs Node 20. Put it in the app's `test` script.
 
+`dist/check-small.mjs` is the same check in 8 KB instead of 315, for an app whose repository can't hold a large one. It takes its parser from the app: `npm install --save-dev @babel/parser`.
+
 ## What it finds
 
 | Finding | Do instead |
@@ -35,4 +37,4 @@ Ask for it first. Until it is there, say why on the line, or alone on the line a
 <div ref={setPlace} />
 ```
 
-In CSS, the comment stands right before the rule. A comment without a reason counts as a finding.
+In CSS, the comment stands right before the rule. A comment without a reason counts as a finding. It may start with a capital letter, or with a sentence of your own before it, where the rules for comments ask for that.
