@@ -35,6 +35,7 @@ Connect the app's AI once, at the root. Over every Form then floats a pill, **Fi
 - **It isn't there** for a form with one field, where writing in the field is as quick, or with `hideFill` on the Form: for signing in, and for filters.
 - In a dialog or sheet it floats at the foot of the DialogBody, and the focus starts in the first field. For a keyboard and a screen reader it comes before the fields. In a form with steps it fills in the step that is shown.
 - A Select or Combobox needs its options in `items`; without them it can't be filled in. Of a long list the first 200 are sent, with `moreOptions`, and an answer with the label of any other is understood.
+- What people write or say here is kept as [feedback](../apps.md#agents-do-the-work) too: do that in `onFill`. When they speak about the form ("this is too long"), return no `values`, and a `message` that says thank you.
 - `onFill` on one Form replaces the provider's: to send along the record it belongs to, or a document to read.
 
 ### What the AI gets

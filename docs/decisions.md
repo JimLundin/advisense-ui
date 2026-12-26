@@ -623,3 +623,12 @@ Jim: "It gets cut off by the microphone and send button columns".
 - **From the second line on the words stand over the buttons.** Beside them, each line had about two thirds of a phone's width, and half of it with a button in front too. One line stays beside them, so the empty bar is as low as before.
 - **By share, not by width.** What matters is how much the buttons take, which the app decides with what it puts there: under 80% the words go over them.
 - **Back only when the field is empty.** The whole width holds more words than the width beside the buttons, so going back as soon as one line is enough would go to and fro at the end of a line.
+
+## Everything said to an agent is feedback, 0.46.1 (2026-12-26)
+Jim: "We should also make feedback a central point of these uis", and "It might even be necessary to integrate it into the ai centric parts to really get access to it. Since asking people to open a dedicated section and write out their feedback is much higher than just writing free text or speech to an ai".
+
+- **All of it is kept, and nothing is sorted.** In the first version the agent told feedback from a task, and a menu under the message corrected it. Jim: "i approve of the idea that every agent textbox is also the feedback. in the sense that we just collect it all to use as feedback". The menu is gone: it asked people to think about something that is of no use to them.
+- **People are told before they write,** because otherwise all their words would be kept without their knowing. Once, until they close it: a line under every box would soon not be read.
+- **They can see and remove it.** The page for that is not a place to write.
+- **What came of it is shown.** People go on saying things when they see that it helps.
+- **No new component.** Who reads it, how long it is kept and what is taken out is the app's to decide.

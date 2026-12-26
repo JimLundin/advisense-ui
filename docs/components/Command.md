@@ -5,7 +5,7 @@
 A search box over grouped actions. It is built on Base UI Autocomplete, with the first match always highlighted, so Enter runs it.
 
 - **CommandDialog** is the ⌘K palette: Command in a dialog near the top of the screen. Bind the shortcut in the app and control `open`.
-- **`onAsk`** makes it a place to give work as well: what was written stands last in the list, under "Ask an agent", and Enter sends it when nothing else matched. Give it in every app where agents work.
+- **`onAsk`** makes it a place to give work as well: what was written stands last in the list, under "Ask an agent", and Enter sends it when nothing else matched. Give it in every app where agents work. What is given there is kept as [feedback](../apps.md#agents-do-the-work), and what is only searched for is not.
 
 ```tsx
 <CommandDialog open={open} onOpenChange={setOpen} placeholder="Find something, or say what you need done…" groups={groups} onAsk={(task) => give(task)} />

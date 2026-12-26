@@ -19,7 +19,8 @@ import {
 } from "@advisense/ui";
 import { pretendFill, pretendVoice } from "./filler";
 import { labButton } from "./lab-button";
-import { Give, WorkProvider, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
+import { Feedback, Kept, saidBefore } from "./feedback";
+import { Give, WorkProvider, useAsk, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
 
 /* ---------- Data ---------- */
 
@@ -129,6 +130,10 @@ const understand: React.ComponentProps<typeof WorkProvider>["understand"] = (tas
     question: { title: risk ? "Save the assessment?" : "Add it to the register?", options: [{ value: "save", label: risk ? "Save it" : "Add it" }], answers: { save: risk ? `Saved with ${risk.id}` : "Added as R-105" }, undo: true },
   };
 };
+saidBefore([
+  { id: 2, text: "Start with what the board has to decide", page: "Board report for Q3", to: "Report writer", when: "12 / 10", outcome: { label: "In use", level: "low" } },
+  { id: 1, text: "The list of controls is slow in the morning", page: "Controls", when: "12 / 08", outcome: { label: "Fixed 12 / 15", level: "low" } },
+]);
 const again = [
   { title: "New risk", task: "Add a risk: the payment platform could be down for more than four hours. It is likely, and would cost about two million." },
   { title: "Prepare a meeting", task: "Prepare the risk committee on Thursday: what changed since last time, and what they have to decide." },
@@ -144,6 +149,7 @@ function Overview() {
     <Page eyebrow="Nordic Bank · Q4 2026" title={<>Good morning, <em>Anna</em></>}
       description={waiting.length === 0 ? "Nothing waits for you." : `${waiting.length === 1 ? "One thing waits" : `${waiting.length} things wait`} for your decision. The board meets on 2027 / 01 / 20.`}
       actions={<><Button variant="secondary" icon="download" onClick={say("Overview exported", "overview-q4-2026.pdf is in your downloads.")}>Export</Button><Button variant="ghost" icon="share" onClick={say("Link copied", "Anyone in the workspace can open it.")}>Share</Button></>}>
+      <Kept app="Risk workspace" />
       <Grid tile="lg">
         <Section title="Review and decide">{waiting.length > 0 ? <WorkRows label="Review and decide" items={waiting} /> : <Empty icon="task_alt" title="All decided" description="New work shows here when it is ready for you." />}</Section>
         {going.length > 0 && <Section title="Being worked on"><WorkRows label="Being worked on" items={going} /></Section>}
@@ -310,6 +316,7 @@ function NewRisk() {
   };
   return (
     <Page eyebrow="Risk register" title="New risk" width="narrow" description="Describe the risk in a sentence. You can add controls and evidence after saving.">
+      <Kept app="Risk workspace" />
       <Form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <Stack>
           <Field label="Title"><Input required placeholder="What could go wrong?" /></Field>
@@ -582,7 +589,8 @@ function Settings() {
 
 function App() {
   const [view, sub] = useRoute();
-  const { all, give } = useDesk();
+  const { all } = useDesk();
+  const ask = useAsk();
   const [search, setSearch] = React.useState(false);
   const [news, setNews] = React.useState(false);
   const at = (v: string) => view === v;
@@ -599,6 +607,7 @@ function App() {
       { label: "Client file", href: "#/client", icon: "folder", current: at("client") },
       { label: "Inbox", href: "#/inbox", icon: "inbox", current: at("inbox") },
       { label: "Team", href: "#/team", icon: "group", current: at("team") },
+      { label: "Your feedback", href: "#/feedback", icon: "chat", current: at("feedback") },
       { label: "Settings", href: "#/settings", icon: "settings", current: at("settings") },
     ] },
   ];
@@ -612,10 +621,11 @@ function App() {
     at("reports") ? <Reports /> :
     at("client") ? <Client /> :
     at("inbox") ? <Inbox selected={sub} /> :
+    at("feedback") ? <Feedback app="Risk workspace" /> :
     at("team") ? <Team /> :
     at("settings") ? <Settings /> : <Overview />;
   // The main action gives work to an agent, about the risk one looks at. Where one can write already, or fills in a form, it steps aside.
-  const primaryAction = at("new") || at("settings") || at("give") || ((at("inbox") || at("work")) && sub) ? undefined : { label: "Give a task", icon: "auto_awesome", href: at("risks") && sub ? `#/give/${sub}` : "#/give" };
+  const primaryAction = at("new") || at("settings") || at("give") || at("feedback") || ((at("inbox") || at("work")) && sub) ? undefined : { label: "Give a task", icon: "auto_awesome", href: at("risks") && sub ? `#/give/${sub}` : "#/give" };
   return (
     <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
       actions={<>
@@ -634,7 +644,7 @@ function App() {
         <Avatar name="Anna Lindqvist" size="sm" />
       </>}>
       {content}
-      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={(task) => give(task)}
+      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={ask}
         groups={[
           { label: "Risks", items: risks.slice(0, 4).map((r) => ({ value: r.id, label: `${r.id} ${r.title}`, icon: "warning", onClick: () => go(`risks/${r.id}`) })) },
           { label: "Go to", items: [{ value: "new", label: "New risk, by hand", icon: "add", onClick: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onClick: () => go("settings") }] },
@@ -650,4 +660,4 @@ const fill = pretendFill({
   "Affected processes": ["Payments", "IT operations"], "Estimated loss": "2000000", "Assessment period": "2027-01-01/2027-06-30", Likelihood: "likely", "Notify the risk owner": false,
 });
 const voice = pretendVoice("The payment platform could go down for more than four hours. It is likely, and would cost about two million.");
-createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><WorkProvider start={work} understand={understand}><App /></WorkProvider></AdvisenseProvider>);
+createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><WorkProvider app="Risk workspace" start={work} understand={understand}><App /></WorkProvider></AdvisenseProvider>);

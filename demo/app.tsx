@@ -7,13 +7,13 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
   AdvisenseProvider, AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton, Tabs,
-  TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, MessageBar, ToggleGroup, ToggleGroupItem, Meter, DataTable,
+  TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, ToggleGroup, ToggleGroupItem, Meter, DataTable,
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem, Attachment, CodeBlock, FileDiff,
-  Markdown, NodeGraph, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, Dictation, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
+  Markdown, NodeGraph, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
 import { labButton } from "./lab-button";
-import { pretendRecorder } from "./recorder";
-import { Give, WorkProvider, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
+import { Feedback, FeedbackRows, Kept, saidBefore, useHeard } from "./feedback";
+import { Give, Tell, WorkProvider, useAsk, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
 import { pretendFill, pretendVoice } from "./filler";
 
 const say = (title: string, description?: string) => () => { toast.add({ title, description, type: "success" }); };
@@ -47,11 +47,13 @@ function useRoute() {
 
 /* ---------- Start: give work, see what waits for me, see what is going on ---------- */
 function Today() {
-  const { all, give } = useDesk();
+  const { all } = useDesk();
+  const heard = useHeard();
   const waiting = all.filter(waits), going = all.filter(works);
   const [undone, setUndone] = React.useState(false);
   return (
     <Page title="For you" description={`Wednesday 23 December. ${waiting.length === 0 ? "Nothing waits for you." : waiting.length === 1 ? "One thing waits for you." : `${waiting.length} things wait for you.`}`}>
+      <Kept app="Engagements" />
       {waiting.length > 0 && <Section title="Review and decide"><WorkRows label="Review and decide" items={waiting} /></Section>}
       {going.length > 0 && <Section title="Being worked on"><WorkRows label="Being worked on" items={going} /></Section>}
       <Section title="Done without asking you" description="You allowed these. You can take them back." actions={<Button variant="ghost" size="sm" onClick={() => go("agents")}>What they may do</Button>}>
@@ -60,12 +62,15 @@ function Today() {
           <ListItem icon="upload_file" title="Filed 4 documents from Nordic Bank" description="DORA readiness, Documents" meta="08:15" actions={<Button size="sm" variant="secondary" onClick={() => go("engagements/E-318")}>Look</Button>} />
         </List>
       </Section>
+      <Section title="What came of your feedback" actions={<Button variant="ghost" size="sm" onClick={() => go("feedback")}>All of it</Button>}>
+        <FeedbackRows label="What came of your feedback" items={heard.filter((h) => h.outcome).slice(0, 2)} />
+      </Section>
       <Grid tile="sm">
         <Stat label="Engagements at risk" value="3" description="Of 12"><Sparkline summary="Between 2 and 5 engagements at risk in the last eight weeks" values={[2, 3, 3, 5, 5, 4, 4, 3]} /></Stat>
         <Stat label="Open findings" value="17" delta="−5 this week" trend="down" accent><Sparkline summary="Open findings fell from 31 to 17 in eight weeks" values={[26, 28, 31, 30, 27, 24, 22, 17]} /></Stat>
         <Stat label="Time left in Q4" value="38 h" description="Of 460 planned"><Sparkline summary="Time left fell evenly from 460 to 38 hours over the quarter" values={[460, 398, 341, 290, 226, 160, 101, 38]} /></Stat>
       </Grid>
-      <MessageBar opensAtTop label="What do you need done?" onSend={(task) => give(task)} actionsAfter={<Dictation {...askAloud} />} />
+      <Tell label="Ask, or say anything" />
     </Page>
   );
 }
@@ -145,6 +150,7 @@ function New() {
   const [files, setFiles] = React.useState<UploadedFile[]>([{ id: "1", name: "Register of information 2026.xlsx", description: "1.8 MB" }, { id: "2", name: "ICT risk framework, board version.pdf", progress: 64 }, { id: "3", name: "Incident log.zip", error: "This file type is not accepted. Add a PDF, Word or Excel file." }]);
   return (
     <Page title="New engagement" width="narrow">
+      <Kept app="Engagements" />
       <Steps label="New engagement" items={steps} step={step} onStepChange={setStep} />
       <Form onSubmit={(e) => { e.preventDefault(); if (step < 4) setStep(step + 1); else { toast.add({ title: "Engagement created", type: "success" }); go("engagements"); } }}>
         <Stack>
@@ -179,8 +185,6 @@ function Settings({ area }: { area?: string }) {
 }
 
 /* ---------- The work: what is going on, and what waits ---------- */
-const askAloud = pretendRecorder("Write a status note on the outsourcing register for Skagen Pension, and tell me what is missing.");
-
 const finding = `Three of the 14 contracts have **no exit plan**. DORA asks for one where the service supports a critical function, and that is the case for two of them.
 
 | Contract | Supplier | Critical | Renewal |
@@ -309,6 +313,15 @@ const work: Work[] = [
   },
 ];
 
+/** What Anna said while she worked. She never opened a form for it. */
+saidBefore([
+  { id: 5, text: "Never say that a client fails. Say what we saw.", page: "Findings for Fjord Invest", to: "Reviewer", when: "12 / 18", outcome: { label: "In use", level: "low" } },
+  { id: 4, text: "Go through Sofia’s findings on the sanctions screening. Make them ready for the client.", page: "For you", when: "12 / 18" },
+  { id: 3, text: "The dates are hard to read on my phone", page: "Register", when: "12 / 17", outcome: { label: "Fixed today", level: "low" } },
+  { id: 2, text: "Which contracts in the register have no exit plan?", page: "DORA readiness", when: "12 / 17" },
+  { id: 1, text: "I wish the board remembered which client I look at", page: "Register", when: "12 / 11", outcome: { label: "Being built", level: "info" } },
+]);
+
 /** Tasks that come back. */
 const again = [
   { title: "Status note", task: "Write a status note on DORA readiness for Nordic Bank, half a page." },
@@ -340,7 +353,9 @@ const agents = [
 ];
 function Agents({ selected }: { selected?: string }) {
   const { all } = useDesk();
+  const heard = useHeard();
   const agent = agents.find((a) => a.id === selected);
+  const told = heard.filter((h) => h.to === agent?.name);
   const jobs = all.filter((w) => w.agent === agent?.name);
   return (
     <SplitView listLabel="Agents" onBack={() => go("agents")} backLabel="Agents"
@@ -353,6 +368,7 @@ function Agents({ selected }: { selected?: string }) {
             <ListItem title="Send something to a client" description="The same for every agent. It can’t be changed." trailing={<Tag>Asks first</Tag>} />
           </List>
         </Section>
+        {told.length > 0 && <Section title="What you told it" description="It learns from what you say while you review. What you remove, it forgets."><FeedbackRows label="What you told it" items={told} /></Section>}
         {jobs.length > 0 && <Section title="Its work"><WorkRows label="Its work" items={jobs} /></Section>}
       </Page>} />
   );
@@ -381,7 +397,8 @@ function SignIn() {
 function App() {
   const [view, sub] = useRoute();
   const [search, setSearch] = React.useState(false);
-  const { all, give } = useDesk();
+  const { all } = useDesk();
+  const ask = useAsk();
   const at = (v: string) => view === v;
   const [client, setClient] = React.useState("all");
   if (at("signin")) return <SignIn />;
@@ -394,18 +411,18 @@ function App() {
   const item = engagements.find((e) => e.id === sub);
   const chosen = engagements.filter((e) => sub?.split("+").includes(e.id));
   /* Where one can write, that is the way to give a task. Everywhere else it is the main action, and knows what one looks at. */
-  const canWrite = at("today") || view === "" || at("give") || (at("work") && sub);
+  const canWrite = at("today") || view === "" || at("give") || at("feedback") || (at("work") && sub);
   return (
     <AppShell title={client === "all" ? "All clients" : client} homeHref="#/today" navigation={navigation} primaryAction={canWrite || at("new") || at("settings") ? undefined : { label: "Give a task", icon: "auto_awesome", href: item ? `#/give/${item.id}` : "#/give" }}
       titleMenu={<DropdownMenuRadioGroup value={client} onValueChange={(v) => setClient(v as string)}><DropdownMenuRadioItem value="all">All clients</DropdownMenuRadioItem>{["Nordic Bank", "Fjord Invest", "Baltic Lending"].map((c) => <DropdownMenuRadioItem key={c} value={c}>{c}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>}
       actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
-        <DropdownMenu><DropdownMenuTrigger render={<Avatar name="Anna Lindqvist" size="sm" />} /><DropdownMenuContent align="end"><DropdownMenuGroup label="Anna Lindqvist"><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator /><DropdownMenuItem icon="logout" onClick={() => go("signin")}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
-      {at("work") ? <WorkView selected={sub} /> : at("give") ? <Give key={sub} about={chosen.length ? about(chosen) : undefined} again={again} /> : at("agents") ? <Agents selected={sub} /> : at("board") ? <StageBoard /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("states") ? <States /> : <Today />}
-      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={(task) => give(task)} groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "By hand", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />
+        <DropdownMenu><DropdownMenuTrigger render={<Avatar name="Anna Lindqvist" size="sm" />} /><DropdownMenuContent align="end"><DropdownMenuGroup label="Anna Lindqvist"><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="chat" onClick={() => go("feedback")}>Your feedback</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator /><DropdownMenuItem icon="logout" onClick={() => go("signin")}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
+      {at("work") ? <WorkView selected={sub} /> : at("give") ? <Give key={sub} about={chosen.length ? about(chosen) : undefined} again={again} /> : at("agents") ? <Agents selected={sub} /> : at("board") ? <StageBoard /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("feedback") ? <Feedback app="Engagements" /> : at("states") ? <States /> : <Today />}
+      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={ask} groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "By hand", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />
       <Toaster />
     </AppShell>
   );
 }
 const fill = pretendFill({ Client: "Fjord Invest", "Contact at the client": "Ingrid Solberg", Name: "AML model validation", Lead: "e", Due: "2027-02-12", Scope: "Validate the transaction monitoring model, and report to the board in March." });
 const voice = pretendVoice("AML model validation for Fjord Invest, Erik leads it, due 12 February.");
-createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><WorkProvider start={work} understand={understand}><App /></WorkProvider></AdvisenseProvider>);
+createRoot(document.getElementById("root")!).render(<AdvisenseProvider onFill={fill} createRecorder={voice}><WorkProvider app="Engagements" start={work} understand={understand}><App /></WorkProvider></AdvisenseProvider>);

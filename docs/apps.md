@@ -44,6 +44,20 @@ A person gives work, reviews it and approves it. They don't do it. Design for th
 - Sending something outside the company always asks first, and no setting changes that.
 - What was done without asking is listed on the start page, with a way to take it back.
 
+**Feedback**
+
+Everything a person writes or says to an agent is kept and used as feedback, on the app and on the agent. People say what is wrong while they do something else, and rarely open a form to write it down.
+
+- There is no "Send feedback" page, no rating and no pop-up that asks for one. Nobody marks what is feedback, and the app doesn't sort it while they write: that is work for whoever reads it later.
+- It comes from every box to an agent: the start page, the search, "Give a task", a piece of work, an answer in one's own words, and what fills in a form. What is written to a person, or only searched for, is not kept.
+- The agent does what was asked. When there is nothing to do ("the dates are hard to read"), it says thank you and who sees it.
+- After a no, the box asks why. That is the most useful feedback there is, and it can be left out.
+- **Tell people before they write,** once and plainly, on every page with such a box, until they close it: that it is kept, what for, and where to see and remove it.
+- One page shows all that is kept from oneself, with what came of it ("Fixed", "In use") and a way to remove it. What came of it also stands on the start page.
+- Keep the words, the page and the time. What is on the page doesn't go along. But people write client names and figures in their own words: decide in your app who reads this, for how long it is kept, and what must be taken out.
+
+Built from [MessageBar](components/MessageBar.md), an [Alert](components/Alert.md) with `onDismiss`, and a [List](components/List.md). Where it is kept is up to the app. *Demo: write anything on For you, and open "Your feedback" in the menu under your name.*
+
 **By hand**
 
 - Everything an agent can do, one can also do oneself: open a form, edit a record, move a card. It never leads. It stands in a menu or as a quiet button, and is called "by hand" where an agent does the same.
