@@ -18,7 +18,7 @@ Where a guide names a colour, a corner or a typeface, it describes the public lo
 
 Every guide names its layer; see [How components compose](../composition.md). When to use which, in an app: [How our apps behave](../apps.md).
 
-**App frame:** [AppShell](AppShell.md), [Page, Grid, Stack and Columns](Page.md), [Section](Section.md), [Toolbar](Toolbar.md), [SplitView](SplitView.md), [List](List.md), [ActionBar](ActionBar.md). How they adapt: [Screens and form factors](../adaptive.md).
+**App frame:** [AppShell](AppShell.md), [Page, Grid, Stack and Columns](Page.md), [Section](Section.md), [DeadEnd](DeadEnd.md), [Toolbar](Toolbar.md), [SplitView](SplitView.md), [List](List.md), [ActionBar](ActionBar.md). How they adapt: [Screens and form factors](../adaptive.md).
 
 **Navigation:** [Tabs](Tabs.md), [NavBar](NavBar.md), [SideNav](SideNav.md), [Breadcrumb](Breadcrumb.md), [Pagination](Pagination.md), [Footer](Footer.md), [NavigationMenu](NavigationMenu.md), [Steps](Steps.md)
 
@@ -26,7 +26,7 @@ Every guide names its layer; see [How components compose](../composition.md). Wh
 
 **Feedback:** [Alert](Alert.md), [Activity](Activity.md), [Progress](Progress.md), [Toast](Toast.md)
 
-**Data:** [Stat](Stat.md), [Facts](Facts.md), [Entry](Entry.md), [FileDiff](FileDiff.md), [Table](Table.md), [DataTable](DataTable.md), [Chart](Chart.md), [Sparkline](Sparkline.md), [Matrix](Matrix.md), [NodeGraph](NodeGraph.md), [Board](Board.md), [Timeline](Timeline.md)
+**Data:** [Loaded](Loaded.md), [Age, dates and amounts](Age.md), [Stat](Stat.md), [Facts](Facts.md), [Entry](Entry.md), [FileDiff](FileDiff.md), [Table](Table.md), [DataTable](DataTable.md), [Chart](Chart.md), [Sparkline](Sparkline.md), [Matrix](Matrix.md), [NodeGraph](NodeGraph.md), [Board](Board.md), [Timeline](Timeline.md)
 
 **Conversations and agents:** [Message](Message.md), [MessageBar](MessageBar.md), [Question and Answers](Question.md), [Attachment](Attachment.md), [Markdown](Markdown.md), [Code, CodeBlock and CopyButton](Code.md). How they fit together: [Conversations and agents](../conversations.md)
 

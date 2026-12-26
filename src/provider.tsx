@@ -13,6 +13,19 @@ export interface Strings {
   /** BCP 47 locale for dates and numbers the library formats: "en-GB", "sv-SE"… */
   locale: string;
   home: string;
+  /** AppShell: the button that opens the search, the menu of apps, the first one in it, and the last item of the person's own menu. */
+  openSearch: string;
+  yourApps: string;
+  homeApp: string;
+  signOut: string;
+  /** Loaded and DeadEnd: what could not be read, what may be old, and the ways on. */
+  notRead: string;
+  mayBeOld: string;
+  tryAgain: string;
+  toHome: string;
+  deadEnd: Record<"noAccess" | "notFound" | "error", { title: string; description: string }>;
+  /** Age: how long ago something was. */
+  age: { now: string; minutes: (count: number) => string; hours: (count: number) => string; days: (count: number) => string };
   menu: string;
   more: string;
   mainNavigation: string;
@@ -135,6 +148,20 @@ export interface Strings {
 export const defaultStrings: Strings = {
   locale: "en-GB",
   home: "Advisense home",
+  openSearch: "Search",
+  yourApps: "Your apps",
+  homeApp: "Home",
+  signOut: "Sign out",
+  notRead: "This could not be loaded",
+  mayBeOld: "This may be old. The latest could not be loaded.",
+  tryAgain: "Try again",
+  toHome: "To Home",
+  deadEnd: {
+    noAccess: { title: "This app isn’t open to you", description: "Ask the person who looks after it for access." },
+    notFound: { title: "This page doesn’t exist", description: "It may have been moved, or the address is not whole." },
+    error: { title: "Something went wrong", description: "What you had saved is still there." },
+  },
+  age: { now: "now", minutes: (count) => `${count} min`, hours: (count) => `${count} h`, days: (count) => `${count} d` },
   menu: "Menu",
   more: "More",
   mainNavigation: "Main",

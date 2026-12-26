@@ -38,6 +38,7 @@ export * from "./components/composed/Toast";
 
 /* App frame and page layout */
 export * from "./components/frame/AppShell";
+export * from "./components/composed/DeadEnd";
 export * from "./components/composed/SplitView";
 export * from "./components/base/Page";
 export * from "./components/base/Section";
@@ -71,6 +72,8 @@ export {
   TableRoot, TableCaption, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableSortButton, Table,
   type TableVariant, type TableStacked, type TableRootProps, type TableBodyProps, type TableRowProps, type TableHeadProps, type TableCellProps, type SortDirection, type TableSortButtonProps, type TableSort, type TableTotal, type TableColumn, type TableProps,
 } from "./components/base/Table";
+export * from "./components/composed/Loaded";
+export * from "./components/base/Age";
 export * from "./components/composed/DataTable";
 export * from "./components/base/Chart";
 export * from "./components/base/Sparkline";

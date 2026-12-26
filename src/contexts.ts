@@ -8,6 +8,9 @@ import type { ElementRef } from "./hooks";
  */
 export const ShellRootContext = React.createContext<HTMLElement | null>(null);
 
+/** Where the Home of these apps is, if the AppShell around a part has `apps`. */
+export const HomeContext = React.createContext<string | undefined>(undefined);
+
 /** True inside a Field. Parts that behave differently there (a checkbox with its own label) read it. */
 export const InFieldContext = React.createContext(false);
 

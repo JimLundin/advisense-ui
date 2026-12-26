@@ -1,6 +1,6 @@
 // Compiled, never run, as an app would compile it: against the built package, under each way TypeScript finds modules.
 import * as React from "react";
-import { Button, DataTable, Table, List, MessageBar, AlertDialogAction, type TableColumn } from "@advisense/ui";
+import { Button, DataTable, Table, List, MessageBar, AlertDialogAction, Loaded, AppShell, type TableColumn } from "@advisense/ui";
 
 interface Vendor { id: string; name: string; spend: number }
 const vendors: Vendor[] = [];
@@ -14,6 +14,7 @@ export const good = [
 ];
 const gone: string[] = [];
 export const marked = [
+  <Loaded data={vendors} error={undefined}>{(all) => all.map((v) => v.name)}</Loaded>,
   <List id="vendors" data-test="vendors">{null}</List>,
   <MessageBar label="Reply" onSend={async (text) => { gone.push(text); }} />,
   <MessageBar label="Reply" onSend={(text) => gone.push(text)} />,
@@ -21,6 +22,10 @@ export const marked = [
   <AlertDialogAction onClick={() => Promise.resolve(1)}>Delete</AlertDialogAction>,
 ];
 export const bad = [
+  // @ts-expect-error a read without its error: a failed one would look like an empty list
+  <Loaded data={vendors}>{(all) => all.length}</Loaded>,
+  // @ts-expect-error the person's menu always has a way to sign out
+  <AppShell account={{ name: "Anna Lindqvist" }}>{null}</AppShell>,
   // @ts-expect-error a column that is no field of the row and draws nothing would stay empty
   <Table columns={[{ key: "nmae", header: "Vendor" }]} data={vendors} getRowId={(v) => v.id} />,
   // @ts-expect-error the look is locked

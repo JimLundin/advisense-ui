@@ -38,17 +38,19 @@ export function Contact() {
 App-wide: `AdvisenseProvider`
 Foundations: `Logo`, `Icon`, `Heading`, `Text`, `Eyebrow`, `Meta`, `Rule`
 Actions: `Button`, `ButtonGroup`, `Link`, `Toggle`, `ToggleGroup`
-Content: `Tag`, `Status`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Facts`, `Entry`, `Attachment`, `Code`, `CodeBlock`, `CopyButton`, `Markdown`, `Kbd`
+Content: `Tag`, `Status`, `WorkStatus`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Facts`, `Entry`, `Attachment`, `Code`, `CodeBlock`, `CopyButton`, `Markdown`, `Kbd`
 Conversations: `Message`, `Question`, `Answers`, with `MessageBar`, `Activity` and `Timeline`
 Forms: `Form`, `Field`, `Input`, `InputGroup`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `DateRangePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`, `FileUpload`, `Dictation`
 Overlays: `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `DropdownMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog`, `Toaster` / `toast`
-App frame: `AppShell`, `Page`, `Section`, `Columns`, `Toolbar`, `Grid`, `Stack`, `SplitView`, `List`, `ListItem`, `ActionBar`, `MessageBar`
+App frame: `AppShell`, `Page`, `Section`, `Columns`, `Toolbar`, `Grid`, `Stack`, `SplitView`, `List`, `ListItem`, `ActionBar`, `MessageBar`, `DeadEnd`
 Navigation: `NavBar`, `SideNav`, `NavigationMenu`, `Tabs`, `Breadcrumb`, `Pagination`, `Footer`, `Steps`
 Layout: `InfoPanel`, `Hero`, `Accordion`, `Collapsible`, `ScrollArea`, `Separator`, `Empty`
 Feedback: `Alert`, `Activity`, `Progress`, `Meter`, `Spinner`, `Writing`, `Skeleton`
-Data: `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts), `Sparkline`, `Matrix`, `NodeGraph`, `Board`, `Timeline`, `FileDiff`
+Data: `Loaded`, `Age`, `Table` (+ parts), `DataTable` (TanStack Table), `Chart` (Recharts), `Sparkline`, `Matrix`, `NodeGraph`, `Board`, `Timeline`, `FileDiff`
 
-Helpers: `formatDate` prints the brand date format `YYYY / MM / DD`.
+Helpers: `formatDate` prints the brand date format `YYYY / MM / DD`, and `formatAmount` large amounts in one unit.
+
+Check: `npx advisense-check` says where an app goes around the library: own HTML, CSS and colours, a missing part of the frame, an old version. See [docs/check.md](docs/check.md).
 
 Motion is built in too: menus and dialogs grow out of what opened them, and everything respects a reader who asks for less motion. See [docs/motion.md](docs/motion.md).
 

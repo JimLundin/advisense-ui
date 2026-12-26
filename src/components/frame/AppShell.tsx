@@ -12,7 +12,7 @@ import * as React from "react";
 import { cx, focusRing, looseEnds, motion, text, groundPlace, selected as selectedFill, touchTarget } from "../../recipes";
 import { wordsIn } from "../../content";
 import { own, type PartProps } from "../../lock";
-import { EdgeRowsContext, ShellRootContext } from "../../contexts";
+import { EdgeRowsContext, HomeContext, ShellRootContext } from "../../contexts";
 import { useHeight } from "../../measure";
 import { useTabClear, useWhenHidden } from "../../focus";
 import { useRegisterShell } from "../../presence";
@@ -24,6 +24,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../base/
 import { Sheet, SheetContent, SheetTitle } from "../composed/Sheet";
 import { DialogHeader, DialogBody } from "../composed/OverlayParts";
 import { SideNav, type SideNavSection } from "../base/SideNav";
+import { TopBarEnd, type ShellAccount, type ShellApp, type ShellSearch } from "./TopBar";
+
+export type { ShellAccount, ShellApp, ShellSearch } from "./TopBar";
 
 /* ---------- App shell ---------- */
 
@@ -42,9 +45,11 @@ export interface PrimaryAction {
 export interface AppShellProps extends PartProps {
   /** App name beside the logo in the top bar: "Risk workspace". */
   title?: string;
+  /** What is open now, for the browser's tab: "Work" gives "Work · Tasks". Set it on every view. Without it the tab keeps the title of the document. */
+  view?: string;
   /** Menu items under the app name, to change what the app shows: the client, the workspace. DropdownMenuItems. */
   titleMenu?: React.ReactNode;
-  /** Where the logo leads. Default "/". */
+  /** Where the logo leads. Default "/". With `apps` it is the Home of the apps in that list, and stands first in it. */
   homeHref?: string;
   /**
    * Destinations. The first section holds the main ones (3 to 5, each with an icon): they make the bottom bar and
@@ -59,7 +64,13 @@ export interface AppShellProps extends PartProps {
   sidebarLabel?: string;
   /** The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. */
   primaryAction?: PrimaryAction;
-  /** Top-bar actions: search, notifications, account. Use icon-only ghost Buttons and Avatars. */
+  /** What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. */
+  search?: ShellSearch;
+  /** The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. */
+  apps?: ShellApp[];
+  /** The person who is signed in. Draws their menu, which ends in "Sign out". */
+  account?: ShellAccount;
+  /** This app's own top-bar actions, before search, the apps and the person: notifications, voice. Use icon-only ghost Buttons. */
   actions?: React.ReactNode;
   /** Replaces the built-in top bar, usually with a website NavBar. */
   header?: React.ReactNode;
@@ -142,7 +153,7 @@ function Destination({ label, icon, href, current, count, onClick }: { label: st
  * - large and up (laptops, desktops): a side column with every section.
  * A foldable is one continuous screen: it gets the size class of whichever screen is in use, folded or open.
  */
-export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabel: navLabelProp, skipLabel, sidebarLabel, primaryAction, actions, header, children, ...rest }: AppShellProps) {
+export function AppShell({ title, view, titleMenu, homeHref = "/", navigation, navLabel: navLabelProp, skipLabel, sidebarLabel, primaryAction, search, apps, account, actions, header, children, ...rest }: AppShellProps) {
   const t = useStrings();
   const navLabel = navLabelProp ?? t.mainNavigation;
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
@@ -154,6 +165,7 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
   const [rail, setRail] = React.useState<HTMLElement | null>(null);
   const [bottomBar, setBottomBar] = React.useState<HTMLElement | null>(null);
   useWhenHidden([rail, bottomBar], moreOpen, () => setMoreOpen(false));
+  React.useEffect(() => { if (view) document.title = title && title !== view ? `${view} · ${title}` : view; }, [view, title]);
   const mainId = React.useId();
   /* It stands above the destinations. On a page without one (a form) its place stays, so they don't move away from the pointer that chose one. */
   const lastAction = React.useRef(primaryAction);
@@ -199,14 +211,14 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
               <DropdownMenuContent>{titleMenu}</DropdownMenuContent>
             </DropdownMenu></span>
           ) : <span className={cx(text.action, "adv:min-w-0 adv:shrink-999 adv:truncate adv:border-l adv:border-hairline adv:pl-3")}>{title}</span>)}
-          {actions && <div data-adv-actions className={cx(looseEnds, "adv:screen-only adv:ml-auto adv:flex adv:min-h-[calc(var(--adv-control-sm)+2*var(--adv-group-inset))] adv:pointer-coarse:min-h-12 adv:shrink adv:min-w-[min(calc(var(--adv-control-sm)+2*var(--adv-group-inset)),var(--adv-group-inset)*999)] adv:pointer-coarse:min-w-[min(--spacing(12),var(--adv-group-inset)*999)] adv:[justify-content:safe_center] adv:[--adv-write-side:--spacing(2)] adv:pointer-coarse:[&>label]:-my-3 adv:max-medium:overflow-x-auto adv:max-medium:overflow-y-hidden adv:max-medium:[scrollbar-width:none] adv:items-center adv:relative adv:gap-1 adv:rounded-[calc(var(--adv-group-inset)*999)] adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:[&>[data-adv-size=sm]]:ends:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]]:ends:mr-[calc(var(--adv-group-end)-var(--adv-group-inset))] adv:shadow-(--adv-shadow-bar)",
+          {(actions || search || apps || account) && <div data-adv-actions className={cx(looseEnds, "adv:screen-only adv:ml-auto adv:flex adv:min-h-[calc(var(--adv-control-sm)+2*var(--adv-group-inset))] adv:pointer-coarse:min-h-12 adv:shrink adv:min-w-[min(calc(var(--adv-control-sm)+2*var(--adv-group-inset)),var(--adv-group-inset)*999)] adv:pointer-coarse:min-w-[min(--spacing(12),var(--adv-group-inset)*999)] adv:[justify-content:safe_center] adv:[--adv-write-side:--spacing(2)] adv:pointer-coarse:[&>label]:-my-3 adv:max-medium:overflow-x-auto adv:max-medium:overflow-y-hidden adv:max-medium:[scrollbar-width:none] adv:items-center adv:relative adv:gap-1 adv:rounded-[calc(var(--adv-group-inset)*999)] adv:bg-bar adv:glass adv:rim adv:p-(--adv-group-inset) adv:[&>[data-adv-size=sm]]:ends:mr-(--adv-group-inset) adv:pointer-coarse:[&>[data-adv-size=sm]]:ends:mr-[calc(var(--adv-group-end)-var(--adv-group-inset))] adv:shadow-(--adv-shadow-bar)",
             /* Round only where the ground is drawn (it has an inset there): what scrolls sideways is cut at this edge, and round ends would take the corners off a square field. */
             /* On touch screens the ground is as tall as one control, and a button in it stands inside that by the same room as elsewhere: a filled one would cover its end. What is pressed reaches to the edge. */
             "adv:pointer-coarse:[--adv-control-lg:calc(--spacing(12)-2*var(--adv-group-inset))] adv:[&>[data-adv-segmented]]:[--adv-control-lg:--spacing(12)] adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:absolute adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:-inset-x-0.75 adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:inset-y-[calc(-1px-var(--adv-group-inset))]",
             /* Words beside the buttons (what is going on) end in an ellipsis before they make the page wider than the screen. The app name gives up its room first. */
             "adv:[&>:is(a,button)]:whitespace-nowrap adv:[&_p]:mx-1 adv:[&_p]:line-clamp-1 adv:[&_p]:break-all",
             /* A ToggleGroup has its own ground. Alone here it needs no second one around it. */
-            "adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:rounded-none adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:bg-transparent adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:no-glass adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:p-0 adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:shadow-none adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:after:hidden")}>{wordsIn(actions)}</div>}
+            "adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:rounded-none adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:bg-transparent adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:no-glass adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:p-0 adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:shadow-none adv:has-[>[data-adv-segmented]:nth-child(1_of_:not(:empty)):nth-last-child(1_of_:not(:empty))]:after:hidden")}>{wordsIn(actions)}<TopBarEnd search={search} apps={apps} account={account} homeHref={homeHref} /></div>}
         </header>
       )}
 
@@ -237,7 +249,7 @@ export function AppShell({ title, titleMenu, homeHref = "/", navigation, navLabe
               <PrimaryActionButton action={primaryAction} extended />
             </div>
           )}
-          <EdgeRowsContext.Provider value={true}>{children}</EdgeRowsContext.Provider>
+          <EdgeRowsContext.Provider value={true}><HomeContext.Provider value={apps && homeHref}>{children}</HomeContext.Provider></EdgeRowsContext.Provider>
         </main>
       </div>
 

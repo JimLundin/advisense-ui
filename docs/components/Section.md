@@ -15,6 +15,7 @@ A titled part of a page that holds anything: form fields, a list, a chart, a tab
 
 - `surface`: `outline` (default) draws a thin box with a black top edge, padded 16px, or 24px from 600px of its own width. `none` leaves the section open, with a black line under the title; use it for a table, or for the main content of a page beside boxed sections.
 - `actions` act on the whole section and sit beside the title. Use small Buttons.
+- `folds` lets it fold to its title: `"open"` or `"closed"` is how it starts. For what is needed now and then, such as what is finished. Its fields keep what was typed, and it opens by itself when a search in the page finds something in it.
 - `titleAs` is "h2" by default. Set "h3" for a section inside a section.
 - List rows inside line up with the title. The hover and selected fill of a row that can be pressed reaches 12px past the text on both sides.
 - Screen reader users reach a section by its heading. It is not a landmark, because a page full of named regions is harder to move through, not easier.
@@ -39,6 +40,7 @@ landmark: a page of named regions is noise, and their names clash with the navig
 | `actions` | `React.ReactNode` | Actions for the whole section, beside the title: small Buttons. |
 | `titleAs` | `"h2" \| "h3" \| "h4"` | The title's heading element. Default "h2": a section directly under the page title. The look does not change. |
 | `surface` | `"outline" \| "none"` | "outline" (default) draws a thin box around the section; "none" leaves it open, for content that needs the full width, like a table. |
+| `folds` | `"open" \| "closed"` | Folds to its title: "open" or "closed" is how it starts. For what is needed now and then: what was done, what is finished. |
 
 Also takes its element's HTML attributes.
 

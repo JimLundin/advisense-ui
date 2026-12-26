@@ -15,8 +15,12 @@
     "./tokens.json": "./tokens/tokens.json",
     "./package.json": "./package.json"
   },
+  "bin": {
+    "advisense-check": "dist/check.mjs"
+  },
   "files": [
     "dist/*.js",
+    "dist/check.mjs",
     "!dist/advisense-ui.iife.js",
     "dist/components",
     "dist/chunks",
@@ -38,11 +42,12 @@
     "check": "node scripts/check.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p . --noEmit --emitDeclarationOnly false && tsc -p demo",
-    "test": "npm run check && npm run lint && npm run typecheck && npm run build && npm run gallery && npm run demo && npm run test:text && npm run test:types && npm run test:package && npm run test:minified && npm run test:browser",
+    "test": "npm run check && npm run lint && npm run typecheck && npm run build && npm run gallery && npm run demo && npm run test:text && npm run test:types && npm run test:package && npm run test:check && npm run test:minified && npm run test:browser",
     "test:a11y": "node tests/a11y.mjs",
     "test:adaptive": "node tests/adaptive.mjs",
     "test:behaviour": "node tests/behaviour.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:check": "node tests/app-check.mjs",
     "test:conditions": "node tests/conditions.mjs",
     "test:content": "node tests/content.mjs",
     "test:filling": "node tests/filling.mjs",
@@ -73,6 +78,7 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.2",
     "@fontsource/material-symbols-outlined": "5.3.13",
     "@fontsource/playfair-display": "5.3.1",
     "@fontsource/roboto": "5.3.1",
@@ -83,10 +89,10 @@
     "@types/react-dom": "18.3.7",
     "axe-core": "4.14.1",
     "esbuild": "0.25.12",
-    "lightningcss": "1.33.0",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-unused-imports": "4.4.1",
+    "lightningcss": "1.33.0",
     "playwright": "1.63.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",

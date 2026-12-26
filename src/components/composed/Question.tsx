@@ -53,6 +53,8 @@ export interface QuestionProps extends PartProps {
   multiple?: boolean;
   /** Called with the answer: an option, or the person's own words, which they can always give instead. Return a promise to show that it is on its way. */
   onAnswer?: ((answer: QuestionAnswer) => void) | ((answer: QuestionAnswer) => PromiseLike<unknown>);
+  /** Says in the person's words why an answer did not come through, when the promise of `onAnswer` is rejected. It stands at the buttons. Without it, or when it gives undefined: "That did not work. Try again." */
+  explain?: (error: unknown) => string | undefined;
   /** What a person writes is not an answer to this. With a MessageBar it goes to the bar's `onSend` as a message, and the question stays open. Elsewhere it leaves out "In my own words". */
   hideOwnWords?: boolean;
   /** In the box for one's own words, under the text: a Dictation. With a MessageBar the bar has it. */
@@ -63,8 +65,10 @@ export interface QuestionProps extends PartProps {
   declined?: boolean;
 }
 
-/** Sends one answer at a time. Gives what is on its way (the value of an option, "" for something else, or undefined), and a function that says whether the answer came through. */
-function useAnswering(onAnswer: NonNullable<QuestionProps["onAnswer"]>) {
+/** Sends one answer at a time. Gives what is on its way (the value of an option, "" for something else, or undefined), a function that says whether the answer came through, and why the last one did not. */
+function useAnswering(onAnswer: NonNullable<QuestionProps["onAnswer"]>, explain: QuestionProps["explain"]) {
+  const t = useStrings();
+  const [problem, setProblem] = React.useState<string>();
   const [sending, setSending] = React.useState<string>();
   const here = React.useRef(true);
   React.useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
@@ -73,10 +77,16 @@ function useAnswering(onAnswer: NonNullable<QuestionProps["onAnswer"]>) {
     const work = promised(onAnswer(answer));
     if (!work) return true;
     setSending(from);
-    /* When it fails it stays as it was, and the app says why. */
-    try { await work; return true; } catch { return false; } finally { if (here.current) setSending(undefined); }
+    setProblem(undefined);
+    /* When it fails it stays as it was, and says why where one pressed. */
+    try { await work; return true; } catch (error) { if (here.current) setProblem(explain?.(error) ?? t.failed); return false; } finally { if (here.current) setSending(undefined); }
   };
-  return [sending, send] as const;
+  return [sending, send, problem] as const;
+}
+
+/** Why an answer did not come through, beside what was pressed. */
+function Problem({ children }: { children: string | undefined }) {
+  return children ? <p role="alert" className={cx(text.error, "adv:flex adv:w-full adv:items-start adv:gap-1.5 adv:wrap-anywhere")}><Icon name="error" size={16} />{children}</p> : null;
 }
 
 /** Each option as a button, the main one filled. */
@@ -173,6 +183,8 @@ export interface AnswersProps extends PartProps {
   options: QuestionOption[];
   /** Called with the option, in the same form as from a Question. `text` is always "": words come from the MessageBar's `onSend`. Return a promise to show that it is on its way. */
   onAnswer: NonNullable<QuestionProps["onAnswer"]>;
+  /** Says why an answer did not come through, as on a Question. */
+  explain?: QuestionProps["explain"];
 }
 
 /**
@@ -180,11 +192,11 @@ export interface AnswersProps extends PartProps {
  * the person reads. The field under them is for one's own words. While there is a message in it, and for a second after it is
  * sent, the answers are off, so that nobody approves something when they meant to send what they wrote.
  */
-export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
+export function Answers({ title, options, onAnswer, explain, ...rest }: AnswersProps) {
   const t = useStrings();
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
-  const [sending, answerWith] = useAnswering(onAnswer);
+  const [sending, answerWith, problem] = useAnswering(onAnswer, explain);
   const away = React.useContext(UnsentContext) && sending === undefined;
   useKeepPlace(root, () => root.current?.parentElement);
   const one = options.length === 1;
@@ -193,6 +205,7 @@ export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
       <span id={id} className={cx(longWords, "adv:line-clamp-2 adv:min-w-0 adv:pl-(--adv-write-side) adv:type-body-sm adv:font-medium", one ? "adv:flex-[1_1_8rem]" : "adv:flex-[1_1_16rem] adv:@max-regular:my-1.5")}>{title}</span>
       {away && <span id={`${id}-away`} className="adv:sr-only">{t.clearToAnswer}</span>}
       <span className={cx(actionRow, "adv:ml-auto adv:justify-end", !one && "adv:@max-regular:w-full adv:@max-regular:[&>*]:flex-[1_1_auto]")}><OptionButtons options={options} sending={sending} off={away} size="md" onChoose={(value) => void answerWith({ values: [value], text: "" }, value)} /></span>
+      <Problem>{problem}</Problem>
     </div>
   );
 }
@@ -202,13 +215,13 @@ export function Answers({ title, options, onAnswer, ...rest }: AnswersProps) {
  * their own words. Once it is answered, it says what the answer was. In a Page with a MessageBar it scrolls to the field and becomes one
  * box with it: the field is the last row, for something else, and the button beside it sends the answer.
  */
-export function Question({ title, description, icon = "help", children, options, multiple, hideOwnWords, onAnswer, actions, answer, declined, ...rest }: QuestionProps) {
+export function Question({ title, description, icon = "help", children, options, multiple, hideOwnWords, onAnswer, explain, actions, answer, declined, ...rest }: QuestionProps) {
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   /* It folds to its answer, and makes room for one's own words. */
   const card = useMergedRef<HTMLDivElement>(root, useSmoothHeight<HTMLDivElement>({ swaps: true }));
   const [chosen, setChosen] = React.useState<string[]>([]);
-  const [sending, answerWith] = useAnswering(onAnswer ?? (() => {}));
+  const [sending, answerWith, problem] = useAnswering(onAnswer ?? (() => {}), explain);
   const ways = options ?? [];
   const only = ways.length === 1 && !multiple ? ways[0] : undefined;
   const reply = (words: string) => answerWith({ values: words && !multiple ? [] : ways.map((o) => o.value).filter((value) => value === only?.value || chosen.includes(value)), text: words }, "");
@@ -245,6 +258,7 @@ export function Question({ title, description, icon = "help", children, options,
           {onAnswer && (joins
             ? <JoinedWays place={root} titleId={id} options={ways} multiple={multiple} chosen={chosen} setChosen={setChosen} off={held && !multiple} busy={sending !== undefined} goTo={goTo} onSend={() => void reply("")} />
             : <Ways place={root} titleId={id} options={ways} multiple={multiple} hideOwnWords={hideOwnWords} actions={actions} chosen={chosen} setChosen={setChosen} sending={sending} answerWith={answerWith} />)}
+          <Problem>{problem}</Problem>
         </div>
       )}
     </div>
