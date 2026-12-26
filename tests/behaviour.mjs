@@ -971,7 +971,7 @@ await page.emulateMedia({ reducedMotion: null });
   for (const states of [["waiting", "waiting"], ["done", "running", "waiting"], ["done", "waiting"], ["done", "asking", "waiting"], ["skipped", "failed", "waiting"], ["done", "stopped"], ["done", "skipped"], ["flagged", "done", "skipped"]]) { await render(plan(steps(...states))); said.push(await line()); }
   check("plan: how far it has come follows from the steps", same(said, ["Plan, 2 steps", "Plan, Step 2 of 3, Step b", "Plan, Step 2 of 2, Step b", "Plan, Step 2 of 3 · Needs an answer", "Plan, Failed at step 2 of 3", "Plan, Stopped at step 2 of 2", "Plan, 2 steps · 1 skipped", "Plan, 3 steps · 1 to check · 1 skipped"]), JSON.stringify(said));
   /* The same steps, from the suggestion to the end. */
-  await page.evaluate(() => { const { h, A } = window; const states = [["suggested", "suggested"], ["running", "waiting"], ["done", "running"], ["done", "done"]];
+  await page.evaluate(() => { const h = React.createElement, A = window.Advisense, states = [["suggested", "suggested"], ["running", "waiting"], ["done", "running"], ["done", "done"]];
     function Run() { const [at, setAt] = React.useState(0); window.__plan = setAt; return h(A.Plan, { id: "plan", label: "Plan", steps: states[at].map((state, i) => ({ title: `Step ${i}`, state })) }); }
     window.__Run = Run; });
   await render(`h(window.__Run)`);
