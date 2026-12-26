@@ -2,6 +2,14 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.52.1 (2026-12-26)
+
+Two faults that made a page wider than the screen. An app changes nothing.
+
+### Fixed
+- **`Toolbar`** in the `actions` of a Page or a Section had no width, and its filters stood outside the screen. It is now as wide as what is in it.
+- **`CollapsibleTrigger` with `variant="row"`, `Stack` in a row:** a long name without spaces breaks, instead of making the page wider than a phone. Tags, statuses and buttons beside it keep their width.
+
 ## 0.52.0 (2026-12-26)
 
 What an app that watches alerts still did by itself. An app that upgrades changes nothing, and can take out its own rules for the scrollbar gutter, numbered lists and timestamps.

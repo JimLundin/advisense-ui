@@ -64,7 +64,7 @@ export const CollapsibleTrigger = React.forwardRef<HTMLButtonElement, Collapsibl
   if (rest.render) return <BaseCollapsible.Trigger ref={ref} {...own(rest)}>{children}</BaseCollapsible.Trigger>;
   const chevron = (name: string, turn: string) => <span className={cx("adv:flex adv:flex-none adv:move-turn", turn)}><Icon name={name} /></span>;
   if (variant === "row") return (
-    <BaseCollapsible.Trigger ref={ref} className={cx(focusRingEdge, motion, touchTarget, "adv:group adv:flex adv:w-full adv:min-w-0 adv:cursor-pointer adv:items-start adv:gap-3 adv:rounded-(--adv-shape-mark) adv:text-left adv:text-ink adv:hover:text-ink-muted")} {...own(rest)}>
+    <BaseCollapsible.Trigger ref={ref} data-adv-yields="" className={cx(focusRingEdge, motion, touchTarget, "adv:wrap-anywhere adv:group adv:flex adv:w-full adv:min-w-0 adv:cursor-pointer adv:items-start adv:gap-3 adv:rounded-(--adv-shape-mark) adv:text-left adv:text-ink adv:hover:text-ink-muted")} {...own(rest)}>
       {children}
       {chevron("expand_more", "adv:group-data-panel-open:rotate-180")}
     </BaseCollapsible.Trigger>

@@ -35,6 +35,10 @@
   overflow-wrap: break-word;
 }
 
+/* A row of whatever an app puts in it. Its parts may become narrower than their longest word, which then breaks: else a file name or
+   an address makes the page wider than a phone. Small ones (a tag, a button) keep their width. Any rule of a part's own wins. */
+:where([data-adv-yields] > :not([data-adv-small])) { min-width: 0; }
+
 /* Themes. The page follows the device setting (tokens.css switches the tokens under prefers-color-scheme), so apps
    need no theme switch. color-scheme on the root tells the browser the page supports both: its own canvas and native
    pickers then follow the device too, and the page behind the app is never a white flash in the dark theme.
