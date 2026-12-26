@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
-import { cx, focusRing, text } from "../../recipes";
+import { cx, focusRing, text, touchTarget } from "../../recipes";
 import { own, type Locked, type PartProps } from "../../lock";
 
 /* ---------- Avatar ---------- */
@@ -25,9 +25,9 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(function Av
   </>;
   return (
     <BaseAvatar.Root ref={ref} {...(rest.role ? {} : portrait)} data-adv-small="button" data-adv-size={size}
-      className={cx("adv:inline-grid adv:flex-none adv:select-none adv:place-items-center adv:overflow-hidden adv:rounded-full adv:align-middle", "adv:bg-surface-subtle adv:text-ink", text.fieldLabel, focusRing, avatarSize[size])} {...own(rest)}>
-      {/* As a button, it is a button with the portrait in it, and has its name from there: the initials alone don't name it. */}
-      {rest.role ? <span {...portrait} className="adv:grid adv:size-full adv:place-items-center">{drawn}</span> : drawn}
+      className={cx("adv:flex-none adv:select-none adv:align-middle", rest.role ? cx("adv:inline-block adv:cursor-pointer adv:rounded-full", touchTarget) : "adv:inline-grid adv:place-items-center adv:overflow-hidden adv:rounded-full", "adv:bg-surface-subtle adv:text-ink", text.fieldLabel, focusRing, avatarSize[size])} {...own(rest)}>
+      {/* As a button, it is a button with the portrait in it, and has its name from there: the initials alone don't name it. The portrait is cut round here, and not by the button, whose press area is larger on a touch screen. */}
+      {rest.role ? <span {...portrait} className="adv:grid adv:size-full adv:place-items-center adv:overflow-hidden adv:rounded-full">{drawn}</span> : drawn}
     </BaseAvatar.Root>
   );
 });
