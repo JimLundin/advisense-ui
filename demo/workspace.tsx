@@ -13,11 +13,12 @@ import {
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Checkbox, CheckboxGroup, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
-  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, Markdown, Question, MessageBar, CommandDialog, Toaster, toast,
+  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, Markdown, Question, MessageBar, Toaster, toast,
   AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, DialogHeader, DialogFooter,
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 import { pretendFill, pretendVoice } from "./filler";
+import { HOME, ourApps } from "./apps";
 import { labButton } from "./lab-button";
 import { Feedback, Kept, saidBefore } from "./feedback";
 import { Give, WorkProvider, useAsk, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
@@ -54,11 +55,11 @@ const controls = [
   { id: "C-22", name: "Incident classification", owner: "Anna Lindqvist", tested: "2026 / 09 / 01", result: "Partly effective" },
 ];
 const byArea = [
-  { area: "AML", critical: 1, high: 0, medium: 0, low: 1 },
-  { area: "Op risk", critical: 0, high: 1, medium: 0, low: 1 },
-  { area: "Cyber", critical: 0, high: 0, medium: 1, low: 0 },
-  { area: "Model", critical: 0, high: 0, medium: 1, low: 0 },
-  { area: "Regulatory", critical: 0, high: 0, medium: 1, low: 0 },
+  { area: "AML", find: "AML", critical: 1, high: 0, medium: 0, low: 1 },
+  { area: "Op risk", find: "Operational risk", critical: 0, high: 1, medium: 0, low: 1 },
+  { area: "Cyber", find: "Cyber security", critical: 0, high: 0, medium: 1, low: 0 },
+  { area: "Model", find: "Model risk", critical: 0, high: 0, medium: 1, low: 0 },
+  { area: "Regulatory", find: "Regulatory", critical: 0, high: 0, medium: 1, low: 0 },
 ];
 
 /* ---------- Routing (hash) ---------- */
@@ -169,7 +170,8 @@ function Overview() {
       <Grid tile="lg">
         <Section title="Open risks by area">
           <Chart type="bar" stacked summary="Open risks by area and rating" xKey="area" height={260}
-            series={[{ key: "critical", label: "Critical", level: "critical" }, { key: "high", label: "High", level: "high" }, { key: "medium", label: "Medium", level: "medium" }, { key: "low", label: "Low", level: "low" }]} data={byArea} />
+            series={[{ key: "critical", label: "Critical", level: "critical" }, { key: "high", label: "High", level: "high" }, { key: "medium", label: "Medium", level: "medium" }, { key: "low", label: "Low", level: "low" }]} data={byArea}
+            getRowHref={(row) => `#/risks/in/${encodeURIComponent(row.find)}`} />
         </Section>
         <Section title="Due this month">
           <List label="Due this month">
@@ -273,9 +275,10 @@ function useRisks() {
   return rated?.answer && !rated.declined ? risks.map((r) => (r.id === rated.about?.id ? { ...r, level: "critical" as const, likelihood: "Likely" } : r)) : risks;
 }
 
-function Risks({ selected }: { selected?: string }) {
+/** The register. `find` comes from a chart whose bar leads here, and starts the search. */
+function Risks({ selected, find = "" }: { selected?: string; find?: string }) {
   const risks = useRisks();
-  const [filter, setFilter] = React.useState("");
+  const [filter, setFilter] = React.useState(find);
   const risk = risks.find((r) => r.id === selected);
   const shown = risks.filter((r) => `${r.id} ${r.title} ${r.area}`.toLowerCase().includes(filter.toLowerCase()));
   return (
@@ -588,10 +591,9 @@ function Settings() {
 /* ---------- App ---------- */
 
 function App() {
-  const [view, sub] = useRoute();
+  const [view, sub, more = ""] = useRoute();
   const { all } = useDesk();
   const ask = useAsk();
-  const [search, setSearch] = React.useState(false);
   const [news, setNews] = React.useState(false);
   const at = (v: string) => view === v;
   const navigation: SideNavSection[] = [
@@ -614,7 +616,7 @@ function App() {
   const content =
     at("work") ? <WorkView selected={sub} /> :
     at("give") ? <Give key={sub} about={risks.some((r) => r.id === sub) ? on(sub) : undefined} again={again} /> :
-    at("risks") ? <Risks selected={sub} /> :
+    at("risks") ? <Risks selected={sub === "in" ? undefined : sub} find={sub === "in" ? decodeURIComponent(more) : undefined} /> :
     at("map") ? <MapView /> :
     at("new") ? <NewRisk /> :
     at("controls") ? <Controls /> :
@@ -627,10 +629,9 @@ function App() {
   // The main action gives work to an agent, about the risk one looks at. Where one can write already, or fills in a form, it steps aside.
   const primaryAction = at("new") || at("settings") || at("give") || at("feedback") || ((at("inbox") || at("work")) && sub) ? undefined : { label: "Give a task", icon: "auto_awesome", href: at("risks") && sub ? `#/give/${sub}` : "#/give" };
   return (
-    <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
+    <AppShell title="Risk workspace" view={navigation.flatMap((s) => s.items).find((i) => i.current)?.label ?? "Overview"} homeHref={HOME} navigation={navigation} primaryAction={primaryAction}
       actions={<>
         {labButton}
-        <Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
         <Popover open={news} onOpenChange={setNews}>
           <PopoverTrigger render={<Button variant="ghost" icon="notifications" aria-label="Notifications" />} />
           <PopoverContent align="end">
@@ -641,14 +642,14 @@ function App() {
             </List>
           </PopoverContent>
         </Popover>
-        <Avatar name="Anna Lindqvist" size="sm" />
-      </>}>
+      </>}
+      apps={ourApps("Risk workspace")}
+      search={{ placeholder: "Find something, or say what you need done…", onAsk: ask, groups: [
+        { label: "Risks", items: risks.slice(0, 4).map((r) => ({ value: r.id, label: `${r.id} ${r.title}`, icon: "warning", onClick: () => go(`risks/${r.id}`) })) },
+        { label: "Go to", items: [{ value: "new", label: "New risk, by hand", icon: "add", onClick: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onClick: () => go("settings") }] },
+      ] }}
+      account={{ name: "Anna Lindqvist", onSignOut: () => { window.location.href = "app.html#/signin"; }, menu: <><DropdownMenuItem icon="settings" onClick={() => go("settings")}>Settings</DropdownMenuItem><DropdownMenuItem icon="chat" onClick={() => go("feedback")}>Your feedback</DropdownMenuItem></> }}>
       {content}
-      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={ask}
-        groups={[
-          { label: "Risks", items: risks.slice(0, 4).map((r) => ({ value: r.id, label: `${r.id} ${r.title}`, icon: "warning", onClick: () => go(`risks/${r.id}`) })) },
-          { label: "Go to", items: [{ value: "new", label: "New risk, by hand", icon: "add", onClick: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onClick: () => go("settings") }] },
-        ]} />
       <Toaster />
     </AppShell>
   );

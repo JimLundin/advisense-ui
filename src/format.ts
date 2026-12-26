@@ -1,4 +1,5 @@
-/** How numbers of a clock and a calendar are written. Dates for people go through formatDate (Calendar.tsx). */
+/** How numbers, times and dates are written for people, one way in every app. */
+import type { Strings } from "./provider";
 
 /** At least two digits: 7 is "07". */
 export const twoDigits = (n: number): string => String(n).padStart(2, "0");
@@ -7,4 +8,41 @@ export const twoDigits = (n: number): string => String(n).padStart(2, "0");
 export function clock(seconds: number): string {
   const h = Math.floor(seconds / 3600), m = Math.floor(seconds / 60) % 60, s = seconds % 60;
   return h ? `${h}:${twoDigits(m)}:${twoDigits(s)}` : `${m}:${twoDigits(s)}`;
+}
+
+/** Brand date format: "2026 / 12 / 21". Use it wherever a date is printed. */
+export function formatDate(d: Date): string {
+  return `${d.getFullYear()} / ${twoDigits(d.getMonth() + 1)} / ${twoDigits(d.getDate())}`;
+}
+
+const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
+/** How long ago something was: "now", "5 min", "5 h", "3 d", and its date after a week. What is still to come is its date too. */
+export function agoIn(words: Strings["age"], date: Date, now: number): string {
+  const passed = now - date.getTime();
+  /* The clocks of two machines differ a little. */
+  if (passed < -MINUTE || passed >= 7 * DAY) return formatDate(date);
+  if (passed < MINUTE) return words.now;
+  if (passed < HOUR) return words.minutes(Math.floor(passed / MINUTE));
+  return passed < DAY ? words.hours(Math.floor(passed / HOUR)) : words.days(Math.floor(passed / DAY));
+}
+
+export interface FormatAmountOptions {
+  /** All values it stands beside: a column, a row of key figures. They then share one unit, so that their sizes can be compared at a glance. */
+  among?: readonly number[];
+  /** A difference: what is more has a plus. */
+  signed?: boolean;
+  /** Digits after the point of a shortened amount. Default 1. */
+  digits?: number;
+  /** BCP 47 locale for the marks in the number. Default "en-GB". */
+  locale?: string;
+}
+const units = [[1e9, "B"], [1e6, "M"], [1e3, "k"]] as const;
+/** A large amount, short: "140.2M", "−2.0M", "+0.3M". Under a thousand it is written out. The currency belongs in the heading. */
+export function formatAmount(value: number, { among, signed, digits = 1, locale = "en-GB" }: FormatAmountOptions = {}): string {
+  const largest = Math.max(...(among ?? [value]).map(Math.abs), Math.abs(value));
+  const [size, unit] = units.find(([from]) => largest >= from) ?? [1, ""];
+  const text = Math.abs(value / size).toLocaleString(locale, unit ? { minimumFractionDigits: digits, maximumFractionDigits: digits } : { maximumFractionDigits: digits });
+  /* What rounds to nothing has no sign. */
+  const sign = !/[1-9]/.test(text) ? "" : value < 0 ? "\u2212" : signed ? "+" : "";
+  return value === 0 ? "0" : `${sign}${text}${unit}`;
 }

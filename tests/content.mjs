@@ -62,11 +62,16 @@ await page.waitForTimeout(100);
 check("stat: and again when its font arrives late", await amountWhole());
 await wide(700, `h(A.Stack, {direction:'row'}, h(A.Stat, {label:'Open', value:'1,284'}), h(A.Stat, {label:'New', value:'12'}))`);
 check("stat: in a row it is as wide as its value, at full size", await page.evaluate(() => [...document.querySelectorAll("#place span span")].map((e) => getComputedStyle(e).fontSize)).then((sizes) => sizes.length > 0 && sizes.every((s) => s === byLook("30px", "44px"))));
-const four = `h(A.Grid, {tile:'sm'}, ['a','b','c','d'].map((l) => h(A.Stat, {key:l, label:l, value:'1'})))`;
-for (const [width, want] of [[900, 4], [560, 2], [340, 2], [260, 1]]) {
-  await wide(width, four);
-  const across = await page.evaluate(() => new Set([...document.querySelector("#place > *").children].map((e) => Math.round(e.getBoundingClientRect().x))).size);
-  check(`grid: four key figures stand ${want} across at ${width}px`, across === want, String(across));
+/* Key figures by the row, on a phone, an upright tablet and a computer. No row ends in a hole. */
+for (const [n, ...wants] of [[2, "1+1", "2", "2", "2"], [3, "1+1+1", "2+1", "3", "3"], [4, "1+1+1+1", "2+2", "2+2", "4"], [5, "1+1+1+1+1", "2+2+1", "3+2", "5"], [6, "1+1+1+1+1+1", "2+2+2", "3+3", "3+3"]]) {
+  for (const [i, width] of [260, 358, 600, 900].entries()) {
+    await wide(width, `h(A.Grid, {tile:'sm'}, Array.from({length:${n}}, (_, i) => h(A.Stat, {key:i, label:'Open', value:'1'})))`);
+    const [rows, whole] = await page.evaluate(() => {
+      const grid = document.querySelector("#place > *"), lines = Object.values(Object.groupBy([...grid.children].map((e) => e.getBoundingClientRect()), (b) => Math.round(b.top)));
+      return [lines.map((l) => l.length).join("+"), lines.every((l) => Math.abs(l.at(-1).right - grid.getBoundingClientRect().right) < 1.5)];
+    });
+    check(`grid: ${n} key figures at ${width}px`, rows === wants[i] && whole, `${rows}${whole ? "" : ", with a hole"}`);
+  }
 }
 
 const lined = (values, more = "") => `h(A.Stat, {label:'Open', value:'1', ${more}}, h(A.Sparkline, {summary:'x', values:${values}}))`;

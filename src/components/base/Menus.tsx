@@ -61,10 +61,10 @@ export function DropdownMenuItem({ icon, shortcut: sc, destructive, children, ..
     </BaseMenu.Item>
   );
 }
-/** A menu item that navigates. */
+/** A menu item that navigates. With `aria-current` it has a check mark: the place one is at now. */
 export function DropdownMenuLinkItem({ icon, children, ...rest }: Locked<BaseMenu.LinkItem.Props> & Pick<MenuItemProps, "icon">) {
   const render = useLinkRender(rest.href);
-  return <BaseMenu.LinkItem className={cx(listItem, "adv:no-underline")} render={render} {...own(rest)}><ItemInner icon={icon}>{children}</ItemInner></BaseMenu.LinkItem>;
+  return <BaseMenu.LinkItem className={cx(listItem, "adv:no-underline")} render={render} {...own(rest)}><ItemInner icon={icon}>{children}</ItemInner>{rest["aria-current"] && <Icon name="check" size={16} />}</BaseMenu.LinkItem>;
 }
 /** An option that is on or off, with a check mark. The menu stays open. */
 export function DropdownMenuCheckboxItem({ children, ...rest }: Locked<BaseMenu.CheckboxItem.Props>) {

@@ -5,10 +5,11 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
-  AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, Avatar, Button, FileDiff, Checkbox,
+  AppShell, SplitView, List, ListItem, Page, Section, Grid, Stat, Stack, Text, Alert, Status, DropdownMenuItem, FileDiff, Checkbox,
   Activity, Dictation, Empty, Toaster, toast, Tabs, Question, Facts, Message, MessageBar, TabsList, TabsTrigger, TabsContent, type StatusLevel,
 } from "@advisense/ui";
 import { Feedback, Kept, hear, onlySaid, saidBefore, thanks } from "./feedback";
+import { HOME, ourApps } from "./apps";
 import { labButton } from "./lab-button";
 import { pretendRecorder } from "./recorder";
 
@@ -210,7 +211,9 @@ function App() {
     <ListItem key={w.id} title={w.title} description={w.repos} meta={w.wait} trailing={<Status level={w.level} busy={w.group === "working"}>{w.state}</Status>} href={`#/${w.id}`} selected={w.id === id} />
   ));
   return (
-    <AppShell title="Tasks" homeHref="#/" primaryAction={id ? undefined : { label: "Give a task", icon: "auto_awesome", href: "#/give" }} actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
+    <AppShell title="Tasks" view={item?.title ?? "Review"} homeHref={HOME} primaryAction={id ? undefined : { label: "Give a task", icon: "auto_awesome", href: "#/give" }} actions={labButton} apps={ourApps("Tasks")}
+      search={{ placeholder: "Find something, or say what you need done…", onAsk: give, groups: [{ label: "Work", items: work.map((w) => ({ value: w.id, label: w.title, icon: "rate_review", onClick: () => { window.location.hash = `/${w.id}`; } })) }] }}
+      account={{ name: "Anna Lindqvist", onSignOut: () => { window.location.href = "app.html#/signin"; }, menu: <DropdownMenuItem icon="chat" onClick={() => { window.location.hash = "/feedback"; }}>Your feedback</DropdownMenuItem> }}
       navigation={[{ items: [
         { label: "Review", href: "#/T-214", icon: "rate_review", current: true, count: 3 }, { label: "Board", href: "#/", icon: "view_kanban" },
         { label: "Agents", href: "#/", icon: "smart_toy" }, { label: "History", href: "#/", icon: "history" },

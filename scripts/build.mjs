@@ -8,6 +8,9 @@ const run = (cmd) => execSync(cmd, { stdio: "inherit" });
 run("node scripts/generate-tokens.mjs");
 run("node scripts/fonts.mjs");
 run("npx @tailwindcss/cli -i src/styles/index.css -o dist/advisense-ui.css --minify");
+/* The stylesheet says which version it is, so that an app that keeps a copy can be checked (scripts/app-check.mjs). */
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+writeFileSync("dist/advisense-ui.css", `/*! Advisense UI ${version} */\n${readFileSync("dist/advisense-ui.css", "utf8")}`);
 rmSync("dist/types", { recursive: true, force: true }); // the types of a file that is gone would still be published
 run("npx tsc -p .");
 // TypeScript leaves import paths as written ("./provider"). Apps set to Node's module rules ("nodenext") only follow paths with an ending.
@@ -45,4 +48,6 @@ const reactGlobal = {
 };
 await build({ ...common, format: "iife", globalName: "Advisense", outfile: "dist/advisense-ui.iife.js", plugins: [reactGlobal], minify: true,
   define: { "process.env.NODE_ENV": '"production"' } });
+// The check for apps: one file with its parser in it, so that it can be copied beside the kit.
+await build({ entryPoints: ["scripts/app-check.mjs"], bundle: true, platform: "node", format: "esm", target: "node20", minify: true, legalComments: "inline", outfile: "dist/check.mjs", define: { "process.env.ADV_VERSION": JSON.stringify(version) } });
 console.log("built");

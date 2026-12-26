@@ -62,7 +62,7 @@ Also takes `id` and `data-` attributes.
 | `id` (required) | `string` | The id that links and groups refer to. |
 | `label` (required) | `string` | The words in the box. Keep them to a few: the box grows with them. A line break is kept. |
 | `description` | `string` | What came of it or what it is about, in a few quiet words under the label: "14 contracts". |
-| `state` | `"done" \| "waiting" \| "asking" \| "running" \| "failed" \| "stopped"` | How far it has come, when the graph shows work that is going on: the same states and signs as on a TimelineItem. |
+| `state` | `"waiting" \| "asking" \| "running" \| "done" \| "failed" \| "stopped"` | How far it has come, when the graph shows work that is going on: the same states and signs as on a TimelineItem. |
 | `kind` | `"step" \| "decision" \| "store" \| "end"` | What it is: a "step" (default), a "decision" with several ways on, a "store" of data, or an "end", which is also where it starts. |
 | `group` | `string` | The id of the group it stands in. |
 

@@ -6,11 +6,12 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {
-  AdvisenseProvider, AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton, Tabs,
+  AdvisenseProvider, AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton, Loaded, Question, Tabs,
   TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, ToggleGroup, ToggleGroupItem, Meter, DataTable,
-  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem, Attachment, CodeBlock, FileDiff,
-  Markdown, NodeGraph, CommandDialog, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, Attachment, CodeBlock, FileDiff,
+  Markdown, NodeGraph, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
+import { HOME, ourApps } from "./apps";
 import { labButton } from "./lab-button";
 import { Feedback, FeedbackRows, Kept, saidBefore, useHeard } from "./feedback";
 import { Give, Tell, WorkProvider, useAsk, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
@@ -56,7 +57,7 @@ function Today() {
       <Kept app="Engagements" />
       {waiting.length > 0 && <Section title="Review and decide"><WorkRows label="Review and decide" items={waiting} /></Section>}
       {going.length > 0 && <Section title="Being worked on"><WorkRows label="Being worked on" items={going} /></Section>}
-      <Section title="Done without asking you" description="You allowed these. You can take them back." actions={<Button variant="ghost" size="sm" onClick={() => go("agents")}>What they may do</Button>}>
+      <Section title="Done without asking you" folds="open" description="You allowed these. You can take them back." actions={<Button variant="ghost" size="sm" onClick={() => go("agents")}>What they may do</Button>}>
         <List label="Done without asking you">
           <ListItem icon="sell" title={undone ? "Health of DORA readiness is On track again" : "Set DORA readiness to At risk"} description={undone ? "You took this back" : "The gap analysis is four days behind the plan"} meta="08:51" actions={<Button size="sm" variant="secondary" onClick={() => setUndone(!undone)}>{undone ? "Do it again" : "Undo"}</Button>} />
           <ListItem icon="upload_file" title="Filed 4 documents from Nordic Bank" description="DORA readiness, Documents" meta="08:15" actions={<Button size="sm" variant="secondary" onClick={() => go("engagements/E-318")}>Look</Button>} />
@@ -375,12 +376,28 @@ function Agents({ selected }: { selected?: string }) {
 }
 
 /* ---------- When something is missing ---------- */
+/** A list that can't be read the first time. */
+function Unread() {
+  const [clients, setClients] = React.useState<string[]>();
+  const [error, setError] = React.useState<Error | undefined>(new Error("timeout"));
+  const read = () => new Promise<void>((done) => { setTimeout(() => { setClients(["Nordic Bank", "Fjord Invest"]); setError(undefined); done(); }, 900); });
+  return <Loaded data={clients} error={error} onRetry={read} explain={() => "The register didn’t answer. Everything else here still works."}>{(all) => <List label="Clients">{all.map((c) => <ListItem key={c} title={c} />)}</List>}</Loaded>;
+}
+/** An answer that doesn't come through the first time. */
+function Unsent() {
+  const [tries, setTries] = React.useState(0);
+  const [answer, setAnswer] = React.useState<string>();
+  const send = async () => { await new Promise((done) => { setTimeout(done, 700); }); if (!tries) { setTries(1); throw new Error("offline"); } setAnswer("Sent by Anna Lindqvist"); };
+  return <Question icon="mail" title="Send the plan to Lars Holm?" options={[{ value: "no", label: "Don’t send" }, { value: "yes", label: "Send", accent: true }]} hideOwnWords onAnswer={send} explain={() => "Not sent: the mail server didn’t answer. Try again."} answer={answer} />;
+}
 function States() {
   return (
     <Page title="When something is missing"><Grid tile="lg">
       <Section title="Nothing yet"><Empty icon="work" title="No engagements yet" description="They show here as soon as you are added to one." actions={<Button icon="add">New engagement</Button>} /></Section>
       <Section title="On its way"><Stack gap="sm"><Skeleton width="50%" /><Skeleton /><Skeleton /><Skeleton width="70%" /><Progress label="Building the report" value={42} /></Stack></Section>
       <Section title="No access"><Empty icon="lock" title="You can’t open this engagement" description="Anna Lindqvist leads it and can give you access." actions={<Button variant="secondary">Ask for access</Button>} /></Section>
+      <Section title="It could not be read"><Unread /></Section>
+      <Section title="An answer that didn’t come through"><Unsent /></Section>
       <Section title="No connection"><Empty icon="cloud_off" title="You are offline" description="What you wrote is kept here and is sent when you are back." actions={<Button variant="secondary" icon="refresh">Try again</Button>} /></Section>
     </Grid></Page>
   );
@@ -396,7 +413,6 @@ function SignIn() {
 
 function App() {
   const [view, sub] = useRoute();
-  const [search, setSearch] = React.useState(false);
   const { all } = useDesk();
   const ask = useAsk();
   const at = (v: string) => view === v;
@@ -413,12 +429,12 @@ function App() {
   /* Where one can write, that is the way to give a task. Everywhere else it is the main action, and knows what one looks at. */
   const canWrite = at("today") || view === "" || at("give") || at("feedback") || (at("work") && sub);
   return (
-    <AppShell title={client === "all" ? "All clients" : client} homeHref="#/today" navigation={navigation} primaryAction={canWrite || at("new") || at("settings") ? undefined : { label: "Give a task", icon: "auto_awesome", href: item ? `#/give/${item.id}` : "#/give" }}
+    <AppShell title={client === "all" ? "All clients" : client} view={navigation[0].items.find((i) => i.current)?.label ?? "Engagements"} homeHref={HOME} navigation={navigation} primaryAction={canWrite || at("new") || at("settings") ? undefined : { label: "Give a task", icon: "auto_awesome", href: item ? `#/give/${item.id}` : "#/give" }}
       titleMenu={<DropdownMenuRadioGroup value={client} onValueChange={(v) => setClient(v as string)}><DropdownMenuRadioItem value="all">All clients</DropdownMenuRadioItem>{["Nordic Bank", "Fjord Invest", "Baltic Lending"].map((c) => <DropdownMenuRadioItem key={c} value={c}>{c}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>}
-      actions={<>{labButton}<Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
-        <DropdownMenu><DropdownMenuTrigger render={<Avatar name="Anna Lindqvist" size="sm" />} /><DropdownMenuContent align="end"><DropdownMenuGroup label="Anna Lindqvist"><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="chat" onClick={() => go("feedback")}>Your feedback</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator /><DropdownMenuItem icon="logout" onClick={() => go("signin")}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu></>}>
+      actions={labButton} apps={ourApps("Engagements")}
+      search={{ placeholder: "Find something, or say what you need done…", onAsk: ask, groups: [{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "By hand", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }] }}
+      account={{ name: "Anna Lindqvist", onSignOut: () => go("signin"), menu: <><DropdownMenuItem icon="settings" onClick={() => go("settings/look")}>Settings</DropdownMenuItem><DropdownMenuItem icon="chat" onClick={() => go("feedback")}>Your feedback</DropdownMenuItem><DropdownMenuItem icon="help">Help</DropdownMenuItem></> }}>
       {at("work") ? <WorkView selected={sub} /> : at("give") ? <Give key={sub} about={chosen.length ? about(chosen) : undefined} again={again} /> : at("agents") ? <Agents selected={sub} /> : at("board") ? <StageBoard /> : at("engagements") ? (item ? <Record key={item.id} item={item} /> : <Register />) : at("new") ? <New /> : at("settings") ? <Settings area={sub} /> : at("feedback") ? <Feedback app="Engagements" /> : at("states") ? <States /> : <Today />}
-      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={ask} groups={[{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "By hand", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }]} />
       <Toaster />
     </AppShell>
   );

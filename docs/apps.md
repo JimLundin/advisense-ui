@@ -64,7 +64,8 @@ Built from [MessageBar](components/MessageBar.md), an [Alert](components/Alert.m
 
 ## Start here
 
-- An app stands in one [AppShell](components/AppShell.md): three to five destinations, one main action, which gives work, search and the person's own menu in the top bar.
+- An app stands in one [AppShell](components/AppShell.md): three to five destinations, one main action, which gives work, and at the end of the top bar search, "Your apps" and the person's own menu, in that order (`search`, `apps`, `account`). The logo leads to the Home of these apps. Apps that are kept apart, such as those for clients and those for ourselves, each have a list and a Home of their own.
+- Run [the check for apps](check.md) with your tests. It says where the app goes around the library.
 - It looks like an app without any setting. See [Styles](styles.md).
 - The first destination answers "what should I do now?": what waits for this person's decision, then what is being worked on, then what was done without asking and a few key figures. It ends in the box to give work, or has it as its main action when it is a wide page of figures. *Demo: For you; Overview in "Risk workspace".*
 - If the whole app shows one client or one workspace at a time, its name is the title of the app and changing it is the menu under that name (`titleMenu`).
@@ -108,7 +109,7 @@ Built from [MessageBar](components/MessageBar.md), an [Alert](components/Alert.m
 ## Waiting
 
 - Up to about a third of a second: show nothing.
-- The place where content will be: [Skeleton](components/Progress.md), in the shape of what is coming. In a DataTable, `loading`.
+- The place where content will be: [Loaded](components/Loaded.md) with the `shape` of what is coming. In a DataTable, `loading`.
 - A button that works: its handler returns the promise and the button shows it.
 - Work that goes on for a while, such as an agent: say what is being done and for how long ([Activity](components/Activity.md)), with a way to stop it. Its steps are a [Timeline](components/Timeline.md) with `state`; in a list, a [Status](components/Status.md) with `busy`. *Demo: Agent at work.*
 - Longer than a few seconds, and it is known how far it has come: Progress with a number. If it takes minutes, let the person leave and tell them when it is done.
@@ -132,7 +133,8 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 
 - **Nothing yet:** what will be here, and the button that has an agent make the first one. Making it by hand is the second button.
 - **Nothing found:** what was searched for, and a way to clear it.
-- **No access:** who can give it.
+- **No access:** who can give it. For a whole app or page: [DeadEnd](components/DeadEnd.md).
+- **It could not be read:** say that, never "nothing here". Everything an app reads stands in a [Loaded](components/Loaded.md), which can't be given data without the error.
 - **No connection:** what is kept meanwhile, and "Try again".
 - **It went wrong:** what still works, in words the reader uses. A code only as an extra line.
 
@@ -140,7 +142,7 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 
 ## Finding things
 
-- Search in the top bar covers the whole app, records and actions alike: [CommandDialog](components/Command.md), also with Ctrl K or ⌘K. With `onAsk`, what is written there can also be given to an agent.
+- Search in the top bar covers the whole app, records and actions alike: `search` in [AppShell](components/AppShell.md), also with Ctrl K or ⌘K. With `onAsk`, what is written there can also be given to an agent.
 - The search box above a table searches that table only, and says so: "Search engagements".
 
 ## On a phone
@@ -154,6 +156,7 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 - A button says what it does: "Approve", "Send to client". One verb, no "Click here".
 - Short sentences and everyday words, in the "you" form. No capitals for emphasis and no exclamation marks.
 - Dates as 2027 / 01 / 29 (`formatDate`), and "Today" or "Yesterday" with the time for what is recent. Figures always with their unit.
+- Time passed as "5 h" ([Age](components/Age.md)), large amounts in one unit for the whole column (`formatAmount`), and the states of work with the same words and colours (`WorkStatus` in [Status](components/Status.md)).
 - One name for one thing in the whole app, in the menu, the title and the button.
 
 ## Agents

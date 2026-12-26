@@ -18,7 +18,7 @@ Layout parts that adapt by themselves, so apps never write a breakpoint or a mar
 
 **Grid** places tiles in as many columns as fit at the tile's smallest width, and one column when even one doesn't fit. No breakpoints, so it adapts the same way in a full page, a pane or a dialog.
 
-- `tile`: `sm` 148px (key figures: two across on a phone, four on an upright tablet; exactly four are never split three and one), `md` 280px (cards, default), `lg` 360px (charts, panels).
+- `tile`: `sm` 148px (key figures: two across on a phone, three or four on an upright tablet, up to six on a wide page. Up to six of them never leave a hole at the end of a row, so an app sets no number of columns), `md` 280px (cards, default), `lg` 360px (charts, panels).
 - `gap`: `md` 24px (default) or `sm` 16px.
 
 **Stack** spaces blocks evenly: `direction="column"` (default) or `"row"` (lines items up and wraps), `gap` `none`, `xs` 8px, `sm` 16px, `md` 24px (default). Small parts (a Button, a Tag, a Spinner, a checkbox) keep their own width in a column. In a row, parts that fill their place (Section, Toolbar, Grid, Table, Progress) take a line of their own; for boxes side by side use Grid or Columns.
@@ -106,6 +106,7 @@ Also takes its element's HTML attributes.
 ### Grid
 
 Tiles that reflow by themselves: as many columns as fit at the tile's smallest width, one column on phones.
+Up to six key figures (`tile="sm"`) fill their rows, whatever the width.
 No breakpoints to set, so it adapts the same way in a full page, a pane or a dialog.
 
 | Prop | Type | |

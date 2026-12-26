@@ -590,7 +590,7 @@ Jim: "We should make sure that any form we present to a user also has an ai inte
 - **Over the form, not in it.** The first design was a box at the top of the form, the second a button there. Jim: "right now it just looks like another part of the form. the point is that it is an ai interaction that populates the entire thing for you". So it is a layer of its own: one glass pill that floats over the fields and is a box, a recording or a result when it needs to be.
 - **It has a light of its own,** which nothing else has. Its colours are values of the style, like all others: the brand's data colours in the app look, black and light green in the public one. Glass, corners, shadow and springs are those of the other bars. The same light passes over the whole form while the AI works, because all of it is what the AI works on.
 - **It keeps its room and never takes more.** What is larger goes over the fields, so nothing moves.
-- **In a dialog it stands with the buttons** (0.46.3). It floated over the fields there too, and always covered one. Then it had a strip of its own under them. Jim: "that brings it back to being a part of the form values. it should be on the level of the save/cancel in that case". What it does concerns the whole form, as saving does. Opened, the box takes the place of the whole row, so nothing half covered is left beside it.
+- **In a dialog it stands with the buttons** (0.48.1). It floated over the fields there too, and always covered one. Then it had a strip of its own under them. Jim: "that brings it back to being a part of the form values. it should be on the level of the save/cancel in that case". What it does concerns the whole form, as saving does. Opened, the box takes the place of the whole row, so nothing half covered is left beside it.
 - **Not over one field,** nor where `hideFill` says so.
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
 - **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.
@@ -640,3 +640,23 @@ Reported by an app on Windows: a ScrollArea in a dialog showed the browser's arr
 - **The cause was our own rule.** Base UI hides the browser's bar with a small style element. Our base stylesheet gives every scroller a thin bar with the weight of three ids or classes, and won. A strict security policy blocks the style element as well, but the fault was there without one.
 - **What hides a bar stands on the scroller,** as one recipe (`noScrollbar`) for ScrollArea and the rows of tabs. Nothing in the library rests on a style element that a script adds, and a check loads the library under a strict policy to keep it so.
 - **Why no check saw it:** headless Chromium hides all scrollbars. The check now runs with them.
+
+## One frame for all apps, and a check, 0.47.0 (2026-12-26)
+Jim wants the apps that are built on the library to be "better. more cohesive". Apps built on the library looked alike and behaved differently. Our own three examples did too: `actions` took anything, and each filled it in its own way.
+
+- **What every app has is a prop, not a slot.** An app gives the data of its search, its apps and its person. It can't choose the order, the icon or the words. `actions` is left for what only that app has.
+- **The library holds no list of apps.** It draws what it is given. Who may open what is known elsewhere.
+- **Home is where the logo leads.** One address instead of two: with `apps`, `homeHref` is the Home of the apps in the list. Collections of apps that are kept apart each have their own.
+- **The error can't be forgotten.** `Loaded` asks for it in its type. A comment in a guide had not been enough.
+- **A check instead of more guides.** It runs with the app's tests and names what to use instead. It has a way out with a reason, because an app sometimes needs what the library lacks, and the reason tells us what to build.
+- **The check is one file with its parser in it,** since apps copy the library and don't install it.
+- **`explain` instead of the server's text.** What a server says about itself is of no use to the person, and can hold what they shouldn't see.
+
+## A bar that leads somewhere, and rows without a hole, 0.48.0 (2026-12-26)
+Asked for by an app that ranks alerts by rule and by organisation, and that kept a CSS rule of its own for six key figures.
+
+- **A link first, a press second.** "Show me these alerts" is a page with an address, so `getRowHref` has the name and the meaning it has in a table, and one can open it in a new tab or send it on. Filtering in place is the other case, and works as in a Matrix. A bare "a bar was clicked" would leave the address, the pressed look and the keyboard to each app.
+- **The links lie over the drawing.** For a screen reader the drawing is one image, and what is in an image can't be pressed. They are drawn from within the chart, which knows where the bars stand, and the tooltip goes on working under them.
+- **The category is the target, not the bar.** A bar of one alert beside one of four hundred is a line that nobody hits. In a stack one presses the category too, not a part of it: the parts are too thin on a phone.
+- **An underlined name says that it is a link.** Without it nothing on a phone tells that a bar leads somewhere.
+- **No number of columns on a Grid.** The app wanted three on a computer and two on a phone. What it did not want was a last row with a hole, and that follows from how many there are: two, three or six across divide six. So the Grid knows it, at every width, also in a pane. From seven on they stand as many across as fit: that is a table or a chart, not key figures.

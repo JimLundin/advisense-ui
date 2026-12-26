@@ -20,6 +20,9 @@ export interface MarkdownProps extends PartProps {
   busy?: boolean;
 }
 
+/** To another site: in a tab of its own, so that what one reads stays open. Links into the app go through its router, here as everywhere. */
+const away = (href: string) => (/^https?:/i.test(href) && !(typeof window !== "undefined" && href.startsWith(`${window.location.origin}/`)) ? { target: "_blank", rel: "noreferrer" } : {});
+
 /** Words and what is inside a line. */
 function Inline({ tokens }: { tokens: Token[] | undefined }): React.ReactNode {
   return tokens?.map((token, i) => {
@@ -32,12 +35,12 @@ function Inline({ tokens }: { tokens: Token[] | undefined }): React.ReactNode {
       case "escape": return token.text;
       case "link": {
         const href = safeHref(token.href);
-        return href === undefined ? <Inline key={i} tokens={token.tokens} /> : <Link key={i} href={href}><Inline tokens={token.tokens} /></Link>;
+        return href === undefined ? <Inline key={i} tokens={token.tokens} /> : <Link key={i} href={href} {...away(href)}><Inline tokens={token.tokens} /></Link>;
       }
       /* A picture is not fetched: its address can carry what was in the conversation to a stranger. */
       case "image": {
         const href = safeHref(token.href);
-        return href === undefined ? decode(token.text) : <Link key={i} href={href}>{decode(token.text) || href}</Link>;
+        return href === undefined ? decode(token.text) : <Link key={i} href={href} {...away(href)}>{decode(token.text) || href}</Link>;
       }
       case "checkbox": return null;
       case "text": return token.tokens ? <Inline key={i} tokens={token.tokens} /> : decode(token.text);

@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.46.3 (2026-12-26)
+## 0.48.1 (2026-12-26)
 
 Two gaps in filling in forms from words, found by the first apps that use it. An app changes nothing.
 
@@ -11,6 +11,38 @@ Two gaps in filling in forms from words, found by the first apps that use it. An
 
 ### Fixed
 - **`Form` in a dialog or sheet:** the "Fill in for me" button no longer covers a field. It stands in the footer, on the level of its buttons, and on a phone on a line above them.
+
+## 0.48.0 (2026-12-26)
+
+Bars that lead somewhere, and key figures without a hole in the last row. An app that upgrades changes nothing, and can take out its own rules for the columns of key figures.
+
+### Added
+- **`Chart`:** `getRowHref` makes each category of a bar chart a link, as in a table. `value`, `defaultValue` and `onValueChange` let a person press one, to filter what stands beside it. By mouse, touch and keyboard. See [When a bar leads somewhere](docs/components/Chart.md#when-a-bar-leads-somewhere). Type `ChartRow`.
+
+### Changed
+- **`Grid`:** five and six key figures (`tile="sm"`) fill their rows, as three and four did. Six stand two across on a phone, three on a computer, and six where all fit.
+
+## 0.47.0 (2026-12-26)
+
+Our apps get one frame, and a check that says when an app goes around the library. An app that upgrades keeps working as it is. To follow, give `AppShell` its `search`, `apps` and `account`, and take away what the app drew for them.
+
+### Added
+- **`AppShell`:** `search`, `apps` and `account` draw the end of the top bar, the same in every app: search with Ctrl K, "Your apps" with Home first, and the person's menu, which ends in "Sign out". `view` names what is open in the browser's tab.
+- **`npx advisense-check`:** finds own HTML, CSS and colours, a missing part of the frame, other libraries that draw, and an old version. Also as one file to copy, `dist/check.mjs`. See [The check for apps](docs/check.md).
+- **`Loaded`:** what an app reads, in all its states. The error has to be passed, so a failed read never looks like an empty list.
+- **`DeadEnd`:** the page for no access, no such page and an app that broke.
+- **`Age`, `formatAmount`, `WorkStatus`:** time passed, large amounts and the states of work, written the same way everywhere.
+- **`Section`:** `folds` lets it fold to its title.
+- **`Question`, `Answers`:** `explain` says why an answer did not come through.
+- **`Empty`:** `titleAs`. Strings: `openSearch`, `yourApps`, `homeApp`, `signOut`, `notRead`, `mayBeOld`, `tryAgain`, `toHome`, `deadEnd`, `age`.
+- The first line of `advisense-ui.css` says which version it is.
+
+### Changed
+- **`Question`, `Answers`:** when the promise of `onAnswer` is rejected, they say so at the buttons. Take away a toast or notice of your own that says the same.
+- **`Markdown`:** a link to another site opens in a tab of its own.
+- **`Grid`:** exactly three key figures no longer leave a hole beside the third on a phone.
+- **`DropdownMenuLinkItem`:** a check mark with `aria-current`.
+- **Example apps:** all three have the same frame, and there is a small "Home".
 
 ## 0.46.2 (2026-12-26)
 

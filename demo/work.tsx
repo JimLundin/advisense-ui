@@ -6,7 +6,7 @@
 import * as React from "react";
 import {
   Activity, Button, CopyButton, Dictation, Facts, List, ListItem, Markdown, Message, MessageBar, Page, Question, Section, SplitView, Status, Empty, Timeline, TimelineItem, toast,
-  type FactsProps, type QuestionOption, type StatusLevel, type TimelineState,
+  WorkStatus, type FactsProps, type QuestionOption, type StatusLevel, type TimelineState,
 } from "@advisense/ui";
 import { Kept, hear, onlySaid, thanks } from "./feedback";
 import { pretendRecorder } from "./recorder";
@@ -51,10 +51,12 @@ export interface Work {
 export const waits = (w: Work) => w.stage === "asking" || w.stage === "planned";
 export const works = (w: Work) => w.stage === "running" || w.stage === "reading";
 
-export function WorkStatus({ work }: { work: Work }) {
-  if (waits(work)) return <Status level={work.level ?? "medium"}>{work.stage === "planned" ? "Agree on the plan" : work.needs ?? "Review"}</Status>;
-  if (works(work)) return <Status level="info" busy>Working</Status>;
-  return <Status level={work.stage === "done" && !work.declined ? "low" : "none"}>{work.stage === "stopped" ? "Stopped" : work.declined ? "Not done" : "Done"}</Status>;
+export function WorkState({ work }: { work: Work }) {
+  /* One that is late or urgent has the colour of how serious that is. */
+  if (waits(work) && work.level) return <Status level={work.level}>{work.needs ?? "Review"}</Status>;
+  if (waits(work)) return <WorkStatus state="asking">{work.stage === "planned" ? "Agree on the plan" : work.needs ?? "Review"}</WorkStatus>;
+  if (works(work)) return <WorkStatus state="running" />;
+  return <WorkStatus state={work.stage === "done" && !work.declined ? "done" : "stopped"}>{work.declined ? "Not done" : undefined}</WorkStatus>;
 }
 
 /* ---------- The work of an app, and what the pretend agents do with it ---------- */
@@ -113,7 +115,7 @@ export function WorkRows({ label, items, selected }: { label: string; items: Wor
     <List label={label}>
       {items.map((w) => (
         <ListItem key={w.id} title={w.title} description={works(w) && w.stage === "running" ? `${w.agent} · ${w.steps[w.at].now}` : [w.agent, w.about?.label].filter(Boolean).join(" · ")}
-          meta={w.given} trailing={<WorkStatus work={w} />} href={`#/work/${w.id}`} selected={w.id === selected} />
+          meta={w.given} trailing={<WorkState work={w} />} href={`#/work/${w.id}`} selected={w.id === selected} />
       ))}
     </List>
   );
@@ -215,7 +217,7 @@ export function WorkPage({ work }: { work: Work }) {
     </React.Fragment>
   ) }));
   return (
-    <Page eyebrow={[id, work.about?.label].filter(Boolean).join(" · ")} title={work.title} actions={<WorkStatus work={work} />}>
+    <Page eyebrow={[id, work.about?.label].filter(Boolean).join(" · ")} title={work.title} actions={<WorkState work={work} />}>
       <Kept app={app} />
       <Message own={!work.from} title={work.from ?? "Anna Lindqvist"} meta={[work.from, work.given].filter(Boolean).join(" · ")}>{work.task}</Message>
       {stage === "reading" && <Message title={work.agent}><Activity label="Reading your task" description={work.about ? `Looking up ${work.about.label}` : "Looking up what it is about"} /></Message>}

@@ -256,6 +256,31 @@ const stacks = await page.evaluate(() => {
 });
 check("chart: stacked charts on one page don't hide each other's bars", byLook(same(stacks, { bars: 26, hidden: 0, twice: 0 }), stacks.twice === 0), JSON.stringify(stacks));
 
+/* ---- A bar that leads somewhere, or filters ---- */
+const ranking = (more, wide = 800) => `h(A.AdvisenseProvider, {link: React.forwardRef((p, ref) => h('a', {...p, ref, 'data-router': ''}))}, h('div', {style:{width:${wide}}}, h(A.Chart, {type:'bar', xKey:'rule', series:[{key:'n', label:'Alerts'}], summary:'Alerts by rule', data:[{rule:'Sign-in', n:42}, {rule:'Download', n:31}, {rule:'Role', n:0}], ${more}})))`;
+await render(ranking("getRowHref:(row) => row.n ? '#/alerts/' + row.rule : undefined"));
+const barLinks = await page.$$eval("figure a", (els) => els.map((e) => [e.getAttribute("href"), e.getAttribute("aria-label"), e.hasAttribute("data-router"), !!e.closest("[role=img]")]));
+check("chart: a bar is a link with its name and value, through the app's router, outside the image", same(barLinks, [["#/alerts/Sign-in", "Sign-in, Alerts 42", true, false], ["#/alerts/Download", "Download, Alerts 31", true, false]]), JSON.stringify(barLinks));
+const underBar = await page.evaluate(() => [...document.querySelectorAll(".recharts-bar-rectangle path")].map((bar) => { const b = bar.getBoundingClientRect(); return b.height > 0 && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.getAttribute("href"); }));
+check("chart: the link lies over its own bar", same(underBar.filter(Boolean), ["#/alerts/Sign-in", "#/alerts/Download"]), JSON.stringify(underBar));
+await page.locator("figure a").first().hover();
+await page.waitForTimeout(100);
+check("chart: the tooltip still shows over a link", (await page.locator(".recharts-tooltip-wrapper").innerText()).includes("42"));
+await render(ranking("onValueChange:log"));
+await page.getByRole("button", { name: "Download, Alerts 31" }).focus();
+await page.keyboard.press("Enter");
+check("chart: a bar can be pressed from the keyboard and says so", same(await log(), [["Download"]]) && (await page.getByRole("button", { name: /^Download/ }).getAttribute("aria-pressed")) === "true");
+await page.getByRole("button", { name: /^Download/ }).click();
+check("chart: pressing it again lets go", same(await log(), [[null]]) && (await page.locator("figure [aria-pressed=true]").count()) === 0);
+await render(ranking("onValueChange:log, value:'Role'"));
+await page.getByRole("button", { name: /^Sign-in/ }).click();
+check("chart: an app can decide which bar is pressed", same(await log(), [["Sign-in"]]) && (await page.locator("figure [aria-pressed=true]").getAttribute("aria-label")) === "Role, Alerts 0");
+await render(ranking("type:'line', onValueChange:log"));
+check("chart: without bars there is nothing to press", (await page.locator("figure button").count()) === 0);
+await touch.render(ranking("onValueChange:log", 120));
+const reach = await touch.page.$$eval("figure button", (els) => els.map((e) => { const b = e.getBoundingClientRect(); return Math.min(b.width, b.height); }));
+check("chart: a finger has 48px for each bar", reach.length === 3 && reach.every((n) => n >= 48), reach.join());
+
 /* ---- 14. Touch targets: small controls get a 44px hit area on touch screens ---- */
 await touch.render(`h('div', {style:{padding:40, display:'flex', flexDirection:'column', gap:40, alignItems:'flex-start'}},
   h(A.Tag, {onRemove(){}}, 'Risk'), h(A.Toggle, null, 'Archived'),
@@ -1293,6 +1318,78 @@ for (const [name, first, there] of [["without messages", "h(A.Text, null, 'Hi')"
   await render(longPage(first));
   check(`message bar: the way to the newest message on a page ${name}`, (await page.locator("[aria-label='To the newest message']").count()) === there);
 }
+
+/* ---- One frame for all apps: the end of the top bar ---- */
+const framed = (extra = "") => `h(A.AppShell, {title:'Tasks', view:'Work', homeHref:'#home', navigation:${nav}, actions:h(A.Button, {variant:'ghost', icon:'mic', 'aria-label':'Talk'}), search:{groups:[{label:'Go', items:[{value:'a', label:'Alpha', onClick(){ log('alpha'); }}]}]}, apps:[{label:'Tasks', icon:'rate_review', href:'#tasks', current:true}, {label:'Risks', icon:'warning', href:'#risks'}], account:{name:'Anna Lindqvist', menu:h(A.DropdownMenuItem, null, 'Settings'), onSignOut(){ log('out'); }}}, h(A.Page, {title:'Work'}, h(A.Input, {'aria-label':'Free'}), ${extra || "null"}))`;
+const barNames = () => page.$$eval("[data-adv-actions] > *", (els) => els.map((e) => e.getAttribute("aria-label")));
+const items = () => page.$$eval("[role=menuitem]", (els) => els.map((e) => [e.querySelector("span:not([aria-hidden])")?.textContent.trim(), e.getAttribute("href"), e.getAttribute("aria-current")]));
+await render(framed());
+check("frame: the app's own first, then search, the apps and the person", same(await barNames(), ["Talk", "Search", "Your apps", "Anna Lindqvist"]), JSON.stringify(await barNames()));
+check("frame: the browser's tab names what is open", (await page.title()) === "Work · Tasks", await page.title());
+await page.click("[aria-label='Your apps']");
+await page.waitForSelector("[role=menuitem]");
+check("frame: Home first, then the apps, with the open one marked", same(await items(), [["Home", "#home", null], ["Tasks", "#tasks", "page"], ["Risks", "#risks", null]]), JSON.stringify(await items()));
+await page.keyboard.press("Escape");
+await page.waitForSelector("[role=menuitem]", { state: "detached" });
+await page.click("[data-adv-actions] [aria-label='Anna Lindqvist']");
+await page.waitForSelector("[role=menuitem]");
+check("frame: the person's menu ends in Sign out", same((await items()).map(([label]) => label), ["Settings", "Sign out"]), JSON.stringify(await items()));
+await page.click("[role=menuitem]:has-text('Sign out')");
+check("frame: Sign out reaches the app", same(await log(), [["out"]]));
+await page.waitForSelector("[role=menuitem]", { state: "detached" });
+await page.focus("[aria-label='Free']");
+await page.keyboard.press("Control+k");
+await page.waitForSelector("[role=dialog]");
+await page.keyboard.type("alp");
+await page.waitForTimeout(100);
+await page.keyboard.press("Enter");
+await page.waitForSelector("[role=dialog]", { state: "detached" });
+check("frame: Ctrl K opens the search from anywhere, and it closes after a choice", same(await log(), [["alpha"]]));
+await render(framed("h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.DialogTitle, null, 'Delete?')))"));
+await page.waitForSelector("[role=dialog]");
+await page.keyboard.press("Control+k");
+await page.waitForTimeout(300);
+check("frame: Ctrl K opens nothing over a dialog", (await page.locator("[role=dialog]").count()) === 1);
+await render("h(A.AppShell, {title:'Home', homeHref:'#home', apps:[]}, h(A.DeadEnd, {kind:'noAccess'}))");
+check("dead end: one heading, and the way to Home", same([await texts("h1"), await page.$$eval("main a", (e) => e.map((a) => [a.textContent, a.getAttribute("href")]))], [["This app isn’t open to you"], [["To Home", "#home"]]]));
+await page.click("[aria-label='Your apps']");
+await page.waitForSelector("[role=menuitem]");
+check("frame: with no apps there is still Home, and it is the open one", same(await items(), [["Home", "#home", "page"]]), JSON.stringify(await items()));
+
+/* ---- What is read, in all its states ---- */
+const joinedUp = "(all) => all.join(', ')";
+await render(`h('div', null, h(A.Loaded, {data:undefined, error:undefined, empty:'Nothing waits'}, ${joinedUp}))`);
+check("loaded: on its way is said, and is not empty", (await texts("#root [role=status]")).includes("Loading") && !(await texts("#root")).join().includes("Nothing waits"));
+await render(`h('div', null, h(A.Loaded, {data:[], error:undefined, empty:'Nothing waits'}, ${joinedUp}))`);
+check("loaded: nothing in it", same(await texts("#root"), ["Nothing waits"]));
+await render(`h('div', null, h(A.Loaded, {data:undefined, error:new Error('x'), empty:'Nothing waits', explain:() => 'No access', onRetry:() => { log('again'); return new Promise(() => {}); }}, ${joinedUp}))`);
+check("loaded: a failed read says so, and never that there is nothing", (await texts("[role=alert]")).join().includes("could not be loaded") && (await texts("[role=alert]")).join().includes("No access") && !(await texts("#root")).join().includes("Nothing waits"));
+await page.click("[role=alert] button");
+check("loaded: trying again reaches the app, and the button is busy", same(await log(), [["again"]]) && (await page.locator("[role=alert] button[aria-busy=true]").count()) === 1);
+await render(`h('div', null, h(A.Loaded, {data:['a', 'b'], error:new Error('x')}, ${joinedUp}))`);
+check("loaded: a later failure keeps what was there", (await texts("#root")).join().includes("a, b") && (await texts("[role=alert]")).join().includes("may be old"));
+
+/* ---- An answer that does not come through ---- */
+for (const [name, el] of [["question", "A.Question"], ["answers", "A.Answers"]]) {
+  await render(`h(${el}, {title:'Send it?', options:[{value:'no', label:'No'}, {value:'yes', label:'Send'}], onAnswer:() => Promise.reject(new Error('503')), explain:() => 'The mail server didn’t answer.'})`);
+  await page.click("button:text-is('Send')");
+  await page.waitForSelector("[role=alert]");
+  check(`${name}: says why at the buttons, and stays open`, (await texts("[role=alert]")).join().includes("The mail server didn’t answer.") && (await page.locator("button:text-is('Send')").count()) === 1);
+}
+
+/* ---- A section that folds, three figures, links out of a text ---- */
+await render("h(A.Section, {title:'Done', folds:'closed'}, h(A.Input, {'aria-label':'Kept'}))");
+check("section: starts folded, its heading holds the button", !(await page.locator("[aria-label=Kept]").isVisible()) && (await page.getAttribute("h2 button", "aria-expanded")) === "false");
+await page.click("h2 button");
+await page.waitForTimeout(400);
+check("section: opens", await page.locator("[aria-label=Kept]").isVisible());
+for (const [width, rows] of [[340, 2], [900, 1]]) {
+  await render(`h('div', {id:'grid', style:{width:${width}}}, h(A.Grid, {tile:'sm', gap:'sm'}, ...['a','b','c'].map((k) => h(A.Stat, {key:k, label:k, value:'1'}))))`);
+  const tiles = await page.$$eval("#grid > div > *", (els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; }));
+  check(`grid: three figures at ${width}px leave no hole`, new Set(tiles.map(([top]) => top)).size === rows && (rows === 1 ? Math.abs(tiles[0][1] - tiles[2][1]) < 2 : tiles[2][1] === width), JSON.stringify(tiles));
+}
+await render("h(A.Markdown, {text:'[Out](https://example.com/a) and [in](#/work/1)'})");
+check("markdown: another site gets a tab of its own, the app does not", same(await page.$$eval("#root a", (e) => e.map((a) => a.getAttribute("target"))), ["_blank", null]));
 
 await browser.close();
 report.done(`${count} assertions`);

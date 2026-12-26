@@ -3,17 +3,12 @@ import { Field as BaseField } from "@base-ui/react/field";
 import { DayPicker, dateMatchModifiers, rangeContainsModifiers, type DayPickerProps } from "react-day-picker";
 import { cx, controlHeight, controlSquare, text, focusRing, pickerTrigger, iconButton, focusRingWithin } from "../../recipes";
 import { own, type PartProps } from "../../lock";
-import { twoDigits } from "../../format";
+import { formatDate, twoDigits } from "../../format";
 import { useStrings, type Strings } from "../../provider";
 import { useFillable, type FillControl } from "../../filling";
 import { Icon } from "../base/Icon";
 import { Button } from "../base/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../base/Popover";
-
-/** Brand date format: "2026 / 12 / 21". Use it wherever a date is printed. */
-export function formatDate(d: Date): string {
-  return `${d.getFullYear()} / ${twoDigits(d.getMonth() + 1)} / ${twoDigits(d.getDate())}`;
-}
 
 /* ---------- Calendar ---------- */
 
