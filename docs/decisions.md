@@ -662,3 +662,11 @@ Asked for by an app that ranks alerts by rule and by organisation, and that kept
 - **The category is the target, not the bar.** A bar of one alert beside one of four hundred is a line that nobody hits. In a stack one presses the category too, not a part of it: the parts are too thin on a phone.
 - **An underlined name says that it is a link.** Without it nothing on a phone tells that a bar leads somewhere.
 - **No number of columns on a Grid.** The app wanted three on a computer and two on a phone. What it did not want was a last row with a hole, and that follows from how many there are: two, three or six across divide six. So the Grid knows it, at every width, also in a pane. From seven on they stand as many across as fit: that is a table or a chart, not key figures.
+
+## No arrows on any scrollbar, 0.48.1 (2026-12-26)
+The same app, once its ScrollArea was right, still saw arrows in a tall dialog and in the list of a SplitView. Jim's rule is that a scrollbar never has the browser's default look.
+
+- **The standard properties are not enough.** `scrollbar-width: thin` and `scrollbar-color` give the width and the colour, but Chromium keeps the arrows on Windows and Linux. Only a bar drawn from its `-webkit-` parts goes without.
+- **Not everywhere.** A bar drawn that way always takes up room. On a Mac and on phones the bars lie over the content and go away, which is better, so they stay as they were.
+- **So it is measured, once.** CSS can't tell the two kinds of system apart. AdvisenseProvider, AppShell, Page and every floating surface see to it that the document is marked (`data-adv-bars`) before it is painted. A lone part on a page without any of these keeps the bar with arrows.
+- **Not a ScrollArea in each part.** It would put two elements between a part and its content, and the page itself can't be one.

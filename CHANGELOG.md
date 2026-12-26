@@ -12,7 +12,14 @@ Filling in forms from words: what the first apps that use it found, and a better
 ### Fixed
 - **`Form` in a dialog or sheet:** the "Fill in for me" button no longer covers a field. It stands at the right, just above the buttons of the footer. On a page it is at the right too.
 - **`Dialog`, `AlertDialog`, `Sheet`:** they stay above a phone's keyboard, with the field one writes in.
-- **The box that fills in a form** is one line that grows with the words, has one line around it, and stays above a phone's keyboard. String `fill.label` is shorter.
+- **The box that fills in a form** is one line that grows with the words, has one line around it, and stays above a phone's keyboard. String `fill.label` is shorter. Opened, it has a place of its own and pushes the form up, so the last field can be reached.
+
+## 0.48.1 (2026-12-26)
+
+Scrollbars without arrows on Windows. An app changes nothing.
+
+### Fixed
+- **Every part that scrolls** (the page, the panes of a SplitView, dialogs and sheets, lists, tables, text areas): Chromium on Windows and Linux drew an arrow at each end of our thin scrollbar. It is now the bar of a ScrollArea: 8px, a rounded thumb and nothing else. Places that an app scrolls itself get it too. Nothing changes on a Mac, a phone, in Firefox or in a contrast theme.
 
 ## 0.48.0 (2026-12-26)
 
