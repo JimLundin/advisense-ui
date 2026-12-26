@@ -280,17 +280,22 @@ export const footBar = cx(footPlace,
  */
 export const footBand = cx(footPlace, "adv:foot-cover adv:border-t-[length:calc(var(--adv-bar-reach)*1px)] adv:border-bar-line adv:bg-foot",
   "adv:pt-[max(0px,calc(var(--adv-bar-pad)*var(--adv-bar-reach)-1px))] adv:pb-[calc((var(--adv-bar-pad)+var(--adv-foot-safe))*var(--adv-bar-reach))] adv:pr-[calc((var(--adv-gutter-right,0px)+var(--adv-foot-side,0px))*var(--adv-bar-reach))] adv:pl-[calc((var(--adv-gutter-left,0px)+var(--adv-foot-side,0px))*var(--adv-bar-reach))]");
-export const footBox = "adv:relative adv:rounded-(--adv-shape-bar) adv:bg-write-ground adv:glass adv:rim adv:shadow-(--adv-shadow-bar) adv:p-(--adv-foot-pad)";
+export const footBox = "adv:relative adv:rounded-(--adv-shape-bar) adv:bg-[color-mix(in_srgb,var(--adv-joined-ground)_calc(var(--adv-joined,0)*100%),var(--adv-write-ground))] adv:glass adv:rim adv:shadow-(--adv-shadow-bar) adv:p-(--adv-foot-pad)";
 /**
- * A Question and the box of a MessageBar as they become one (joining.ts): --adv-joined goes from 0 to 1 on both. The card takes over
- * the ground, the corners and the shadow of the box and loses its foot, the box loses its top, and between them nothing is drawn. Each has its half
- * of the shadow of one tall box (joined-shadow in base.css), so there is no seam at the sides either.
+ * A Question and the box of a MessageBar as they become one (joining.ts): --adv-joined goes from 0 to 1 on both, and with it the
+ * ground, the corners where they meet and the shadow of the card. Until they nearly touch, each is a box of its own; the shadow of the lower one ends where the card does.
+ * Over the last 8px (data-adv-joined="whole") the card loses its foot and the box its top, and between them nothing is drawn. Each has its half
+ * of the shadow of one tall box (joined-shadow in base.css), and the box goes on with the line at the sides of the card (joined-rim).
+ * Where they meet is seldom a whole pixel, and two edges that each cover half of one let the page through as a line. So the
+ * card goes on for 9px, to the box and behind it (joined-tail). That only works because the ground of both is opaque by then (token joined-ground),
+ * and without the glass of the box, which would draw that half pixel twice.
  */
-export const joinedCard = cx("adv:print:[--adv-joined:0] adv:rounded-t-[calc(var(--adv-shape-surface)+(var(--adv-shape-bar)-var(--adv-shape-surface))*var(--adv-joined,0))] adv:rounded-b-[calc(var(--adv-shape-surface)*(1-var(--adv-joined,0)))]",
-  "adv:bg-[color-mix(in_srgb,var(--adv-write-ground)_calc(var(--adv-joined,0)*100%),var(--adv-panel))]",
-  "adv:not-print:data-adv-joined:border-b-transparent adv:not-print:data-adv-joined:shadow-none adv:not-print:data-adv-joined:[clip-path:inset(-40px_-40px_0)] adv:relative adv:not-print:data-adv-joined:joined-shadow-top");
+export const joinedCard = cx("adv:relative adv:print:[--adv-joined:0] adv:rounded-t-[calc(var(--adv-shape-surface)+(var(--adv-shape-bar)-var(--adv-shape-surface))*var(--adv-joined,0))] adv:rounded-b-[calc(var(--adv-shape-surface)*(1-var(--adv-joined,0)))]",
+  "adv:bg-[color-mix(in_srgb,var(--adv-joined-ground)_calc(var(--adv-joined,0)*100%),var(--adv-panel))] adv:not-print:data-adv-joined:joining-shadow",
+  "adv:not-print:data-[adv-joined=whole]:border-b-transparent adv:not-print:data-[adv-joined=whole]:shadow-none adv:not-print:data-[adv-joined=whole]:joined-shadow-top adv:not-print:data-[adv-joined=whole]:joined-tail adv:not-print:data-[adv-joined=whole]:[clip-path:inset(-40px_-40px_-9px)]");
 export const joinedBox = cx("adv:rounded-t-[calc(var(--adv-shape-bar)*(1-var(--adv-joined,0)))]",
-  "adv:group-data-adv-joined/bar:shadow-none adv:group-data-adv-joined/bar:joined-shadow-foot adv:group-data-adv-joined/bar:[--adv-rim:none] adv:group-data-adv-joined/bar:[clip-path:inset(calc(-4px*var(--adv-bar-reach))_-40px_-40px)]");
+  "adv:group-data-adv-joined/bar:[clip-path:inset(calc(-56px*(1-var(--adv-joined,0))-4px*var(--adv-bar-reach))_-40px_-40px)]",
+  "adv:group-data-[adv-joined=whole]/bar:shadow-none adv:group-data-[adv-joined=whole]/bar:joined-shadow-foot adv:group-data-[adv-joined=whole]/bar:joined-rim adv:group-data-[adv-joined=whole]/bar:no-glass adv:group-data-[adv-joined=whole]/bar:[clip-path:inset(calc(-4px*var(--adv-bar-reach)-max(0px,var(--adv-joined-gap,0px)))_-40px_-40px)]");
 
 /** Fades the end of a horizontally scrolling row that has more behind it (see useScrollEdges). */
 export const scrollFade = {

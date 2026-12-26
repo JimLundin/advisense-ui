@@ -2,6 +2,15 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.50.1 (2026-12-26)
+
+No line through a question that has become one with the box. An app that upgrades changes nothing.
+
+### Fixed
+- **`Question` with a `MessageBar`:** where the two met between two pixels, the page showed through as a line, most often at the end of a page. The question now goes on behind the box.
+- **One colour from top to bottom.** The question and the box each let through what lay behind them, and that was not the same: text and the fade of the page showed in the lower part only. As one box they are opaque, in one colour, and the line at the sides goes all the way round.
+- **On the way there** each stays a whole box with its own corners and shadow until 8px are left. Before, their shadows ended in a hard edge across the page.
+
 ## 0.50.0 (2026-12-26)
 
 Every example clicked through, with an eye on how things move. An app changes one thing: `primaryAction={null}` on pages without a main action, where it left the prop out.
