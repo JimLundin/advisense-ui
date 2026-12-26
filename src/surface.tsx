@@ -8,7 +8,7 @@
  */
 import * as React from "react";
 import { useLayout } from "./hooks";
-import { InFieldContext, EdgeRowsContext, JoinedContext, OverlayFrameContext, TextBoxContext } from "./contexts";
+import { InFieldContext, EdgeRowsContext, JoinedContext, FooterPlaceContext, OverlayFrameContext, TextBoxContext } from "./contexts";
 import { JoiningContext } from "./joining";
 import { useKeepPlace } from "./focus";
 import { FillPlaceContext, FormControlsContext } from "./filling";
@@ -55,6 +55,13 @@ export function useModalLayer<Details extends OpenChange>(onOpenChange?: (open: 
 }
 export const ModalPopups = PopupsContext.Provider;
 
+/** Around what an app puts straight in a dialog or sheet: its header, body and footer, or a Form around them. */
+export function OverlayFrame({ children }: { children: React.ReactNode }) {
+  const [el, set] = React.useState<HTMLElement | null>(null);
+  const place = React.useMemo(() => ({ el, set }), [el]);
+  return <OverlayFrameContext.Provider value><FooterPlaceContext.Provider value={place}>{children}</FooterPlaceContext.Provider></OverlayFrameContext.Provider>;
+}
+
 /** Mounts with the popup, so the theme is read each time it opens. */
 function Boundary({ place, onTheme, children }: { place: { current: Element | null }; onTheme: (theme: "adv-dark" | "adv-light" | undefined) => void; children: React.ReactNode }) {
   useLayout(() => { onTheme(pinnedTheme(place.current)); }, [place, onTheme]);
@@ -62,7 +69,7 @@ function Boundary({ place, onTheme, children }: { place: { current: Element | nu
     <JoinedContext.Provider value={false}>
       <InFieldContext.Provider value={false}>
         <EdgeRowsContext.Provider value={false}>
-          <OverlayFrameContext.Provider value={false}><TextBoxContext.Provider value={null}><JoiningContext.Provider value={null}><FormControlsContext.Provider value={null}><FillPlaceContext.Provider value={null}>{children}</FillPlaceContext.Provider></FormControlsContext.Provider></JoiningContext.Provider></TextBoxContext.Provider></OverlayFrameContext.Provider>
+          <OverlayFrameContext.Provider value={false}><FooterPlaceContext.Provider value={null}><TextBoxContext.Provider value={null}><JoiningContext.Provider value={null}><FormControlsContext.Provider value={null}><FillPlaceContext.Provider value={null}>{children}</FillPlaceContext.Provider></FormControlsContext.Provider></JoiningContext.Provider></TextBoxContext.Provider></FooterPlaceContext.Provider></OverlayFrameContext.Provider>
         </EdgeRowsContext.Provider>
       </InFieldContext.Provider>
     </JoinedContext.Provider>

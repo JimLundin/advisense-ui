@@ -10,7 +10,7 @@ Two gaps in filling in forms from words, found by the first apps that use it. An
 - **`Fieldset`, `Checkbox`, `Switch`:** `hideFill` keeps a whole group, or one of them, from the AI, as on a Field.
 
 ### Fixed
-- **`Form` in a dialog or sheet:** the "Fill in for me" button no longer covers a field. It stands where it did, and the fields scroll above it. In a very low window, as on a phone on its side, it still floats over them.
+- **`Form` in a dialog or sheet:** the "Fill in for me" button no longer covers a field. It stands in the footer, on the level of its buttons, and on a phone on a line above them.
 
 ## 0.46.2 (2026-12-26)
 

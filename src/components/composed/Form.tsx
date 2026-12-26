@@ -63,11 +63,11 @@ export function Form({ children, onReset, onSubmit, onSubmitCapture, onFill, hid
   /* Counts the times the form was sent or reset: what was asked before then is over. */
   const [over, setOver] = React.useState(0);
   const settle = () => { controls.unmark(); setOver((n) => n + 1); };
+  const form = React.useRef<HTMLFormElement>(null);
   const fillWith = onFill ?? settings.onFill;
   /* One field is as quick to write in as the box would be. */
-  const fill = fillWith && !hideFill && count > 1 ? <FormFill key={over} controls={controls} onFill={fillWith} createRecorder={settings.createRecorder} /> : null;
+  const fill = fillWith && !hideFill && count > 1 ? <FormFill key={over} form={form} controls={controls} onFill={fillWith} createRecorder={settings.createRecorder} /> : null;
   const inFrame = React.useContext(OverlayFrameContext);
-  const form = React.useRef<HTMLFormElement>(null);
   const [round, setRound] = React.useState(0);
   const refocus = React.useRef<{ name: string; at: number } | null>(null);
   /* A server's answer comes later than the submit, as `errors` here or as `error` on a Field: look again when it does. */
@@ -113,7 +113,7 @@ export function Form({ children, onReset, onSubmit, onSubmitCapture, onFill, hid
       }}>
       <FormControlsContext.Provider value={controls}>
         {!inFrame && fill}
-        {/* In a dialog it scrolls with the body, which puts it first (OverlayParts). */}
+        {/* In a dialog the light of it goes over the body, which therefore has it (OverlayParts). */}
         <FormFillContext.Provider value={inFrame ? fill : null}><React.Fragment key={round}>{children}</React.Fragment></FormFillContext.Provider>
       </FormControlsContext.Provider>
     </BaseForm>

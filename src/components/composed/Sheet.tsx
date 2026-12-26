@@ -6,8 +6,7 @@ import { datesIn } from "../../content";
 import { useMergedRef } from "../../hooks";
 import { useFirstField } from "../../focus";
 import { useSmoothHeight } from "../../motion";
-import { OverlayFrameContext } from "../../contexts";
-import { ModalPopups, SurfacePortal, useModalLayer } from "../../surface";
+import { ModalPopups, OverlayFrame, SurfacePortal, useModalLayer } from "../../surface";
 import { useStrings } from "../../provider";
 import { Button } from "../base/Button";
 
@@ -57,7 +56,7 @@ export function SheetContent({ children, ref: appRef, ...rest }: Locked<BaseDraw
         <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:move-sheet", overlaySurface, sheetPlace[side])} initialFocus={firstField} {...own(rest)} ref={ref}>
           {side === "bottom" && <span aria-hidden className="adv:mx-auto adv:mt-3 adv:h-1 adv:w-10 adv:flex-none adv:rounded-pill adv:bg-hairline" />}
           <BaseDrawer.Content className={overlayColumn}>
-            <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
+            <OverlayFrame>{children}</OverlayFrame>
             <span className={closeCorner}>
               <BaseDrawer.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.close} />} />
             </span>

@@ -53,8 +53,11 @@ export const PagesContext = React.createContext(false);
  */
 export const OverlayFrameContext = React.createContext(false);
 
-/** What a Form around a dialog's body and footer puts first in the body: the box that fills it in. */
+/** What a Form around a dialog's body and footer gives to the body: the pill that fills it in, which goes on to the footer when there is one. */
 export const FormFillContext = React.createContext<React.ReactNode>(null);
+
+/** The place a dialog's footer keeps for the pill that fills in the form, beside its buttons. Null outside a dialog, `el` null while there is no footer. */
+export const FooterPlaceContext = React.createContext<{ el: HTMLElement | null; set: (el: HTMLElement | null) => void } | null>(null);
 
 /** What went wrong with the answer to an AlertDialog. Its footer says so above the buttons. */
 export const FailedContext = React.createContext<string | undefined>(undefined);

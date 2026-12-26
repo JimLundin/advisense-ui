@@ -333,8 +333,8 @@ body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrol
 [data-adv-shell] [data-adv-message-bar] :is(:focus-visible, :target),
 [data-adv-page] [data-adv-message-bar] :is(:focus-visible, :target) { scroll-margin-block: 0; }
 
-/* In a Form that can be filled in from words: clear of what floats over it for that. In a dialog that is only so in a low window. */
-:is([data-adv-form-fill]:not([data-adv-dialog-middle] > *), [data-over])[data-adv-form-fill][data-adv-form-fill][data-adv-form-fill] ~ * :is(:focus-visible, :target) { scroll-margin-bottom: calc(var(--adv-shell-bottom, 0px) + var(--adv-fill-lift, 0px) + 72px); }
+/* In a Form that can be filled in from words: clear of what floats over it for that. In a dialog nothing does. */
+[data-adv-form-fill]:not([data-adv-dialog-middle] > *)[data-adv-form-fill][data-adv-form-fill][data-adv-form-fill] ~ * :is(:focus-visible, :target) { scroll-margin-bottom: calc(var(--adv-shell-bottom, 0px) + var(--adv-fill-lift, 0px) + 72px); }
 [data-adv-form-fill][data-adv-form-fill][data-adv-form-fill] :is(:focus-visible, :target) { scroll-margin-block: 0; }
 
 /* Paper. The light theme is in tokens.css (the dark one is for screens only) and each frame part leaves itself out where

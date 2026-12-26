@@ -7,8 +7,8 @@ import { datesIn } from "../../content";
 import { promised, useMergedRef } from "../../hooks";
 import { useFirstField } from "../../focus";
 import { useGrowth, useOpener, useSmoothHeight } from "../../motion";
-import { FailedContext, OverlayFrameContext } from "../../contexts";
-import { ModalPopups, SurfacePortal, useModalLayer } from "../../surface";
+import { FailedContext } from "../../contexts";
+import { ModalPopups, OverlayFrame, SurfacePortal, useModalLayer } from "../../surface";
 import { useStrings } from "../../provider";
 import { Button } from "../base/Button";
 
@@ -57,7 +57,7 @@ export function DialogContent({ size = "md", placement = "center", hideClose, ch
       <BaseDialog.Backdrop className={backdrop} />
       <BaseDialog.Viewport className={placement === "top" ? atTop : centered}>
         <BaseDialog.Popup className={placement === "top" ? topShape : cx(dialogShape, dialogWidth[size])} initialFocus={firstField} {...own(rest)} ref={ref}>
-          <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
+          <OverlayFrame>{children}</OverlayFrame>
           {!hideClose && (
             <span className={closeCorner}>
               <BaseDialog.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.close} />} />
@@ -135,7 +135,7 @@ export function AlertDialogContent({ children, ref: appRef, ...rest }: Locked<Ba
       <BaseAlertDialog.Backdrop className={backdrop} />
       <BaseAlertDialog.Viewport className={centered}>
         <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...own(rest)} ref={ref}>
-          <OverlayFrameContext.Provider value><AnswerFrame>{children}</AnswerFrame></OverlayFrameContext.Provider>
+          <OverlayFrame><AnswerFrame>{children}</AnswerFrame></OverlayFrame>
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Viewport>
     </SurfacePortal>

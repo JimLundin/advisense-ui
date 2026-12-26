@@ -190,20 +190,33 @@ await render(form(...two)); eq("no AI, no box", await shown(), 0);
 await render(withAi(form(two[0]))); eq("not over one field", await shown(), 0);
 await render(withAi(`h(A.Form, {hideFill:true}, ${two.join(", ")})`)); eq("not where it is hidden", await shown(), 0);
 await render(withAi(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit')), h(A.DialogBody, null, ${two.join(", ")}), h(A.DialogFooter, null, h(A.Button, null, 'Save')))))`));
-eq("in a dialog it comes before the body", await page.$eval("[data-adv-dialog-body]", (e) => e.previousElementSibling.matches("[data-adv-form-fill]")), true);
+const byName = (name) => page.getByRole("button", { name, exact: true }).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { left: r.left, middle: Math.round(r.top + r.height / 2) }; });
+const [ours, save] = [await byName("Fill in for me"), await byName("Save")];
+check("in a dialog it stands on the level of its buttons, before them", ours.middle === save.middle && ours.left < save.left, JSON.stringify([ours, save]));
 eq("the focus starts in the first field", await page.evaluate(() => document.activeElement?.id), "name");
 await press("Fill in for me");
+await page.press(box, "Escape");
+await settle();
+check("the box takes the place of the buttons, and gives it back", await page.getByRole("button", { name: "Save" }).isVisible());
+await press("Fill in for me");
+check("while it is open they are gone", !(await page.getByRole("button", { name: "Save", includeHidden: true }).isVisible()));
 await page.press(box, "Escape");
 await settle();
 check("Escape in the box leaves the dialog open", (await page.$("[role=dialog]")) !== null && (await state()) === "closed");
 await answer({ values: { name: "Ann" } });
 await ask("Ann");
 eq("and works there", await page.inputValue("#name"), "Ann");
-/* In a dialog that scrolls no field is under it, wherever one has scrolled to. Only a low window has no room for that. */
+/* In a dialog no field is under it, wherever one has scrolled to: in a low window too, without a footer, and with the form in the body alone. */
 const many = Array.from({ length: 12 }, (_, n) => field(`F${n}`, "h(A.Input, null)"));
-for (const [height, wanted] of [[700, false], [330, true]]) {
+const footer = "h(A.DialogFooter, null, h(A.Button, null, 'Save'))", header = "h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit'))";
+for (const [name, height, inside] of [
+  ["a dialog", 700, `h(A.Form, null, ${header}, h(A.DialogBody, null, ${many.join(", ")}), ${footer})`],
+  ["a low one", 330, `h(A.Form, null, ${header}, h(A.DialogBody, null, ${many.join(", ")}), ${footer})`],
+  ["one without a footer", 700, `h(A.Form, null, ${header}, h(A.DialogBody, null, ${many.join(", ")}))`],
+  ["one with the form in its body", 700, `${header}, h(A.DialogBody, null, h(A.Form, null, ${many.join(", ")})), ${footer}`],
+]) {
   await page.setViewportSize({ width: 700, height });
-  await render(withAi(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit')), h(A.DialogBody, null, ${many.join(", ")}), h(A.DialogFooter, null, h(A.Button, null, 'Save')))))`));
+  await render(withAi(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, ${inside}))`));
   const covered = await page.$eval("[data-adv-dialog-body]", (body) => {
     const pill = document.querySelector("[data-adv-form-fill] [role=group]").getBoundingClientRect(), out = [];
     for (const at of [0, 90, body.scrollHeight]) {
@@ -213,7 +226,10 @@ for (const [height, wanted] of [[700, false], [330, true]]) {
     }
     return out;
   });
-  eq(`a field under it in a dialog ${height}px high, but never at the end`, [covered[0] || covered[1], covered[2]], [wanted, false]);
+  eq(`no field is under it in ${name}`, covered, [false, false, false]);
+  await answer({ values: { f0: "Ann" } });
+  await ask("Ann");
+  eq(`and it works in ${name}`, await page.$eval("[data-adv-dialog-body] input", (e) => e.value), "Ann");
 }
 await page.setViewportSize({ width: 1280, height: 800 });
 /* What must stay with the person: one box, one switch, or all in a Fieldset. */
