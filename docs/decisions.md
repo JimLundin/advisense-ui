@@ -546,7 +546,7 @@ Jim, on 0.39.0: "this is better. but i think we can look at something like t3 co
 - **The mark stands beside the words,** and the column is 704px instead of 896px, so a row and its button are never far apart.
 - **Choosing and sending are two steps, with one button,** at the end of the last row. Only a single option answers in one press: there is nothing to choose, and the button has its name.
 - **The scrolling is the animation.** `--adv-joined` goes from 0 to 1 over the last 56px, and both parts draw every state in between. Nothing plays by itself, so it can't be late or in the way, and it goes back the same way.
-- **As one box they are opaque** (token `joined-ground`, 0.50.1). Two see-through halves show the page as a line where they meet between two pixels, and each has its own colour by what lies behind it.
+- **As one box they are opaque** (token `joined-ground`, 0.51.1). Two see-through halves show the page as a line where they meet between two pixels, and each has its own colour by what lies behind it.
 - **The last bit is done for the person** (within 72px, with the spring `edge`, 0.36 s before 0.43.0), once they stop and only when they were on their way there. Never while there is text in the field. A touch or the wheel stops it.
 - **Near the start of a page** there is nothing to scroll back to. The conversation then moves down to the field, and back up once the question is answered.
 - **Nothing to write for apps.** The Page holds what is asked in it (`src/joining.ts`), Question and MessageBar find each other there. Where they can't be one box, because the question stands in a narrower place, it is answered in its own box as before.
@@ -677,3 +677,13 @@ Jim, on his phone: the start page of the task app hitches when the bottom bar tr
 
 - **It was the MessageBar.** It keeps what one reads in place above it when a screen folds or a keyboard comes. A browser's bar that recedes changes the height of the window too, so the page was moved back by a few pixels at every step, against the finger.
 - **What tells them apart:** a touch screen, the same width, and less than 120px of height, the same measure that tells a keyboard from a toolbar for dialogs (`KEYBOARD` in `src/hooks.ts`). Then the place of the page is not set. Someone who is exactly at the end stays there.
+
+## A plan that runs where it stands, 0.51.0 (2026-12-26)
+Jim: "when we approve we get the suggested timeline to start running", and "maybe a bit more states than just waiting, running, completed? maybe failed. maybe some coloring?"
+
+- **The parts were there, the whole was not.** Our own example showed a Timeline of waiting steps, took it away on the yes, and drew another one inside an Activity in a new message. Each app would have built that once more.
+- **One part with the steps as data.** How far the whole has come follows from the steps, so a header can't say "running" over a step that failed.
+- **No Start button in it.** A yes is given in one place, the Question at the box, for a plan as for everything else.
+- **States beyond six only where a person does something else:** agree to it (`suggested`), look at it (`flagged`), or not wonder about it (`skipped`). "Queued", "retrying" and the like are words for `description`.
+- **Solid colour where someone has to act, a tint where it goes by itself.** A list of green discs would shout louder than the one that failed.
+- **It folds when done, also with something to check.** What came out comes first, and the line over the steps says how many there are to check.

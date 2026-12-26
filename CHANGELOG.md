@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.50.1 (2026-12-26)
+## 0.51.1 (2026-12-26)
 
 No line through a question that has become one with the box. An app that upgrades changes nothing.
 
@@ -10,6 +10,19 @@ No line through a question that has become one with the box. An app that upgrade
 - **`Question` with a `MessageBar`:** where the two met between two pixels, the page showed through as a line, most often at the end of a page. The question now goes on behind the box.
 - **One colour from top to bottom.** The question and the box each let through what lay behind them, and that was not the same: text and the fade of the page showed in the lower part only. As one box they are opaque, in one colour, and the line at the sides goes all the way round.
 - **On the way there** each stays a whole box with its own corners and shadow until 8px are left. Before, their shadows ended in a hard edge across the page.
+
+## 0.51.0 (2026-12-26)
+
+A plan that a person agrees to starts where it stands. An app that upgrades changes nothing, and gets colour on its steps. To use it, put a `Plan` where a `Timeline` of waiting steps and an `Activity` with the running ones stood.
+
+### Added
+- **`Plan`:** the steps of a piece of work, the same ones from the suggestion to the end. A line over them says how far all of it has come and for how long. When all is done they fold to that line. See [Plan](docs/components/Plan.md).
+- **Three more states** for `TimelineItem`, `Activity`, `WorkStatus`, `NodeGraph` and `Plan`: `suggested`, `flagged` (done, with something to check) and `skipped`. An app that has a table with an entry for every `WorkState` has to add them. New strings: `state.suggested`, `state.flagged`, `state.skipped` and the group `plan`.
+
+### Changed
+- **States have colour:** blue for what is going on, green for done, yellow for what a person should look at, red for failed, the same as the dots of `WorkStatus`. All but the usual ones are also written beside the title of a step.
+- **`TimelineItem`:** the line between two events has no gaps, and with a `state` it fills as the steps are done. A step to come shows its number instead of a clock.
+- **`TimelineItem`:** what a step gives makes its own room, instead of moving what is below at once.
 
 ## 0.50.0 (2026-12-26)
 
