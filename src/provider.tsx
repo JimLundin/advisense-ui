@@ -142,8 +142,14 @@ export interface Strings {
     filled: (count: number) => string; nothing: string; leftOut: (labels: string[]) => string; failed: string;
   };
   tagline: string;
-  /** TimelineItem: how far a step has come, for screen readers. */
-  state: { waiting: string; asking: string; running: string; done: string; failed: string; stopped: string };
+  /** WorkStatus, TimelineItem, Plan: how far a piece of work or a step has come. */
+  state: { suggested: string; waiting: string; asking: string; running: string; done: string; flagged: string; skipped: string; failed: string; stopped: string };
+  /** Plan: the line under its label. */
+  plan: {
+    suggested: (count: number) => string; steps: (count: number) => string; at: (step: number, count: number) => string;
+    failedAt: (step: number, count: number) => string; stoppedAt: (step: number, count: number) => string;
+    flagged: (count: number) => string; skipped: (count: number) => string;
+  };
   status: { critical: string; high: string; medium: string; low: string; info: string; none: string };
 }
 
@@ -267,7 +273,12 @@ export const defaultStrings: Strings = {
     nothing: "Nothing in it matched a field.", leftOut: (labels) => `Not filled in: ${labels.join(", ")}.`, failed: "That did not work. Your text is still here: try again.",
   },
   tagline: "Risk, Resilience & Compliance",
-  state: { waiting: "Waiting", asking: "Needs an answer", running: "In progress", done: "Done", failed: "Failed", stopped: "Stopped" },
+  state: { suggested: "Suggested", waiting: "Waiting", asking: "Needs an answer", running: "In progress", done: "Done", flagged: "Done, to check", skipped: "Skipped", failed: "Failed", stopped: "Stopped" },
+  plan: {
+    suggested: (count) => (count === 1 ? "1 step suggested" : `${count} steps suggested`), steps: (count) => (count === 1 ? "1 step" : `${count} steps`), at: (step, count) => `Step ${step} of ${count}`,
+    failedAt: (step, count) => `Failed at step ${step} of ${count}`, stoppedAt: (step, count) => `Stopped at step ${step} of ${count}`,
+    flagged: (count) => `${count} to check`, skipped: (count) => `${count} skipped`,
+  },
   status: { critical: "Critical risk", high: "High risk", medium: "Medium risk", low: "Low risk", info: "In progress", none: "Not assessed" },
 };
 

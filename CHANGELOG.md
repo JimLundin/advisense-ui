@@ -2,6 +2,19 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.51.0 (2026-12-26)
+
+A plan that a person agrees to starts where it stands. An app that upgrades changes nothing, and gets colour on its steps. To use it, put a `Plan` where a `Timeline` of waiting steps and an `Activity` with the running ones stood.
+
+### Added
+- **`Plan`:** the steps of a piece of work, the same ones from the suggestion to the end. A line over them says how far all of it has come and for how long. When all is done they fold to that line. See [Plan](docs/components/Plan.md).
+- **Three more states** for `TimelineItem`, `Activity`, `WorkStatus`, `NodeGraph` and `Plan`: `suggested`, `flagged` (done, with something to check) and `skipped`. An app that has a table with an entry for every `WorkState` has to add them. New strings: `state.suggested`, `state.flagged`, `state.skipped` and the group `plan`.
+
+### Changed
+- **States have colour:** blue for what is going on, green for done, yellow for what a person should look at, red for failed, the same as the dots of `WorkStatus`. All but the usual ones are also written beside the title of a step.
+- **`TimelineItem`:** the line between two events has no gaps, and with a `state` it fills as the steps are done. A step to come shows its number instead of a clock.
+- **`TimelineItem`:** what a step gives makes its own room, instead of moving what is below at once.
+
 ## 0.50.0 (2026-12-26)
 
 Every example clicked through, with an eye on how things move. An app changes one thing: `primaryAction={null}` on pages without a main action, where it left the prop out.

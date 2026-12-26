@@ -86,6 +86,7 @@ export * from "./components/composed/Question";
 export * from "./components/composed/Attachment";
 export * from "./components/composed/Board";
 export * from "./components/composed/Timeline";
+export * from "./components/composed/Plan";
 export * from "./components/base/Steps";
 export * from "./components/composed/FileUpload";
 export * from "./components/composed/Dictation";
