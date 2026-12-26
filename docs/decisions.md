@@ -670,3 +670,9 @@ The same app, once its ScrollArea was right, still saw arrows in a tall dialog a
 - **Not everywhere.** A bar drawn that way always takes up room. On a Mac and on phones the bars lie over the content and go away, which is better, so they stay as they were.
 - **So it is measured, once.** CSS can't tell the two kinds of system apart. AdvisenseProvider, AppShell, Page and every floating surface see to it that the document is marked (`data-adv-bars`) before it is painted. A lone part on a page without any of these keeps the bar with arrows.
 - **Not a ScrollArea in each part.** It would put two elements between a part and its content, and the page itself can't be one.
+
+## The browser's bar moves, the page doesn't, 0.49.1 (2026-12-26)
+Jim, on his phone: the start page of the task app hitches when the bottom bar tries to recede.
+
+- **It was the MessageBar.** It keeps what one reads in place above it when a screen folds or a keyboard comes. A browser's bar that recedes changes the height of the window too, so the page was moved back by a few pixels at every step, against the finger.
+- **What tells them apart:** a touch screen, the same width, and less than 120px of height, the same measure that tells a keyboard from a toolbar for dialogs (`KEYBOARD` in `src/hooks.ts`). Then the place of the page is not set. Someone who is exactly at the end stays there.

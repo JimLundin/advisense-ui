@@ -2,6 +2,13 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.49.1 (2026-12-26)
+
+Scrolling no longer hitches on a phone. An app that upgrades changes nothing.
+
+### Fixed
+- **`MessageBar`:** on a page that ends with one, scrolling held back or stopped while the browser's own bar went away or came back. The page kept the last text above the box in place each time the window changed its height, against the finger. It now leaves the page alone when only the browser's bar moves.
+
 ## 0.49.0 (2026-12-26)
 
 The person's menu works by keyboard, and what three apps missed when they took in the shared frame. An app that upgrades changes nothing.
