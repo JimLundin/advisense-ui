@@ -66,7 +66,7 @@ export interface AppShellProps extends PartProps {
   primaryAction?: PrimaryAction;
   /** What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. */
   search?: ShellSearch;
-  /** The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. */
+  /** The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. An app at the address of Home takes its place. */
   apps?: ShellApp[];
   /** The person who is signed in. Draws their menu, which ends in "Sign out". */
   account?: ShellAccount;
@@ -216,6 +216,8 @@ export function AppShell({ title, view, titleMenu, homeHref = "/", navigation, n
             /* Round only where the ground is drawn (it has an inset there): what scrolls sideways is cut at this edge, and round ends would take the corners off a square field. */
             /* On touch screens the ground is as tall as one control, and a button in it stands inside that by the same room as elsewhere: a filled one would cover its end. What is pressed reaches to the edge. */
             "adv:pointer-coarse:[--adv-control-lg:calc(--spacing(12)-2*var(--adv-group-inset))] adv:[&>[data-adv-segmented]]:[--adv-control-lg:--spacing(12)] adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:absolute adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:-inset-x-0.75 adv:pointer-coarse:[&_:is(a,button)[data-adv-small=button]]:after:inset-y-[calc(-1px-var(--adv-group-inset))]",
+            /* The person's portrait is smaller than a button. On a touch screen it stands as far from its neighbour as the buttons do from each other, so that neither takes the other's press area. */
+            "adv:pointer-coarse:[&>[role=button][data-adv-size=sm]]:not-begins:ml-1.5 adv:pointer-coarse:[&>[role=button][data-adv-size=sm]]:after:min-w-11",
             /* Words beside the buttons (what is going on) end in an ellipsis before they make the page wider than the screen. The app name gives up its room first. */
             "adv:[&>:is(a,button)]:whitespace-nowrap adv:[&_p]:mx-1 adv:[&_p]:line-clamp-1 adv:[&_p]:break-all",
             /* A ToggleGroup has its own ground. Alone here it needs no second one around it. */

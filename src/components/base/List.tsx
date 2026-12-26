@@ -29,8 +29,8 @@ export interface ListItemProps extends Omit<PressableProps, "className" | "style
   title: string;
   /** Second line, in quiet text. */
   description?: string;
-  /** Mono metadata at the top right: an id or a date. */
-  meta?: string;
+  /** Mono metadata at the top right: an id, a date, or an Age. */
+  meta?: React.ReactNode;
   /** Material Symbols name, shown before the title, on its line. */
   icon?: string;
   /** Leading content in place of an icon: an Avatar. */
@@ -71,7 +71,7 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
       </span>
       {(meta || trailing) && (
         <span className="adv:flex adv:max-w-2/5 adv:min-w-0 adv:flex-none adv:flex-col adv:items-end adv:gap-0.5 adv:text-right">
-          {meta && <span className={cx(text.meta, "adv:max-w-full adv:wrap-anywhere adv:flex adv:min-h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))] adv:items-center")}>{keepDates(meta)}</span>}
+          {meta && <span className={cx(text.meta, "adv:max-w-full adv:wrap-anywhere adv:flex adv:min-h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))] adv:items-center")}><span className="adv:min-w-0">{keepDates(meta)}</span></span>}
           {/* On the line of the title, or under the meta on that of the description. */}
           {trailing && <span className={cx(actionRow, meta ? "adv:min-h-[calc(var(--adv-space-half)*5*var(--adv-text-scale))]" : "adv:min-h-[calc(var(--adv-space-half)*5.5*var(--adv-text-scale))]", "adv:justify-end")}>{trailing}</span>}
         </span>

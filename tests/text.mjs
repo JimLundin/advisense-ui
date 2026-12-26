@@ -18,7 +18,7 @@ let count = 0;
 const check = (name, ok) => { count++; if (!ok) report.fail(name); };
 
 /* Amounts share the unit of what they stand beside, and time passed has one form. */
-const amounts = [[[140_200_000], "140.2M"], [[-2_000_000, { signed: true }], "−2.0M"], [[348_000, { signed: true, among: [-2_000_000, 348_000] }], "+0.3M"], [[348_000], "348.0k"], [[940], "940"], [[0, { signed: true }], "0"], [[-20, { among: [5e6] }], "0.0M"], [[1500, { locale: "sv-SE" }], "1,5k"]];
+const amounts = [[[140_200_000], "140.2M"], [[-2_000_000, { signed: true }], "−2.0M"], [[348_000, { signed: true, among: [-2_000_000, 348_000] }], "+0.3M"], [[348_000], "348.0k"], [[940], "940"], [[0, { signed: true }], "0"], [[-20, { among: [5e6] }], "0.00M"], [[-30_000, { among: [5e6, -30_000] }], "−0.03M"], [[5e6, { among: [5e6, -30_000] }], "5.00M"], [[-30_000, { among: [5e6, -30_000], digits: 1 }], "0.0M"], [[5e6, { among: [5e6, 0] }], "5.0M"], [[1500, { locale: "sv-SE" }], "1,5k"]];
 for (const [given, written] of amounts) check(`formatAmount(${JSON.stringify(given)}) is ${formatAmount(...given)}, not ${written}`, formatAmount(...given) === written);
 const ages = { now: "now", minutes: (n) => `${n} min`, hours: (n) => `${n} h`, days: (n) => `${n} d` };
 const noon = new Date(2026, 11, 26, 12).getTime();

@@ -1,4 +1,4 @@
-# Progress, Meter, Spinner and Skeleton
+# Progress, Meter, Spinner, Skeleton and Announce
 
 **Layer:** content. Adapts only to its own width, never the window. See [How components compose](../composition.md).
 
@@ -6,6 +6,7 @@
 - **Meter**: a measured amount in a range (coverage, utilisation). It looks like Progress but is announced as a meter.
 - **Spinner**: work with no measurable progress.
 - **Skeleton**: a placeholder in the shape of loading content (`line`, `block` or `circle`).
+- **Announce**: says a state aloud to a screen reader and draws nothing. Leave it on the page and change its text: what comes with its text in it is often not read. The library's own parts announce themselves already, so it is only for what your app shows by other means, such as a voice that listens.
 - **Kbd**: a key or shortcut in mono.
 
 ## Shared rules
@@ -15,7 +16,7 @@
 
 ## Parts and props
 
-<!-- parts: Progress Meter Spinner Writing Skeleton Kbd -->
+<!-- parts: Progress Meter Spinner Writing Skeleton Announce Kbd -->
 <!-- Generated from src by npm run reference. Edit the comments there. -->
 
 ### Progress
@@ -65,6 +66,16 @@ Loading placeholder in the shape of the content it stands for.
 | --- | --- | --- |
 | `shape` | `"line" \| "block" \| "circle"` | The outline of what is loading. Default "line". |
 | `width` | `number \| string` | Width, as a number of px or a CSS length. A line or block fills its place without it. |
+
+Also takes `id` and `data-` attributes.
+
+### Announce
+
+Says a state aloud to a screen reader, and draws nothing: for a change that others see, such as a voice that listens. Keep it on the page, and change its text.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `children` | `string` | What is so now, as a short sentence: "Listening". Nothing is read while it is empty. Each new text is read once. |
 
 Also takes `id` and `data-` attributes.
 

@@ -14,9 +14,10 @@ export interface Strings {
   /** BCP 47 locale for dates and numbers the library formats: "en-GB", "sv-SE"… */
   locale: string;
   home: string;
-  /** AppShell: the button that opens the search, the menu of apps, the first one in it, and the last item of the person's own menu. */
+  /** AppShell: the button that opens the search, the menu of apps, the person's menu when the app gives no name, the first app, and the last item of the person's menu. */
   openSearch: string;
   yourApps: string;
+  yourAccount: string;
   homeApp: string;
   signOut: string;
   /** Loaded and DeadEnd: what could not be read, what may be old, and the ways on. */
@@ -151,6 +152,7 @@ export const defaultStrings: Strings = {
   home: "Advisense home",
   openSearch: "Search",
   yourApps: "Your apps",
+  yourAccount: "Your account",
   homeApp: "Home",
   signOut: "Sign out",
   notRead: "This could not be loaded",

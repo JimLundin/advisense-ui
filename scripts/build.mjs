@@ -48,6 +48,7 @@ const reactGlobal = {
 };
 await build({ ...common, format: "iife", globalName: "Advisense", outfile: "dist/advisense-ui.iife.js", plugins: [reactGlobal], minify: true,
   define: { "process.env.NODE_ENV": '"production"' } });
-// The check for apps: one file with its parser in it, so that it can be copied beside the kit.
-await build({ entryPoints: ["scripts/app-check.mjs"], bundle: true, platform: "node", format: "esm", target: "node20", minify: true, legalComments: "inline", outfile: "dist/check.mjs", define: { "process.env.ADV_VERSION": JSON.stringify(version) } });
+// The check for apps, to copy beside the kit: one file with its parser in it, and a small one for apps that have the parser already.
+for (const [outfile, external] of [["dist/check.mjs", []], ["dist/check-small.mjs", ["@babel/parser"]]])
+  await build({ entryPoints: ["scripts/app-check.mjs"], bundle: true, external, platform: "node", format: "esm", target: "node20", minify: true, legalComments: "inline", outfile, define: { "process.env.ADV_VERSION": JSON.stringify(version) } });
 console.log("built");

@@ -9,6 +9,7 @@ How long ago something was, written the same way in every app: "now", "5 min", "
 ```
 
 - It keeps itself up to date, and shows the date and time on hover.
+- It stands in the `meta` of ListItem, Entry, Message, TimelineItem and Board, also after a word: `meta={<>Anna · <Age date={date} /></>}`.
 - What is still to come is written as its date.
 
 ## Dates and amounts
@@ -16,6 +17,7 @@ How long ago something was, written the same way in every app: "now", "5 min", "
 - `formatDate(date)` writes the brand date: 2026 / 12 / 21.
 - `formatAmount(value)` writes a large amount short: 140.2M.
 - **In a column, pass all its values as `among`.** They then share one unit. "−2.0M" over "+348k" makes the smaller one look larger; "−2.0M" over "+0.3M" doesn't.
+- When one of them would be written as 0.0M, all of them get a second digit: 5.00M over 0.03M. `digits` sets the number yourself.
 - `signed` gives a difference its plus. The minus is a real one (−), as wide as the plus.
 - The currency stands in the heading, not in each row.
 

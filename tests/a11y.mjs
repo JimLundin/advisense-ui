@@ -4,7 +4,8 @@
 //  2. Every Tab stop has an accessible name, and scrolls clear of the shell's sticky bars.
 //  3. axe-core finds no WCAG 2.2 A or AA violation in any preview (light and dark) or demo route (phone and desktop,
 //     light and dark).
-//  4. With forced colours (Windows contrast themes) a pressed toggle still differs from an unpressed one.
+//  4. What opens a menu or a panel is a button, not an image.
+//  5. With forced colours (Windows contrast themes) a pressed toggle still differs from an unpressed one.
 // It cannot hear a screen reader: what is announced, and when, still needs a person. See docs/accessibility.md.
 // Run: npm run test:a11y
 import { readdirSync, readFileSync, existsSync } from "node:fs";
@@ -47,6 +48,11 @@ async function axe(page, where, off) {
     return res.violations.filter((v) => v.nodes.length).map((v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0].html.slice(0, 120)}`);
   }, [...always, ...off]);
   for (const v of violations) report.fail(`${where}: axe ${v}`);
+  /* What opens something is a control to a screen reader too, not an image or a plain box that happens to take a click. */
+  const boxes = await page.$$eval("[aria-haspopup], [aria-expanded]", (els) => els
+    .filter((e) => !(e.hasAttribute("role") ? ["button", "combobox", "menuitem", "link", "tab", "treeitem", "row"].includes(e.getAttribute("role")) : e.matches("button, a[href], input, select, textarea, summary")))
+    .map((e) => e.cloneNode(false).outerHTML.slice(0, 120)));
+  for (const b of boxes) report.fail(`${where}: opens something and is not a button: ${b}`);
 }
 
 /** What the focused element looks like, read in the page. */

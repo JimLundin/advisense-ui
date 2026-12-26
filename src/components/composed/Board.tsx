@@ -24,8 +24,8 @@ export interface BoardItem {
   title: string;
   /** One quiet line: the client, the area. */
   description?: string;
-  /** An id or a date. */
-  meta?: string;
+  /** An id, a date, or an Age. */
+  meta?: React.ReactNode;
   /** A Status, a Tag or a small Avatar at the foot of the card. */
   trailing?: React.ReactNode;
   /** Makes the card a link. */

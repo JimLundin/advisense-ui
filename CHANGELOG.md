@@ -2,6 +2,25 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.49.0 (2026-12-26)
+
+The person's menu works by keyboard, and what three apps missed when they took in the shared frame. An app that upgrades changes nothing.
+
+### Added
+- **`AppShell`:** `account.name` can be left out by an app that can't read who is signed in. A person icon and "Your account" show instead. New string: `yourAccount`.
+- **`Announce`:** says a state aloud to a screen reader and draws nothing, for what an app shows by other means.
+- **`dist/check-small.mjs`:** the check for apps without its parser, for a repository that can't hold the large file. It uses the app's own `@babel/parser`. See [The check for apps](docs/check.md).
+
+### Fixed
+- **`AppShell`:** the menu from `account` opens with Enter and Space, and a screen reader hears a button instead of an image. The accessibility check now fails on anything that opens a menu or a panel without being a button.
+- **`Avatar`:** as the button of a menu or popover, it has its name from the portrait in it, so the initials no longer count as a name of their own. On a touch screen it is 48px to press, as other controls are.
+
+### Changed
+- **`ListItem`, `Entry`, `Message`, `TimelineItem`, `Board`:** `meta` takes an `Age` too, as the guide said it did, also after a word.
+- **`AppShell`:** an app at the address of Home takes its place in "Your apps", instead of standing there twice.
+- **`formatAmount`:** when an amount beside larger ones would be written as 0.0M, it and the others get a second digit. `digits` still sets the number.
+- **The check for apps:** the comment may start with a capital letter: `Advisense-allow: why`.
+
 ## 0.48.3 (2026-12-26)
 
 Filling in forms from words: what the first apps that use it found, and a better box on a phone. An app changes nothing.

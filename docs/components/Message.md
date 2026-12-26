@@ -38,7 +38,7 @@ words stand in a box at the end side. The answer has the whole width and no box,
 | --- | --- | --- |
 | `title` (required) | `string` | Who says it: "Assistant", "Anna Lindqvist". Read by screen readers; on screen the side and the shape say it. |
 | `own` | `boolean` | Written by the person who reads: a filled box at the end side. |
-| `meta` | `string` | When: a time or a date. Under the message, in quiet text. |
+| `meta` | `React.ReactNode` | When: a time, a date, or an Age. Under the message, in quiet text. |
 | `actions` | `React.ReactNode` | What can be done with it, under it: a CopyButton, small ghost Buttons. |
 | `attachments` | `React.ReactNode` | What was sent along: Attachments. They stand above the words. |
 | `busy` | `boolean` | It is still being written: three dots stand at its end. When it is whole, that is announced. |

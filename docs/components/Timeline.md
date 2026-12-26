@@ -55,7 +55,7 @@ One event on a Timeline, or one step of work that is going on.
 | Prop | Type | |
 | --- | --- | --- |
 | `title` (required) | `string` | What happened: "Erik Hansen approved the plan". |
-| `meta` | `string` | When: a time or a date. |
+| `meta` | `React.ReactNode` | When: a time, a date, or an Age. |
 | `state` | `"waiting" \| "asking" \| "running" \| "done" \| "failed" \| "stopped"` | How far it has come, when the Timeline follows work that is going on. Its sign takes the place of `leading`, and of `icon` until the step is done. |
 | `icon` | `string` | Material Symbols name for what kind of event it is. |
 | `leading` | `React.ReactNode` | In place of an icon: a small Avatar. |

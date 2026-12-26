@@ -2,10 +2,12 @@
 // The check that an app runs with its tests: does it leave the look and the frame to Advisense UI?
 //   npx advisense-check [folder…]        or, where the kit is copied into the app: node path/to/check.mjs src index.html
 //   --latest   also asks GitHub whether there is a newer version (the only thing that needs the network)
-// One file without dependencies: npm run build puts the parser in it (dist/check.mjs). The guide is docs/check.md.
-import { parse } from "@babel/parser";
+// npm run build makes two of it: dist/check.mjs has the parser in it, and dist/check-small.mjs takes it from the app. The guide is docs/check.md.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+
+/* The small file (dist/check-small.mjs) leaves the parser out, and takes the one the app has. */
+const { parse } = await import("@babel/parser").catch(() => { console.error("advisense-check: this small version needs @babel/parser in the app: npm install --save-dev @babel/parser. The large one, check.mjs, has it inside"); process.exit(2); });
 
 /* The version this check came with. Put in by scripts/build.mjs. */
 const VERSION = process.env.ADV_VERSION;
@@ -37,7 +39,7 @@ const instead = {
   a: "Link, or href on a Button", button: "Button", input: "Input, Checkbox, Switch or FileUpload", textarea: "Textarea or MessageBar", select: "Select", form: "Form",
   table: "DataTable or Table", ul: "List", ol: "List or Steps", dl: "Facts", h1: "Page with a title", h2: "Section with a title, or Heading", h3: "Heading", p: "Text", span: "Text, Tag or Status",
   div: "Stack, Grid, Columns or Section", section: "Section", header: "Page", nav: "navigation of AppShell, or Tabs", main: "AppShell", img: "Avatar, Logo or Attachment", dialog: "Dialog", details: "Section with folds, or Accordion",
-  label: "Field", progress: "Progress", code: "Code", pre: "CodeBlock", hr: "Rule", svg: "Icon, Sparkline or NodeGraph", output: "Text", time: "Age or formatDate",
+  label: "Field", progress: "Progress", code: "Code", pre: "CodeBlock", hr: "Rule", svg: "Icon, Sparkline or NodeGraph", output: "Announce, or Text", time: "Age or formatDate",
 };
 /* Marks inside a line of text, which have no look of their own to choose. */
 const words = new Set(["br", "wbr", "strong", "b", "em", "i", "sub", "sup", "del", "ins", "q", "abbr", "bdi", "bdo", "ruby", "rt"]);
@@ -54,7 +56,7 @@ function readScript(file, code) {
   const allowed = new Set();
   const lines = code.split("\n");
   for (const c of tree.comments ?? []) {
-    const m = /advisense-allow\b:?\s*(.*)/.exec(c.value);
+    const m = /advisense-allow\b:?\s*(.*)/i.exec(c.value);
     if (!m) continue;
     if (!/\w{3}/.test(m[1])) report(file, c.loc.start.line, "advisense-allow needs a reason: advisense-allow: why the kit can’t do it");
     else { allowed.add(c.loc.start.line); if (/^\s*(?:\{\s*)?\/[/*]/.test(lines[c.loc.start.line - 1])) allowed.add(c.loc.end.line + 1); }
@@ -105,8 +107,8 @@ function readScript(file, code) {
 /* What a page needs around the kit, and nothing else. */
 const pageOnly = { html: /^(?:height|min-height|margin|background|background-color|color-scheme)$/, body: /^(?:margin|height|min-height|background|background-color)$/, "#root": /^(?:isolation|height|min-height)$/ };
 function readStyles(file, css, from = 1) {
-  const allow = /\/\*\s*advisense-allow:\s*\w{3}[^*]*\*\/\s*$/;
-  const text = css.replace(/\/\*(?!\s*advisense-allow)[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
+  const allow = /\/\*\s*advisense-allow:\s*\w{3}[^*]*\*\/\s*$/i;
+  const text = css.replace(/\/\*(?!\s*advisense-allow)[\s\S]*?\*\//gi, (c) => c.replace(/[^\n]/g, " "));
   const rule = /([^{};]+)\{([^{}]*)\}/g;
   for (const m of text.matchAll(rule)) {
     const selector = m[1].replace(/\/\*[\s\S]*?\*\//g, "").trim();

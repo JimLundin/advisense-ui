@@ -1347,9 +1347,14 @@ for (const [name, first, there] of [["without messages", "h(A.Text, null, 'Hi')"
   check(`message bar: the way to the newest message on a page ${name}`, (await page.locator("[aria-label='To the newest message']").count()) === there);
 }
 
+/* ---- An age stands where a time does, and a state can be said ---- */
+await render(`h('div', {style:{width:400}}, h(A.List, null, h(A.ListItem, {title:'Row', meta:h(React.Fragment, null, 'Anna · ', h(A.Age, {date:Date.now() - 5 * 3600e3}))})), h(A.Entry, {title:'Anna', meta:h(A.Age, {date:Date.now()})}, 'Hi'), h(A.Announce, null, 'Listening'))`);
+check("age: stands in meta, after a word and on its line", (await page.$eval("li time, [role=listitem] time", (e) => e.parentElement.innerText)) === "Anna · 5 h" && (await page.locator("time").count()) === 2);
+check("announce: a status that takes no room", await page.getByRole("status").evaluate((e) => e.textContent === "Listening" && e.getBoundingClientRect().height <= 1));
+
 /* ---- One frame for all apps: the end of the top bar ---- */
 const framed = (extra = "") => `h(A.AppShell, {title:'Tasks', view:'Work', homeHref:'#home', navigation:${nav}, actions:h(A.Button, {variant:'ghost', icon:'mic', 'aria-label':'Talk'}), search:{groups:[{label:'Go', items:[{value:'a', label:'Alpha', onClick(){ log('alpha'); }}]}]}, apps:[{label:'Tasks', icon:'rate_review', href:'#tasks', current:true}, {label:'Risks', icon:'warning', href:'#risks'}], account:{name:'Anna Lindqvist', menu:h(A.DropdownMenuItem, null, 'Settings'), onSignOut(){ log('out'); }}}, h(A.Page, {title:'Work'}, h(A.Input, {'aria-label':'Free'}), ${extra || "null"}))`;
-const barNames = () => page.$$eval("[data-adv-actions] > *", (els) => els.map((e) => e.getAttribute("aria-label")));
+const barNames = () => page.$$eval("[data-adv-actions] > *", (els) => els.map((e) => (e.matches("[aria-label]") ? e : e.querySelector("[aria-label]"))?.getAttribute("aria-label")));
 const items = () => page.$$eval("[role=menuitem]", (els) => els.map((e) => [e.querySelector("span:not([aria-hidden])")?.textContent.trim(), e.getAttribute("href"), e.getAttribute("aria-current")]));
 await render(framed());
 check("frame: the app's own first, then search, the apps and the person", same(await barNames(), ["Talk", "Search", "Your apps", "Anna Lindqvist"]), JSON.stringify(await barNames()));
@@ -1364,6 +1369,23 @@ await page.waitForSelector("[role=menuitem]");
 check("frame: the person's menu ends in Sign out", same((await items()).map(([label]) => label), ["Settings", "Sign out"]), JSON.stringify(await items()));
 await page.click("[role=menuitem]:has-text('Sign out')");
 check("frame: Sign out reaches the app", same(await log(), [["out"]]));
+await render(framed().replace("homeHref:'#home'", "homeHref:'#tasks'"));
+await page.click("[aria-label='Your apps']");
+await page.waitForSelector("[role=menuitem]");
+check("frame: an app at the address of Home stands there once", same((await items()).map(([label]) => label), ["Tasks", "Risks"]), JSON.stringify(await items()));
+const me = "[data-adv-actions] > :last-child";
+for (const [who, name] of [["with a name", "name:'Anna Lindqvist'"], ["without a name", ""]]) {
+  await render(framed().replace("name:'Anna Lindqvist', ", name && `${name}, `));
+  const label = name ? "Anna Lindqvist" : "Your account";
+  check(`frame: the person's menu ${who} is a button to a screen reader`, (await page.getByRole("button", { name: label, exact: true }).count()) === 1);
+  for (const key of ["Enter", "Space", "ArrowDown"]) {
+    await page.focus(me);
+    await page.keyboard.press(key);
+    check(`frame: ${key} opens the person's menu ${who}`, await page.waitForSelector("[role=menuitem]", { timeout: 2000 }).then(() => true, () => false));
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[role=menuitem]", { state: "detached" });
+  }
+}
 await page.waitForSelector("[role=menuitem]", { state: "detached" });
 await page.focus("[aria-label='Free']");
 await page.keyboard.press("Control+k");

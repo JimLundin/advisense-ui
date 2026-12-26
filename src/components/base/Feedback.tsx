@@ -47,6 +47,16 @@ export function Writing(rest: PartProps) {
   );
 }
 
+export interface AnnounceProps extends PartProps {
+  /** What is so now, as a short sentence: "Listening". Nothing is read while it is empty. Each new text is read once. */
+  children?: string;
+}
+
+/** Says a state aloud to a screen reader, and draws nothing: for a change that others see, such as a voice that listens. Keep it on the page, and change its text. */
+export function Announce({ children, ...rest }: AnnounceProps) {
+  return <span role="status" className="adv:sr-only" {...own(rest)}>{children}</span>;
+}
+
 /** A key or shortcut, set in mono on a hairline box. */
 export function Kbd({ children, ...rest }: PartProps & { children: string }) {
   return <kbd className="adv:inline-flex adv:h-5 adv:w-fit adv:min-w-5 adv:items-center adv:justify-center adv:rounded-(--adv-shape-mark) adv:border adv:border-hairline adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink" {...own(rest)}>{children}</kbd>;
