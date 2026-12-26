@@ -633,6 +633,13 @@ Jim: "We should also make feedback a central point of these uis", and "It might 
 - **What came of it is shown.** People go on saying things when they see that it helps.
 - **No new component.** Who reads it, how long it is kept and what is taken out is the app's to decide.
 
+## A scrollbar that was hidden by someone else, 0.46.2 (2026-12-26)
+Reported by an app on Windows: a ScrollArea in a dialog showed the browser's arrows.
+
+- **The cause was our own rule.** Base UI hides the browser's bar with a small style element. Our base stylesheet gives every scroller a thin bar with the weight of three ids or classes, and won. A strict security policy blocks the style element as well, but the fault was there without one.
+- **What hides a bar stands on the scroller,** as one recipe (`noScrollbar`) for ScrollArea and the rows of tabs. Nothing in the library rests on a style element that a script adds, and a check loads the library under a strict policy to keep it so.
+- **Why no check saw it:** headless Chromium hides all scrollbars. The check now runs with them.
+
 ## One frame for all apps, and a check, 0.47.0 (2026-12-26)
 Jim wants the apps that are built on the library to be "better. more cohesive". Apps built on the library looked alike and behaved differently. Our own three examples did too: `actions` took anything, and each filled it in its own way.
 

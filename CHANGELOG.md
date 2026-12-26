@@ -24,6 +24,16 @@ Our apps get one frame, and a check that says when an app goes around the librar
 - **`DropdownMenuLinkItem`:** a check mark with `aria-current`.
 - **Example apps:** all three have the same frame, and there is a small "Home".
 
+## 0.46.2 (2026-12-26)
+
+One scrollbar in a ScrollArea. An app changes nothing.
+
+### Fixed
+- **`ScrollArea`:** the browser's own scrollbar, on Windows with arrows, stood beside the library's, also when nothing scrolled. It showed wherever scrollbars take up room, with or without a security policy.
+
+### Added
+- **Guide:** what [a content security policy](docs/engineering.md#security-policy) has to allow. No part of the library needs `'unsafe-inline'` for styles or scripts.
+
 ## 0.46.1 (2026-12-26)
 
 Everything a person writes or says to an agent is feedback. No component changes.

@@ -1,7 +1,8 @@
 // Behaviour check, against the built package: does each stateful or structural piece do its job?
 // The other browser checks sweep for faults (overflow, contrast, leaked styles); this one asserts outcomes.
 // Run: npm run test:behaviour
-import { launch, reporter, harness, fileUrl, byLook } from "./lib.mjs";
+import { readFileSync } from "node:fs";
+import { launch, reporter, harness, fileUrl, byLook, root, writePage } from "./lib.mjs";
 
 const report = reporter("behaviour");
 const browser = await launch();
@@ -301,6 +302,29 @@ const bars = await page.evaluate(() => {
 });
 check("scrollbars: scrolling parts found", bars.n >= 4, String(bars.n));
 check("scrollbars: none is left in the browser's default look", bars.bad.length === 0, bars.bad.join(" | "));
+/* A scroller with a bar of its own has no second one from the browser. A strict security policy blocks style elements that
+   scripts add, Base UI's for this bar among them, so nothing may rest on one. */
+const visible = await launch([], { ignoreDefaultArgs: ["--hide-scrollbars"] });
+for (const policy of ["", "style-src 'self' file:; script-src 'self' file: 'unsafe-eval'"]) {
+  const { page, render } = await harness(visible);
+  if (policy) {
+    writePage("policy.html", readFileSync(`${root}/dist/test/behaviour.html`, "utf8").replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`).replace(' style="margin:0"', ""));
+    await page.addInitScript(() => { window.__blocked = []; document.addEventListener("securitypolicyviolation", (e) => window.__blocked.push(`${e.violatedDirective} ${e.target?.textContent?.slice(0, 60) ?? ""}`)); });
+    await page.goto(fileUrl("dist/test/policy.html"));
+  }
+  const under = policy ? " under a strict security policy" : "";
+  await render(`h(A.Dialog, {open:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Log')), h(A.ScrollArea, {maxHeight:100, id:'long'}, h('div', {style:{height:400}}, 'x')), h(A.ScrollArea, {maxHeight:100, id:'short'}, 'x')))`);
+  const strips = await page.evaluate(() => ["long", "short"].map((id) => { const v = document.querySelector(`#${id} > [class*="overscroll"]`); return [v.offsetWidth - v.clientWidth, v.offsetHeight - v.clientHeight]; }).flat().join());
+  check(`scrollbars: a ScrollArea in a dialog shows none of the browser's${under}`, strips === "0,0,0,0", strips);
+  if (!policy) continue;
+  await render(`h('div', null, h(A.Chart, {type:'bar', summary:'S', data:[{x:'a', y:1}], xKey:'x', series:[{key:'y', label:'Y'}]}), h(A.Calendar), h(A.Slider, {'aria-label':'S', defaultValue:20}), h(A.Sparkline, {values:[1,2,3], summary:'S'}),
+    h(A.Select, {items:[{value:'a', label:'A'}], defaultValue:'a'}, h(A.SelectTrigger, {'aria-label':'Pick'}, h(A.SelectValue)), h(A.SelectContent, null, h(A.SelectItem, {value:'a'}, 'A'))))`);
+  await page.getByRole("combobox", { name: "Pick" }).click();
+  await page.waitForTimeout(200);
+  const blocked = [...new Set(await page.evaluate(() => window.__blocked))];
+  check("security policy: a strict one blocks nothing but Base UI's rule for the scrollbar", blocked.length === 1 && blocked[0].includes("base-ui-disable-scrollbar"), blocked.join(" | "));
+}
+await visible.close();
 /* The strip beside the page, as it is painted: in a white frame a page without a track shows white there. */
 const classic = await launch(["--disable-features=OverlayScrollbar,FluentOverlayScrollbar"], { ignoreDefaultArgs: ["--hide-scrollbars"] });
 for (const [device, pin, ground] of [["dark", null, "dark"], ["light", "dark", "dark"], ["dark", "light", "light"], ["light", null, "light"]]) {

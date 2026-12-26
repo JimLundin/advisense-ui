@@ -210,9 +210,16 @@ export const listPadding = "adv:py-[max(var(--adv-space-half),var(--adv-item-ins
 /** Trailing keyboard shortcut / meta text in a list row. */
 export const shortcut = `adv:ml-auto adv:pl-4 adv:type-label ${muted}`;
 
+/**
+ * No bar of the browser's own on a scroller that shows in another way that there is more: ScrollArea draws its bar itself,
+ * a row of tabs fades at its ends. It must stand on the scroller: what Base UI sends along for it is a style
+ * element, which loses to our scrollbar rules and which a strict security policy blocks.
+ */
+export const noScrollbar = "adv:[scrollbar-width:none] adv:[&::-webkit-scrollbar]:hidden";
+
 /* ---------- Segmented control (ToggleGroup, Tabs "segmented") ---------- */
 /** Around the track: when the options are wider than their place, they scroll sideways in it. The padding leaves room for the focus ring and the touch targets; the margin takes it back. */
-export const segmentedScroll = "adv:-m-2.5 adv:max-w-[calc(100%+var(--adv-space-1)*2.5)] adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-2.5 adv:pointer-events-none adv:*:pointer-events-auto adv:[scrollbar-width:none]";
+export const segmentedScroll = cx(noScrollbar, "adv:-m-2.5 adv:max-w-[calc(100%+var(--adv-space-1)*2.5)] adv:min-w-0 adv:overflow-x-auto adv:overscroll-x-contain adv:p-2.5 adv:pointer-events-none adv:*:pointer-events-auto");
 export const segmentedTrack = cx(actionCorners, "adv:move-marks adv:inline-flex adv:w-fit adv:gap-0.5 adv:border adv:border-segment-line adv:bg-segment adv:p-0.75");
 export const segmentedItem = cx(actionShape, "adv:whitespace-nowrap", text.action, focusRing, motion, touchTarget, "adv:cursor-pointer adv:px-3.5 adv:py-1.5 adv:text-ink-muted adv:hover:text-ink");
 /** Pressed / selected segment. Base UI marks it with data-pressed (toggles) or data-active (tabs). */
