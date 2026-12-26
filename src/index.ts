@@ -7,6 +7,7 @@ export * from "./components/base/Logo";
 export * from "./components/base/Typography";
 export * from "./components/composed/Code";
 export * from "./components/composed/Markdown";
+export { Citation, type CitationProps, type Source } from "./components/composed/Citation";
 export type { ControlSize, WorkState } from "./recipes";
 
 /* Actions and labels */
@@ -78,7 +79,7 @@ export * from "./components/composed/DataTable";
 export * from "./components/base/Chart";
 export * from "./components/base/Sparkline";
 export * from "./components/base/Matrix";
-export * from "./components/base/NodeGraph";
+export * from "./components/composed/NodeGraph";
 export * from "./components/composed/FileDiff";
 export * from "./components/base/Message";
 export * from "./components/composed/MessageBar";

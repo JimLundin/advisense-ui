@@ -698,3 +698,13 @@ An app that watches alerts listed the CSS it still had of its own, and two fault
 - **`formatDateTime`, not a second look for time.** Age is for people who ask how long something has waited. In a log the moment is the fact, and the zone belongs to it.
 - **No width on a column or a picker.** The width of a column follows from what is in it: short values stay on one line, long ones wrap. A picker above a page belongs in a Toolbar, which gives it its place.
 - **No Section without a title.** A box without a name says that something belongs together and not what. A table without a heading stands straight in the Page.
+
+## Graphs and sources in reports, 0.53.0 (2026-12-26)
+Jim, on the reports of the agent that watches alerts: "the graph is very good but it gets oriented along the left side, and we cannot interact with the steps. the citations in the text are also extra large, we might need something new for that?"
+
+- **One mark for several sources.** Six small numbers in a row can't be hit one by one with a finger, and made large they break the line. So neighbours are one mark, and what it opens lists them all.
+- **Data, not a callback.** The app gives the sources, and the library finds the numbers, draws the marks and opens them. With a callback each app would build the opening, the focus and the way back once more.
+- **The same sources in a box of a graph.** The whole box is the target, and the numbers in it only say what it opens.
+- **Beside the box, not under the graph.** A panel under the graph would push the text away at each press, and on a phone it can be out of sight. It opens at the side of the way the lines lead, so that the next step stays free where there is room.
+- **A number without a source stays as written.** A mark that opens nothing would hide a fault.
+- **Down is not a choice.** Models write `flowchart TD` out of habit, so it is read as no direction, and the lower of the two layouts is taken. The other directions are kept.

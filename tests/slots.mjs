@@ -138,6 +138,7 @@ const meant = [
   [/^Free text/, /^Footer/, "off its line", "the logo stands on the foot of the line, as in the style guide"],
   [/^Free text/, /^Steps/, "off its line", "a step that can be pressed is higher than one that cannot, their marks and words are at one height"],
   [/^Table (cell|total)/, /^(icons|input)$/, "off its line", "what starts with a sign has the foot of that sign on the line; row actions have a column of their own, which centres them"],
+  [/./, /^citation$/, "small to press", "a mark in a line of text: higher, it would lie over a mark in the next line"],
   [/^Shell actions/, /^(input|date)$/, "small to press", "a field in the top bar is as high as its ground lets it be, 40px"],
 ];
 

@@ -126,6 +126,8 @@ export interface Strings {
   linkedTo: (from: string, to: string, label?: string) => string;
   graphOf: (count: number) => string;
   graphComing: string;
+  /** Citation: its name, from the numbers in it ("1–3, 5") and how many they are. */
+  sourcesNamed: (numbers: string, count: number) => string;
   /** Matrix: the rating in a square, and the line about what has no place in it. */
   rating: { critical: string; high: string; medium: string; low: string };
   notInMatrix: (count: number) => string;
@@ -258,6 +260,7 @@ export const defaultStrings: Strings = {
   linkedTo: (from, to, label) => `${from} to ${to}${label ? `: ${label}` : ""}`,
   graphOf: (count) => (count === 1 ? "Graph with 1 box" : `Graph with ${count} boxes`),
   graphComing: "Drawing a graph…",
+  sourcesNamed: (numbers, count) => (count === 1 ? `Source ${numbers}` : `Sources ${numbers}`),
   rating: { critical: "Critical", high: "High", medium: "Medium", low: "Low" },
   notInMatrix: (count) => (count === 1 ? "1 more has no row or column here." : `${count} more have no row or column here.`),
   dictation: {

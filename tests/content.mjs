@@ -120,6 +120,11 @@ await wide(900, fan);
 { const wideOne = (await laid()).parts; await wide(340, fan); const narrow = (await laid()).parts;
   check("graph: a fan leads down where there is room, and sideways where there is not", wideOne[0].bottom < wideOne[1].top && narrow[0].right < narrow[1].left);
   check("graph: equals keep the order they were given", narrow.slice(1).every((p, i, all) => !i || p.top > all[i - 1].top)); }
+check("graph: stands in the middle of its place", await (async () => { await wide(900, fan); const [a, b] = [(await laid()).parts, await page.evaluate(() => { const r = document.querySelector("#place").getBoundingClientRect(); return [r.left, r.right]; })]; return Math.abs((Math.min(...a.map((p) => p.left)) - b[0]) - (b[1] - Math.max(...a.map((p) => p.right)))) < 3; })());
+{ const chain = (more = "") => `h(A.NodeGraph, {summary:'x', nodes:['A','B','C','D'].map((label) => ({id:label, label})), links:['AB','BC','CD'].map((l) => ({from:l[0], to:l[1]}))${more}})`;
+  const flat = async () => { const p = (await laid()).parts; return p[0].right < p[1].left; };
+  await wide(900, chain()); const free = await flat(); await wide(900, chain(", direction:'down'"));
+  check("graph: a chain lies flat where it fits, but not when it is told to lead down", free && !(await flat())); }
 await wide(338, fan);
 for (let width = 338; width > 200; width -= 6) {
   await page.evaluate((w) => { document.querySelector("#place").style.width = `${w}px`; }, width);

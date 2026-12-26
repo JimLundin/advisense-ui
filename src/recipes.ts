@@ -49,6 +49,9 @@ export const pill = cx(centred, "adv:rounded-pill adv:whitespace-nowrap");
 export const touchTarget =
   "adv:pointer-coarse:relative adv:pointer-coarse:after:absolute adv:pointer-coarse:after:top-1/2 adv:pointer-coarse:after:left-1/2 adv:pointer-coarse:after:h-12 adv:pointer-coarse:after:w-full adv:pointer-coarse:after:min-w-12 adv:pointer-coarse:after:-translate-1/2 adv:pointer-coarse:after:content-['']";
 
+/** The number of a source: in a line of text, in a box of a graph, and beside the source itself. Lower than the line it stands in. */
+export const sourceMark = cx(pill, "adv:h-4 adv:min-w-4 adv:border-0 adv:bg-surface-subtle adv:px-1 adv:type-label adv:text-ink adv:no-underline");
+
 /** Tag shape: small pill with a mono label. Tags and the chips of a multi-select. */
 export const tagShape = cx(pill, "adv:type-label adv:min-h-6.5 adv:max-w-full adv:gap-1 adv:px-3");
 /** The words in a tag or chip: one line, shortened when the pill is wider than its place. */

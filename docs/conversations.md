@@ -23,6 +23,7 @@ A part only knows the ones below it, and only by their props. A Message doesn't 
 | --- | --- |
 | Text | `Markdown`, with `busy` while it grows |
 | A graph of boxes and lines | Nothing extra: `Markdown` draws a Mermaid flowchart with [NodeGraph](components/NodeGraph.md). Tell the model that it may write one |
+| What the answer builds on | The `sources` of [Markdown](components/Markdown.md#sources): small marks in the text and in the boxes of a graph. At the end a `List` with `numbered`, when the whole list matters |
 | A plan whose parts depend on each other | [NodeGraph](components/NodeGraph.md), with a `state` on each box. When the steps only follow each other, a Plan is enough |
 | A plan to agree on | [Plan](components/Plan.md), with a `Question` at the end of the conversation. After the yes the same Plan runs |
 | A tool call | `TimelineItem` with a `state`. Its title says what is done in the person's words. What went in and came out goes in `details` |
