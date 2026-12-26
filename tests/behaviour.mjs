@@ -256,6 +256,31 @@ const stacks = await page.evaluate(() => {
 });
 check("chart: stacked charts on one page don't hide each other's bars", byLook(same(stacks, { bars: 26, hidden: 0, twice: 0 }), stacks.twice === 0), JSON.stringify(stacks));
 
+/* ---- A bar that leads somewhere, or filters ---- */
+const ranking = (more, wide = 800) => `h(A.AdvisenseProvider, {link: React.forwardRef((p, ref) => h('a', {...p, ref, 'data-router': ''}))}, h('div', {style:{width:${wide}}}, h(A.Chart, {type:'bar', xKey:'rule', series:[{key:'n', label:'Alerts'}], summary:'Alerts by rule', data:[{rule:'Sign-in', n:42}, {rule:'Download', n:31}, {rule:'Role', n:0}], ${more}})))`;
+await render(ranking("getRowHref:(row) => row.n ? '#/alerts/' + row.rule : undefined"));
+const barLinks = await page.$$eval("figure a", (els) => els.map((e) => [e.getAttribute("href"), e.getAttribute("aria-label"), e.hasAttribute("data-router"), !!e.closest("[role=img]")]));
+check("chart: a bar is a link with its name and value, through the app's router, outside the image", same(barLinks, [["#/alerts/Sign-in", "Sign-in, Alerts 42", true, false], ["#/alerts/Download", "Download, Alerts 31", true, false]]), JSON.stringify(barLinks));
+const underBar = await page.evaluate(() => [...document.querySelectorAll(".recharts-bar-rectangle path")].map((bar) => { const b = bar.getBoundingClientRect(); return b.height > 0 && document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.getAttribute("href"); }));
+check("chart: the link lies over its own bar", same(underBar.filter(Boolean), ["#/alerts/Sign-in", "#/alerts/Download"]), JSON.stringify(underBar));
+await page.locator("figure a").first().hover();
+await page.waitForTimeout(100);
+check("chart: the tooltip still shows over a link", (await page.locator(".recharts-tooltip-wrapper").innerText()).includes("42"));
+await render(ranking("onValueChange:log"));
+await page.getByRole("button", { name: "Download, Alerts 31" }).focus();
+await page.keyboard.press("Enter");
+check("chart: a bar can be pressed from the keyboard and says so", same(await log(), [["Download"]]) && (await page.getByRole("button", { name: /^Download/ }).getAttribute("aria-pressed")) === "true");
+await page.getByRole("button", { name: /^Download/ }).click();
+check("chart: pressing it again lets go", same(await log(), [[null]]) && (await page.locator("figure [aria-pressed=true]").count()) === 0);
+await render(ranking("onValueChange:log, value:'Role'"));
+await page.getByRole("button", { name: /^Sign-in/ }).click();
+check("chart: an app can decide which bar is pressed", same(await log(), [["Sign-in"]]) && (await page.locator("figure [aria-pressed=true]").getAttribute("aria-label")) === "Role, Alerts 0");
+await render(ranking("type:'line', onValueChange:log"));
+check("chart: without bars there is nothing to press", (await page.locator("figure button").count()) === 0);
+await touch.render(ranking("onValueChange:log", 120));
+const reach = await touch.page.$$eval("figure button", (els) => els.map((e) => { const b = e.getBoundingClientRect(); return Math.min(b.width, b.height); }));
+check("chart: a finger has 48px for each bar", reach.length === 3 && reach.every((n) => n >= 48), reach.join());
+
 /* ---- 14. Touch targets: small controls get a 44px hit area on touch screens ---- */
 await touch.render(`h('div', {style:{padding:40, display:'flex', flexDirection:'column', gap:40, alignItems:'flex-start'}},
   h(A.Tag, {onRemove(){}}, 'Risk'), h(A.Toggle, null, 'Archived'),

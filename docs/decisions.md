@@ -650,3 +650,12 @@ Jim wants the apps that are built on the library to be "better. more cohesive". 
 - **A check instead of more guides.** It runs with the app's tests and names what to use instead. It has a way out with a reason, because an app sometimes needs what the library lacks, and the reason tells us what to build.
 - **The check is one file with its parser in it,** since apps copy the library and don't install it.
 - **`explain` instead of the server's text.** What a server says about itself is of no use to the person, and can hold what they shouldn't see.
+
+## A bar that leads somewhere, and rows without a hole, 0.48.0 (2026-12-26)
+Asked for by an app that ranks alerts by rule and by organisation, and that kept a CSS rule of its own for six key figures.
+
+- **A link first, a press second.** "Show me these alerts" is a page with an address, so `getRowHref` has the name and the meaning it has in a table, and one can open it in a new tab or send it on. Filtering in place is the other case, and works as in a Matrix. A bare "a bar was clicked" would leave the address, the pressed look and the keyboard to each app.
+- **The links lie over the drawing.** For a screen reader the drawing is one image, and what is in an image can't be pressed. They are drawn from within the chart, which knows where the bars stand, and the tooltip goes on working under them.
+- **The category is the target, not the bar.** A bar of one alert beside one of four hundred is a line that nobody hits. In a stack one presses the category too, not a part of it: the parts are too thin on a phone.
+- **An underlined name says that it is a link.** Without it nothing on a phone tells that a bar leads somewhere.
+- **No number of columns on a Grid.** The app wanted three on a computer and two on a phone. What it did not want was a last row with a hole, and that follows from how many there are: two, three or six across divide six. So the Grid knows it, at every width, also in a pane. From seven on they stand as many across as fit: that is a table or a chart, not key figures.
