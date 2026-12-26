@@ -33,6 +33,9 @@ export interface Strings {
   mainNavigation: string;
   sections: string;
   sidebar: string;
+  /** The button that folds the side column into the rail, and the one that brings it back. */
+  collapseSidebar: string;
+  expandSidebar: string;
   skipToContent: string;
   breadcrumb: string;
   pagination: string;
@@ -178,6 +181,8 @@ export const defaultStrings: Strings = {
   mainNavigation: "Main",
   sections: "Sections",
   sidebar: "Sidebar",
+  collapseSidebar: "Collapse sidebar",
+  expandSidebar: "Expand sidebar",
   skipToContent: "Skip to content",
   breadcrumb: "Breadcrumb",
   pagination: "Pagination",

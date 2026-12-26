@@ -114,3 +114,27 @@ export function useKeyboardRoom<T extends HTMLElement>(): React.RefCallback<T> {
     stop.current = () => { seen.removeEventListener("resize", look); seen.removeEventListener("scroll", look); };
   }, []);
 }
+
+const PREFERENCE = "adv-preference";
+/** Preferences where the browser keeps nothing (a sandboxed frame, a private window): for as long as the page is open. */
+const unkept = new Map<string, boolean>();
+/**
+ * A choice of the person that is kept in this browser, for every app at this address. False until they choose. Another
+ * window that is open follows.
+ */
+export function usePreference(name: string): [boolean, (next: boolean) => void] {
+  const key = `adv-${name}`;
+  const value = React.useSyncExternalStore(subscribePreference, () => {
+    try { return unkept.get(key) ?? localStorage.getItem(key) === "1"; } catch { return unkept.get(key) ?? false; }
+  }, () => false);
+  const set = (next: boolean) => {
+    try { localStorage.setItem(key, next ? "1" : "0"); unkept.delete(key); } catch { unkept.set(key, next); }
+    window.dispatchEvent(new Event(PREFERENCE));
+  };
+  return [value, set];
+}
+function subscribePreference(changed: () => void) {
+  window.addEventListener("storage", changed);
+  window.addEventListener(PREFERENCE, changed);
+  return () => { window.removeEventListener("storage", changed); window.removeEventListener(PREFERENCE, changed); };
+}

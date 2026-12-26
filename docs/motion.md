@@ -16,6 +16,7 @@ Things move so that one sees where they come from and where they go. All of it i
 | `MessageBar` | Grows and shrinks at its upper edge for a file, answers or a recording. The field stays where it is, and a `Question` that lies against the box goes along with it. |
 | A conversation: a `Page` with a `MessageBar` | What stays goes to its new place when a message or a question comes or goes, and what is new fades in and comes up with it. A question that was one with the box goes down behind it. |
 | `Plan`, `Timeline` | When a step changes, its sign comes in, the line fills down to the next one, and what it gave makes its own room. New steps fade in. When all is done, a Plan folds to its line. |
+| `AppShell`, the side column | Its edge travels, and what is in it is covered or uncovered where it stands. The page has its new width at once and goes along, so no line breaks anew on the way. |
 | `Alert`, the message under a `Field`, the folded side of `Columns` | What is below goes down to make room, and comes up again. |
 | `List`, `Board`, `FileUpload` | Rows go to their new places. A new one fades in, one that left fades out where it stood. |
 | `Tabs`, `ToggleGroup` | The mark slides from the old choice to the new one. |
@@ -42,7 +43,7 @@ Tables, charts, what is typed and what is scrolled. A list whose whole content i
 | --- | --- |
 | `tokens/tokens.json`, "motion" | The springs and the fades |
 | `src/styles/motion.css` | What CSS can do alone: one utility for each kind (`move-pop`, `move-dialog`, `move-sheet`, `move-scrim`, `move-fold`, `move-turn`, `move-knob`, `move-press`, `move-marks`, `move-in`) |
-| `src/motion.ts` | What has to be measured first: `useGrowth`, `useMorph`, `useSmoothHeight`, `useRooms`, `useMovingRows`, `useConversation`, `useSlidingMark`, `useViews` |
+| `src/motion.ts` | What has to be measured first: `useGrowth`, `useMorph`, `useSmoothHeight`, `useRooms`, `useMovingRows`, `useConversation`, `useSlidingMark`, `useViews`, `useFoldingColumn` |
 | `tests/steady.mjs` | Nothing jumps: opens every menu and list in every preview, and presses through what makes room |
 | `tests/motion.mjs` | Starts where it was, ends where it belongs, can be turned round, leaves nothing behind |
 

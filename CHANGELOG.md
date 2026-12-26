@@ -16,6 +16,21 @@ Reports by agents: graphs that stand in the middle and can be pressed, and small
 - **`NodeGraph`:** stands in the middle of its place instead of at the left. Without a `direction` it leads down or to the right, whichever makes it lower. Before, it always led down when there was room; `direction="down"` keeps that.
 - **`Markdown`:** a link that is only a number of one or two digits, `[1](https://…)`, is a mark for a source.
 
+## 0.53.0 (2026-12-26)
+
+The side column can be collapsed, and begins at the top of the window. An app that upgrades changes nothing.
+
+### Changed
+- **`AppShell` on laptops and desktops:** the logo, the app name, the app's own actions, search, "Your apps" and the person's menu stand at the head of the side column. There is no bar across the page any more, so the page has the whole height. An app without `navigation` or with its own `header` looks as before.
+- **`primaryAction`** stands after the destinations in the side column. On a page without one there is no gap above them.
+- **The rail** is 96px wide from 600px up, and a name of several words takes two lines.
+
+### Added
+- **A button that collapses the side column** to the rail and brings it back. The browser remembers it for every app at the same address. Its words are `collapseSidebar` and `expandSidebar` in the provider's `strings`.
+
+### Fixed
+- **The rail** cut off names from about 12 letters, such as Requirements.
+
 ## 0.52.1 (2026-12-26)
 
 Two faults that made a page wider than the screen. An app changes nothing.
