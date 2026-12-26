@@ -2,6 +2,16 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.46.2 (2026-12-26)
+
+One scrollbar in a ScrollArea. An app changes nothing.
+
+### Fixed
+- **`ScrollArea`:** the browser's own scrollbar, on Windows with arrows, stood beside the library's, also when nothing scrolled. It showed wherever scrollbars take up room, with or without a security policy.
+
+### Added
+- **Guide:** what [a content security policy](docs/engineering.md#security-policy) has to allow. No part of the library needs `'unsafe-inline'` for styles or scripts.
+
 ## 0.46.1 (2026-12-26)
 
 Everything a person writes or says to an agent is feedback. No component changes.
