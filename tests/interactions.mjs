@@ -513,6 +513,38 @@ await page.keyboard.press("Enter");
 await wait(200);
 check("message bar: your own message comes into view, also from further up", (await foot()).clear >= 0 && (await foot()).clear < 80, JSON.stringify(await foot()));
 
+/* ---- 15b. The browser's own bar goes away and comes back under a finger that moves the page ---- */
+{ const touch = await harness(browser, { hasTouch: true, isMobile: true, viewport: { width: 390, height: 620 } });
+  await touch.page.evaluate(() => { document.head.append(Object.assign(document.createElement("meta"), { name: "viewport", content: "width=device-width, initial-scale=1" })); });
+  await touch.page.evaluate(() => { const { createElement: h } = React, A = window.Advisense; window.Start = ({ talk }) => h(A.AppShell, { title: "App", navigation: [{ items: [{ label: "Home", href: "#", icon: "home" }] }] }, h(A.Page, { title: "For you" }, Array.from({ length: 30 }, (_, i) => h(A.Entry, { key: i, title: "Anna" }, `Message ${i}`)), h(A.MessageBar, { label: "Ask", opensAtTop: !talk, onSend() {} }))); });
+  const y = () => touch.page.evaluate(() => scrollY), left = () => touch.page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY));
+  const size = async (height) => { await touch.page.setViewportSize({ width: 390, height }); await touch.page.waitForTimeout(50); };
+  const go = async (to) => { await touch.page.evaluate((top) => scrollTo(0, top), to); await touch.page.waitForTimeout(100); };
+  for (const talk of [false, true]) {
+    const where = talk ? "in a conversation" : "on a start page";
+    await size(620);
+    await touch.render(`h(window.Start, {talk:${talk}})`);
+    await go(300);
+    const places = [];
+    for (const height of [634, 648, 662, 676, 648, 620]) { await size(height); places.push(await y()); }
+    check(`message bar, ${where}: the page stays under the finger while the browser's bar goes and comes`, places.every((place) => place === 300), places.join(" "));
+    /* A keyboard that makes the window smaller takes the same words up with the bar. */
+    await size(340);
+    check(`message bar, ${where}: a keyboard still takes along what was read`, (await y()) > 400, String(await y()));
+  }
+  await size(676);
+  await go(99999);
+  await touch.page.evaluate(() => scrollBy(0, -30));
+  await touch.page.waitForTimeout(100);
+  const near = await y();
+  await size(620);
+  check("message bar: someone who leaves the end is not pulled back when the browser's bar comes", (await y()) === near, `${near} ${await y()}`);
+  await go(99999);
+  await size(676);
+  await size(620);
+  check("message bar: at the end, the end stays in view when the browser's bar comes and goes", (await left()) <= 1, String(await left()));
+  await touch.page.context().close(); }
+
 /* ---- 16. Toasts leave the bar at the foot of the screen free ---- */
 const overBar = (sel) => page.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top - document.querySelector("[data-adv-toast]").getBoundingClientRect().bottom), sel);
 for (const [width, height] of [[390, 844], [844, 390], [1280, 800]]) {
