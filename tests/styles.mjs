@@ -95,6 +95,8 @@ await Promise.all(themes.flatMap((theme) => [[1440, 900], [393, 852]].map(async 
     if (open[route]) {
       await page.locator(open[route]).filter({ visible: true }).first().click();
       await page.waitForTimeout(300);
+      /* Base UI lets a menu that has just opened take no pointer for a moment, and collect asks what lies under one. */
+      await page.waitForFunction(`(${collect})().length > 0`, null, { timeout: 5000 }).catch(() => {});
       if (!(await page.locator("[role=menu], [role=dialog], [role=listbox]").count())) report.fail(`${where}: nothing opened`);
       await contrast(page, `${where}, with a surface open`);
     }

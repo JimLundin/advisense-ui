@@ -349,6 +349,34 @@ for (const policy of ["", "style-src 'self' file:; script-src 'self' file: 'unsa
   const blocked = [...new Set(await page.evaluate(() => window.__blocked))];
   check("security policy: a strict one blocks nothing but Base UI's rule for the scrollbar", blocked.length === 1 && blocked[0].includes("base-ui-disable-scrollbar"), blocked.join(" | "));
 }
+/* Wherever something scrolls, the bar is ours: 8px wide and without the arrows that Chromium adds on Windows and Linux. */
+{
+  const { page, render } = await harness(visible, { viewport: { width: 1000, height: 500 } });
+  /** The room each scroller gives to its bars, beside its borders: 8 is ours, 0 is none. */
+  const strips = () => page.evaluate(() => [document.documentElement, ...document.querySelectorAll("body *")].flatMap((e) => {
+    const c = getComputedStyle(e), sides = [[c.overflowY, e === document.documentElement ? innerWidth - e.clientWidth : e.offsetWidth - e.clientWidth - parseFloat(c.borderLeftWidth) - parseFloat(c.borderRightWidth)], [c.overflowX, e === document.documentElement ? innerHeight - e.clientHeight : e.offsetHeight - e.clientHeight - parseFloat(c.borderTopWidth) - parseFloat(c.borderBottomWidth)]];
+    return sides.filter(([flow, room]) => room > 0 && (e === document.documentElement || /auto|scroll/.test(flow))).map(([, room]) => ({ name: e.tagName.toLowerCase(), room: Math.round(room) }));
+  }));
+  const lines = "Array.from({length:30}, (_, i) => h(A.Text, {key:i}, 'Line'))", rows = "Array.from({length:30}, (_, i) => h(A.ListItem, {key:i, title:'Row ' + i}))";
+  const items = "Array.from({length:40}, (_, i) => ({value:'v' + i, label:'Choice ' + i}))";
+  for (const [name, code, open] of [
+    ["the page", `h(A.Page, {title:'P'}, ${lines})`],
+    ["both panes of a SplitView", `h(A.AppShell, {title:'App', navigation:${nav}}, h(A.SplitView, {listLabel:'L', list: h(A.List, {label:'L'}, ${rows}), detail: h(A.Page, null, ${lines}), onBack(){}}))`],
+    ["a long dialog", `h(A.Dialog, {open:true}, h(A.DialogContent, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'T')), h(A.DialogBody, null, ${lines})))`],
+    ["a sheet", `h(A.Sheet, {open:true}, h(A.SheetContent, null, h(A.DialogHeader, null, h(A.SheetTitle, null, 'T')), h(A.DialogBody, null, ${lines})))`],
+    ["a wide table", `h(A.Page, null, h('div', {style:{width:600}}, h(A.Table, {variant:'data', getRowId:(r) => r.a, data:[{a:'x'}], columns:Array.from({length:19}, (_, i) => ({key:i ? 'c' + i : 'a', header:'Column ' + i}))})))`],
+    ["a text area", `h(A.Page, null, h(A.Textarea, {'aria-label':'T', rows:2, defaultValue:'line\\n'.repeat(60)}))`],
+    ["a menu", `h(A.Page, null, h(A.DropdownMenu, {defaultOpen:true}, h(A.DropdownMenuTrigger, null, 'Open'), h(A.DropdownMenuContent, null, Array.from({length:40}, (_, i) => h(A.DropdownMenuItem, {key:i}, 'Choice ' + i)))))`],
+    ["a select", `h(A.Page, null, h(A.Select, {items:${items}}, h(A.SelectTrigger, {'aria-label':'Pick'}), h(A.SelectContent, null, ${items}.map((o) => h(A.SelectItem, {key:o.value, value:o.value}, o.label)))))`, "Pick"],
+    ["what an app scrolls itself", `h(A.Page, null, h('div', {style:{height:50, overflow:'auto'}}, h('div', {style:{height:400}})))`],
+  ]) {
+    await render(code);
+    if (open) await page.getByRole("combobox", { name: open }).click();
+    await page.waitForTimeout(150);
+    const found = await strips();
+    check(`scrollbars: ${name} has ours, without arrows`, found.length > 0 && found.every((s) => s.room === 8), JSON.stringify(found));
+  }
+}
 await visible.close();
 /* The strip beside the page, as it is painted: in a white frame a page without a track shows white there. */
 const classic = await launch(["--disable-features=OverlayScrollbar,FluentOverlayScrollbar"], { ignoreDefaultArgs: ["--hide-scrollbars"] });
