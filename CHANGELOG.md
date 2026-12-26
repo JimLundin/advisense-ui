@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.46.2 (2026-12-26)
+## 0.46.3 (2026-12-26)
 
 Two gaps in filling in forms from words, found by the first apps that use it. An app changes nothing.
 
@@ -11,6 +11,16 @@ Two gaps in filling in forms from words, found by the first apps that use it. An
 
 ### Fixed
 - **`Form` in a dialog or sheet:** the "Fill in for me" button no longer covers a field. It stands where it did, and the fields scroll above it. In a very low window, as on a phone on its side, it still floats over them.
+
+## 0.46.2 (2026-12-26)
+
+One scrollbar in a ScrollArea. An app changes nothing.
+
+### Fixed
+- **`ScrollArea`:** the browser's own scrollbar, on Windows with arrows, stood beside the library's, also when nothing scrolled. It showed wherever scrollbars take up room, with or without a security policy.
+
+### Added
+- **Guide:** what [a content security policy](docs/engineering.md#security-policy) has to allow. No part of the library needs `'unsafe-inline'` for styles or scripts.
 
 ## 0.46.1 (2026-12-26)
 

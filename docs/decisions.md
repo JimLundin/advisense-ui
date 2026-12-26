@@ -590,7 +590,7 @@ Jim: "We should make sure that any form we present to a user also has an ai inte
 - **Over the form, not in it.** The first design was a box at the top of the form, the second a button there. Jim: "right now it just looks like another part of the form. the point is that it is an ai interaction that populates the entire thing for you". So it is a layer of its own: one glass pill that floats over the fields and is a box, a recording or a result when it needs to be.
 - **It has a light of its own,** which nothing else has. Its colours are values of the style, like all others: the brand's data colours in the app look, black and light green in the public one. Glass, corners, shadow and springs are those of the other bars. The same light passes over the whole form while the AI works, because all of it is what the AI works on.
 - **It keeps its room and never takes more.** What is larger goes over the fields, so nothing moves.
-- **In a dialog the fields scroll above it** (0.46.2). It floated over them there too, and in the little that a dialog shows it always covered one. It stands where it stood. A low window keeps the old way: with a place of its own there, hardly one field would be left.
+- **In a dialog the fields scroll above it** (0.46.3). It floated over them there too, and in the little that a dialog shows it always covered one. It stands where it stood. A low window keeps the old way: with a place of its own there, hardly one field would be left.
 - **Not over one field,** nor where `hideFill` says so.
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
 - **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.
@@ -633,3 +633,10 @@ Jim: "We should also make feedback a central point of these uis", and "It might 
 - **They can see and remove it.** The page for that is not a place to write.
 - **What came of it is shown.** People go on saying things when they see that it helps.
 - **No new component.** Who reads it, how long it is kept and what is taken out is the app's to decide.
+
+## A scrollbar that was hidden by someone else, 0.46.2 (2026-12-26)
+Reported by an app on Windows: a ScrollArea in a dialog showed the browser's arrows.
+
+- **The cause was our own rule.** Base UI hides the browser's bar with a small style element. Our base stylesheet gives every scroller a thin bar with the weight of three ids or classes, and won. A strict security policy blocks the style element as well, but the fault was there without one.
+- **What hides a bar stands on the scroller,** as one recipe (`noScrollbar`) for ScrollArea and the rows of tabs. Nothing in the library rests on a style element that a script adds, and a check loads the library under a strict policy to keep it so.
+- **Why no check saw it:** headless Chromium hides all scrollbars. The check now runs with them.
