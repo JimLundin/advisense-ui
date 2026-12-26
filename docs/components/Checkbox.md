@@ -23,6 +23,7 @@ Square checkbox, black when checked; supports the indeterminate state.
 | Prop | Type | |
 | --- | --- | --- |
 | `label` | `string` | Label beside the control. Omit only when the control is labelled elsewhere (then pass aria-label). |
+| `hideFill` | `boolean` | Keeps it from the AI that fills in forms (`onFill`): whether it is on is not sent, and only the person changes it. For a whole group: `hideFill` on the Fieldset. |
 | `description` | `string` | Quiet second line under the label. |
 
 Also takes the props of Base UI's `Checkbox.Root`.

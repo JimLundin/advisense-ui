@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cx, actionRow, looseEnds, writeRing, footBand, footBox, joinedBox } from "../../recipes";
 import { own, type PartProps } from "../../lock";
-import { promised, sendsNow, useControlled, useLayout, type ElementRef } from "../../hooks";
+import { promised, sendsNow, useControlled, useLayout, type ElementRef, useWordsOver } from "../../hooks";
 import { InBarContext, TextBoxContext, UnsentContext, type DictationState } from "../../contexts";
 import { focusPlace } from "../../focus";
 import { scrollerOf } from "../../measure";
@@ -137,35 +137,6 @@ function useBarHeight(bar: ElementRef<HTMLElement>) {
     tell();
     return () => { observer.disconnect(); page.style.removeProperty("--adv-bar-height"); };
   }, [bar]);
-}
-
-/** The share of the box that the words get beside the buttons, under which more than one line of them gets a line of its own. */
-const ENOUGH = 0.8;
-/**
- * Whether the words stand over the buttons, across the whole box. They do from their second line on, where the buttons beside them
- * take much of the width: on a phone. It stays so until the field is empty, so that nothing goes back and forth at the end of a line.
- */
-function useWordsOver(field: ElementRef<HTMLTextAreaElement>, value: string, off: boolean): boolean {
-  const [over, setOver] = React.useState(false);
-  const [width, setWidth] = React.useState(0);
-  React.useEffect(() => {
-    const row = field.current?.closest("[data-adv-write-row]");
-    if (!row) return;
-    /* In a row of another width it starts over from one line. */
-    const observer = new ResizeObserver(([entry]) => { setWidth(Math.round(entry.contentRect.width)); });
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, [field]);
-  useLayout(() => { setOver(false); }, [width]);
-  useLayout(() => {
-    const el = field.current, row = el?.closest("[data-adv-write-row]");
-    if (off || !el || !row) return;
-    if (!value) { setOver(false); return; }
-    if (over || el.offsetWidth >= row.clientWidth * ENOUGH) return;
-    const { lineHeight, paddingTop, paddingBottom } = getComputedStyle(el);
-    if (el.scrollHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) > parseFloat(lineHeight) * 1.5) setOver(true);
-  }, [field, value, off, over, width]);
-  return over && !off;
 }
 
 /** What stands before and after the field: on its last line, in the middle of it, and never wider than the words need. */

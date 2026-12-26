@@ -32,7 +32,7 @@ A text box with parts attached inside one frame: icons, units, prefixes and butt
 - Pressing an icon or a unit puts the cursor in the input; Buttons in an addon keep their own press.
 - One InputGroupInput per group. Combobox uses the same frame.
 - Use [Form](Form.md) around fields to get submit-time validation, reset, and fields that are filled in from what the person says.
-- `hideFill` on a Field keeps it from the AI that fills in forms.
+- `hideFill` on a Field, or on a Fieldset for all in it, keeps it from the AI that fills in forms.
 
 ## Shared rules
 - Behaviour, focus handling, keyboard support and ARIA come from Base UI. Styling comes only from this library: no part accepts `className` or `style`.
@@ -100,6 +100,7 @@ A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fi
 | --- | --- | --- |
 | `legend` (required) | `string` | Heading of the group, and its accessible name. |
 | `description` | `string` | Help text under the heading. |
+| `hideFill` | `boolean` | Keeps everything in it from the AI that fills in forms (`onFill`): the values are not sent, and only the person changes them. |
 
 Also takes the props of Base UI's `Fieldset.Root`.
 

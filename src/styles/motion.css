@@ -115,6 +115,8 @@
     background-image: conic-gradient(from calc(var(--adv-turned) + 200deg), var(--adv-assist-line));
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
+  /* The ring of a box one writes in takes its place: never two lines around one box. */
+  &:has(textarea:focus-visible)::before { display: none; }
   &[data-working]::before { padding: 2px; animation: adv-turning var(--adv-duration-working) linear infinite; }
   @media (prefers-reduced-motion: reduce) { &[data-working]::before { animation: none; } }
   /* A gradient is not drawn in the colours of the system: a line is. */
