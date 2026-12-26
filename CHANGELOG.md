@@ -16,6 +16,13 @@ Every example clicked through, with an eye on how things move. An app changes on
 - **`Toaster`:** notices stand above the box that fills in a form. On a phone they covered it.
 - **`Command`:** the line with keyboard hints is left out on touch screens.
 
+## 0.49.1 (2026-12-26)
+
+Scrolling no longer hitches on a phone. An app that upgrades changes nothing.
+
+### Fixed
+- **`MessageBar`:** on a page that ends with one, scrolling held back or stopped while the browser's own bar went away or came back. The page kept the last text above the box in place each time the window changed its height, against the finger. It now leaves the page alone when only the browser's bar moves.
+
 ## 0.49.0 (2026-12-26)
 
 The person's menu works by keyboard, and what three apps missed when they took in the shared frame. An app that upgrades changes nothing.

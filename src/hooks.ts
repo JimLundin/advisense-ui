@@ -80,7 +80,7 @@ export function useWordsOver(field: ElementRef<HTMLTextAreaElement>, value: stri
 }
 
 /** With less of the window than this covered, it is a toolbar of the browser and not a keyboard. */
-const KEYBOARD = 120;
+export const KEYBOARD = 120;
 /**
  * For what stands fixed or sticky at an edge of the window. A phone's keyboard comes over the page without making it smaller, so
  * the foot of a dialog would be under it. This gives the element what is left to see: --adv-seen (the height of it), --adv-seen-top

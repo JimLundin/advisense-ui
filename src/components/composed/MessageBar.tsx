@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cx, actionRow, looseEnds, writeRing, footBand, footBox, joinedBox } from "../../recipes";
 import { own, type PartProps } from "../../lock";
-import { promised, sendsNow, useControlled, useLayout, type ElementRef, useWordsOver } from "../../hooks";
+import { KEYBOARD, promised, sendsNow, useControlled, useLayout, type ElementRef, useWordsOver } from "../../hooks";
 import { InBarContext, TextBoxContext, UnsentContext, type DictationState } from "../../contexts";
 import { focusPlace } from "../../focus";
 import { scrollerOf } from "../../measure";
@@ -60,7 +60,7 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
     const foot = bar.current;
     const place = foot?.parentElement;
     if (!foot || !place) return;
-    let scroller: HTMLElement | undefined, atEnd = !opensAtTop, height = 0, view = 0, top = 0;
+    let scroller: HTMLElement | undefined, atEnd = !opensAtTop, height = 0, view = 0, wide = 0, top = 0;
     /* The last message in view above the bar, and how far its end is from the bar. */
     let reading: { message: Element; gap: number } | undefined;
     /* When something in the conversation was last opened or closed by a press. */
@@ -70,6 +70,14 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
     /* A page to give work on has no messages, and so no newest one to go to. */
     const talks = () => !opensAtTop || place.querySelector("article") !== null;
     const gapOf = (message: Element) => foot.getBoundingClientRect().top - message.getBoundingClientRect().bottom;
+    const read = () => {
+      const edge = foot.getBoundingClientRect().top;
+      for (let message = foot.previousElementSibling; message; message = message.previousElementSibling) {
+        if (message.getBoundingClientRect().top >= edge) continue;
+        reading = { message, gap: gapOf(message) };
+        break;
+      }
+    };
     const settle = () => {
       /* Out of sight (another tab, the other pane) nothing can be measured. It is put right when it shows again. */
       if (!foot.getClientRects().length) { watch(undefined); return; }
@@ -77,10 +85,15 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
       const moved = now !== scroller;
       if (!moved && now.scrollHeight === height && now.clientHeight === view) return;
       const resized = moved || now.clientHeight !== view;
+      /* The browser's own bars come and go under a moving finger. To set the place of the page then would hold it back, or stop it. */
+      const toolbar = !moved && now === document.documentElement && now.clientWidth === wide && resized && Math.abs(now.clientHeight - view) < KEYBOARD && matchMedia("(pointer: coarse)").matches;
+      const stays = toolbar && height - top - view >= 1;
       if (!resized && performance.now() - turned < TURNING && !lifted()) atEnd = now.scrollHeight <= height && now.scrollHeight - now.scrollTop - now.clientHeight < 1;
       if (moved) watch(now);
       height = now.scrollHeight;
       view = now.clientHeight;
+      wide = now.clientWidth;
+      if (stays) { top = now.scrollTop; if (!atEnd) read(); return; }
       /* All of it is in view: there is no other place to be. A page that opens at its top may only not have all its content yet. */
       if (height - view < 48 && !opensAtTop && !lifted()) atEnd = true;
       if (atEnd) now.scrollTop = height;
@@ -103,13 +116,7 @@ function useNewest(bar: ElementRef<HTMLElement>, opensAtTop: boolean): [() => vo
       top = scroller.scrollTop;
       atEnd = height - top - view < 48 && !lifted();
       setAway(!atEnd && talks());
-      if (atEnd) return;
-      const edge = foot.getBoundingClientRect().top;
-      for (let message = foot.previousElementSibling; message; message = message.previousElementSibling) {
-        if (message.getBoundingClientRect().top >= edge) continue;
-        reading = { message, gap: gapOf(message) };
-        break;
-      }
+      if (!atEnd) read();
     };
     const turn = (event: Event) => {
       const part = event.target instanceof Element ? event.target.closest("[aria-expanded]:not([aria-haspopup])") : null;
