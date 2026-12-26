@@ -1336,6 +1336,19 @@ await page.waitForSelector("[role=menuitem]");
 check("frame: the person's menu ends in Sign out", same((await items()).map(([label]) => label), ["Settings", "Sign out"]), JSON.stringify(await items()));
 await page.click("[role=menuitem]:has-text('Sign out')");
 check("frame: Sign out reaches the app", same(await log(), [["out"]]));
+const me = "[data-adv-actions] > :last-child";
+for (const [who, name] of [["with a name", "name:'Anna Lindqvist'"], ["without a name", ""]]) {
+  await render(framed().replace("name:'Anna Lindqvist', ", name && `${name}, `));
+  const label = name ? "Anna Lindqvist" : "Your account";
+  check(`frame: the person's menu ${who} is a button to a screen reader`, (await page.getByRole("button", { name: label, exact: true }).count()) === 1);
+  for (const key of ["Enter", "Space", "ArrowDown"]) {
+    await page.focus(me);
+    await page.keyboard.press(key);
+    check(`frame: ${key} opens the person's menu ${who}`, await page.waitForSelector("[role=menuitem]", { timeout: 2000 }).then(() => true, () => false));
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[role=menuitem]", { state: "detached" });
+  }
+}
 await page.waitForSelector("[role=menuitem]", { state: "detached" });
 await page.focus("[aria-label='Free']");
 await page.keyboard.press("Control+k");

@@ -26,8 +26,8 @@ export interface ShellApp {
 
 /** The person who is signed in. */
 export interface ShellAccount {
-  /** Full name. */
-  name: string;
+  /** Full name. An app that doesn't know it leaves it out: a person icon and "Your account" show instead. */
+  name?: string;
   /** Portrait URL. Initials show without one. */
   src?: string;
   /** More items for the menu, above "Sign out": settings, feedback, help. DropdownMenuItems. */
@@ -84,9 +84,11 @@ function AccountAction({ name, src, menu, onSignOut }: ShellAccount) {
   const t = useStrings();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Avatar name={name} src={src} size="sm" />} />
+      {name
+        ? <DropdownMenuTrigger nativeButton={false} render={<Avatar name={name} src={src} size="sm" />} />
+        : <DropdownMenuTrigger render={<Button variant="ghost" icon="person" aria-label={t.yourAccount} />} />}
       <DropdownMenuContent align="end">
-        <DropdownMenuGroup label={name}>{menu}</DropdownMenuGroup>
+        <DropdownMenuGroup label={name || t.yourAccount}>{menu}</DropdownMenuGroup>
         {menu && <DropdownMenuSeparator />}
         <DropdownMenuItem icon="logout" onClick={onSignOut}>{t.signOut}</DropdownMenuItem>
       </DropdownMenuContent>
