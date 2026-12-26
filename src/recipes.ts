@@ -245,6 +245,9 @@ export const pickerTrigger = cx(controlBox, "adv:w-full adv:flex adv:cursor-poin
 export const iconButton = cx(focusRing, motion, hoverQuiet, "adv:grid adv:flex-none adv:cursor-pointer adv:place-items-center adv:text-ink adv:disabled:cursor-not-allowed adv:disabled:opacity-40");
 
 /** Height transition of everything that folds: Accordion, Collapsible, FileDiff (Base UI measures the height). */
+/** The arrow before what folds: it points down while that is open. Inside a trigger that is a group. */
+export const foldTurn = "adv:flex adv:flex-none adv:move-turn adv:group-data-panel-open:rotate-90";
+
 export const panelMotion = cx(
   "adv:flow-root adv:overflow-y-clip adv:move-fold",
   "adv:data-starting-style:h-0 adv:data-ending-style:h-0 adv:[&[hidden]:not([hidden='until-found'])]:hidden",

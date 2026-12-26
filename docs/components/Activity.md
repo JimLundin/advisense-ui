@@ -45,7 +45,7 @@ that. When the work is over it can stay, as one quiet line about what was done, 
 | --- | --- | --- |
 | `label` (required) | `string` | What is being done now: "Reading 14 documents". When it is over, what was done: "Read 14 documents". Announced to screen readers when it changes. |
 | `description` | `string` | What exactly, in quiet text: the file, the search, the command. May change often; it is not announced. |
-| `state` | `"done" \| "waiting" \| "asking" \| "running" \| "failed" \| "stopped"` | How far it has come. Default "running". |
+| `state` | `"waiting" \| "asking" \| "running" \| "done" \| "failed" \| "stopped"` | How far it has come. Default "running". |
 | `icon` | `string` | Material Symbols name for the kind of work, once it is done. Without it, a tick. |
 | `since` | `Date` | When the work began. Shows how long it has taken, counting every second. |
 | `seconds` | `number` | How many seconds it took, once it is over. In place of `since`. |

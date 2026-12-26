@@ -3,5 +3,5 @@
 <script>
 const h = React.createElement, A = window.Advisense;
 const nav=[{items:[{label:'Overview',href:'#1',icon:'dashboard',current:true},{label:'Risks',href:'#2',icon:'warning',count:6},{label:'Controls',href:'#3',icon:'verified_user'},{label:'Reports',href:'#4',icon:'description'}]},{label:'Workspace',items:[{label:'Settings',href:'#5',icon:'settings'}]}];
-ReactDOM.createRoot(document.getElementById('root')).render(h(A.AppShell,{title:'Risk workspace',navigation:nav,primaryAction:{label:'Give a task',icon:'auto_awesome'},actions:h(A.Avatar,{name:'Anna Lindqvist',size:'sm'})},h(A.Page,{title:'Overview',eyebrow:'Resize the window'},h(A.Grid,{tile:'sm'},h(A.Stat,{label:'Open risks',value:'37',accent:true}),h(A.Stat,{label:'High',value:'6'})))));
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.AppShell,{title:'Risk workspace',navigation:nav,primaryAction:{label:'Give a task',icon:'auto_awesome'},search:{groups:[{label:'Go to',items:[{value:'r',label:'Risks',icon:'warning',onClick(){}}]}]},apps:[{label:'Risk workspace',icon:'warning',href:'#',current:true},{label:'Tasks',icon:'rate_review',href:'#t'}],account:{name:'Anna Lindqvist',onSignOut(){}}},h(A.Page,{title:'Overview',eyebrow:'Resize the window'},h(A.Grid,{tile:'sm'},h(A.Stat,{label:'Open risks',value:'37',accent:true}),h(A.Stat,{label:'High',value:'6'})))));
 </script>

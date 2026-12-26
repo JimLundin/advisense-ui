@@ -2,6 +2,28 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.47.0 (2026-12-26)
+
+Our apps get one frame, and a check that says when an app goes around the library. An app that upgrades keeps working as it is. To follow, give `AppShell` its `search`, `apps` and `account`, and take away what the app drew for them.
+
+### Added
+- **`AppShell`:** `search`, `apps` and `account` draw the end of the top bar, the same in every app: search with Ctrl K, "Your apps" with Home first, and the person's menu, which ends in "Sign out". `view` names what is open in the browser's tab.
+- **`npx advisense-check`:** finds own HTML, CSS and colours, a missing part of the frame, other libraries that draw, and an old version. Also as one file to copy, `dist/check.mjs`. See [The check for apps](docs/check.md).
+- **`Loaded`:** what an app reads, in all its states. The error has to be passed, so a failed read never looks like an empty list.
+- **`DeadEnd`:** the page for no access, no such page and an app that broke.
+- **`Age`, `formatAmount`, `WorkStatus`:** time passed, large amounts and the states of work, written the same way everywhere.
+- **`Section`:** `folds` lets it fold to its title.
+- **`Question`, `Answers`:** `explain` says why an answer did not come through.
+- **`Empty`:** `titleAs`. Strings: `openSearch`, `yourApps`, `homeApp`, `signOut`, `notRead`, `mayBeOld`, `tryAgain`, `toHome`, `deadEnd`, `age`.
+- The first line of `advisense-ui.css` says which version it is.
+
+### Changed
+- **`Question`, `Answers`:** when the promise of `onAnswer` is rejected, they say so at the buttons. Take away a toast or notice of your own that says the same.
+- **`Markdown`:** a link to another site opens in a tab of its own.
+- **`Grid`:** exactly three key figures no longer leave a hole beside the third on a phone.
+- **`DropdownMenuLinkItem`:** a check mark with `aria-current`.
+- **Example apps:** all three have the same frame, and there is a small "Home".
+
 ## 0.46.1 (2026-12-26)
 
 Everything a person writes or says to an agent is feedback. No component changes.

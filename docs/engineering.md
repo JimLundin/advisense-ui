@@ -45,7 +45,7 @@ Tailwind is the authoring tool only: apps receive plain CSS and don't need Tailw
 | `focus.ts` | Where the focus goes, and opening what hides a field |
 | `contexts.ts` | What a place tells the parts in it |
 | `presence.ts` | Which shells and foot bars are on the page |
-| `format.ts` | Clock and calendar figures |
+| `format.ts` | How dates, times passed and amounts are written |
 | `filling.ts` | How controls describe themselves to the Form around them and take a value from it |
 | `markdown.ts`, `graph.ts`, `diff.ts` | Readers of text. They know nothing of React or of how it is drawn |
 

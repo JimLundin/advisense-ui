@@ -61,14 +61,16 @@ export interface EmptyProps extends PartProps {
   description?: string;
   /** Usually one Button. */
   actions?: React.ReactNode;
+  /** The title's element. "h1" when it is all there is on the page. Default "p". The look does not change. */
+  titleAs?: "p" | "h1" | "h2";
 }
 
 /** Empty state for lists, tables and search results with nothing to show. */
-export function Empty({ icon, title, description, actions, ...rest }: EmptyProps) {
+export function Empty({ icon, title, titleAs: Title = "p", description, actions, ...rest }: EmptyProps) {
   return (
     <div className="adv:flex adv:flex-col adv:items-center adv:gap-2 adv:px-6 adv:py-12 adv:text-center" {...own(rest)}>
       {icon && <span className="adv:mb-2 adv:flex adv:text-ink"><Icon name={icon} size={24} /></span>}
-      <p className="adv:m-0 adv:max-w-full adv:type-headline-xs adv:text-ink">{title}</p>
+      <Title className="adv:m-0 adv:max-w-full adv:type-headline-xs adv:text-ink">{title}</Title>
       {description && <p className={cx(text.muted, "adv:m-0 adv:max-w-[min(100%,25rem)] adv:type-body-sm")}>{keepDates(description)}</p>}
       {actions && <div className={cx(actionRow, "adv:mt-2 adv:justify-center")}>{actions}</div>}
     </div>

@@ -26,7 +26,11 @@ The frame of an application: top bar, navigation, the view's primary action and 
     { label: "Workspace", items: [{ label: "Settings", href: "#/settings", icon: "settings" }] },
   ]}
   primaryAction={{ label: "Give a task", icon: "auto_awesome", href: "#/give" }}
-  actions={<><Button variant="ghost" icon="search" aria-label="Search" /><Avatar name="Anna Lindqvist" size="sm" /></>}
+  view="Overview"
+  homeHref="https://home.example.com"
+  search={{ groups, placeholder: "Find something, or say what you need done…", onAsk: give }}
+  apps={[{ label: "Tasks", icon: "rate_review", href: "https://tasks.example.com" }, { label: "Risk workspace", icon: "warning", href: "/", current: true }]}
+  account={{ name: "Anna Lindqvist", onSignOut: signOut, menu: <DropdownMenuItem icon="settings" onClick={openSettings}>Settings</DropdownMenuItem> }}
 >
   <Page title="Overview">…</Page>
 </AppShell>
@@ -35,7 +39,12 @@ The frame of an application: top bar, navigation, the view's primary action and 
 - **Destinations.** The first section holds the main destinations (3 to 5, each with an icon). They make the bottom bar and the rail. The side column shows every section. When there are more destinations than fit, the bar and rail end with **More**, which opens every section in a drawer. `count` shows as a badge on the icon and as a number in the column.
 - **titleMenu** makes the title a button with a menu, to change what the whole app shows: the client, the workspace. Pass `DropdownMenuRadioItem`s in a `DropdownMenuRadioGroup`, and let `title` be the name of what is chosen. Not for navigation: destinations go in `navigation`.
 - **primaryAction** is the one main action of the current view. In an app where agents work it gives them work, about what the view shows ([Agents do the work](../apps.md#agents-do-the-work)). Leave it out on pages that end in an ActionBar or a MessageBar.
-- **actions** holds icon-only ghost Buttons and a small Avatar. An app with two views and no `navigation` can switch between them here with a [ToggleGroup](Toggle.md): it tells a screen reader which one is shown, which two Buttons of different variants don't.
+- **The end of the top bar is the same in every app:** this app's own `actions`, then `search`, `apps` and `account`. AppShell draws them, so their order, icons and words can't differ.
+  - `search` draws the button and the palette ([Command](Command.md)), and opens it on Ctrl K, or ⌘K on Apple devices. Don't add a CommandDialog of your own.
+  - `apps` is what this person may open, from wherever your access is kept. Home (`homeHref`) comes first by itself. The one with `current` has a check mark; on Home itself none has. Leaving an app out of the list is a convenience: the lock is on the app.
+  - `account` is the person's own menu. Your items come first, and "Sign out" is always last.
+- **view** is the name of what is open, for the browser's tab: "Overview · Risk workspace".
+- **actions** holds what only this app has: icon-only ghost Buttons, such as notifications or voice. An app with two views and no `navigation` can switch between them here with a [ToggleGroup](Toggle.md): it tells a screen reader which one is shown, which two Buttons of different variants don't.
 - **header** replaces the built-in top bar, for example with a website `NavBar`. Without `navigation`, AppShell is just a sticky header over the content.
 - AppShell publishes the room its bars take as CSS variables on its own element (`--adv-shell-top`, `--adv-shell-bottom`, `--adv-shell-safe-bottom`). What sits inside it (SplitView, ActionBar) inherits them, and Toaster places its toasts inside the shell so they do too. Nothing is set on the page root, so a shell works in a frame, a preview or beside another shell.
 - `header` can be any header: its height is measured, not assumed.
@@ -72,14 +81,18 @@ A foldable is one continuous screen: it gets the size class of whichever screen 
 | Prop | Type | |
 | --- | --- | --- |
 | `title` | `string` | App name beside the logo in the top bar: "Risk workspace". |
+| `view` | `string` | What is open now, for the browser's tab: "Work" gives "Work · Tasks". Set it on every view. Without it the tab keeps the title of the document. |
 | `titleMenu` | `React.ReactNode` | Menu items under the app name, to change what the app shows: the client, the workspace. DropdownMenuItems. |
-| `homeHref` | `string` | Where the logo leads. Default "/". |
+| `homeHref` | `string` | Where the logo leads. Default "/". With `apps` it is the Home that all apps share, and the first one in the list. |
 | `navigation` | `SideNavSection[]` | Destinations. The first section holds the main ones (3 to 5, each with an icon): they make the bottom bar and the rail. The side column shows every section. Anything that does not fit is reached through "More". |
 | `navLabel` | `string` | Accessible name of the navigation. Default: the provider's "Main". |
 | `skipLabel` | `string` | Text of the link that jumps past the shell to the page content. It is the first Tab stop and shows only on keyboard focus. Default "Skip to content". |
 | `sidebarLabel` | `string` | Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". |
 | `primaryAction` | `PrimaryAction` | The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. |
-| `actions` | `React.ReactNode` | Top-bar actions: search, notifications, account. Use icon-only ghost Buttons and Avatars. |
+| `search` | `ShellSearch` | What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. |
+| `apps` | `ShellApp[]` | The other apps this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. |
+| `account` | `ShellAccount` | The person who is signed in. Draws their menu, which ends in "Sign out". |
+| `actions` | `React.ReactNode` | This app's own top-bar actions, before search, the apps and the person: notifications, voice. Use icon-only ghost Buttons. |
 | `header` | `React.ReactNode` | Replaces the built-in top bar, usually with a website NavBar. |
 
 Also takes `id` and `data-` attributes.
@@ -111,5 +124,27 @@ The one primary action of the current view: "New risk", "Upload evidence".
 | `icon` (required) | `string` | Material Symbols name. Shown alone in the rail, so pick one that reads without the label. |
 | `onClick` | `(event: React.MouseEvent<HTMLElement>) => void` | Called on a press. |
 | `href` | `string` | Makes it a link, for an action that has its own page. |
+
+### Type ShellApp
+
+One of the apps this person may open.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `label` (required) | `string` | Name of the app: "Tasks". |
+| `icon` (required) | `string` | Material Symbols name. |
+| `href` (required) | `string` | Address of the app. |
+| `current` | `boolean` | The app that is open now. Set it on one. |
+
+### Type ShellAccount
+
+The person who is signed in.
+
+| Prop | Type | |
+| --- | --- | --- |
+| `name` (required) | `string` | Full name. |
+| `src` | `string` | Portrait URL. Initials show without one. |
+| `menu` | `React.ReactNode` | More items for the menu, above "Sign out": settings, feedback, help. DropdownMenuItems. |
+| `onSignOut` (required) | `() => void` | Signs the person out. Every app has it. |
 
 <!-- /parts -->
