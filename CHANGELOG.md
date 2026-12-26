@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.53.0 (2026-12-26)
+## 0.54.0 (2026-12-26)
 
 Reports by agents: graphs that stand in the middle and can be pressed, and small marks for sources. An app that has its own mark for a source replaces it with `sources` on `Markdown`, or with `Citation`.
 
@@ -15,6 +15,13 @@ Reports by agents: graphs that stand in the middle and can be pressed, and small
 ### Changed
 - **`NodeGraph`:** stands in the middle of its place instead of at the left. Without a `direction` it leads down or to the right, whichever makes it lower. Before, it always led down when there was room; `direction="down"` keeps that.
 - **`Markdown`:** a link that is only a number of one or two digits, `[1](https://…)`, is a mark for a source.
+## 0.52.1 (2026-12-26)
+
+Two faults that made a page wider than the screen. An app changes nothing.
+
+### Fixed
+- **`Toolbar`** in the `actions` of a Page or a Section had no width, and its filters stood outside the screen. It is now as wide as what is in it.
+- **`CollapsibleTrigger` with `variant="row"`, `Stack` in a row:** a long name without spaces breaks, instead of making the page wider than a phone. Tags, statuses and buttons beside it keep their width.
 
 ## 0.52.0 (2026-12-26)
 

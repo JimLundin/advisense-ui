@@ -699,7 +699,7 @@ An app that watches alerts listed the CSS it still had of its own, and two fault
 - **No width on a column or a picker.** The width of a column follows from what is in it: short values stay on one line, long ones wrap. A picker above a page belongs in a Toolbar, which gives it its place.
 - **No Section without a title.** A box without a name says that something belongs together and not what. A table without a heading stands straight in the Page.
 
-## Graphs and sources in reports, 0.53.0 (2026-12-26)
+## Graphs and sources in reports, 0.54.0 (2026-12-26)
 Jim, on the reports of the agent that watches alerts: "the graph is very good but it gets oriented along the left side, and we cannot interact with the steps. the citations in the text are also extra large, we might need something new for that?"
 
 - **One mark for several sources.** Six small numbers in a row can't be hit one by one with a finger, and made large they break the line. So neighbours are one mark, and what it opens lists them all.

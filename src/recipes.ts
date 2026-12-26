@@ -319,8 +319,11 @@ export const ownWidth = "adv:w-fit adv:max-w-full";
 const silent = "adv:[&>:is([role=status],[role=alert],[aria-live]):empty]:absolute";
 /** The part of a dialog or sheet that takes the height left over and holds what scrolls. */
 export const overlayColumn = "adv:relative adv:flex adv:min-h-0 adv:flex-1 adv:flex-col";
-/** A row of buttons and other small controls: page and section actions, a toolbar. Words in it have the text of an app. */
-export const actionRow = cx("adv:flex adv:max-w-full adv:min-w-0 adv:flex-wrap adv:items-center adv:gap-2 adv:type-body-ui", silent);
+/**
+ * A row of buttons and other small controls: page and section actions, a toolbar. Words in it have the text of an app. It is as wide
+ * as what is in it, so a Toolbar in it can't be measured by its own width (it would have none) and goes by the width of the place around.
+ */
+export const actionRow = cx("adv:[--adv-toolbar-measure:normal] adv:flex adv:max-w-full adv:min-w-0 adv:flex-wrap adv:items-center adv:gap-2 adv:type-body-ui", silent);
 /**
  * For a row that ends at the edge of its place, or stands on a line of text. A ghost button has no edge of its own until it is
  * pointed at, so there its sign or words are what lines up (quietStart, quietEnd), and its room above and below does not make the line
