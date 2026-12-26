@@ -10,7 +10,7 @@ import { Button } from "../base/Button";
 import { Icon } from "../base/Icon";
 import { Textarea } from "../base/Input";
 import { Dictation } from "./Dictation";
-import { overlayAction, overlayActionOpen } from "./OverlayParts";
+import { overlayAction } from "./OverlayParts";
 
 /*
  * What fills in a Form from words. It is not one of the fields but floats over them, at the foot of the screen, and is one thing in several
@@ -67,10 +67,11 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
   const light = React.useRef<React.CSSProperties>({});
   React.useEffect(() => () => work.current?.abort(), []);
   const inFrame = React.useContext(OverlayFrameContext);
-  const lifted = useOverBar(form);
-  const dockRef = useMergedRef<HTMLDivElement>(root, useKeyboardRoom<HTMLDivElement>());
   /* In a dialog its place is the row of buttons, wherever in the dialog the form is. */
   const row = React.useContext(FooterPlaceContext)?.el;
+  const lifted = useOverBar(form, root);
+  usePush(root, row, open !== undefined);
+  const dockRef = useMergedRef<HTMLDivElement>(root, useKeyboardRoom<HTMLDivElement>());
   const surface = useMorph<HTMLDivElement>(working ? "working" : open ? (taken && covers ? "talk" : "write") : rounds.length ? "done" : "rest");
 
   /* Someone who goes on to a field sees it: the box makes way, with what is written in it. A recording goes on. In time for the very next press. */
@@ -155,11 +156,11 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
     <div ref={dockRef} data-adv-form-fill={working ? "working" : open ? state.at : "closed"} data-lifted={lifted ? "" : undefined} data-over={row && open ? "" : undefined}
       className={cx("adv:pointer-events-none adv:flex adv:screen-only", row
       ? overlayAction
-      : cx("adv:z-(--adv-layer-bar) adv:order-last adv:h-12 adv:flex-none adv:items-end adv:justify-end adv:@container", inFrame
+      : cx("adv:z-(--adv-layer-bar) adv:order-last adv:min-h-12 adv:flex-none adv:items-end adv:justify-end adv:@container", inFrame
         ? "adv:relative adv:mx-6 adv:mb-6"
-        : "adv:sticky adv:bottom-[calc(max(var(--adv-shell-bottom,0px)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom))*var(--adv-fill-safe,1)+var(--adv-fill-lift,0px),var(--adv-under,0px))+--spacing(2))] adv:data-lifted:mt-[calc(var(--adv-fill-over,0px)*-1---spacing(18))] adv:data-lifted:mb-(--adv-fill-over)"))}>
+        : "adv:sticky adv:bottom-[calc(max(var(--adv-shell-bottom,0px)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom))*var(--adv-fill-safe,1)+var(--adv-fill-lift,0px),var(--adv-under,0px))+--spacing(2))] adv:data-lifted:mt-[calc(var(--adv-fill-over,0px)*-1-var(--adv-fill-tall,--spacing(12))---spacing(6))] adv:data-lifted:mb-(--adv-fill-over)"))}>
       <FormControlsContext.Provider value={null}><FillPlaceContext.Provider value={null}>
-        <div ref={surface} role="group" aria-label={t.open} className={cx(writeRing, "adv:[--adv-write-line:transparent] adv:[--adv-write-line-on:transparent] adv:[--adv-write:transparent] adv:[--adv-write-ring:0px]", "adv:pointer-events-auto adv:flex-none adv:rounded-(--adv-shape-bar) adv:bg-float adv:glass adv:light-edge adv:shadow-(--adv-shadow-bar) adv:type-body-ui adv:text-ink", row && "adv:z-(--adv-layer-bar) adv:max-w-full", row && open ? overlayActionOpen : "adv:relative")} data-working={working ? "" : undefined}>
+        <div ref={surface} role="group" aria-label={t.open} className={cx(writeRing, "adv:[--adv-write-line:transparent] adv:[--adv-write-line-on:transparent] adv:[--adv-write:transparent] adv:[--adv-write-ring:0px]", "adv:pointer-events-auto adv:flex-none adv:rounded-(--adv-shape-bar) adv:bg-float adv:glass adv:light-edge adv:shadow-(--adv-shadow-bar) adv:type-body-ui adv:text-ink", row && "adv:z-(--adv-layer-bar) adv:max-w-full", row && open && "adv:w-full", "adv:relative")} data-working={working ? "" : undefined}>
           {working ? (
             <div key="working" className={row ? inRow : pill}>
               <span className="adv:flex adv:items-center adv:gap-2 adv:pl-3"><Icon name="auto_awesome" />{t.working}</span>
@@ -213,7 +214,7 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
   return (
     <>
       {working && <span aria-hidden style={light.current} className="adv:pointer-events-none adv:absolute adv:-inset-x-4 adv:top-(--adv-light-top) adv:h-(--adv-light-height) adv:z-(--adv-layer-raised) adv:light-passing adv:screen-only" />}
-      {/* On a page it is first in the form for a keyboard and a screen reader, and floats at the right over what scrolls by. It keeps its room at the end of the form, and never takes more when it opens: what is larger goes over the fields.
+      {/* On a page it is first in the form for a keyboard and a screen reader, and floats at the right over what scrolls by. It has its room at the end of the form, and more when it opens, so that the last field can be reached.
           In a dialog it stands just above the buttons at the foot, at the right: it covers no field, and does not look like one. In a dialog without a footer it has the foot to itself. */}
       {row ? createPortal(dock, row) : dock}
     </>
@@ -225,11 +226,11 @@ const pill = "adv:flex adv:h-12 adv:w-max adv:max-w-[100cqw] adv:items-center ad
 /** Beside the buttons of a dialog it is as high as they are. */
 const inRow = "adv:flex adv:max-w-full adv:items-center";
 
-/** Its height and what it keeps clear of, as in its classes (h-12, --spacing(2)). */
-const TALL = 48, GAP = 8;
+/** What it keeps clear of, as in its classes (--spacing(2)). */
+const GAP = 8;
 
 /** Tells the Form how high the bar with its buttons stands at the foot of the screen, if it does: this floats over it, and what gets the focus keeps clear of both. */
-function useOverBar(around: { current: HTMLFormElement | null }): boolean {
+function useOverBar(around: { current: HTMLFormElement | null }, dock: { current: HTMLElement | null }): boolean {
   const [lifted, setLifted] = React.useState(false);
   useLayout(() => {
     const form = around.current;
@@ -239,7 +240,9 @@ function useOverBar(around: { current: HTMLFormElement | null }): boolean {
       const up = bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) : 0;
       form.style.setProperty("--adv-fill-lift", up ? `calc(${up}px - var(--adv-shell-bottom, 0px))` : "0px");
       form.style.setProperty("--adv-fill-safe", up ? "0" : "1");
-      form.style.setProperty("--adv-fill-room", `${up ? TALL + GAP : 0}px`);
+      const tall = dock.current?.offsetHeight ?? 0;
+      form.style.setProperty("--adv-fill-tall", `${tall}px`);
+      form.style.setProperty("--adv-fill-room", `${up ? tall + GAP : 0}px`);
       /* At the end of the page both stand where they belong, this above the bar by as much as before. */
       form.style.setProperty("--adv-fill-over", `${up ? bar!.offsetHeight + GAP : 0}px`);
       setLifted(up > 0);
@@ -247,7 +250,48 @@ function useOverBar(around: { current: HTMLFormElement | null }): boolean {
     look();
     const size = new ResizeObserver(look);
     size.observe(form);
-    return () => { size.disconnect(); for (const name of ["lift", "safe", "room", "over"]) form.style.removeProperty(`--adv-fill-${name}`); };
-  }, [around]);
+    if (dock.current) size.observe(dock.current);
+    return () => { size.disconnect(); for (const name of ["lift", "safe", "tall", "room", "over"]) form.style.removeProperty(`--adv-fill-${name}`); };
+  }, [around, dock]);
   return lifted;
+}
+
+/** What scrolls around an element: the nearest part that does, or the page. */
+function scrollerOf(el: Element | null | undefined): Element | null {
+  for (let up = el?.parentElement; up && up !== document.body; up = up.parentElement) if (/auto|scroll/.test(getComputedStyle(up).overflowY) && up.scrollHeight > up.clientHeight) return up;
+  return document.scrollingElement;
+}
+
+/**
+ * The open box has a place of its own, and what is above it moves up by as much, as a conversation does over a keyboard. In a dialog the
+ * fields have less room then: what was last in sight stays so. On a page the form becomes longer, which shows only at its end. When
+ * someone goes on to a field, nothing moves back: it would move away from under the finger.
+ */
+function usePush(dock: { current: HTMLElement | null }, row: HTMLElement | null | undefined, open: boolean): void {
+  const now = React.useRef(open);
+  now.current = open;
+  useLayout(() => {
+    const el = dock.current, fields = el?.closest("[role=dialog], [role=alertdialog]")?.querySelector("[data-adv-dialog-body]");
+    const looked = fields ?? el;
+    if (!looked) return;
+    let was = looked.clientHeight, pushed = 0;
+    const size = new ResizeObserver(() => {
+      const more = fields ? was - looked.clientHeight : looked.clientHeight - was;
+      was = looked.clientHeight;
+      const scroller = fields ?? scrollerOf(el);
+      if (!more || !scroller) return;
+      if (!fields) {
+        if (more > 0 && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= more + 2) scroller.scrollTop += more;
+        return;
+      }
+      if (more > 0 && !now.current) return;
+      const from = scroller.scrollTop;
+      if (more < 0 && scroller.contains(document.activeElement)) { pushed = 0; return; }
+      scroller.scrollTop += more > 0 ? more : -Math.min(-more, pushed);
+      pushed = Math.max(0, pushed + scroller.scrollTop - from);
+    });
+    size.observe(looked);
+    return () => size.disconnect();
+    /* It is drawn anew when it goes to the row of buttons. */
+  }, [dock, row]);
 }

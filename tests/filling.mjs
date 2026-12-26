@@ -253,7 +253,12 @@ for (const [name, width, height, up, inside] of [
   await page.fill(box, "One thing after another, and then some more of it, so that the words no longer fit beside the buttons.");
   await settle();
   const [top, bottom] = await place();
+  /* The last field can be brought in sight, whole, over the box. */
+  const last = await page.evaluate(() => { const all = document.querySelectorAll("form input"), el = all[all.length - 1]; const body = el.closest("[data-adv-dialog-body]") ?? document.scrollingElement; body.scrollTop = body.scrollHeight; return el.getBoundingClientRect().bottom; });
+  /* (On a page a phone lets one move what is seen up over the keyboard as well.) */
+  check(`the last field can be reached with the box open in ${name}`, last <= (await place())[0] + (name === "a page" ? up : 0), `${last}, ${await place()}`);
   check(`the box is above the keyboard in ${name}`, top >= 0 && bottom <= height - up, JSON.stringify([top, bottom]));
+  await page.evaluate(() => { document.scrollingElement.scrollTop = 0; });
   await page.fill(box, "");
   await press("Close");
   await keyboard(0);
@@ -268,6 +273,20 @@ await render(withAi(form(...two, "h(A.Checkbox, {label:'Mine', hideFill:true})",
 await answer({ values: { name: "Ann", mine: true, one: true, deep: "no" } });
 await ask("All");
 eq("hideFill on a Checkbox, a Switch and a Fieldset", [(await asked()).fields.map((f) => f.name), await page.$$eval("[role=checkbox][aria-checked=true]", (all) => all.length)], [["name", "city", "shown"], 0]);
+await render(withAi(form(...two, `h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, {render:h(A.Button, {type:'button'}, 'More')}), h(A.PopoverContent, null, ${field("Filter", "h(A.Input, null)")}))`)));
+/* Someone at the end of a form stays there when the box opens, and the fields go up by as much. */
+for (const [name, inside] of [["a dialog", `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, ${header}, h(A.DialogBody, null, ${many.join(", ")}), ${footer})))`], ["a page", `h(A.Page, null, h(A.Form, null, ${many.join(", ")}, h(A.ActionBar, null, h(A.Button, null, 'Save'))))`]]) {
+  await page.setViewportSize({ width: 700, height: 600 });
+  await render(withAi(inside));
+  const end = (go) => page.evaluate((to) => { const all = document.querySelectorAll("form input"), el = all[all.length - 1], body = el.closest("[data-adv-dialog-body]") ?? document.scrollingElement; if (to) body.scrollTop = body.scrollHeight; return [Math.round(document.querySelector("[data-adv-form-fill] [role=group]").getBoundingClientRect().top - el.getBoundingClientRect().bottom), body.scrollHeight - body.clientHeight - body.scrollTop < 2]; }, go);
+  await end(true); await settle();
+  const [gap] = await end();
+  await press("Fill in for me"); await settle();
+  await page.fill(box, Array(8).fill("One thing after another, and then some more of it.").join(" ")); await settle();
+  const [now, atEnd] = await end();
+  check(`the box pushes up the end of ${name}`, atEnd && now >= 0 && Math.abs(now - gap) < 24, JSON.stringify([gap, now, atEnd]));
+}
+await page.setViewportSize({ width: 1280, height: 800 });
 await render(withAi(form(...two, `h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, {render:h(A.Button, {type:'button'}, 'More')}), h(A.PopoverContent, null, ${field("Filter", "h(A.Input, null)")}))`)));
 await answer({});
 await ask("What is there?");

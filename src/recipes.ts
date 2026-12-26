@@ -409,8 +409,10 @@ export const bandGutter = cx("adv:[--adv-side:var(--adv-space-2)] adv:@medium/sl
 /** Title and description of a dialog, sheet or popover. */
 export const overlayTitle = "adv:m-0 adv:type-headline-xs adv:text-ink";
 export const overlayDescription = cx(text.muted, "adv:m-0 adv:type-body-sm");
+/** A sideways phone shows little over its keyboard. While one writes to the AI there, title and close corner of a dialog make way for the fields. */
+export const giveWay = "adv:short:[[data-adv-keyboard]:has([data-over])_&]:hidden";
 /** Where the close button of a dialog or sheet sits: on the line of the title, its cross as far from the side as the text. */
-export const closeCorner = "adv:absolute adv:top-6 adv:right-4 adv:pointer-coarse:right-2 adv:flex adv:h-[1lh] adv:items-center adv:type-headline-xs";
+export const closeCorner = cx("adv:absolute adv:top-6 adv:right-4 adv:pointer-coarse:right-2 adv:flex adv:h-[1lh] adv:items-center adv:type-headline-xs", giveWay);
 /** "Nothing matches" line of a filtered list (Combobox, Command). */
 export const emptyState = cx(text.muted, "adv:px-3 adv:py-6 adv:text-center adv:type-body-sm adv:empty:hidden");
 
