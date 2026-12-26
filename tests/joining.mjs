@@ -218,5 +218,27 @@ for (const [name, options] of [["computer", mouse], ["phone", phone]]) {
   check("on paper a question is a box by itself", paper[0] === byLook("22px", "0px") && paper[1] !== "rgba(0, 0, 0, 0)" && paper[2] === "none", paper);
   await s.page.close(); }
 
+/* No line between the halves. A line of half a pixel comes when they meet between two pixels, so each place is tried on screens of several densities. */
+for (const deviceScaleFactor of [1, 1.5, 3]) for (const colorScheme of ["light", "dark"]) {
+  const s = await screen({ viewport: { width: 900, height: 801 }, deviceScaleFactor, colorScheme, reducedMotion: "reduce" });
+  await s.open("only:['send'], lines:20");
+  let worst = 0, where = 0;
+  for (const room of [0, 0.3, 0.5, 0.7]) {
+    const at = await s.page.evaluate(async (room) => { document.querySelector("[data-q=send]").previousElementSibling.style.setProperty("padding-bottom", `${room}px`, "important"); scrollTo(0, 1e6); await new Promise((done) => setTimeout(done, 120)); const r = document.querySelector("[data-q=send]").getBoundingClientRect(); return { x: r.left + 8, y: r.bottom }; }, room);
+    const shot = (await s.page.screenshot({ clip: { x: Math.round(at.x), y: Math.round(at.y) - 6, width: 2, height: 12 } })).toString("base64");
+    const step = await s.page.evaluate(async (shot) => {
+      const image = new Image(); image.src = `data:image/png;base64,${shot}`; await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+      const pen = canvas.getContext("2d"); pen.drawImage(image, 0, 0);
+      const line = Array.from({ length: image.height }, (_, y) => pen.getImageData(1, y, 1, 1).data[0]);
+      return Math.max(...line) - Math.min(...line);
+    }, shot);
+    if (step > worst) { worst = step; where = room; }
+  }
+  /* In the public style the band has a line of its own there. */
+  check(`nothing shows between the question and the field (${colorScheme}, ${deviceScaleFactor} pixels to a point)`, byLook(worst <= 2, true), `a step of ${worst} in 255, with ${where}px more above it`);
+  await s.page.close();
+}
+
 await browser.close();
 report.done(`${count} checks`);

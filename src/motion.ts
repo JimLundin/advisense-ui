@@ -445,7 +445,8 @@ const RISE = 16;
 
 /** A question that has gone, shown for one moment more: it goes down behind the box it was one with. React is done with it. */
 function intoBox(card: HTMLElement, bar: HTMLElement): void {
-  if (!card.matches(`${JOINS}[data-adv-joined]`) || still()) return;
+  /* It has begun to let go by now (joining.ts): one that lay against the box is at 0.6. */
+  if (!card.matches(JOINS) || !(Number(card.style.getPropertyValue("--adv-joined")) > 0.5) || still()) return;
   const box = bar.querySelector<HTMLElement>("[data-adv-write-box]");
   if (!box) return;
   pass(card);

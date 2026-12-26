@@ -15,6 +15,15 @@ What an app that watches alerts still did by itself. An app that upgrades change
 - **The page** keeps the room of its scrollbar free where bars take up room (Windows), so nothing moves aside between a short page and a long one, or when a dialog opens over a short one.
 - **`AppShell` search, `CommandDialog`:** the box has the focus at once, so what is typed right after Ctrl K is not lost.
 
+## 0.51.1 (2026-12-26)
+
+No line through a question that has become one with the box. An app that upgrades changes nothing.
+
+### Fixed
+- **`Question` with a `MessageBar`:** where the two met between two pixels, the page showed through as a line, most often at the end of a page. The question now goes on behind the box.
+- **One colour from top to bottom.** The question and the box each let through what lay behind them, and that was not the same: text and the fade of the page showed in the lower part only. As one box they are opaque, in one colour, and the line at the sides goes all the way round.
+- **On the way there** each stays a whole box with its own corners and shadow until 8px are left. Before, their shadows ended in a hard edge across the page.
+
 ## 0.51.0 (2026-12-26)
 
 A plan that a person agrees to starts where it stands. An app that upgrades changes nothing, and gets colour on its steps. To use it, put a `Plan` where a `Timeline` of waiting steps and an `Activity` with the running ones stood.

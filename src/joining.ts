@@ -49,6 +49,9 @@ interface State {
 const REACH = 56;
 /** So near, the last bit is done for the person once they stop. */
 const CATCH = 72;
+/** From this share on (8px) they are drawn as one box, and not as two that near each other. */
+const WHOLE = 0.85;
+const mark = (el: HTMLElement, share: number) => { if (share > 0.02) el.setAttribute("data-adv-joined", share > WHOLE ? "whole" : ""); else el.removeAttribute("data-adv-joined"); };
 /** The spring `edge` of tokens.json (npm run check compares them), played here because the place it goes to moves. It doesn't swing: the card must not pass the field. How far it has come after `t` seconds. */
 const spring = (t: number) => { const w = (2 * Math.PI) / 0.29, x = 1 - (1 + w * t) * Math.exp(-w * t); return x > 0.998 ? 1 : x; };
 
@@ -212,7 +215,9 @@ export function useJoin(joining: Joining | null, bar: ElementRef<HTMLElement>, o
       }
       for (const card of leaving) { if (ease(card, 0) > 0) moving = true; else leaving.delete(card); most = Math.max(most, shown.get(card) ?? 0); }
       foot.style.setProperty("--adv-joined", String(most));
-      foot.toggleAttribute("data-adv-joined", most > 0.02);
+      mark(foot, most);
+      /* What is left between them, a part of a pixel at rest. The box draws the shadow and the line at the sides over it. */
+      foot.style.setProperty("--adv-joined-gap", `${joined === undefined ? 0 : gapOf(joining.entries.get(joined)!.card)}px`);
       const view = scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top;
       const all = open().map(([id, { card }]) => ({ id, r: card.getBoundingClientRect() })).filter(({ r }) => r.height > 0).sort((a, b) => a.r.top - b.r.top);
       /* Where the bar itself is out of sight (a page in a longer page) there is no one to lead anywhere. */
@@ -232,7 +237,7 @@ export function useJoin(joining: Joining | null, bar: ElementRef<HTMLElement>, o
       const share = Math.abs(want - before) < 0.02 || calm.matches || !leaving.has(card) ? want : before * 0.6;
       shown.set(card, share);
       card.style.setProperty("--adv-joined", String(share));
-      card.toggleAttribute("data-adv-joined", share > 0.5);
+      mark(card, share);
       return share;
     };
     const look = () => { frame ||= requestAnimationFrame(paint); };
@@ -288,6 +293,7 @@ export function useJoin(joining: Joining | null, bar: ElementRef<HTMLElement>, o
       raise(0);
       for (const card of [...cards, ...leaving]) { card.style.removeProperty("--adv-joined"); card.removeAttribute("data-adv-joined"); }
       foot.style.removeProperty("--adv-joined");
+      foot.style.removeProperty("--adv-joined-gap");
       foot.removeAttribute("data-adv-joined");
       document.removeEventListener("scroll", onScroll, passive);
       document.removeEventListener("wheel", stop, passive);
