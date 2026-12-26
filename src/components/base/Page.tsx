@@ -209,5 +209,5 @@ const stackGap = { none: "", xs: "adv:gap-2", sm: "adv:gap-4", md: "adv:gap-6" }
 
 /** Even spacing between blocks, so apps never set margins between components. */
 export function Stack({ direction = "column", gap = "md", ...rest }: StackProps) {
-  return <div className={cx("adv:flex adv:min-w-0", direction === "row" ? "adv:flex-row adv:flex-wrap adv:items-center" : "adv:flex-col", stackGap[gap])} {...own(rest)} />;
+  return <div data-adv-yields={direction === "row" ? "" : undefined} className={cx("adv:flex adv:min-w-0", direction === "row" ? "adv:flex-row adv:flex-wrap adv:items-center" : "adv:flex-col", stackGap[gap])} {...own(rest)} />;
 }

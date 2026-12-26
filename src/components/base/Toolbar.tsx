@@ -22,7 +22,7 @@ export interface ToolbarProps extends Locked<React.HTMLAttributes<HTMLDivElement
  */
 export function Toolbar({ label, search, actions, children, ...rest }: ToolbarProps) {
   return (
-    <div role="group" aria-label={label} className="adv:@container adv:w-full adv:min-w-0" {...own(rest)}>
+    <div role="group" aria-label={label} className="adv:[container-type:var(--adv-toolbar-measure,inline-size)] adv:w-full adv:min-w-0" {...own(rest)}>
       <div className={actionRow}>
         {search && <div className="adv:max-w-(--adv-pane-width) adv:min-w-0 adv:flex-[1_1_12rem] adv:@max-columns:max-w-none adv:@max-regular:basis-full">{search}</div>}
         {/* Never narrower than what is in it. A ToggleGroup is as wide as its options, where a Select takes the standard width. */}

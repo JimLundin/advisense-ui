@@ -1534,6 +1534,33 @@ check("markdown: another site gets a tab of its own, the app does not", same(awa
   }
 }
 
+/* ---- A Toolbar among the actions, and long names in a row ---- */
+{
+  const before = page.viewportSize();
+  const bar = "h(A.Toolbar, {label:'Filter', id:'bar'}, h(A.Select, {defaultValue:'a', items:[{value:'a', label:'All organisations'}]}, h(A.SelectTrigger, {'aria-label':'Organisation'}), h(A.SelectContent, null, h(A.SelectItem, {value:'a'}, 'All organisations'))))";
+  const hosts = { Page: `h(A.Page, {title:'Overview', actions:${bar}}, 'x')`, Section: `h(A.Page, {title:'P'}, h(A.Section, {title:'Alerts', actions:${bar}}, 'x'))` };
+  const long = "Anna_Lindqvist_with_a_name_that_is_much_longer_than_a_phone@bank.example";
+  const fold = (inside) => `h(A.Page, {title:'P'}, h(A.Collapsible, null, h(A.CollapsibleTrigger, {variant:'row'}, ${inside}), h(A.CollapsibleContent, null, 'x')))`;
+  const names = {
+    "a fold title": fold(`'${long}'`), "a fold title with a part of ours": fold(`h(A.Text, null, '${long}')`), "a fold title with several": fold(`h(A.Status, {level:'high'}), h(A.Text, null, '${long}'), h(A.Tag, null, 'New')`),
+    "a Stack in a row": `h(A.Page, {title:'P'}, h(A.Stack, {direction:'row'}, h(A.Text, null, '${long}'), h(A.Tag, null, 'New')))`,
+  };
+  for (const width of [390, 1100]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [name, host] of Object.entries(hosts)) {
+      await render(host);
+      const [room, right, wide] = await page.evaluate(() => { const r = document.querySelector("#bar [role=combobox]").getBoundingClientRect(); return [document.querySelector("#bar").getBoundingClientRect().width, r.right, document.documentElement.scrollWidth]; });
+      check(`toolbar: among the actions of a ${name} at ${width}px it has its width and stays inside`, room >= 160 && right <= width && wide <= width, [room, right, wide].join());
+    }
+    if (width > 390) continue;
+    for (const [name, row] of Object.entries(names)) {
+      await render(row);
+      check(`long names: ${name} is no wider than a phone`, (await page.evaluate(() => document.documentElement.scrollWidth)) <= width, String(await page.evaluate(() => document.documentElement.scrollWidth)));
+    }
+  }
+  await page.setViewportSize(before);
+}
+
 /* ---- Numbered rows ---- */
 await render("h(A.List, {numbered:true, label:'Sources'}, h(A.ListItem, {title:'First', href:'#a'}), h(A.ListItem, {title:'Second'}))");
 check("list: numbered rows are an ordered list", (await page.locator("ol[aria-label=Sources] > li").count()) === 2);

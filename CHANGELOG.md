@@ -17,6 +17,14 @@ The side column can be collapsed, and begins at the top of the window. An app th
 ### Fixed
 - **The rail** cut off names from about 12 letters, such as Requirements.
 
+## 0.52.1 (2026-12-26)
+
+Two faults that made a page wider than the screen. An app changes nothing.
+
+### Fixed
+- **`Toolbar`** in the `actions` of a Page or a Section had no width, and its filters stood outside the screen. It is now as wide as what is in it.
+- **`CollapsibleTrigger` with `variant="row"`, `Stack` in a row:** a long name without spaces breaks, instead of making the page wider than a phone. Tags, statuses and buttons beside it keep their width.
+
 ## 0.52.0 (2026-12-26)
 
 What an app that watches alerts still did by itself. An app that upgrades changes nothing, and can take out its own rules for the scrollbar gutter, numbered lists and timestamps.
