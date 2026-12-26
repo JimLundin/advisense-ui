@@ -660,7 +660,7 @@ Asked for by an app that ranks alerts by rule and by organisation, and that kept
 - **An underlined name says that it is a link.** Without it nothing on a phone tells that a bar leads somewhere.
 - **No number of columns on a Grid.** The app wanted three on a computer and two on a phone. What it did not want was a last row with a hole, and that follows from how many there are: two, three or six across divide six. So the Grid knows it, at every width, also in a pane. From seven on they stand as many across as fit: that is a table or a chart, not key figures.
 
-## No arrows on any scrollbar, 0.48.1 (2026-12-26)
+## No arrows on any scrollbar, 0.48.2 (2026-12-26)
 The same app, once its ScrollArea was right, still saw arrows in a tall dialog and in the list of a SplitView. Jim's rule is that a scrollbar never has the browser's default look.
 
 - **The standard properties are not enough.** `scrollbar-width: thin` and `scrollbar-color` give the width and the colour, but Chromium keeps the arrows on Windows and Linux. Only a bar drawn from its `-webkit-` parts goes without.

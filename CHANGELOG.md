@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.48.1 (2026-12-26)
+## 0.48.2 (2026-12-26)
 
 Scrollbars without arrows on Windows. An app changes nothing.
 
