@@ -2,6 +2,16 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.48.0 (2026-12-26)
+
+Bars that lead somewhere, and key figures without a hole in the last row. An app that upgrades changes nothing, and can take out its own rules for the columns of key figures.
+
+### Added
+- **`Chart`:** `getRowHref` makes each category of a bar chart a link, as in a table. `value`, `defaultValue` and `onValueChange` let a person press one, to filter what stands beside it. By mouse, touch and keyboard. See [When a bar leads somewhere](docs/components/Chart.md#when-a-bar-leads-somewhere). Type `ChartRow`.
+
+### Changed
+- **`Grid`:** three, five and six key figures (`tile="sm"`) fill their rows, as four did. Six stand two across on a phone, three on a computer, and six where all fit.
+
 ## 0.46.2 (2026-12-26)
 
 One scrollbar in a ScrollArea. An app changes nothing.

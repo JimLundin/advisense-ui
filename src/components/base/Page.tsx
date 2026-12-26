@@ -79,9 +79,16 @@ export interface GridProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
   gap?: "sm" | "md";
 }
 const tileCols = {
-  /* Exactly four key figures stand four across or two by two, never three and one: under the width of four, a tile takes half. */
-  sm: cx("adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-sm),100%),1fr))] adv:[--adv-tile-four:calc(var(--adv-tile-sm)*4+var(--adv-tile-gap)*3)]",
-    "adv:has-[>:nth-child(4):last-child]:grid-cols-[repeat(auto-fit,minmax(min(clamp(var(--adv-tile-sm),calc((var(--adv-tile-four)-100%)*999),calc(50%-var(--adv-tile-gap)/2-1px)),100%),1fr))]"),
+  /*
+   * Up to six key figures stand in rows without a hole. While they don't all fit in one row, a tile takes its share of the
+   * next number that does: four stand two by two, and five and six three across, or two where three don't fit. Of three and
+   * five the last row is filled by wider ones.
+   */
+  sm: cx("adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-sm),100%),1fr))] adv:[--adv-tile-half:calc(50%-var(--adv-tile-gap)/2-1px)] adv:[--adv-tile-third:calc((100%-var(--adv-tile-gap)*2)/3-1px)]",
+    "adv:has-[>:nth-child(3):last-child]:flex adv:has-[>:nth-child(3):last-child]:flex-wrap adv:has-[>:nth-child(3):last-child]:*:flex-[1_1_min(var(--adv-tile-sm),100%)]",
+    "adv:has-[>:nth-child(4):last-child]:grid-cols-[repeat(auto-fit,minmax(min(clamp(var(--adv-tile-sm),calc((var(--adv-tile-sm)*4+var(--adv-tile-gap)*3-100%)*999),var(--adv-tile-half)),100%),1fr))]",
+    "adv:has-[>:nth-child(5):last-child]:flex adv:has-[>:nth-child(5):last-child]:flex-wrap adv:has-[>:nth-child(5):last-child]:*:flex-[1_1_min(clamp(var(--adv-tile-sm),calc((var(--adv-tile-sm)*5+var(--adv-tile-gap)*4-100%)*999),var(--adv-tile-third)),100%)]",
+    "adv:has-[>:nth-child(6):last-child]:grid-cols-[repeat(auto-fit,minmax(min(clamp(var(--adv-tile-sm),calc((var(--adv-tile-sm)*6+var(--adv-tile-gap)*5-100%)*999),var(--adv-tile-third)),100%),1fr))]"),
   md: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-md),100%),1fr))]",
   lg: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-lg),100%),1fr))]",
 } as const;
@@ -89,6 +96,7 @@ const gridGap = { sm: "adv:[--adv-tile-gap:var(--adv-grid-gap-small)] adv:gap-(-
 
 /**
  * Tiles that reflow by themselves: as many columns as fit at the tile's smallest width, one column on phones.
+ * Up to six key figures (`tile="sm"`) fill their rows, whatever the width.
  * No breakpoints to set, so it adapts the same way in a full page, a pane or a dialog.
  */
 export function Grid({ tile = "md", gap = "md", ...rest }: GridProps) {
