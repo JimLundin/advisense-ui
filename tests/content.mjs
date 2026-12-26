@@ -173,7 +173,7 @@ check("entry: a date in a message stays on one line", (await page.textContent("#
   check("app shell: turning a phone sideways keeps the place on the page", y > 100, String(y));
   const bar = () => p.evaluate(() => Math.round(document.querySelector("header").getBoundingClientRect().bottom));
   check("app shell: sideways, the top bar has scrolled away", (await bar()) <= 0, String(await bar()));
-  await p.evaluate(() => document.querySelector("header button").focus());
+  await p.evaluate(() => document.querySelector("header [data-adv-actions] button").focus());
   await p.waitForTimeout(100);
   check("app shell: the top bar comes back for keyboard focus", (await bar()) > 40, String(await bar()));
   await phone.close();

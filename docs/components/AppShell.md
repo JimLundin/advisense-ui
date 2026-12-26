@@ -8,10 +8,10 @@ The frame of an application: top bar, navigation, the view's primary action and 
 | --- | --- | --- | --- |
 | compact (phones, folded foldables) | bottom bar, up to 5 destinations | extended pill floating above the bar, bottom right | symbol, app name, actions; a long name ends in an ellipsis |
 | compact but wide for its height (closed iPhone Duo) | rail, 80px | icon pill at the top of the rail | logo symbol, app name, actions |
-| medium (opened foldables, small tablets) | rail, 80px | icon pill at the top of the rail | logo, app name, actions |
+| medium (opened foldables, small tablets) | rail, 96px | icon pill at the top of the rail | logo, app name, actions |
 | short (phones held sideways) | rail, full height and tightened so every destination fits | top of the rail | same bar beside the rail, not pinned: it scrolls away with the page |
-| expanded (tablets, wide foldables opened) | rail, 80px | icon pill at the top of the rail | logo, app name, actions |
-| large and up (laptops, desktops) | side column, 240px, every section | full button at the top of the column | logo, app name, actions |
+| expanded (tablets, wide foldables opened) | rail, 96px | icon pill at the top of the rail | logo, app name, actions |
+| large and up (laptops, desktops) | side column, 240px, every section; a person can collapse it to a rail of 96px | full button after the destinations | none: logo, app name and actions are the head of the column, and the page has the whole height |
 
 ```tsx
 <AppShell
@@ -37,6 +37,8 @@ The frame of an application: top bar, navigation, the view's primary action and 
 ```
 
 - **Destinations.** The first section holds the main destinations (3 to 5, each with an icon). They make the bottom bar and the rail. The side column shows every section. When there are more destinations than fit, the bar and rail end with **More**, which opens every section in a drawer. `count` shows as a badge on the icon and as a number in the column.
+- **The side column** goes from the top of the window to its foot. At its head stand the logo, the app name and the same actions as in the top bar, with the search as wide as there is room for. The button at the top left collapses it to the rail and brings it back. The choice is kept in the browser, for every app at the same address, so an app does nothing for it. An app without `navigation`, and one with its own `header`, has its bar across the window and nothing to collapse.
+- **Names in the rail** stand on one line up to about 14 letters, and on two where there are several words. Keep them short all the same.
 - **titleMenu** makes the title a button with a menu, to change what the whole app shows: the client, the workspace. Pass `DropdownMenuRadioItem`s in a `DropdownMenuRadioGroup`, and let `title` be the name of what is chosen. Not for navigation: destinations go in `navigation`.
 - **primaryAction** is the one main action of the current view. In an app where agents work it gives them work, about what the view shows ([Agents do the work](../apps.md#agents-do-the-work)). Pass `null` on pages that end in an ActionBar or a MessageBar: its place beside the navigation stays free, so the destinations don't move when one goes on to a page that has it. Leave it out only in an app that never has one.
 - **The end of the top bar is the same in every app:** this app's own `actions`, then `search`, `apps` and `account`. AppShell draws them, so their order, icons and words can't differ.
@@ -75,7 +77,8 @@ layout of their own:
   short screens (phones held sideways): a navigation rail with the primary action on top. On short screens the top bar is not pinned: it scrolls away with the page to save height,
   and the rail runs the full height beside it, tightened so every destination fits without scrolling.
 - expanded (tablets, wide foldables opened): still the rail, so list and detail have room side by side.
-- large and up (laptops, desktops): a side column with every section.
+- large and up (laptops, desktops): a side column with every section, from the top of the window. The top bar is its head. A person
+  can collapse it to the rail.
 A foldable is one continuous screen: it gets the size class of whichever screen is in use, folded or open.
 
 | Prop | Type | |
@@ -88,11 +91,11 @@ A foldable is one continuous screen: it gets the size class of whichever screen 
 | `navLabel` | `string` | Accessible name of the navigation. Default: the provider's "Main". |
 | `skipLabel` | `string` | Text of the link that jumps past the shell to the page content. It is the first Tab stop and shows only on keyboard focus. Default "Skip to content". |
 | `sidebarLabel` | `string` | Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". |
-| `primaryAction` | `PrimaryAction \| null` | The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. `null` on a view that has none, in an app where others do: its place beside the navigation stays free, so the destinations stand still. |
+| `primaryAction` | `PrimaryAction \| null` | The primary action of the current view. A floating pill on phones, the top of the rail, or after the destinations in the side column. `null` on a view that has none, in an app where others do: in the rail its place stays free, so the destinations stand still. |
 | `search` | `ShellSearch` | What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. |
 | `apps` | `ShellApp[]` | The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. An app at the address of Home takes its place. |
 | `account` | `ShellAccount` | The person who is signed in. Draws their menu, which ends in "Sign out". |
-| `actions` | `React.ReactNode` | This app's own top-bar actions, before search, the apps and the person: notifications, voice. Use icon-only ghost Buttons. |
+| `actions` | `React.ReactNode` | This app's own top-bar actions, before search, the apps and the person: notifications, voice. On wide windows they stand at the head of the side column. Use icon-only ghost Buttons. |
 | `header` | `React.ReactNode` | Replaces the built-in top bar, usually with a website NavBar. |
 
 Also takes `id` and `data-` attributes.
