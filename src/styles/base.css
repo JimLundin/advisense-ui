@@ -173,9 +173,12 @@
    its -webkit- parts, which the standard properties switch off. A bar drawn that way always takes up room, so it is not for
    systems whose bars lie over the content (macOS, phones). CSS can't tell which it is: useScrollbars (src/measure.ts) sets
    data-adv-bars. It also does so for browsers without the standard properties (Safari before 18.2). In forced colours
-   the system draws the bar. */
+   the system draws the bar.
+   Where bars take up room, the page keeps that room free when it has nothing to scroll. Else everything moves aside on the way
+   from a short page to a long one, and when a dialog opens over a short one. */
 body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrollbar) transparent; }
 :root { scrollbar-color: var(--adv-scrollbar) var(--adv-ground); }
+:root[data-adv-bars] { scrollbar-gutter: stable; }
 :root, [class*="adv:"]:not(#adv):not(#adv) { scrollbar-width: thin; }
 @media (forced-colors: none) {
   :root[data-adv-bars], [data-adv-bars] :is(body, [data-adv-theme], .adv-light, .adv-dark) { scrollbar-color: auto; }

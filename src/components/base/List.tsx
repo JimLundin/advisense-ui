@@ -13,12 +13,17 @@ import { Icon } from "./Icon";
 export interface ListProps extends PartProps {
   /** Accessible name, when no heading names the list. */
   label?: string;
+  /** Numbers the rows, from 1. For a list that a text refers to by number (sources), or whose order means something. */
+  numbered?: boolean;
   children: React.ReactNode;
 }
+/** Whether the rows show their number. */
+const NumberedContext = React.createContext(false);
 
 /** A list of rows, for list panes and simple collections. Rows are ListItems. */
-export function List({ label, children, ...rest }: ListProps) {
-  return <ul ref={useMovingRows<HTMLUListElement>()} aria-label={label} className="adv:relative adv:m-0 adv:list-none adv:p-0" {...own(rest)}>{children}</ul>;
+export function List({ label, numbered = false, children, ...rest }: ListProps) {
+  const Tag = (numbered ? "ol" : "ul") as "ul";
+  return <NumberedContext.Provider value={numbered}><Tag ref={useMovingRows<HTMLUListElement>()} aria-label={label} className={cx("adv:relative adv:m-0 adv:list-none adv:p-0", numbered && "adv:[counter-reset:adv-row]")} {...own(rest)}>{children}</Tag></NumberedContext.Provider>;
 }
 
 /** The line above a selected row belongs to the row before it. */
@@ -57,12 +62,14 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   const edge = React.useContext(EdgeRowsContext);
   const pressable = href !== undefined || onClick !== undefined;
   const on = pressable && selected;
+  const numbered = React.useContext(NumberedContext);
   const shortened = pressable && !whole;
   /* The text lines up with the edge of the place it is in; the hover and selected fills reach a little past it on both sides. */
   const gutter = edge ? slotGutter : pressable ? "adv:px-3" : undefined;
   const row = cx("adv:flex adv:min-w-0 adv:type-body-ui adv:gap-4 adv:py-(--adv-row-space) adv:text-left", actions ? "adv:-my-(--adv-row-space) adv:flex-[1_1_10rem] adv:self-stretch" : "adv:flex-1", actions ? "adv:items-center" : "adv:items-start", pressable && "adv:pointer-coarse:min-h-11", gutter);
   const body = (
     <>
+      {numbered && <span className={cx(firstLine, text.meta, "adv:min-w-[2ch] adv:justify-end adv:before:content-[counter(adv-row)]")} />}
       {leading ? <span className={firstLineSlot}>{leading}</span> : (icon && <span className={firstLine}><Icon name={icon} /></span>)}
       <span className={titleLines}>
         {/* A target is shortened to keep the rhythm: opening it shows the rest. Plain text has nowhere else to be read. */}
@@ -82,7 +89,7 @@ export const ListItem = React.forwardRef<HTMLElement, ListItemProps>(function Li
   const item = React.useRef<HTMLLIElement>(null);
   useKeepPlace(item, () => item.current?.parentElement, true);
   return (
-    <li ref={item} className={cx("adv:border-0 adv:border-b", on ? "adv:border-row-line-selected" : cx("adv:border-hairline", beforeSelected), edge ? "adv:mx-(--adv-row-inset) adv:[--adv-row-in:var(--adv-row-inset)]" : "adv:last:border-b-0")}>
+    <li ref={item} className={cx("adv:border-0 adv:border-b", numbered && "adv:[counter-increment:adv-row]", on ? "adv:border-row-line-selected" : cx("adv:border-hairline", beforeSelected), edge ? "adv:mx-(--adv-row-inset) adv:[--adv-row-in:var(--adv-row-inset)]" : "adv:last:border-b-0")}>
       <div data-adv-on={on ? "" : undefined} className={cx("adv:flex adv:items-center", !!actions && "adv:flex-wrap adv:justify-end adv:gap-y-(--adv-row-space) adv:py-(--adv-row-space)", pressable && "adv:rounded-(--adv-shape-item)", pressable && !edge && "adv:-mx-3", on ? cx(groundSelected, currentBar, "adv:fc-current") : "adv:text-ink")}>
         {pressable
           ? <Pressable ref={ref} href={href} onClick={onClick} className={cx(row, on ? focusRingInset : cx(focusRing, hoverQuiet), motion, "adv:rounded-(--adv-shape-item)", "adv:cursor-pointer adv:border-0 adv:bg-transparent adv:text-current adv:no-underline")} {...(href !== undefined ? { "aria-current": selected ? "true" : undefined } : { "aria-pressed": selected })} {...own(rest)}>{body}</Pressable>

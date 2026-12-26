@@ -5,7 +5,7 @@ import { cx, focusRing, motion, text, pill, tagText, ownWidth, disabled, touchTa
 import { own, type Locked } from "../../lock";
 import { useMergedRef, useControlled } from "../../hooks";
 import { ChoicesContext, choiceFor, choicesFor, filledIn, toOptions, useChoices, useFillable, useTellChoice } from "../../filling";
-import { useSlidingMark } from "../../motion";
+import { useChosenInView, useSlidingMark } from "../../motion";
 import { useScrollEdges } from "../../measure";
 import { Icon } from "./Icon";
 
@@ -48,7 +48,8 @@ export function ToggleGroup({ value: valueProp, defaultValue, onValueChange, ref
     },
   });
   const mark = useMergedRef<HTMLDivElement>(useSlidingMark<HTMLDivElement>(segmentedMark), appRef);
-  const [scroller, edges] = useScrollEdges<HTMLDivElement>();
+  const [scrolls, edges] = useScrollEdges<HTMLDivElement>();
+  const scroller = useMergedRef<HTMLDivElement>(scrolls, useChosenInView<HTMLDivElement>());
   return (
     <div ref={scroller} data-adv-segmented className={cx(segmentedScroll, scrollFade[edges])}><ChoicesContext.Provider value={told}><BaseToggleGroup className={segmentedTrack} {...own(rest)} ref={mark} value={value}
       onValueChange={(next, details) => {

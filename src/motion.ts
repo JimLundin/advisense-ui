@@ -5,7 +5,7 @@
  */
 import * as React from "react";
 import { useLayout, type ElementRef } from "./hooks";
-import { scrollerOf } from "./measure";
+import { onFontsLoaded, scrollerOf } from "./measure";
 
 /** The springs of tokens.json. */
 type Spring = "move" | "quick" | "open" | "edge";
@@ -506,6 +506,46 @@ export function useSlidingMark<T extends HTMLElement>(look: string): React.RefCa
     });
     change.observe(row, { subtree: true, attributes: true, attributeFilter: ["data-pressed", "data-active"] });
     return () => { change.disconnect(); end(); };
+  });
+}
+
+/** What stays between the chosen one and an end of the row: past the fade there, with a piece of the next one in view. */
+const CLEAR = 48;
+/**
+ * The chosen one of a row that scrolls sideways is in view: from the start, when the row gets another width, and when another is
+ * chosen. Attach the ref to the scroller; the row of choices is what is in it. One that is in view already doesn't move, and a row
+ * that a person has scrolled is left alone until the next choice.
+ */
+export function useChosenInView<T extends HTMLElement>(): React.RefCallback<T> {
+  return useWhileHere<T>((scroller) => {
+    const chosen = () => [...scroller.querySelectorAll<HTMLElement>(":scope>*>[data-pressed],:scope>*>[data-active]")];
+    let last: HTMLElement[] = [];
+    const show = (el: HTMLElement | undefined, smooth: boolean) => {
+      if (!el || scroller.scrollWidth <= scroller.clientWidth) return;
+      const place = scroller.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      const room = Math.max(0, Math.min(CLEAR, (place.width - box.width) / 2));
+      const before = box.left - place.left - room;
+      const after = box.right - place.right + room;
+      const by = before < 0 ? before : after > 0 ? after : 0;
+      if (by) scroller.scrollBy({ left: by, behavior: smooth && !still() ? "smooth" : "instant" });
+    };
+    const again = () => { last = chosen(); show(last[0], false); };
+    const change = new MutationObserver(() => {
+      const now = chosen();
+      const next = now.find((el) => !last.includes(el));
+      const first = !last.length;
+      last = now;
+      show(next, !first);
+    });
+    change.observe(scroller, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-pressed", "data-active"] });
+    /* It is also called when a row that was hidden is shown. */
+    let width = 0;
+    const size = new ResizeObserver(() => { if (scroller.clientWidth !== width) { width = scroller.clientWidth; again(); } });
+    size.observe(scroller);
+    const forget = onFontsLoaded(again);
+    again();
+    return () => { change.disconnect(); size.disconnect(); forget(); };
   });
 }
 

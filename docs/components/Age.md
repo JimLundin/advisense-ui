@@ -15,6 +15,7 @@ How long ago something was, written the same way in every app: "now", "5 min", "
 ## Dates and amounts
 
 - `formatDate(date)` writes the brand date: 2026 / 12 / 21.
+- `formatDateTime(date)` adds the time, for when the moment itself matters: a log, evidence, an approval. `{ timeZone: "UTC" }` writes it for a fixed zone and names it: 2026 / 12 / 21, 14:05 UTC. It stands in a `meta`, or in Meta on its own. For everything else use Age.
 - `formatAmount(value)` writes a large amount short: 140.2M.
 - **In a column, pass all its values as `among`.** They then share one unit. "−2.0M" over "+348k" makes the smaller one look larger; "−2.0M" over "+0.3M" doesn't.
 - When one of them would be written as 0.0M, all of them get a second digit: 5.00M over 0.03M. `digits` sets the number yourself.

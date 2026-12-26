@@ -687,3 +687,14 @@ Jim: "when we approve we get the suggested timeline to start running", and "mayb
 - **States beyond six only where a person does something else:** agree to it (`suggested`), look at it (`flagged`), or not wonder about it (`skipped`). "Queued", "retrying" and the like are words for `description`.
 - **Solid colour where someone has to act, a tint where it goes by itself.** A list of green discs would shout louder than the one that failed.
 - **It folds when done, also with something to check.** What came out comes first, and the line over the steps says how many there are to check.
+
+## What an app still did by itself, 0.52.0 (2026-12-26)
+An app that watches alerts listed the CSS it still had of its own, and two faults.
+
+- **The chosen tab comes into view by itself.** It moves only when it is cut off or under the fade, and then so far that a piece of the next one shows. A row that a person scrolled stays where it is until the next choice.
+- **The page always keeps the room of its scrollbar.** The app had set this itself, and it holds for every app: without it a page moves aside by 8px when what is on it grows, and when a dialog opens over a short page. The price is an empty strip of 8px on a page that never scrolls, such as a SplitView that fills the window. It goes with `data-adv-bars`, so a Mac and a phone have no strip. Known: in a frame whose theme is pinned after it was drawn, as the device lab does, Chromium leaves the strip in the old colour until something is drawn again.
+- **The search has the focus before the next key.** Base UI gives it a frame later, which is right for a dialog that one reads first. In a palette one types at once. On a touch screen it is still Base UI's choice, because of the keyboard.
+- **`numbered` on a List, not a part for sources.** A source is a row with a title and an address, as any other. Only the number was missing.
+- **`formatDateTime`, not a second look for time.** Age is for people who ask how long something has waited. In a log the moment is the fact, and the zone belongs to it.
+- **No width on a column or a picker.** The width of a column follows from what is in it: short values stay on one line, long ones wrap. A picker above a page belongs in a Toolbar, which gives it its place.
+- **No Section without a title.** A box without a name says that something belongs together and not what. A table without a heading stands straight in the Page.

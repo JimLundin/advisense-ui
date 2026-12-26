@@ -15,6 +15,19 @@ export function formatDate(d: Date): string {
   return `${d.getFullYear()} / ${twoDigits(d.getMonth() + 1)} / ${twoDigits(d.getDate())}`;
 }
 
+export interface FormatDateTimeOptions {
+  /** IANA name of a time zone ("UTC", "Europe/Stockholm"), which is then written after the time. Default: that of the reader. */
+  timeZone?: string;
+}
+/** The brand date with the time: "2026 / 12 / 21, 14:05", or "2026 / 12 / 21, 14:05 UTC" with a `timeZone`. For when the moment itself matters: a log, evidence. */
+export function formatDateTime(d: Date, { timeZone }: FormatDateTimeOptions = {}): string {
+  /* Intl throws on a moment that isn't one, which would take the whole screen with it. */
+  if (Number.isNaN(d.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).formatToParts(d);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")} / ${part("month")} / ${part("day")}, ${part("hour")}:${part("minute")}${timeZone ? ` ${part("timeZoneName")}` : ""}`;
+}
+
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 /** How long ago something was: "now", "5 min", "5 h", "3 d", and its date after a week. What is still to come is its date too. */
 export function agoIn(words: Strings["age"], date: Date, now: number): string {

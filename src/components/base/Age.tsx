@@ -1,9 +1,9 @@
 import * as React from "react";
-import { agoIn, formatDate, twoDigits } from "../../format";
+import { agoIn, formatDateTime } from "../../format";
 import { own, type PartProps } from "../../lock";
 import { useStrings } from "../../provider";
 
-export { formatAmount, formatDate, type FormatAmountOptions } from "../../format";
+export { formatAmount, formatDate, formatDateTime, type FormatAmountOptions, type FormatDateTimeOptions } from "../../format";
 
 export interface AgeProps extends PartProps {
   /** When it was: a Date, milliseconds, or an ISO text from a server. */
@@ -20,5 +20,5 @@ export function Age({ date, ...rest }: AgeProps) {
   }, []);
   const at = new Date(date);
   if (Number.isNaN(at.getTime())) return null;
-  return <time dateTime={at.toISOString()} title={`${formatDate(at)}, ${twoDigits(at.getHours())}:${twoDigits(at.getMinutes())}`} className="adv:whitespace-nowrap" {...own(rest)}>{agoIn(t.age, at, now)}</time>;
+  return <time dateTime={at.toISOString()} title={formatDateTime(at)} className="adv:whitespace-nowrap" {...own(rest)}>{agoIn(t.age, at, now)}</time>;
 }

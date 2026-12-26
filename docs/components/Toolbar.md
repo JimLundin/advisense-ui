@@ -15,6 +15,7 @@ Search, filters and actions on one line above a list or table.
 
 - `search` takes the room that is left, up to 360px.
 - Each child is a filter: Select, Combobox, DatePicker, ToggleGroup. It gets 160px, or more when its content needs it.
+- One picker above a page (whose figures, which period) is a Toolbar with one filter. Outside a Toolbar a Select fills the width it is given, as in a form.
 - `actions` sit at the end of the row.
 - Under 576px of its own width the search takes a line of its own and the filters share lines two by two.
 - Filters have no visible label here, so give each an `aria-label`.

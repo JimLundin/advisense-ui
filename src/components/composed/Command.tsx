@@ -2,6 +2,7 @@ import * as React from "react";
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { emptyState, cx, listItem, listLabel, shortcut } from "../../recipes";
 import { own, type PartProps } from "../../lock";
+import { useLayout } from "../../hooks";
 import { useStrings } from "../../provider";
 import { Icon } from "../base/Icon";
 import { Kbd } from "../base/Feedback";
@@ -50,6 +51,11 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onAsk
   const placeholder = placeholderProp ?? t.search;
   const hintId = React.useId();
   const [query, setQuery] = React.useState("");
+  const input = React.useRef<HTMLInputElement>(null);
+  /* In a palette, what is typed right after the shortcut belongs in the box, and Base UI only gives it the focus a frame later. Not in
+     the effect itself: Base UI notes there what had the focus before. On a touch screen it decides, because of the keyboard. */
+  const palette = !!onDone;
+  useLayout(() => { if (palette && !matchMedia("(pointer: coarse)").matches) queueMicrotask(() => input.current?.focus({ preventScroll: true })); }, [palette]);
   const words = query.trim();
   /* It has the words of the search as its label, so the search always finds it. */
   const shown = onAsk && words ? [...groups, { label: t.askAgent, items: [{ value: "adv-ask", label: query, icon: "auto_awesome", onClick: () => onAsk(words) }] }] : groups;
@@ -59,7 +65,7 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onAsk
       <div {...own(rest)}>
       <div className={cx("adv:flex adv:items-center adv:gap-2 adv:rounded-t-(--adv-shape-surface) adv:border-b adv:border-hairline adv:px-3.5 adv:text-ink-muted", searchRowRing, onDone ? "adv:has-[input:focus-visible]:outline-(length:--adv-search-ring)" : "adv:has-[input:focus-visible]:outline-2")}>
         <Icon name="search" />
-        <BaseAutocomplete.Input placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
+        <BaseAutocomplete.Input ref={input} placeholder={placeholder} aria-label={placeholder} aria-describedby={hintId}
           className={cx("adv:h-(--adv-control-lg) adv:min-w-0 adv:flex-1 adv:bg-transparent adv:type-body-ui adv:text-ink adv:placeholder:text-ink-muted adv:pointer-coarse:text-[length:calc(16px*var(--adv-text-scale))] adv:outline-none")} />
       </div>
       <div className="adv:max-h-[min(60dvh,24rem)] adv:overflow-y-auto adv:overscroll-contain adv:py-1">

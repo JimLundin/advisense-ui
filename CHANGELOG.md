@@ -2,6 +2,19 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.52.0 (2026-12-26)
+
+What an app that watches alerts still did by itself. An app that upgrades changes nothing, and can take out its own rules for the scrollbar gutter, numbered lists and timestamps.
+
+### Added
+- **`List`:** `numbered` numbers the rows, for the sources that a text refers to.
+- **`formatDateTime`:** the brand date with the time, and with the time zone when one is given: 2026 / 12 / 21, 14:05 UTC.
+
+### Fixed
+- **`Tabs`, `ToggleGroup`:** in a row that scrolls sideways, the chosen one is in view when the page opens, when it is chosen, and when the row gets another width. It could stand out of sight on a phone.
+- **The page** keeps the room of its scrollbar free where bars take up room (Windows), so nothing moves aside between a short page and a long one, or when a dialog opens over a short one.
+- **`AppShell` search, `CommandDialog`:** the box has the focus at once, so what is typed right after Ctrl K is not lost.
+
 ## 0.51.1 (2026-12-26)
 
 No line through a question that has become one with the box. An app that upgrades changes nothing.
