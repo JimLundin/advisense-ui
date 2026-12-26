@@ -2,6 +2,16 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.46.2 (2026-12-26)
+
+Two gaps in filling in forms from words, found by the first apps that use it. An app changes nothing.
+
+### Added
+- **`Fieldset`, `Checkbox`, `Switch`:** `hideFill` keeps a whole group, or one of them, from the AI, as on a Field.
+
+### Fixed
+- **`Form` in a dialog or sheet:** the "Fill in for me" button no longer covers a field. It stands where it did, and the fields scroll above it. In a very low window, as on a phone on its side, it still floats over them.
+
 ## 0.46.1 (2026-12-26)
 
 Everything a person writes or says to an agent is feedback. No component changes.

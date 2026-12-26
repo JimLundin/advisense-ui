@@ -190,7 +190,7 @@ await render(form(...two)); eq("no AI, no box", await shown(), 0);
 await render(withAi(form(two[0]))); eq("not over one field", await shown(), 0);
 await render(withAi(`h(A.Form, {hideFill:true}, ${two.join(", ")})`)); eq("not where it is hidden", await shown(), 0);
 await render(withAi(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit')), h(A.DialogBody, null, ${two.join(", ")}), h(A.DialogFooter, null, h(A.Button, null, 'Save')))))`));
-eq("in a dialog it is first in the body", await page.$eval("[data-adv-dialog-body]", (e) => e.firstElementChild.matches("[data-adv-form-fill]")), true);
+eq("in a dialog it comes before the body", await page.$eval("[data-adv-dialog-body]", (e) => e.previousElementSibling.matches("[data-adv-form-fill]")), true);
 eq("the focus starts in the first field", await page.evaluate(() => document.activeElement?.id), "name");
 await press("Fill in for me");
 await page.press(box, "Escape");
@@ -199,6 +199,29 @@ check("Escape in the box leaves the dialog open", (await page.$("[role=dialog]")
 await answer({ values: { name: "Ann" } });
 await ask("Ann");
 eq("and works there", await page.inputValue("#name"), "Ann");
+/* In a dialog that scrolls no field is under it, wherever one has scrolled to. Only a low window has no room for that. */
+const many = Array.from({ length: 12 }, (_, n) => field(`F${n}`, "h(A.Input, null)"));
+for (const [height, wanted] of [[700, false], [330, true]]) {
+  await page.setViewportSize({ width: 700, height });
+  await render(withAi(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit')), h(A.DialogBody, null, ${many.join(", ")}), h(A.DialogFooter, null, h(A.Button, null, 'Save')))))`));
+  const covered = await page.$eval("[data-adv-dialog-body]", (body) => {
+    const pill = document.querySelector("[data-adv-form-fill] [role=group]").getBoundingClientRect(), out = [];
+    for (const at of [0, 90, body.scrollHeight]) {
+      body.scrollTop = at;
+      const end = body.getBoundingClientRect().bottom;
+      out.push([...body.querySelectorAll("input")].some((i) => { const r = i.getBoundingClientRect(); return Math.min(r.bottom, end) > pill.top && r.top < Math.min(pill.bottom, end); }));
+    }
+    return out;
+  });
+  eq(`a field under it in a dialog ${height}px high, but never at the end`, [covered[0] || covered[1], covered[2]], [wanted, false]);
+}
+await page.setViewportSize({ width: 1280, height: 800 });
+/* What must stay with the person: one box, one switch, or all in a Fieldset. */
+await render(withAi(form(...two, "h(A.Checkbox, {label:'Mine', hideFill:true})", "h(A.Switch, {label:'Quiet', hideFill:true})", "h(A.Checkbox, {label:'Shown'})",
+  `h(A.Fieldset, {legend:'Private', hideFill:true}, h(A.Checkbox, {label:'One'}), h(A.CheckboxGroup, null, h(A.Checkbox, {value:'x', label:'X'})), ${field("Deep", "h(A.Input, null)")})`)));
+await answer({ values: { name: "Ann", mine: true, one: true, deep: "no" } });
+await ask("All");
+eq("hideFill on a Checkbox, a Switch and a Fieldset", [(await asked()).fields.map((f) => f.name), await page.$$eval("[role=checkbox][aria-checked=true]", (all) => all.length)], [["name", "city", "shown"], 0]);
 await render(withAi(form(...two, `h(A.Popover, {defaultOpen:true}, h(A.PopoverTrigger, {render:h(A.Button, {type:'button'}, 'More')}), h(A.PopoverContent, null, ${field("Filter", "h(A.Input, null)")}))`)));
 await answer({});
 await ask("What is there?");

@@ -68,13 +68,15 @@ export interface FieldsetProps extends Locked<BaseFieldset.Root.Props> {
   legend: string;
   /** Help text under the heading. */
   description?: string;
+  /** Keeps everything in it from the AI that fills in forms (`onFill`): the values are not sent, and only the person changes them. */
+  hideFill?: boolean;
 }
 /** A titled group of related controls: a CheckboxGroup, a RadioGroup, or several Fields, which it spaces. */
-export function Fieldset({ legend, description, children, ...rest }: FieldsetProps) {
+export function Fieldset({ legend, description, hideFill, children, ...rest }: FieldsetProps) {
   const id = React.useId();
   const outer = React.useContext(FillPlaceContext);
   const { disabled } = rest;
-  const place = React.useMemo<FillPlace>(() => ({ id, label: legend, description, group: outer?.label, off: disabled || outer?.off, hide: outer?.hide }), [id, legend, description, outer, disabled]);
+  const place = React.useMemo<FillPlace>(() => ({ id, label: legend, description, group: outer?.label, off: disabled || outer?.off, hide: hideFill || outer?.hide }), [id, legend, description, outer, disabled, hideFill]);
   const filled = useFilled(id);
   return (
     <BaseFieldset.Root className="adv:m-0 adv:flex adv:min-w-0 adv:flex-col adv:gap-2 adv:border-0 adv:p-0" {...own(rest)}>

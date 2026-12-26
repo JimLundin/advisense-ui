@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
-import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface } from "../../recipes";
+import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlayColumn, overlaySurface } from "../../recipes";
 import { own, locked, type Locked } from "../../lock";
 import { datesIn } from "../../content";
 import { useMergedRef } from "../../hooks";
@@ -56,7 +56,7 @@ export function SheetContent({ children, ref: appRef, ...rest }: Locked<BaseDraw
       <BaseDrawer.Viewport className="adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:pointer-events-none">
         <BaseDrawer.Popup className={cx("adv:pointer-events-auto adv:fixed adv:flex adv:flex-col adv:move-sheet", overlaySurface, sheetPlace[side])} initialFocus={firstField} {...own(rest)} ref={ref}>
           {side === "bottom" && <span aria-hidden className="adv:mx-auto adv:mt-3 adv:h-1 adv:w-10 adv:flex-none adv:rounded-pill adv:bg-hairline" />}
-          <BaseDrawer.Content className="adv:relative adv:flex adv:min-h-0 adv:flex-1 adv:flex-col">
+          <BaseDrawer.Content className={overlayColumn}>
             <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
             <span className={closeCorner}>
               <BaseDrawer.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.close} />} />

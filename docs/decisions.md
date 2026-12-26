@@ -590,6 +590,7 @@ Jim: "We should make sure that any form we present to a user also has an ai inte
 - **Over the form, not in it.** The first design was a box at the top of the form, the second a button there. Jim: "right now it just looks like another part of the form. the point is that it is an ai interaction that populates the entire thing for you". So it is a layer of its own: one glass pill that floats over the fields and is a box, a recording or a result when it needs to be.
 - **It has a light of its own,** which nothing else has. Its colours are values of the style, like all others: the brand's data colours in the app look, black and light green in the public one. Glass, corners, shadow and springs are those of the other bars. The same light passes over the whole form while the AI works, because all of it is what the AI works on.
 - **It keeps its room and never takes more.** What is larger goes over the fields, so nothing moves.
+- **In a dialog the fields scroll above it** (0.46.2). It floated over them there too, and in the little that a dialog shows it always covered one. It stands where it stood. A low window keeps the old way: with a place of its own there, hardly one field would be left.
 - **Not over one field,** nor where `hideFill` says so.
 - **Limits:** fields that only appear because of an answer (a region after a country) are not filled in the same round. An inline Calendar, FileUpload and InputOTP are not filled in.
 - **Checked** in Chromium. **Not checked:** Safari, Firefox, real phones, screen readers.

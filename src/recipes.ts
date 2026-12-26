@@ -299,6 +299,8 @@ export const scrollFade = {
 export const ownWidth = "adv:w-fit adv:max-w-full";
 /** A live region with nothing to say takes no place in a row, and no gap. */
 const silent = "adv:[&>:is([role=status],[role=alert],[aria-live]):empty]:absolute";
+/** The part of a dialog or sheet that takes the height left over and holds what scrolls. */
+export const overlayColumn = "adv:relative adv:flex adv:min-h-0 adv:flex-1 adv:flex-col";
 /** A row of buttons and other small controls: page and section actions, a toolbar. Words in it have the text of an app. */
 export const actionRow = cx("adv:flex adv:max-w-full adv:min-w-0 adv:flex-wrap adv:items-center adv:gap-2 adv:type-body-ui", silent);
 /**
