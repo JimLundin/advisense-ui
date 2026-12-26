@@ -190,16 +190,19 @@ await render(form(...two)); eq("no AI, no box", await shown(), 0);
 await render(withAi(form(two[0]))); eq("not over one field", await shown(), 0);
 await render(withAi(`h(A.Form, {hideFill:true}, ${two.join(", ")})`)); eq("not where it is hidden", await shown(), 0);
 await render(withAi(`h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, h(A.DialogHeader, null, h(A.DialogTitle, null, 'Edit')), h(A.DialogBody, null, ${two.join(", ")}), h(A.DialogFooter, null, h(A.Button, null, 'Save')))))`));
-const byName = (name) => page.getByRole("button", { name, exact: true }).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { left: r.left, middle: Math.round(r.top + r.height / 2) }; });
+const byName = (name) => page.getByRole("button", { name, exact: true }).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { right: r.right, middle: Math.round(r.top + r.height / 2) }; });
 const [ours, save] = [await byName("Fill in for me"), await byName("Save")];
-check("in a dialog it stands on the level of its buttons, before them", ours.middle === save.middle && ours.left < save.left, JSON.stringify([ours, save]));
+check("in a dialog it stands at the right, above its buttons", ours.middle < save.middle - 20 && Math.abs(ours.right - save.right) < 60, JSON.stringify([ours, save]));
 eq("the focus starts in the first field", await page.evaluate(() => document.activeElement?.id), "name");
 await press("Fill in for me");
 await page.press(box, "Escape");
 await settle();
-check("the box takes the place of the buttons, and gives it back", await page.getByRole("button", { name: "Save" }).isVisible());
 await press("Fill in for me");
-check("while it is open they are gone", !(await page.getByRole("button", { name: "Save", includeHidden: true }).isVisible()));
+check("the box is one line high, and the buttons stay in sight", await page.$eval("[data-adv-form-fill] [role=group]", (e) => e.offsetHeight < 60) && await page.getByRole("button", { name: "Save" }).isVisible());
+await page.fill(box, "One thing after another, and then some more of it, so that the words no longer fit beside the buttons of the box and need lines of their own.");
+await settle();
+check("it grows with the words", await page.$eval("[data-adv-form-fill] [role=group]", (e) => e.offsetHeight > 75));
+await page.fill(box, "");
 await page.press(box, "Escape");
 await settle();
 check("Escape in the box leaves the dialog open", (await page.$("[role=dialog]")) !== null && (await state()) === "closed");
@@ -231,6 +234,33 @@ for (const [name, height, inside] of [
   await ask("Ann");
   eq(`and it works in ${name}`, await page.$eval("[data-adv-dialog-body] input", (e) => e.value), "Ann");
 }
+await page.setViewportSize({ width: 1280, height: 800 });
+/* A phone's keyboard comes over the page without a change of its size: what is written in stays above it. */
+const keyboard = (px) => page.evaluate((k) => { const seen = window.visualViewport; Object.defineProperty(seen, "height", { value: innerHeight - k, configurable: true }); seen.dispatchEvent(new Event("resize")); }, px);
+for (const [name, width, height, up, inside] of [
+  ["a dialog", 390, 780, 336, `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, ${header}, h(A.DialogBody, null, ${many.join(", ")}), ${footer})))`],
+  ["a dialog on a phone held sideways", 844, 390, 200, `h(A.Dialog, {defaultOpen:true}, h(A.DialogContent, null, h(A.Form, null, ${header}, h(A.DialogBody, null, ${many.join(", ")}), ${footer})))`],
+  ["a sheet from below", 390, 780, 336, `h(A.Sheet, {defaultOpen:true, side:'bottom'}, h(A.SheetContent, null, h(A.Form, null, h(A.DialogHeader, null, h(A.SheetTitle, null, 'Edit')), h(A.DialogBody, null, ${many.join(", ")}), ${footer})))`],
+  ["a page", 390, 780, 336, `h(A.Page, null, h(A.Form, null, ${many.join(", ")}, h(A.ActionBar, null, h(A.Button, null, 'Save'))))`],
+]) {
+  await page.setViewportSize({ width, height });
+  await keyboard(0);
+  await render(withAi(inside));
+  const place = () => page.$eval("[data-adv-form-fill] [role=group]", (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; });
+  const rest = await place();
+  await press("Fill in for me");
+  await keyboard(up);
+  await page.fill(box, "One thing after another, and then some more of it, so that the words no longer fit beside the buttons.");
+  await settle();
+  const [top, bottom] = await place();
+  check(`the box is above the keyboard in ${name}`, top >= 0 && bottom <= height - up, JSON.stringify([top, bottom]));
+  await page.fill(box, "");
+  await press("Close");
+  await keyboard(0);
+  await settle();
+  eq(`and back in its place after it in ${name}`, await place(), rest);
+}
+await page.evaluate(() => { delete window.visualViewport.height; });
 await page.setViewportSize({ width: 1280, height: 800 });
 /* What must stay with the person: one box, one switch, or all in a Fieldset. */
 await render(withAi(form(...two, "h(A.Checkbox, {label:'Mine', hideFill:true})", "h(A.Switch, {label:'Quiet', hideFill:true})", "h(A.Checkbox, {label:'Shown'})",

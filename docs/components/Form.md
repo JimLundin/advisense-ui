@@ -34,7 +34,8 @@ Connect the app's AI once, at the root. Over every Form then floats a pill, **Fi
 - **Not told to the AI:** passwords, one-time codes, card numbers, files, search boxes, and what is disabled or read-only. Put `hideFill` on a Field, Checkbox, Switch or a whole Fieldset for anything else that must stay in the browser. The other values do leave it, so say so where the app tells about its AI.
 - **It isn't there** for a form with one field, where writing in the field is as quick, or with `hideFill` on the Form: for signing in, and for filters.
 - **Many checkboxes are one field** when they stand in a CheckboxGroup: one list of choices. Checkboxes on their own are a field each.
-- In a dialog or sheet it stands in the DialogFooter, on the level of its buttons and before them, and covers no field. On a phone it has a line above them. Opened, the box takes the place of the buttons until it closes. Without a footer it stands alone at the foot. The focus starts in the first field.
+- It stands at the right, just above the buttons that save: over an ActionBar on a page, and in the DialogFooter of a dialog or sheet, where it covers no field. In a low window it stands on the line of the buttons. Without a footer it stands alone at the foot. The focus starts in the first field.
+- The box is one line that grows with the words. On a phone it stays above the keyboard.
 - On a page it comes before the fields for a keyboard and a screen reader; in a dialog before the buttons. In a form with steps it fills in the step that is shown.
 - A Select or Combobox needs its options in `items`; without them it can't be filled in. Of a long list the first 200 are sent, with `moreOptions`, and an answer with the label of any other is understood.
 - What people write or say here is kept as [feedback](../apps.md#agents-do-the-work) too: do that in `onFill`. When they speak about the form ("this is too long"), return no `values`, and a `message` that says thank you.

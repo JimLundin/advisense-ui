@@ -258,7 +258,7 @@ export const defaultStrings: Strings = {
     allow: "Allow it in the browser.", kept: "The recording is kept.",
   },
   fill: {
-    open: "Fill in for me", change: "Change with AI", talk: "Talk to fill in the form", label: "Tell me what you know, and I fill in the form", more: "What to change?", reply: "Your answer", count: (count) => (count === 1 ? "1 field filled in" : `${count} fields filled in`), start: "Fill in the form", working: "Filling in the form…",
+    open: "Fill in for me", change: "Change with AI", talk: "Talk to fill in the form", label: "Tell me what you know", more: "What to change?", reply: "Your answer", count: (count) => (count === 1 ? "1 field filled in" : `${count} fields filled in`), start: "Fill in the form", working: "Filling in the form…",
     undo: "Undo", undone: "Undone.", mark: "Filled in for you",
     filled: (count) => (count === 1 ? "1 field filled in. Check it before you save." : `${count} fields filled in. Check them before you save.`),
     nothing: "Nothing in it matched a field.", leftOut: (labels) => `Not filled in: ${labels.join(", ")}.`, failed: "That did not work. Your text is still here: try again.",

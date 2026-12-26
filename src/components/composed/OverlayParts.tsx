@@ -24,10 +24,10 @@ export function DialogBody({ children, ...rest }: PartProps & { children: React.
     </div>
   );
 }
-/** What stands before the buttons of a dialog or sheet, on their level, and takes the width they leave. Where that is too little, and on a phone, it has a line of its own above them. */
-export const overlayRowStart = "adv:h-(--adv-control-md) adv:min-w-0 adv:flex-[999_1_--spacing(48)] adv:items-end adv:pointer-coarse:h-(--adv-control-lg) adv:max-medium:basis-full adv:max-medium:justify-center";
-/** The same, opened: it takes the place of the whole row. On a phone the buttons stay in sight under it. */
-export const overlayRowOver = "adv:relative adv:w-full adv:medium:absolute adv:medium:inset-x-6 adv:medium:bottom-6 adv:medium:w-auto adv:medium:max-w-130";
+/** What does something to the whole of a dialog or sheet: at the right, on a line just above its buttons. In a low window it stands on their line, before them. */
+export const overlayAction = "adv:h-(--adv-control-md) adv:min-w-0 adv:flex-[1_0_100%] adv:items-end adv:justify-end adv:pointer-coarse:h-(--adv-control-lg) adv:short:flex-[999_1_--spacing(48)]";
+/** The same, opened: as wide as the dialog. In a low window it takes the place of the whole row. */
+export const overlayActionOpen = "adv:relative adv:w-full adv:short:absolute adv:short:inset-x-6 adv:short:bottom-6 adv:short:w-auto";
 /** Action row: buttons right-aligned, primary last. It keeps 24px above itself, whether a body or only the header comes before it. */
 export function DialogFooter({ children, ...rest }: PartProps & { children: React.ReactNode }) {
   const failed = React.useContext(FailedContext);
@@ -38,8 +38,8 @@ export function DialogFooter({ children, ...rest }: PartProps & { children: Reac
       <div className="adv:relative adv:flex adv:flex-wrap adv:items-center adv:gap-2 adv:p-6 adv:[[data-adv-dialog-middle]+&]:pt-2">
         {/* The pill that fills in the form comes here: it does something to the whole form, as the buttons do. No box of its own, so it takes no room while there is none. */}
         <span ref={place?.set} className="adv:contents" />
-        {/* On phones each button has a line of its own, the last one on top. What is not a button keeps its size and comes before them. */}
-        <div className={cx(actionRow, "adv:flex-auto adv:max-medium:basis-full adv:max-medium:flex-wrap-reverse adv:max-medium:[--adv-button-basis:100%] adv:max-medium:[&>:not(button,a,[data-adv-small=button])]:order-1 adv:medium:justify-end adv:medium:[:has(>[data-over])+&]:invisible")} {...own(rest)}>{children}</div>
+        {/* While one writes in it above a keyboard, that room is for the fields. On phones each button has a line of its own, the last one on top. What is not a button keeps its size and comes before them. */}
+        <div className={cx(actionRow, "adv:flex-auto adv:max-medium:basis-full adv:max-medium:flex-wrap-reverse adv:max-medium:[--adv-button-basis:100%] adv:max-medium:[&>:not(button,a,[data-adv-small=button])]:order-1 adv:medium:justify-end adv:short:[:has(>[data-over])+&]:invisible adv:[[data-adv-keyboard]_:has(>[data-over])+&]:hidden")} {...own(rest)}>{children}</div>
       </div>
     </>
   );

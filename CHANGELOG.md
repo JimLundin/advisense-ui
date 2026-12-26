@@ -2,15 +2,17 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.48.1 (2026-12-26)
+## 0.48.3 (2026-12-26)
 
-Two gaps in filling in forms from words, found by the first apps that use it. An app changes nothing.
+Filling in forms from words: what the first apps that use it found, and a better box on a phone. An app changes nothing.
 
 ### Added
 - **`Fieldset`, `Checkbox`, `Switch`:** `hideFill` keeps a whole group, or one of them, from the AI, as on a Field.
 
 ### Fixed
-- **`Form` in a dialog or sheet:** the "Fill in for me" button no longer covers a field. It stands in the footer, on the level of its buttons, and on a phone on a line above them.
+- **`Form` in a dialog or sheet:** the "Fill in for me" button no longer covers a field. It stands at the right, just above the buttons of the footer. On a page it is at the right too.
+- **`Dialog`, `AlertDialog`, `Sheet`:** they stay above a phone's keyboard, with the field one writes in.
+- **The box that fills in a form** is one line that grows with the words, has one line around it, and stays above a phone's keyboard. String `fill.label` is shorter.
 
 ## 0.48.0 (2026-12-26)
 

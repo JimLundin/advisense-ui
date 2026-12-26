@@ -3,14 +3,14 @@ import { createPortal, flushSync } from "react-dom";
 import { cx, writeRing, text as type } from "../../recipes";
 import { FooterPlaceContext, InBarContext, OverlayFrameContext, TextBoxContext, type DictationState } from "../../contexts";
 import { FillPlaceContext, FormControlsContext, type FillAnswer, type FillHandler, type FormControls, type Recorder } from "../../filling";
-import { sendsNow, useLayout } from "../../hooks";
+import { sendsNow, useKeyboardRoom, useLayout, useMergedRef, useWordsOver } from "../../hooks";
 import { arrive, useMorph } from "../../motion";
 import { useStrings } from "../../provider";
 import { Button } from "../base/Button";
 import { Icon } from "../base/Icon";
 import { Textarea } from "../base/Input";
 import { Dictation } from "./Dictation";
-import { overlayRowOver, overlayRowStart } from "./OverlayParts";
+import { overlayAction, overlayActionOpen } from "./OverlayParts";
 
 /*
  * What fills in a Form from words. It is not one of the fields but floats over them, at the foot of the screen, and is one thing in several
@@ -61,11 +61,14 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
   const [covers, setCovers] = React.useState(false);
   const taken = speech !== "ready";
   const working = state.at === "working";
+  /* In a low window there is width enough beside the words, and no height to spare. */
+  const wordsOver = useWordsOver(box, value, !open || taken || matchMedia("(max-height: 480px)").matches);
   /* The part of the form that is in sight: the light goes over that. */
   const light = React.useRef<React.CSSProperties>({});
   React.useEffect(() => () => work.current?.abort(), []);
   const inFrame = React.useContext(OverlayFrameContext);
   const lifted = useOverBar(form);
+  const dockRef = useMergedRef<HTMLDivElement>(root, useKeyboardRoom<HTMLDivElement>());
   /* In a dialog its place is the row of buttons, wherever in the dialog the form is. */
   const row = React.useContext(FooterPlaceContext)?.el;
   const surface = useMorph<HTMLDivElement>(working ? "working" : open ? (taken && covers ? "talk" : "write") : rounds.length ? "done" : "rest");
@@ -89,7 +92,8 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
   const show = (how: "write" | "talk") => {
     /* Within the press: a phone opens its keyboard only then. A Dictation takes the focus itself. */
     flushSync(() => setOpen(how));
-    if (how === "write") box.current?.focus({ preventScroll: true });
+    /* There the browser may scroll too: the box has to be above the keyboard. */
+    if (how === "write") box.current?.focus({ preventScroll: matchMedia("(pointer: fine)").matches });
   };
   /* What is written stays for the next time. */
   const hide = () => { const from = open; shape(() => setOpen(undefined), () => (from === "talk" ? byTalking.current : null) ?? byWriting.current); };
@@ -148,14 +152,14 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
   const label = word ? t.reply : rounds.length ? t.more : t.label;
   const undoing = rounds.length > 0 && <Button variant="ghost" onClick={undo}>{t.undo}</Button>;
   const dock = (
-    <div ref={root} data-adv-form-fill={working ? "working" : open ? state.at : "closed"} data-lifted={lifted ? "" : undefined} data-over={row && open ? "" : undefined}
+    <div ref={dockRef} data-adv-form-fill={working ? "working" : open ? state.at : "closed"} data-lifted={lifted ? "" : undefined} data-over={row && open ? "" : undefined}
       className={cx("adv:pointer-events-none adv:flex adv:screen-only", row
-      ? overlayRowStart
-      : cx("adv:z-(--adv-layer-bar) adv:order-last adv:h-12 adv:flex-none adv:items-end adv:justify-center adv:@container", inFrame
+      ? overlayAction
+      : cx("adv:z-(--adv-layer-bar) adv:order-last adv:h-12 adv:flex-none adv:items-end adv:justify-end adv:@container", inFrame
         ? "adv:relative adv:mx-6 adv:mb-6"
-        : "adv:sticky adv:bottom-[calc(var(--adv-shell-bottom,0px)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom))*var(--adv-fill-safe,1)+var(--adv-fill-lift,0px)+--spacing(2))] adv:data-lifted:mt-[calc(var(--adv-fill-over,0px)*-1---spacing(18))] adv:data-lifted:mb-(--adv-fill-over)"))}>
+        : "adv:sticky adv:bottom-[calc(max(var(--adv-shell-bottom,0px)+var(--adv-shell-safe-bottom,var(--adv-safe-bottom))*var(--adv-fill-safe,1)+var(--adv-fill-lift,0px),var(--adv-under,0px))+--spacing(2))] adv:data-lifted:mt-[calc(var(--adv-fill-over,0px)*-1---spacing(18))] adv:data-lifted:mb-(--adv-fill-over)"))}>
       <FormControlsContext.Provider value={null}><FillPlaceContext.Provider value={null}>
-        <div ref={surface} role="group" aria-label={t.open} className={cx(writeRing, "adv:[--adv-write-line:transparent] adv:[--adv-write-line-on:transparent] adv:[--adv-write:transparent] adv:[--adv-write-ring:0px]", "adv:pointer-events-auto adv:flex-none adv:rounded-(--adv-shape-bar) adv:bg-float adv:glass adv:light-edge adv:shadow-(--adv-shadow-bar) adv:type-body-ui adv:text-ink", row && "adv:z-(--adv-layer-bar) adv:max-w-full", row && open ? overlayRowOver : "adv:relative")} data-working={working ? "" : undefined}>
+        <div ref={surface} role="group" aria-label={t.open} className={cx(writeRing, "adv:[--adv-write-line:transparent] adv:[--adv-write-line-on:transparent] adv:[--adv-write:transparent] adv:[--adv-write-ring:0px]", "adv:pointer-events-auto adv:flex-none adv:rounded-(--adv-shape-bar) adv:bg-float adv:glass adv:light-edge adv:shadow-(--adv-shadow-bar) adv:type-body-ui adv:text-ink", row && "adv:z-(--adv-layer-bar) adv:max-w-full", row && open ? overlayActionOpen : "adv:relative")} data-working={working ? "" : undefined}>
           {working ? (
             <div key="working" className={row ? inRow : pill}>
               <span className="adv:flex adv:items-center adv:gap-2 adv:pl-3"><Icon name="auto_awesome" />{t.working}</span>
@@ -165,7 +169,7 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
             <div key="closed" className={row ? inRow : pill}>
               <Button ref={byWriting} variant="ghost" icon="auto_awesome" aria-expanded={false} aria-label={rounds.length ? t.change : undefined} onClick={() => show("write")}>{rounds.length ? t.count(rounds[rounds.length - 1].changes.length) : t.open}</Button>
               {undoing}
-              {recorder && !(row && rounds.length) && <Button ref={byTalking} variant="ghost" icon="mic" aria-label={t.talk} onClick={() => show("talk")} />}
+              {recorder && <Button ref={byTalking} variant="ghost" icon="mic" aria-label={t.talk} onClick={() => show("talk")} />}
             </div>
           ) : (
             <div key="open" className={cx("adv:flex adv:flex-col adv:p-1", !row && "adv:w-[min(100cqw,--spacing(130))]")} onKeyDown={(event) => {
@@ -175,28 +179,31 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
               hide();
             }}>
               {!(taken && covers) && (said || word) && (
-                <p className={cx("adv:px-3 adv:pt-2", state.at === "failed" ? type.error : type.help)}>
+              <div className="adv:flex adv:min-w-0 adv:items-center adv:gap-2 adv:pl-3">
+                <p className={cx("adv:min-w-0 adv:flex-1 adv:py-2", state.at === "failed" ? type.error : type.help)}>
                   {said}
                   {/* What the AI says to the person stands out from what we say about it. */}
                   {word && <span className={cx("adv:type-body-ui adv:text-ink", said && "adv:block")}>{word}</span>}
                 </p>
-              )}
-              <div className={taken && covers ? "adv:hidden" : "adv:grid adv:min-h-16 adv:min-w-0 adv:[--adv-write-side:--spacing(3)]"}>
+                {!taken && undoing}
+              </div>
+            )}
+            {/* One line, as the box of a conversation, and it grows as that does. */}
+            <div data-adv-write-row className={cx("adv:flex adv:min-w-0 adv:items-end adv:gap-1", (taken || wordsOver) && "adv:flex-wrap")}>
+              {!taken && <Button variant="ghost" icon="close" aria-label={close} onClick={hide} />}
+              <div className={cx("adv:min-w-11", wordsOver ? "adv:[--adv-write-side:--spacing(3)]" : "adv:[--adv-write-side:--spacing(1)]", taken ? (covers ? "adv:hidden" : "adv:flex-[1_0_100%]") : wordsOver ? "adv:-order-1 adv:flex-[1_0_100%]" : "adv:flex-1")}>
                 <InBarContext.Provider value>
-                  <Textarea ref={box} rows={2} aria-label={label} placeholder={label} value={value} onChange={(e) => setValue(e.target.value)}
+                  <Textarea ref={box} rows={1} aria-label={label} placeholder={label} value={value} onChange={(e) => setValue(e.target.value)}
                     onKeyDown={(event) => { if (!sendsNow(event)) return; event.preventDefault(); void start(value); }} />
                 </InBarContext.Provider>
               </div>
-              <div className="adv:flex adv:min-w-0 adv:items-center adv:gap-1">
-                {!taken && <Button variant="ghost" icon="close" aria-label={close} onClick={hide} />}
-                {!taken && !ready && undoing}
-                <span className={taken ? "adv:hidden" : "adv:flex-1"} />
-                {recorder && (
-                  <TextBoxContext.Provider value={{ box, off: false, begins: open === "talk", onDiscarded: () => { if (open === "talk" && !box.current?.value) hide(); }, onSaid: (words) => queueMicrotask(() => void start(words)), onDictation: (next) => { if (next !== "ready" && !taken) setCovers(!box.current?.value); setSpeech(next); } }}><Dictation {...recorder} /></TextBoxContext.Provider>
-                )}
-                {!taken && <Button key="main" icon="arrow_upward" aria-label={t.start} disabled={!ready} onClick={() => void start(value)} />}
-              </div>
+              {wordsOver && <span className="adv:flex-1" />}
+              {recorder && (
+                <TextBoxContext.Provider value={{ box, off: false, begins: open === "talk", onDiscarded: () => { if (open === "talk" && !box.current?.value) hide(); }, onSaid: (words) => queueMicrotask(() => void start(words)), onDictation: (next) => { if (next !== "ready" && !taken) setCovers(!box.current?.value); setSpeech(next); } }}><Dictation {...recorder} /></TextBoxContext.Provider>
+              )}
+              {!taken && <Button key="main" icon="arrow_upward" aria-label={t.start} disabled={!ready} onClick={() => void start(value)} />}
             </div>
+          </div>
           )}
         </div>
       </FillPlaceContext.Provider></FormControlsContext.Provider>
@@ -206,8 +213,8 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
   return (
     <>
       {working && <span aria-hidden style={light.current} className="adv:pointer-events-none adv:absolute adv:-inset-x-4 adv:top-(--adv-light-top) adv:h-(--adv-light-height) adv:z-(--adv-layer-raised) adv:light-passing adv:screen-only" />}
-      {/* On a page it is first in the form for a keyboard and a screen reader, and floats over what scrolls by. It keeps its room at the end of the form, and never takes more when it opens: what is larger goes over the fields.
-          In a dialog it stands before the buttons at the foot, on their level: it covers no field, and does not look like one. Opened, it is over them for that time. In a dialog without a footer it has the foot to itself. */}
+      {/* On a page it is first in the form for a keyboard and a screen reader, and floats at the right over what scrolls by. It keeps its room at the end of the form, and never takes more when it opens: what is larger goes over the fields.
+          In a dialog it stands just above the buttons at the foot, at the right: it covers no field, and does not look like one. In a dialog without a footer it has the foot to itself. */}
       {row ? createPortal(dock, row) : dock}
     </>
   );
