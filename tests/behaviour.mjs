@@ -757,7 +757,7 @@ const marked = {
   AppShell: `h(A.AppShell, {title:'T', M})`, SplitView: `h(A.SplitView, {list:'l', onBack(){}, M})`, ActionBar: `h(A.ActionBar, {M}, h(A.Button, null, 'B'))`,
   MessageBar: `h(A.MessageBar, {label:'L', onSend(){}, M})`, List: `h(A.List, {M})`, SideNav: `h(A.SideNav, {sections:[], M})`, Breadcrumb: `h(A.Breadcrumb, {items:[{label:'A'}], M})`,
   Pagination: `h(A.Pagination, {page:1, pageCount:3, onPageChange(){}, M})`, Facts: `h(A.Facts, {items:[], M})`, Footer: `h(A.Footer, {links:[], M})`, ButtonGroup: `h(A.ButtonGroup, {label:'L', M})`,
-  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Writing: `h(A.Writing, {M})`, Code: `h(A.Code, {M}, 'c')`, CodeBlock: `h(A.CodeBlock, {code:'c', M})`, CopyButton: `h(A.CopyButton, {value:'c', M})`, Markdown: `h(A.Markdown, {text:'c', M})`, NodeGraph: `h(A.NodeGraph, {summary:'S', nodes:[], links:[], M})`, Message: `h(A.Message, {title:'T', M})`, Question: `h(A.Question, {title:'T', M})`, Answers: `h(A.Answers, {title:'T', options:[], onAnswer(){}, M})`, Attachment: `h(A.Attachment, {name:'a.pdf', M})`, FoldedActivity: `h(A.Activity, {label:'L', M}, 'c')`, LabelledSeparator: `h(A.Separator, {label:'L', M})`, Empty: `h(A.Empty, {title:'T', M})`,
+  AvatarGroup: `h(A.AvatarGroup, {M})`, StatusDot: `h(A.StatusDot, {level:'high', M})`, Skeleton: `h(A.Skeleton, {M})`, Spinner: `h(A.Spinner, {M})`, Activity: `h(A.Activity, {label:'L', M})`, Kbd: `h(A.Kbd, {M}, 'K')`, Writing: `h(A.Writing, {M})`, Code: `h(A.Code, {M}, 'c')`, CodeBlock: `h(A.CodeBlock, {code:'c', M})`, CopyButton: `h(A.CopyButton, {value:'c', M})`, Citation: `h(A.Citation, {sources:[{number:1, title:'S'}], M})`, Markdown: `h(A.Markdown, {text:'c', M})`, NodeGraph: `h(A.NodeGraph, {summary:'S', nodes:[], links:[], M})`, Message: `h(A.Message, {title:'T', M})`, Question: `h(A.Question, {title:'T', M})`, Answers: `h(A.Answers, {title:'T', options:[], onAnswer(){}, M})`, Attachment: `h(A.Attachment, {name:'a.pdf', M})`, FoldedActivity: `h(A.Activity, {label:'L', M}, 'c')`, LabelledSeparator: `h(A.Separator, {label:'L', M})`, Empty: `h(A.Empty, {title:'T', M})`,
   Dictation: `h(A.Textarea, {actions:h(A.Dictation, {onStart(){}, onStop(){}, onDiscard(){}, M})})`,
   InputGroup: `h(A.InputGroup, {M}, h(A.InputGroupInput))`, InputGroupAddon: `h(A.InputGroup, null, h(A.InputGroupAddon, {M}, 'kg'), h(A.InputGroupInput))`,
   DatePicker: `h(A.DatePicker, {M})`, DateRangePicker: `h(A.DateRangePicker, {M})`, DataTable: `h(A.DataTable, ${day}, M})`, Chart: `h(A.Chart, ${chart}, M})`,
@@ -1042,6 +1042,39 @@ for (const [what, body] of [["another kind of drawing", "sequenceDiagram\n  A->>
   check("graph: while it is written there is one line, then the graph", same(seen, ["words", "coming", "graph"]), seen.join()); }
 await md("```mermaid\nflowchart TD\n  A[One] --> B[Two]");
 check("graph: an answer that stopped just before the end is still drawn", (await drawn()).boxes.length === 2);
+
+/* ---- Sources, in a text and in a graph ---- */
+const three = ", sources:[{number:1, title:'Log', description:'41 sign-ins', href:'#/log'}, {number:2, title:'Rule'}, {number:3, title:'Bad', href:'javascript:log(1)'}]";
+const cited = () => page.locator("#md button").allInnerTexts();
+await md("One [1]. Two [^2][1], three [1, 2] and [1-3]; `x[1]` a[9] [1, 9] [2024].", three);
+check("sources: numbers become marks, neighbours one mark, and what has no source stays", same(await cited(), ["1", "1, 2", "1, 2", "1–3"]) && /x\[1\] a\[9\] \[1, 9\] \[2024\]\.$/.test(await page.innerText("#md")), JSON.stringify([await cited(), await page.innerText("#md")]));
+await md("One [1](https://a.example/x), two [[2]](https://b.example \"The rule\") and [2024](https://c.example).\n\nThree [3][4].\n\n[3]: https://d.example/y\n[4]: https://e.example 'Four'");
+check("sources: a link that is only a number is a mark, and so is an address at the end", same(await cited(), ["1", "2", "3, 4"]) && (await page.locator("#md a").count()) === 1, JSON.stringify(await cited()));
+await page.locator("#md button").last().click();
+check("sources: a press opens them all, by title or address", same(await page.getByRole("dialog", { name: "Sources 3, 4" }).getByRole("link").allInnerTexts(), ["d.example/y", "Four"]));
+await page.keyboard.press("Escape");
+await md("Words [1", `${three}, busy:true`);
+check("sources: half a mark is not shown", (await page.innerText("#md")).trim() === "Words");
+await md("Some words that go on for a while and then for a while longer.\n\nSome words that go on [1][2] for a while and [3] a while.", three);
+check("sources: a mark does not make its line taller", await page.evaluate(() => { const [a, b] = [...document.querySelectorAll("#md p")].map((p) => p.offsetHeight); return a === b; }));
+await page.locator("#md button").last().click();
+check("sources: an address that is not safe is no link", (await page.getByRole("dialog").getByRole("link").count()) === 0 && (await page.getByRole("dialog").innerText()).includes("Bad"));
+await page.keyboard.press("Escape");
+await graph("flowchart TD\n  A[\"Seen [1][2]\"] --> B[Next]\n  B --> C[Last]", `${three}, getNodeDetails:(n) => n.id === 'C' && 'More on C'`);
+check("graph: a number in a box is its source, and only boxes with something to open can be pressed", same(await page.locator("#md [data-adv-node]").evaluateAll((all) => all.map((e) => e.tagName)), ["BUTTON", "DIV", "BUTTON"]) && (await page.locator("#md [role=group]").count()) === 1);
+await page.locator("#md [data-adv-node=A]").focus();
+await page.keyboard.press("Enter");
+check("graph: Enter opens the sources of a box", (await page.getByRole("dialog", { name: "Seen" }).innerText()).includes("41 sign-ins"));
+await page.locator("#md [data-adv-node=C]").click();
+await page.getByRole("dialog", { name: "Last" }).waitFor();
+await page.waitForTimeout(400);
+check("graph: a press on another box closes the first and opens that one", (await page.getByRole("dialog").count()) === 1 && (await page.getByRole("dialog").innerText()).includes("More on C"));
+await page.keyboard.press("Escape");
+await page.getByRole("dialog").waitFor({ state: "detached" });
+{ const at = await page.evaluate(() => document.activeElement.dataset.advNode ?? document.activeElement.outerHTML.slice(0, 200)); check("graph: Escape gives the focus back to the box", at === "C", at); }
+await render("h(A.NodeGraph, {summary:'x', nodes:[{id:'a', label:'A'}, {id:'b', label:'B'}], links:[{from:'a', to:'b'}], onValueChange:log})");
+for (const id of ["a", "b", "b"]) await page.locator(`[data-adv-node=${id}]`).click();
+check("graph: says which box was pressed, and null when it is let go", same(await log(), [["a"], ["b"], [null]]), JSON.stringify(await log()));
 
 await render(`h(A.Stack, null, h(A.Message, {own:true, title:'Anna\', meta:'10:04', id:'mine'}, 'One\\nTwo'), h(A.Message, {title:'Assistant', id:'theirs', actions:h(A.Button, null, 'B')}, h(A.Text, null, 'Answer')))`);
 { const [mine, theirs] = [await box(page, "#mine > div"), await box(page, "#theirs > div")];

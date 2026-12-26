@@ -709,3 +709,13 @@ Jim: "we should be able to collapse it on desktop. and also there is a giant emp
 - **Collapsed it is the rail that tablets have,** with names under the icons. Icons alone would save 24px and have to be learnt.
 - **The person decides, not the app.** The choice is kept in the browser, for all apps at one address.
 - **The rail is 96px from 600px up, not 80px.** An app had "Requirements" cut off. On a phone screen that is wide for its height it stays 80px, so that the page keeps 320px.
+
+## Graphs and sources in reports, 0.54.0 (2026-12-26)
+Jim, on the reports of the agent that watches alerts: "the graph is very good but it gets oriented along the left side, and we cannot interact with the steps. the citations in the text are also extra large, we might need something new for that?"
+
+- **One mark for several sources.** Six small numbers in a row can't be hit one by one with a finger, and made large they break the line. So neighbours are one mark, and what it opens lists them all.
+- **Data, not a callback.** The app gives the sources, and the library finds the numbers, draws the marks and opens them. With a callback each app would build the opening, the focus and the way back once more.
+- **The same sources in a box of a graph.** The whole box is the target, and the numbers in it only say what it opens.
+- **Beside the box, not under the graph.** A panel under the graph would push the text away at each press, and on a phone it can be out of sight. It opens at the side of the way the lines lead, so that the next step stays free where there is room.
+- **A number without a source stays as written.** A mark that opens nothing would hide a fault.
+- **Down is not a choice.** Models write `flowchart TD` out of habit, so it is read as no direction, and the lower of the two layouts is taken. The other directions are kept.

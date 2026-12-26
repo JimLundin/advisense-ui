@@ -38,7 +38,7 @@ export function Contact() {
 App-wide: `AdvisenseProvider`
 Foundations: `Logo`, `Icon`, `Heading`, `Text`, `Eyebrow`, `Meta`, `Rule`
 Actions: `Button`, `ButtonGroup`, `Link`, `Toggle`, `ToggleGroup`
-Content: `Tag`, `Status`, `WorkStatus`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Facts`, `Entry`, `Attachment`, `Code`, `CodeBlock`, `CopyButton`, `Markdown`, `Kbd`
+Content: `Tag`, `Status`, `WorkStatus`, `StatusDot`, `Avatar`, `AvatarGroup`, `Card`, `Tile`, `Stat`, `Facts`, `Entry`, `Attachment`, `Code`, `CodeBlock`, `CopyButton`, `Markdown`, `Citation`, `Kbd`
 Conversations: `Message`, `Question`, `Answers`, with `MessageBar`, `Activity`, `Plan` and `Timeline`
 Forms: `Form`, `Field`, `Input`, `InputGroup`, `Textarea`, `Select`, `Combobox`, `DatePicker`, `DateRangePicker`, `Calendar`, `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Fieldset`, `Switch`, `Slider`, `NumberField`, `InputOTP`, `FileUpload`, `Dictation`
 Overlays: `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `DropdownMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog`, `Toaster` / `toast`

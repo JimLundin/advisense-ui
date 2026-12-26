@@ -1,5 +1,6 @@
 /** Reads Markdown for the Markdown component. Kept apart from the drawing, as the reading of a diff is. */
 import { lexer, type Token } from "marked";
+import type { Source } from "./sources";
 
 export type { Token, Tokens } from "marked";
 
@@ -22,6 +23,9 @@ export function safeHref(href: string): string | undefined {
   return scheme === undefined || ["http", "https", "mailto", "tel"].includes(scheme) ? bare : undefined;
 }
 
+/** To another site: in a tab of its own, so that what one reads stays open. Links into the app go through its router, here as everywhere. */
+export const away = (href: string) => (/^https?:/i.test(href) && !(typeof window !== "undefined" && href.startsWith(`${window.location.origin}/`)) ? { target: "_blank", rel: "noreferrer" } : {});
+
 /**
  * Text that is still being written ends in the middle of things: "**Two of". Closes what is open in the last block, so the signs
  * don't show for a moment and then turn into bold text.
@@ -30,7 +34,8 @@ export function mend(text: string): string {
   if ((text.match(/^ {0,3}(?:```|~~~)/gm)?.length ?? 0) % 2) return text; // inside a code block, which the reader closes by itself
   const start = text.lastIndexOf("\n\n") + 1;
   let last = text.slice(start);
-  last = last.replace(/!?\[([^\]\n]*)(?:\]\([^)\n]*)?$/, "$1"); // a link whose address is on its way is only its words
+  last = last.replace(/\[\[\^?\d{0,3}\]{0,2}(?:\([^)\n]*)?$/, ""); // a mark for a source comes when it is whole
+  last = last.replace(/!?\[([^\]\n]*)(?:\]\([^)\n]*)?$/, (_, words: string) => (/^\^?\d{0,3}(?:[,;] ?\d{0,3}){0,19}$/.test(words) ? "" : words)); // a link whose address is on its way is only its words
   const plain = last.replace(/`[^`\n]*`/g, "");
   if ((plain.match(/`/g)?.length ?? 0) % 2) return text.slice(0, start) + (/`$/.test(last) ? last.slice(0, -1) : `${last}\``);
   const open: string[] = [];
@@ -39,5 +44,17 @@ export function mend(text: string): string {
   return text.slice(0, start) + last;
 }
 
-/** The blocks of a text, without the empty lines between them. */
-export const readMarkdown = (text: string): Token[] => lexer(text).filter((token) => token.type !== "space" && token.type !== "def");
+/** An address as one reads it. */
+const plain = (href: string) => href.replace(/^https?:\/\/(?:www\.)?/i, "").replace(/\/$/, "");
+/** A source that the text itself gives, as an address with or without a title. */
+export function linkedSource(number: string, href: string, title: string | null | undefined): Source | undefined {
+  const safe = safeHref(href);
+  return safe === undefined ? undefined : { number: Number(number), title: title ? decode(title) : plain(safe), href: safe };
+}
+
+/** The blocks of a text, without the empty lines between them, and the sources it names at its end: [1]: https://… */
+export function readMarkdown(text: string): { blocks: Token[]; sources: Source[] } {
+  const tokens = lexer(text);
+  const sources = Object.entries(tokens.links).flatMap(([name, { href, title }]) => (/^\^?\d{1,3}$/.test(name) ? linkedSource(name.replace("^", ""), href ?? "", title) ?? [] : []));
+  return { blocks: tokens.filter((token) => token.type !== "space" && token.type !== "def"), sources };
+}

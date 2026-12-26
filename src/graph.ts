@@ -1,6 +1,8 @@
 /** Reads a node graph that is written as text, and works out where its boxes and lines go. Kept apart from the drawing, as the reading of Markdown is. */
 import { Graph, layout } from "@dagrejs/dagre";
+import type { ReactNode } from "react";
 import { decode } from "./markdown";
+import type { Source } from "./sources";
 import type { WorkState } from "./recipes";
 
 /** Where the lines of a graph lead. */
@@ -19,6 +21,10 @@ export interface GraphNode {
   kind?: "step" | "decision" | "store" | "end";
   /** The id of the group it stands in. */
   group?: string;
+  /** What it builds on. Their numbers stand in the box, and a press on it opens them there. */
+  sources?: readonly Source[];
+  /** More about it: text, Facts, a link to its page. A press on the box opens it there. */
+  details?: ReactNode;
 }
 export interface GraphLink {
   /** The id of the node it starts at, or of a group. */
@@ -43,12 +49,13 @@ export interface GraphGroup {
 
 /* ---------- Reading ---------- */
 
-export interface GraphText { direction: GraphDirection; nodes: GraphNode[]; links: GraphLink[]; groups: GraphGroup[]; title?: string }
+/** Without a `direction` the text leaves it open: from the top down is what everyone writes, also where nobody chose it. */
+export interface GraphText { direction?: GraphDirection; nodes: GraphNode[]; links: GraphLink[]; groups: GraphGroup[]; title?: string }
 
 /** A longer graph is not drawn: nobody can read it, and a text from a stranger must not hold up the page. */
 const MOST = { signs: 20_000, nodes: 60, links: 120 };
 
-const directions: Record<string, GraphDirection> = { TB: "down", TD: "down", BT: "up", LR: "right", RL: "left" };
+const directions: Record<string, GraphDirection> = { BT: "up", LR: "right", RL: "left" };
 /** The brackets around the name of a box, longest first, and what they stand for. */
 const brackets: ReadonlyArray<readonly [string, readonly string[], GraphNode["kind"]]> = [
   ["(((", [")))"], "end"], ["((", ["))"], "end"], ["([", ["])"], "end"], ["[(", [")]"], "store"], ["[[", ["]]"], "step"],
@@ -192,7 +199,7 @@ export function readGraph(text: string): GraphText | undefined {
   }
   for (const id of groups.keys()) nodes.delete(id); // a line can lead to a whole group by its id
   if (!nodes.size) return undefined;
-  return { direction: directions[head[1]] ?? "down", nodes: [...nodes.values()], links, groups: [...groups.values()], ...(title && { title: words(title) }) };
+  return { ...(directions[head[1]] && { direction: directions[head[1]] }), nodes: [...nodes.values()], links, groups: [...groups.values()], ...(title && { title: words(title) }) };
 }
 
 /* ---------- Places ---------- */

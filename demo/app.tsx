@@ -9,7 +9,7 @@ import {
   AdvisenseProvider, AppShell, Page, Section, Columns, Grid, Stack, SplitView, List, ListItem, ActionBar, Button, Stat, Sparkline, Status, Avatar, AvatarGroup, Empty, Text, Tag, Progress, Skeleton, Loaded, Question, Tabs,
   TabsList, TabsTrigger, TabsContent, Form, Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, DatePicker, Switch, Facts, ToggleGroup, ToggleGroupItem, Meter, DataTable,
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, Attachment, CodeBlock, FileDiff,
-  Markdown, NodeGraph, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type DataTableColumn, type StatusLevel, type SideNavSection,
+  Markdown, NodeGraph, Toaster, toast, Board, Timeline, TimelineItem, Steps, FileUpload, type UploadedFile, type BoardItem, type Source, type DataTableColumn, type StatusLevel, type SideNavSection,
 } from "@advisense/ui";
 import { HOME, ourApps } from "./apps";
 import { labButton } from "./lab-button";
@@ -186,7 +186,7 @@ function Settings({ area }: { area?: string }) {
 }
 
 /* ---------- The work: what is going on, and what waits ---------- */
-const finding = `Three of the 14 contracts have **no exit plan**. DORA asks for one where the service supports a critical function, and that is the case for two of them.
+const finding = `Three of the 14 contracts have **no exit plan**. DORA asks for one where the service supports a critical function, and that is the case for two of them [1, 2].
 
 | Contract | Supplier | Critical | Renewal |
 | --- | --- | --- | --- |
@@ -196,7 +196,7 @@ const finding = `Three of the 14 contracts have **no exit plan**. DORA asks for 
 
 ### What I suggest
 
-1. Start with **Cloud hosting**. It can be ended until 2027 / 01 / 31, so there is still time to ask for changes.
+1. Start with **Cloud hosting**. It can be ended until 2027 / 01 / 31, so there is still time to ask for changes [3].
 2. Use the wording from [the template for exit plans](#/engagements/E-318), clause \`12.4\`.
 3. Leave the archive until the next review.
 
@@ -204,16 +204,23 @@ const finding = `Three of the 14 contracts have **no exit plan**. DORA asks for 
 
 \`\`\`mermaid
 flowchart TD
-  A([Contract expires]) --> B{Critical function?}
+  A([Contract expires]) --> B{"Critical function? [1]"}
   B -->|Yes| C{Exit plan in place?}
   B -->|No| D[Renew as before]
-  C -->|Yes| E[Check clause 12.4]
+  C -->|Yes| E["Check clause 12.4 [4]"]
   C -->|No| F[Draft an exit plan]
   E --> G[Review with the client]
   F --> G
   G --> H([Sign])
   D --> H
 \`\`\``;
+
+const findingSources: Source[] = [
+  { number: 1, title: "DORA, article 28", description: "A contract that supports a critical function needs an exit plan.", meta: "Regulation (EU) 2022/2554" },
+  { number: 2, title: "Outsourcing register", description: "14 contracts. Cloud hosting and Payment messages support a critical function.", meta: "Nordic Bank, 2026 / 12 / 15", href: "#/engagements/E-318" },
+  { number: 3, title: "Contract with Norrsken Drift", description: "Two months’ notice before the renewal on 2027 / 03 / 31.", meta: "Clause 11.2" },
+  { number: 4, title: "Template for exit plans", description: "The wording that Advisense suggests for the end of a contract.", meta: "Clause 12.4" },
+];
 
 const search = `{
   "folder": "Nordic Bank/Outsourcing",
@@ -284,7 +291,7 @@ const work: Work[] = [
       { title: "Read 14 contracts", now: "Reading", result: "212 pages. Two contracts from 2019 are missing, because the old archive was closed", ends: "flagged" },
       { title: "Drafted a new clause 12.4", now: "Drafting", result: "From the template for exit plans", details: <FileDiff diff={clause} titleAs="h3" /> },
     ], at: 3, since: 0, over: "Read 14 contracts and drafted a clause", seconds: 67,
-    result: <Markdown text={finding} />,
+    result: <Markdown text={finding} sources={findingSources} />,
     question: { title: "Send the draft to Lars Holm at Nordic Bank?", description: "It leaves Advisense. Nothing is sent until you have answered.", options: [{ value: "no", label: "Don’t send it" }, { value: "send", label: "Send it" }], no: "no", answers: { send: "Sent to Lars Holm by Anna Lindqvist", no: "Not sent" }, children: <><Facts items={[{ label: "To", value: "lars.holm@nordicbank.example" }, { label: "Subject", value: "Exit plan for cloud hosting" }]} /><Attachment name="Exit-plan-cloud.docx" description="24 kB" /></> },
     talk: [],
   },

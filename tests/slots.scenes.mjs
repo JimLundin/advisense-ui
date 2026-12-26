@@ -103,6 +103,7 @@ export function scenes(A, h) {
     timeline: () => h(A.Timeline, null, h(A.TimelineItem, { title: "Read the contracts", state: "done" }), h(A.TimelineItem, { title: "Compare", state: "running" })),
     plan: () => h(A.Plan, { label: "Plan", steps: [{ title: "Read the contracts", state: "done" }, { title: "Compare" }] }),
     skeleton: () => h(A.Skeleton, null),
+    citation: () => h(A.Text, null, "Seen in the log", h(A.Citation, { sources: [{ number: 2, title: "Sign-in log" }] }), "."),
     markdown: () => h(A.Markdown, { text: "Two things:\n\n- One\n- Two" }),
   };
 

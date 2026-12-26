@@ -2,6 +2,20 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.54.0 (2026-12-26)
+
+Reports by agents: graphs that stand in the middle and can be pressed, and small marks for sources. An app that has its own mark for a source replaces it with `sources` on `Markdown`, or with `Citation`.
+
+### Added
+- **`Citation`:** a small mark in a line of text that opens its sources where one reads. It does not make the line taller, and several sources stand in one mark. See [Citation](docs/components/Citation.md).
+- **`Markdown`:** `sources` turns [1], [^1] and [1, 3] in the text into such marks, also in the boxes of a graph. `getNodeDetails` gives a box of a graph more to open.
+- **`NodeGraph`:** a box with `sources` or `details` opens them beside it. `value`, `defaultValue` and `onValueChange` choose a box, as in `Matrix`.
+- New string: `sourcesNamed`.
+
+### Changed
+- **`NodeGraph`:** stands in the middle of its place instead of at the left. Without a `direction` it leads down or to the right, whichever makes it lower. Before, it always led down when there was room; `direction="down"` keeps that.
+- **`Markdown`:** a link that is only a number of one or two digits, `[1](https://…)`, is a mark for a source.
+
 ## 0.53.0 (2026-12-26)
 
 The side column can be collapsed, and begins at the top of the window. An app that upgrades changes nothing.
