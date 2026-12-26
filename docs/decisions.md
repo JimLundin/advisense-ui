@@ -640,7 +640,7 @@ Reported by an app on Windows: a ScrollArea in a dialog showed the browser's arr
 - **What hides a bar stands on the scroller,** as one recipe (`noScrollbar`) for ScrollArea and the rows of tabs. Nothing in the library rests on a style element that a script adds, and a check loads the library under a strict policy to keep it so.
 - **Why no check saw it:** headless Chromium hides all scrollbars. The check now runs with them.
 
-## A bar that leads somewhere, and rows without a hole, 0.47.0 (2026-12-26)
+## A bar that leads somewhere, and rows without a hole, 0.48.0 (2026-12-26)
 Asked for by an app that ranks alerts by rule and by organisation, and that kept a CSS rule of its own for six key figures.
 
 - **A link first, a press second.** "Show me these alerts" is a page with an address, so `getRowHref` has the name and the meaning it has in a table, and one can open it in a new tab or send it on. Filtering in place is the other case, and works as in a Matrix. A bare "a bar was clicked" would leave the address, the pressed look and the keyboard to each app.
