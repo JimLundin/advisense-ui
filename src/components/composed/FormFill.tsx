@@ -5,6 +5,7 @@ import { FooterPlaceContext, InBarContext, OverlayFrameContext, TextBoxContext, 
 import { FillPlaceContext, FormControlsContext, type FillAnswer, type FillHandler, type FormControls, type Recorder } from "../../filling";
 import { sendsNow, useKeyboardRoom, useLayout, useMergedRef, useWordsOver } from "../../hooks";
 import { arrive, useMorph } from "../../motion";
+import { useRegisterBar } from "../../presence";
 import { useStrings } from "../../provider";
 import { Button } from "../base/Button";
 import { Icon } from "../base/Icon";
@@ -71,6 +72,7 @@ export function FormFill({ form, controls, onFill, createRecorder }: { form: { c
   const row = React.useContext(FooterPlaceContext)?.el;
   const lifted = useOverBar(form, root);
   usePush(root, row, open !== undefined);
+  useRegisterBar(root, !row && !inFrame);
   const dockRef = useMergedRef<HTMLDivElement>(root, useKeyboardRoom<HTMLDivElement>());
   const surface = useMorph<HTMLDivElement>(working ? "working" : open ? (taken && covers ? "talk" : "write") : rounds.length ? "done" : "rest");
 

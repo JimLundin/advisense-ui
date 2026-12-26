@@ -108,7 +108,7 @@ function Register() {
         <TabsList aria-label="Saved views"><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="mine">Mine</TabsTrigger><TabsTrigger value="attention">Needs attention</TabsTrigger></TabsList>
         {["all", "mine", "attention"].map((v) => <TabsContent key={v} value={v}>
           {v === "attention" && <Stack direction="row" gap="xs">{health.map((h) => <Tag key={h} onRemove={() => setHealth(health.filter((x) => x !== h))}>{h}</Tag>)}</Stack>}
-          <DataTable data={shown} columns={columns} getRowId={(e) => e.id} getRowHref={(e) => `#/engagements/${e.id}`} caption="12 engagements" searchPlaceholder="Search engagements" selectable pageSize={12}
+          <DataTable data={shown} columns={columns} getRowId={(e) => e.id} getRowHref={(e) => `#/engagements/${e.id}`} caption={`${shown.length} engagements`} searchPlaceholder="Search engagements" selectable pageSize={12}
             selectionActions={(ids) => <><Button size="sm" icon="auto_awesome" onClick={() => go(`give/${ids.join("+")}`)}>Give a task</Button><Button size="sm" variant="secondary" onClick={say("Archived")}>Archive</Button></>} />
         </TabsContent>)}
       </Tabs>
@@ -429,7 +429,7 @@ function App() {
   /* Where one can write, that is the way to give a task. Everywhere else it is the main action, and knows what one looks at. */
   const canWrite = at("today") || view === "" || at("give") || at("feedback") || (at("work") && sub);
   return (
-    <AppShell title={client === "all" ? "All clients" : client} view={navigation[0].items.find((i) => i.current)?.label ?? "Engagements"} homeHref={HOME} navigation={navigation} primaryAction={canWrite || at("new") || at("settings") ? undefined : { label: "Give a task", icon: "auto_awesome", href: item ? `#/give/${item.id}` : "#/give" }}
+    <AppShell title={client === "all" ? "All clients" : client} view={navigation[0].items.find((i) => i.current)?.label ?? "Engagements"} homeHref={HOME} navigation={navigation} primaryAction={canWrite || at("new") || at("settings") ? null : { label: "Give a task", icon: "auto_awesome", href: item ? `#/give/${item.id}` : "#/give" }}
       titleMenu={<DropdownMenuRadioGroup value={client} onValueChange={(v) => setClient(v as string)}><DropdownMenuRadioItem value="all">All clients</DropdownMenuRadioItem>{["Nordic Bank", "Fjord Invest", "Baltic Lending"].map((c) => <DropdownMenuRadioItem key={c} value={c}>{c}</DropdownMenuRadioItem>)}</DropdownMenuRadioGroup>}
       actions={labButton} apps={ourApps("Engagements")}
       search={{ placeholder: "Find something, or say what you need done…", onAsk: ask, groups: [{ label: "Engagements", items: engagements.slice(0, 5).map((e) => ({ value: e.id, label: `${e.title}, ${e.client}`, icon: "work", onClick: () => go(`engagements/${e.id}`) })) }, { label: "By hand", items: [{ value: "new", label: "New engagement", icon: "add", onClick: () => go("new") }] }] }}

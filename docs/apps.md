@@ -148,7 +148,7 @@ Say what is missing, why, and what to do next. [Empty](components/Empty.md) has 
 ## On a phone
 
 - Every task can be finished there. Nothing is left out because the screen is small; a detail that a list hides is on the record's page.
-- The main action floats on start pages and lists. On a record it stays, and gives work about that record. A form, and a page that ends in a MessageBar, have their own, so leave out `primaryAction` there.
+- The main action floats on start pages and lists. On a record it stays, and gives work about that record. A form, and a page that ends in a MessageBar, have their own, so pass `primaryAction={null}` there.
 - Nothing works only by dragging, by hovering or by a long press.
 
 ## Words

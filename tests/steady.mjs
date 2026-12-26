@@ -131,6 +131,19 @@ for (const width of [1280, 700]) {
   check(`AppShell, ${width}px: the main action itself can't be seen or reached`, await desk.page.evaluate(() => [...document.querySelectorAll("a[href='#new']")].every((a) => !a.checkVisibility({ visibilityProperty: true }))));
 }
 
+/* And when the first page has none, and a later one does. */
+for (const width of [1280, 700]) {
+  await desk.page.setViewportSize({ width, height: 800 });
+  await desk.render(`h(function X() { const [on, set] = React.useState(false); window.arrive = () => set(true);
+    return h(A.AppShell, {navigation:[{items:[{label:'Overview', icon:'home', href:'#'}, {label:'Risks', icon:'warning', href:'#'}]}], primaryAction:on ? {label:'New risk', icon:'add', href:'#new'} : null}, 'x'); })`);
+  const place = () => desk.page.evaluate(() => [...document.querySelectorAll("a")].filter((a) => a.getClientRects().length && /Overview/.test(a.textContent)).map((a) => a.getBoundingClientRect().top).join());
+  const before = await place();
+  check(`AppShell, ${width}px: the place that is kept has nothing to press`, await desk.page.evaluate(() => [...document.querySelectorAll("button")].every((b) => b.textContent.trim() !== "add" || !b.checkVisibility({ visibilityProperty: true }))));
+  await desk.page.evaluate(() => window.arrive());
+  await desk.page.waitForTimeout(100);
+  check(`AppShell, ${width}px: the destinations stay when the first main action comes`, before === await place(), `${before} → ${await place()}`);
+}
+
 /* ---- 5. What a press makes room for ---- */
 const lively = await open({ ...phone, reducedMotion: "no-preference" });
 /* The place of something in every frame after a press. */
@@ -182,6 +195,14 @@ await lively.page.evaluate(() => { scrollTo(0, 9999); document.querySelector("#s
 await lively.page.waitForTimeout(700);
 const seen = await lively.page.evaluate(() => ({ label: document.querySelector("label").getBoundingClientRect().top, bar: document.querySelector("header").getBoundingClientRect().bottom }));
 check("Form: the field at fault comes into view with its label, clear of the bar", seen.label >= seen.bar - 1, JSON.stringify(seen));
+
+/* ---- 7. A notice stands clear of what fills in a form, and of the buttons under that ---- */
+await lively.page.setViewportSize({ width: 390, height: 760 });
+await lively.render(`h(A.AppShell, {title:'App', navigation:[{items:[{label:'A', icon:'home', href:'#'}, {label:'B', icon:'warning', href:'#'}]}]}, h(A.Page, {title:'New'}, h(A.Form, {onFill:async () => ({})}, Array.from({length:14}, (_, i) => h(A.Field, {key:i, name:'f' + i, label:'Field ' + i}, h(A.Input))), h(A.ActionBar, null, h(A.Button, {type:'submit'}, 'Save')))), h(A.Toaster))`);
+await lively.page.evaluate(() => window.Advisense.toast.add({ title: "Saved", timeout: 0 }));
+await lively.page.waitForTimeout(900);
+const over = await lively.page.evaluate(() => ({ notice: document.querySelector("[data-adv-toast]").getBoundingClientRect().bottom, fill: document.querySelector("[data-adv-form-fill]")?.getBoundingClientRect().top }));
+check("Toaster: a notice stands above what fills in a form", over.fill > 0 && over.notice <= over.fill, JSON.stringify(over));
 
 await browser.close();
 report.done(`${count} checks`);

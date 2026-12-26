@@ -211,7 +211,7 @@ function App() {
     <ListItem key={w.id} title={w.title} description={w.repos} meta={w.wait} trailing={<Status level={w.level} busy={w.group === "working"}>{w.state}</Status>} href={`#/${w.id}`} selected={w.id === id} />
   ));
   return (
-    <AppShell title="Tasks" view={item?.title ?? "Review"} homeHref={HOME} primaryAction={id ? undefined : { label: "Give a task", icon: "auto_awesome", href: "#/give" }} actions={labButton} apps={ourApps("Tasks")}
+    <AppShell title="Tasks" view={item?.title ?? "Review"} homeHref={HOME} primaryAction={id ? null : { label: "Give a task", icon: "auto_awesome", href: "#/give" }} actions={labButton} apps={ourApps("Tasks")}
       search={{ placeholder: "Find something, or say what you need done…", onAsk: give, groups: [{ label: "Work", items: work.map((w) => ({ value: w.id, label: w.title, icon: "rate_review", onClick: () => { window.location.hash = `/${w.id}`; } })) }] }}
       account={{ name: "Anna Lindqvist", onSignOut: () => { window.location.href = "app.html#/signin"; }, menu: <DropdownMenuItem icon="chat" onClick={() => { window.location.hash = "/feedback"; }}>Your feedback</DropdownMenuItem> }}
       navigation={[{ items: [
