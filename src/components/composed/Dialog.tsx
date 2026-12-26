@@ -4,11 +4,11 @@ import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { cx, overlayTitle, overlayDescription, closeCorner, backdrop, overlaySurface } from "../../recipes";
 import { own, locked, type Locked, type PartProps } from "../../lock";
 import { datesIn } from "../../content";
-import { promised, useMergedRef } from "../../hooks";
+import { promised, useKeyboardRoom, useMergedRef } from "../../hooks";
 import { useFirstField } from "../../focus";
 import { useGrowth, useOpener, useSmoothHeight } from "../../motion";
-import { FailedContext, OverlayFrameContext } from "../../contexts";
-import { ModalPopups, SurfacePortal, useModalLayer } from "../../surface";
+import { FailedContext } from "../../contexts";
+import { ModalPopups, OverlayFrame, SurfacePortal, useModalLayer } from "../../surface";
 import { useStrings } from "../../provider";
 import { Button } from "../base/Button";
 
@@ -38,8 +38,8 @@ export interface DialogContentProps extends Locked<BaseDialog.Popup.Props> {
 }
 const dialogWidth = { sm: "adv:medium:max-w-100", md: "adv:medium:max-w-130", lg: "adv:medium:max-w-180" } as const;
 /** Phones: a bottom sheet across the full width. From medium up: centred over the scrim. One component, two shapes. */
-const centered = "adv:fixed adv:inset-0 adv:z-(--adv-layer-overlay) adv:grid adv:grid-cols-[minmax(0,1fr)] adv:items-end adv:medium:place-items-center adv:medium:py-6 adv:medium:pr-[max(var(--adv-space-3),var(--adv-safe-right))] adv:medium:pl-[max(var(--adv-space-3),var(--adv-safe-left))]";
-const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-sheet) adv:max-medium:rounded-b-none adv:max-medium:border-x-0 adv:max-medium:border-b-0 adv:max-medium:max-h-[90dvh] adv:max-medium:pb-(--adv-safe-bottom) adv:medium:max-h-[calc(100dvh-3rem)]", overlaySurface,
+const centered = "adv:fixed adv:inset-x-0 adv:top-(--adv-seen-top,0px) adv:bottom-(--adv-under,0px) adv:z-(--adv-layer-overlay) adv:grid adv:grid-cols-[minmax(0,1fr)] adv:items-end adv:medium:place-items-center adv:medium:py-6 adv:medium:pr-[max(var(--adv-space-3),var(--adv-safe-right))] adv:medium:pl-[max(var(--adv-space-3),var(--adv-safe-left))]";
+const dialogShape = cx("adv:relative adv:flex adv:w-full adv:flex-col adv:border adv:border-edge adv:overflow-clip adv:rounded-(--adv-shape-sheet) adv:max-medium:rounded-b-none adv:max-medium:border-x-0 adv:max-medium:border-b-0 adv:max-medium:max-h-[calc(var(--adv-seen,100dvh)*0.9)] adv:max-medium:pb-(--adv-safe-bottom) adv:medium:max-h-[calc(var(--adv-seen,100dvh)-3rem)]", overlaySurface,
   /* On a phone it lands on the edge of the screen, so it doesn't swing; on its way it is loose, with all its corners. */
   "adv:move-dialog adv:max-medium:[--adv-rise:100%] adv:max-medium:[--adv-rise-scale:1] adv:max-medium:[--adv-travel:var(--adv-motion-edge)] adv:max-medium:[--adv-travel-ease:var(--adv-motion-edge-ease)] adv:max-medium:data-starting-style:rounded-(--adv-shape-sheet) adv:max-medium:data-ending-style:rounded-(--adv-shape-sheet)");
 
@@ -55,9 +55,9 @@ export function DialogContent({ size = "md", placement = "center", hideClose, ch
   return (
     <SurfacePortal part={BaseDialog.Portal}>
       <BaseDialog.Backdrop className={backdrop} />
-      <BaseDialog.Viewport className={placement === "top" ? atTop : centered}>
+      <BaseDialog.Viewport ref={useKeyboardRoom<HTMLDivElement>()} className={placement === "top" ? atTop : centered}>
         <BaseDialog.Popup className={placement === "top" ? topShape : cx(dialogShape, dialogWidth[size])} initialFocus={firstField} {...own(rest)} ref={ref}>
-          <OverlayFrameContext.Provider value>{children}</OverlayFrameContext.Provider>
+          <OverlayFrame>{children}</OverlayFrame>
           {!hideClose && (
             <span className={closeCorner}>
               <BaseDialog.Close render={<Button variant="ghost" size="sm" icon="close" aria-label={t.close} />} />
@@ -133,9 +133,9 @@ export function AlertDialogContent({ children, ref: appRef, ...rest }: Locked<Ba
   return (
     <SurfacePortal part={BaseAlertDialog.Portal}>
       <BaseAlertDialog.Backdrop className={backdrop} />
-      <BaseAlertDialog.Viewport className={centered}>
+      <BaseAlertDialog.Viewport ref={useKeyboardRoom<HTMLDivElement>()} className={centered}>
         <BaseAlertDialog.Popup className={cx(dialogShape, "adv:medium:max-w-110")} {...own(rest)} ref={ref}>
-          <OverlayFrameContext.Provider value><AnswerFrame>{children}</AnswerFrame></OverlayFrameContext.Provider>
+          <OverlayFrame><AnswerFrame>{children}</AnswerFrame></OverlayFrame>
         </BaseAlertDialog.Popup>
       </BaseAlertDialog.Viewport>
     </SurfacePortal>

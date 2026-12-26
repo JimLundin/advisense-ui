@@ -23,6 +23,7 @@ theme's white ink the knob would be 1.2:1, so the track is fixed black and the i
 | Prop | Type | |
 | --- | --- | --- |
 | `label` | `string` | Text beside the switch. Leave it out only where something else shows it (the title of a ListItem), and give an `aria-label`. |
+| `hideFill` | `boolean` | Keeps it from the AI that fills in forms (`onFill`): whether it is on is not sent, and only the person changes it. For a whole group: `hideFill` on the Fieldset. |
 
 Also takes the props of Base UI's `Switch.Root`.
 

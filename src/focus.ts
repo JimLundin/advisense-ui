@@ -68,8 +68,7 @@ export function useFirstField(): [React.RefCallback<HTMLElement>, (by: string) =
   const start = React.useCallback((by: string) => {
     const fill = by === "touch" || popup.current?.contains(document.activeElement) ? null : popup.current?.querySelector("[data-adv-form-fill]");
     if (!fill) return true;
-    const fields = popup.current!.querySelectorAll<HTMLElement>("[data-adv-dialog-body] :is(input,textarea,select,button,[tabindex='0']):not([type=hidden],[tabindex='-1'],:disabled)");
-    return [...fields].find((el) => !fill.contains(el)) ?? true;
+    return popup.current!.querySelector<HTMLElement>("[data-adv-dialog-body] :is(input,textarea,select,button,[tabindex='0']):not([type=hidden],[tabindex='-1'],:disabled)") ?? true;
   }, []);
   return [keep, start];
 }

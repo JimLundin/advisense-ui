@@ -43,7 +43,10 @@ function ChoiceText({ label, description, filled }: ChoiceText & { filled?: bool
   );
 }
 
-export interface CheckboxProps extends ChoiceText, Locked<BaseCheckbox.Root.Props> {}
+export interface CheckboxProps extends ChoiceText, Locked<BaseCheckbox.Root.Props> {
+  /** Keeps it from the AI that fills in forms (`onFill`): whether it is on is not sent, and only the person changes it. For a whole group: `hideFill` on the Fieldset. */
+  hideFill?: boolean;
+}
 /** A box or switch that is on or off, as a field of the Form around it. */
 function useFillableSwitch(props: Pick<BaseCheckbox.Root.Props, "name" | "disabled" | "readOnly" | "required"> & { "aria-label"?: string }, label: string | undefined, description: string | undefined, ref: React.Ref<HTMLElement> | undefined, off = false) {
   const el = React.useRef<HTMLElement>(null);
@@ -64,11 +67,11 @@ function useFillableSwitch(props: Pick<BaseCheckbox.Root.Props, "name" | "disabl
   return { touched, filled: filled && !!label, ref: both };
 }
 /** Square checkbox, black when checked; supports the indeterminate state. */
-export const Checkbox = React.forwardRef<HTMLElement, CheckboxProps>(function Checkbox({ label, description, ...rest }, ref) {
+export const Checkbox = React.forwardRef<HTMLElement, CheckboxProps>(function Checkbox({ label, description, hideFill, ...rest }, ref) {
   /* In a group it is one of the group's choices; alone it is a field of its own. */
   const grouped = React.useContext(ChoicesContext) !== null;
   useTellChoice(grouped && !rest.parent && !rest.disabled && rest.value !== undefined ? { item: rest.value, value: itemKey(rest.value), label: label ?? itemKey(rest.value), description } : undefined);
-  const { touched, filled, ref: both } = useFillableSwitch(rest, label, description, ref, grouped);
+  const { touched, filled, ref: both } = useFillableSwitch(rest, label, description, ref, grouped || hideFill);
   return (
     <ChoiceLabel own={!!label}>
       <CheckMark {...own(rest)} ref={both} onCheckedChange={(on, details) => { touched(); rest.onCheckedChange?.(on, details); }} />
@@ -132,11 +135,13 @@ export function RadioGroup(props: Locked<React.ComponentProps<typeof BaseRadioGr
 export interface SwitchProps extends Locked<BaseSwitch.Root.Props> {
   /** Text beside the switch. Leave it out only where something else shows it (the title of a ListItem), and give an `aria-label`. */
   label?: string;
+  /** Keeps it from the AI that fills in forms (`onFill`): whether it is on is not sent, and only the person changes it. For a whole group: `hideFill` on the Fieldset. */
+  hideFill?: boolean;
 }
 /** On/off toggle for settings that apply at once. On = black track, light-green knob in the public style, in both themes: on the dark
  *  theme's white ink the knob would be 1.2:1, so the track is fixed black and the ink border outlines it. */
-export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch({ label, ...rest }, ref) {
-  const { touched, filled, ref: both } = useFillableSwitch(rest, label, undefined, ref);
+export const Switch = React.forwardRef<HTMLElement, SwitchProps>(function Switch({ label, hideFill, ...rest }, ref) {
+  const { touched, filled, ref: both } = useFillableSwitch(rest, label, undefined, ref, hideFill);
   return (
     <label className={cx(label ? choiceLabel : cx(choiceLine, touchTarget), ownWidth, "adv:items-center")}>
       <BaseSwitch.Root className={cx("adv:relative adv:flex adv:h-6 adv:w-10 adv:flex-none adv:cursor-pointer adv:rounded-pill adv:border adv:border-control-border adv:bg-field adv:p-[calc((22px-var(--adv-switch-knob-size))/2)]", motion,
