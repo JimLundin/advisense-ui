@@ -126,6 +126,8 @@
 @custom-variant short (@media (max-height: 480px));
 /* The opposite of short. */
 @custom-variant tall (@media (min-height: 481px));
+/* Laptops and desktops: the navigation is a column from the top of the window to its foot, with the logo and the top bar's actions at its head. A person can fold it into the rail. */
+@custom-variant side-column (@media (min-width: 1200px) and (min-height: 481px));
 /* Navigation goes on the side. Every window from medium up, and phone screens that are wide for their height (a closed iPhone Duo): height is what they lack, and from 400px an 80px rail still leaves the content 320px. An ordinary phone is narrower than 3:5 and keeps the bottom bar. */
 @custom-variant side-nav (@media (min-width: 600px) or ((min-width: 400px) and (min-aspect-ratio: 3/5)));
 /* The opposite of side-nav: navigation is a bar at the bottom. Written out, and not as "not (…)": minifiers in apps drop brackets inside brackets, and the browser then skips the rule. */

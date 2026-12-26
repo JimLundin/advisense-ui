@@ -365,6 +365,7 @@
   --adv-app-bar-height: 56px !important;
   --adv-bottom-bar-height: 64px !important;
   --adv-rail-width: calc(80px * var(--adv-text-scale)) !important;
+  --adv-rail-width-wide: calc(96px * var(--adv-text-scale)) !important;
   --adv-sidenav-width: 240px !important;
   --adv-pane-width: 360px !important;
   --adv-pane-width-max: 480px !important;

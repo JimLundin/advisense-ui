@@ -649,3 +649,39 @@ export function useViews(root: ElementRef<HTMLElement>, behind: ElementRef<HTMLE
   }, [root, behind, front]);
   return views.current;
 }
+
+/* ---------- The side column ---------- */
+
+/**
+ * The side column of AppShell folds into the rail and back. Its edge travels, and what is in it is uncovered or covered in its
+ * place. The page has its new width at once, so no text breaks anew on the way, and goes along with the edge. Call the
+ * function just before the change.
+ */
+export function useFoldingColumn(root: HTMLElement | null, folded: boolean): () => void {
+  const from = React.useRef<{ width: number; left: number } | undefined>(undefined);
+  const going = React.useRef<Animation[]>([]);
+  const parts = () => [...(root?.querySelectorAll<HTMLElement>("[data-adv-side]") ?? [])].filter((el) => el.closest("[data-adv-shell]") === root && el.getClientRects().length > 0);
+  const main = () => root?.querySelector<HTMLElement>("main");
+  /* What a page starts with: where it is centred, it goes only half as far as the edge. */
+  const left = () => (main()?.querySelector("[data-adv-page] > *") ?? main())?.getBoundingClientRect().left ?? 0;
+  useLayout(() => {
+    const was = from.current;
+    from.current = undefined;
+    if (!was || !root) return;
+    /* What was on its way starts again from where it stood. */
+    for (const a of going.current) { a.onfinish = null; a.cancel(); }
+    going.current = [];
+    root.style.removeProperty("overflow-x");
+    const page = main(), column = parts();
+    if (still() || !page || !column.length) return;
+    const width = column[0].offsetWidth;
+    /* The page stands beside its place for a moment: that must not make the window scroll sideways. */
+    place(root, { "overflow-x": "clip" });
+    going.current = column.map((el) => run(el, [{ minWidth: `${was.width}px`, maxWidth: `${was.width}px` }, { minWidth: `${width}px`, maxWidth: `${width}px` }], "edge"));
+    const moving = run(page, [{ translate: `${was.left - left()}px` }, { translate: "0px" }], "edge");
+    moving.onfinish = () => { going.current = []; root.style.removeProperty("overflow-x"); };
+    going.current.push(moving);
+    for (const el of column) for (const part of el.firstElementChild?.children ?? []) if (!part.contains(document.activeElement)) fadeIn(part);
+  }, [folded, root]);
+  return () => { const column = parts()[0]; if (column) from.current = { width: column.getBoundingClientRect().width, left: left() }; };
+}

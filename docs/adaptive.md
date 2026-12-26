@@ -1,6 +1,6 @@
 # Screens and form factors
 
-Advisense interfaces run on phones, foldables, phones held sideways, tablets, laptops and desktop monitors. We don't design a separate layout for each. The library has **five window size classes and three screen conditions**, and each component knows what to do in each one. An app that is built from `AppShell`, `Page`, `Grid`, `SplitView` and the components gets every form factor without writing a breakpoint.
+Advisense interfaces run on phones, foldables, phones held sideways, tablets, laptops and desktop monitors. We don't design a separate layout for each. The library has **five window size classes and four screen conditions**, and each component knows what to do in each one. An app that is built from `AppShell`, `Page`, `Grid`, `SplitView` and the components gets every form factor without writing a breakpoint.
 
 ## Size classes
 
@@ -11,7 +11,7 @@ The values live in `tokens/tokens.json` (`breakpoint` and `condition`) and are t
 | **compact** | under 600px | phones in portrait, foldables folded | Bottom navigation bar and floating primary action (a rail if the screen is wide for its height, see `side-nav` below); dialogs rise as bottom sheets; one pane at a time |
 | **medium** | 600–839px | foldables opened, small tablets in portrait | Navigation rail with the primary action on top; centred dialogs |
 | **expanded** | 840–1199px | tablets in landscape, large tablets in portrait, wide foldables opened | Navigation rail; list and detail side by side |
-| **large** | 1200–1599px | laptops | Side column with every navigation section |
+| **large** | 1200–1599px | laptops | Side column with every navigation section, from the top of the window, with the logo and the top bar's actions at its head. A person can collapse it to the rail |
 | **xlarge** | 1600px and up | desktop monitors | Content stops at `content-max` (1280px) and centres; extra width becomes margin |
 
 Page gutters, rhythm and title size are not in this table on purpose. They follow the width of the **slot** a Page is in (16px gutters, 24px from 600px, 48px from 1200px), so a Page in a narrow pane on a desktop is laid out like a Page on a phone. See [How components compose](composition.md).
@@ -21,6 +21,7 @@ Page gutters, rhythm and title size are not in this table on purpose. They follo
 | **short** | height ≤ 480px | phones held sideways, pages zoomed in far | The top bar scrolls away with the page, ActionBar stays at the end of the page and the primary action stops floating; where there is width for it, navigation moves to the rail; tighter page rhythm |
 | **tall** | height > 480px | everything else | (the opposite of short) |
 | **side-nav** | 600px and wider, or 400px and wider with a width of at least 3/5 of the height | everything but ordinary phones in portrait | Navigation on the side (rail or side column) |
+| **side-column** | 1200px and wider, and higher than 480px | laptops, desktops | The side column, or the rail it was collapsed to, in place of the top bar |
 | **bottom-nav** | everything else | ordinary phones in portrait, tall foldables folded | Navigation at the bottom, floating primary action |
 
 In the library's own code these are Tailwind variants: `adv:medium:`, `adv:max-expanded:`, `adv:short:` and so on. The default Tailwind breakpoints (`sm`, `md`, `lg`…) are removed so nobody can reach for a different set.
@@ -37,11 +38,11 @@ Content components use a second, smaller scale of **container sizes** (`containe
 
 **Foldable, folded.** A foldable is one continuous screen, so it simply gets the size class of the screen in use. Folded, both shapes are compact: the tall kind (Galaxy Z Fold cover, about 323 × 792) is the narrowest screen we support, and the passport kind (iPhone Duo cover, about 466 × 678) is wide and short. The tall kind has the bottom bar, like a phone. The passport kind has the **rail**, because height is what it lacks and the navigation then stays in the same place when the device opens. Grids drop to one column on the narrow one. In the top bar the logo becomes the symbol alone so the app name keeps its room; if it still does not fit, it ends in an ellipsis.
 
-**Foldable, opened, and small tablets (medium).** Too wide for a bottom bar, too narrow for a side column: the navigation rail (80px) keeps the full width for content. Dialogs float in the centre. A tall foldable opens to about 619 × 720 and lands here. A passport foldable opens wider than it is tall (iPhone Duo, about 890 × 626) and lands in expanded, like a tablet in landscape. Content flows across the fold; nothing is arranged around it.
+**Foldable, opened, and small tablets (medium).** Too wide for a bottom bar, too narrow for a side column: the navigation rail (96px) keeps the full width for content. Dialogs float in the centre. A tall foldable opens to about 619 × 720 and lands here. A passport foldable opens wider than it is tall (iPhone Duo, about 890 × 626) and lands in expanded, like a tablet in landscape. Content flows across the fold; nothing is arranged around it.
 
 **Tablet, landscape, and wide foldables opened (expanded).** Still the rail: list and detail sit side by side, each scrolling on its own, and the rail leaves them the width. 
 
-**Laptop and desktop (large and up).** The side column shows every section and the primary action as a full button.
+**Laptop and desktop (large and up).** The side column goes from the top of the window to its foot: the logo, the app name, search, "Your apps" and the person's menu, then every section and the primary action as a full button. There is no bar over the page, so the page has the whole height. One button collapses the column to the rail, and the browser remembers it.
 
 **Laptop and desktop (large, xlarge).** Same structure with wider gutters. On large monitors the page column stops at 1280px and centres, and full-width bands like Hero line their content up with it.
 

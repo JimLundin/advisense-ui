@@ -698,3 +698,14 @@ An app that watches alerts listed the CSS it still had of its own, and two fault
 - **`formatDateTime`, not a second look for time.** Age is for people who ask how long something has waited. In a log the moment is the fact, and the zone belongs to it.
 - **No width on a column or a picker.** The width of a column follows from what is in it: short values stay on one line, long ones wrap. A picker above a page belongs in a Toolbar, which gives it its place.
 - **No Section without a title.** A box without a name says that something belongs together and not what. A table without a heading stands straight in the Page.
+
+## A side column that can be collapsed, 0.53.0 (2026-12-26)
+Jim: "we should be able to collapse it on desktop. and also there is a giant empty space above it up to the advisense icon", and "maybe the top right actions can be put there?"
+
+- **The space had two causes.** The top bar held little and ran across the whole window, and the place of the main action was kept free on pages that have none.
+- **The bar became the head of the column.** On a wide window the actions stood a metre from the navigation, in a band that was otherwise empty. Now everything of the frame is in one place, and the page gets 64px more height, which is what a laptop lacks.
+- **The same elements in another place.** An app's own actions can hold state (an open popover), so they are drawn once and placed by CSS.
+- **The main action comes after the destinations** in the column. On a page without one nothing is missing in between, and the destinations still never move.
+- **Collapsed it is the rail that tablets have,** with names under the icons. Icons alone would save 24px and have to be learnt.
+- **The person decides, not the app.** The choice is kept in the browser, for all apps at one address.
+- **The rail is 96px from 600px up, not 80px.** An app had "Requirements" cut off. On a phone screen that is wide for its height it stays 80px, so that the page keeps 320px.
