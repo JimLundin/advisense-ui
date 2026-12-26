@@ -11,6 +11,7 @@ import { useLayout } from "./hooks";
 import { InFieldContext, EdgeRowsContext, JoinedContext, OverlayFrameContext, TextBoxContext } from "./contexts";
 import { JoiningContext } from "./joining";
 import { useKeepPlace } from "./focus";
+import { useScrollbars } from "./measure";
 import { FillPlaceContext, FormControlsContext } from "./filling";
 
 /** Elements an app pinned to a theme. The library's own accent grounds (which carry `adv:` classes too) don't count: a menu opened from a green panel follows the page. */
@@ -58,6 +59,7 @@ export const ModalPopups = PopupsContext.Provider;
 /** Mounts with the popup, so the theme is read each time it opens. */
 function Boundary({ place, onTheme, children }: { place: { current: Element | null }; onTheme: (theme: "adv-dark" | "adv-light" | undefined) => void; children: React.ReactNode }) {
   useLayout(() => { onTheme(pinnedTheme(place.current)); }, [place, onTheme]);
+  useScrollbars();
   return (
     <JoinedContext.Provider value={false}>
       <InFieldContext.Provider value={false}>

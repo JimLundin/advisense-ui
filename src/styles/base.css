@@ -157,14 +157,21 @@
    The page's own bar does have a track, in the page's ground. Nothing of the page lies behind that bar: with no track
    the browser's canvas shows, which is a dark grey and not our black, and white in a frame. The body sets the track
    back to none for everything in it.
-   Browsers without the standard properties (Safari before 18.2) get the same bar from the -webkit- parts. */
+   Chromium on Windows and Linux adds a button with an arrow at each end, and only leaves it out when the bar is drawn from
+   its -webkit- parts, which the standard properties switch off. A bar drawn that way always takes up room, so it is not for
+   systems whose bars lie over the content (macOS, phones). CSS can't tell which it is: useScrollbars (src/measure.ts) sets
+   data-adv-bars. It also does so for browsers without the standard properties (Safari before 18.2). In forced colours
+   the system draws the bar. */
 body, [data-adv-theme], .adv-light, .adv-dark { scrollbar-color: var(--adv-scrollbar) transparent; }
 :root { scrollbar-color: var(--adv-scrollbar) var(--adv-ground); }
 :root, [class*="adv:"]:not(#adv):not(#adv) { scrollbar-width: thin; }
-@supports not (scrollbar-width: thin) {
-  :root::-webkit-scrollbar, [class*="adv:"]::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
-  :root::-webkit-scrollbar { background: var(--adv-ground); }
-  :root::-webkit-scrollbar-thumb, [class*="adv:"]::-webkit-scrollbar-thumb { background: var(--adv-scrollbar); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+@media (forced-colors: none) {
+  :root[data-adv-bars], [data-adv-bars] :is(body, [data-adv-theme], .adv-light, .adv-dark) { scrollbar-color: auto; }
+  :root[data-adv-bars], [data-adv-bars] [class*="adv:"]:not(#adv):not(#adv) { scrollbar-width: auto; }
+  [data-adv-bars]::-webkit-scrollbar, [data-adv-bars] ::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+  [data-adv-bars]::-webkit-scrollbar { background: var(--adv-ground); }
+  [data-adv-bars]::-webkit-scrollbar-corner, [data-adv-bars] ::-webkit-scrollbar-corner { background: transparent; }
+  [data-adv-bars]::-webkit-scrollbar-thumb, [data-adv-bars] ::-webkit-scrollbar-thumb { background: var(--adv-scrollbar); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 }
 
 /* Forced colours (Windows contrast themes) remove background colours, so a state drawn only as a fill would vanish.

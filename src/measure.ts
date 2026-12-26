@@ -190,3 +190,24 @@ export function useFillHeight<T extends HTMLElement>(): [ElementRef<T>, string |
   }, []);
   return [ref, height];
 }
+
+/** Whether the scrollbars of this browser have to be drawn from their -webkit- parts to look like ours (see base.css). */
+function drawsBars(): boolean {
+  if (!CSS.supports("selector(::-webkit-scrollbar)")) return false;
+  if (!CSS.supports("scrollbar-width", "thin")) return true;
+  const probe = document.createElement("div");
+  Object.assign(probe.style, { position: "absolute", visibility: "hidden", width: "50px", height: "50px", overflow: "scroll" });
+  document.body.append(probe);
+  const room = probe.offsetWidth - probe.clientWidth;
+  probe.remove();
+  return room > 0;
+}
+let measured = false;
+/** Marks the document when its scrollbars take up room, so that they are drawn without arrows. Every part that others stand in calls it; the first one measures. */
+export function useScrollbars() {
+  useLayout(() => {
+    if (measured) return;
+    measured = true;
+    if (drawsBars()) document.documentElement.setAttribute("data-adv-bars", "");
+  }, []);
+}

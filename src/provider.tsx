@@ -3,6 +3,7 @@
  * itself puts on screen. Both have defaults (a plain <a>, English), so the provider is optional.
  */
 import * as React from "react";
+import { useScrollbars } from "./measure";
 import type { FillHandler, Recorder } from "./filling";
 
 /** A link as the app's router draws it. It receives `href` and every anchor prop, and must pass them all on. */
@@ -298,6 +299,7 @@ export interface AdvisenseProviderProps {
 /** Put once around the app. Nested providers inherit what they don't set. */
 export function AdvisenseProvider({ link, strings, onFill, createRecorder, children }: AdvisenseProviderProps) {
   const parent = React.useContext(SettingsContext);
+  useScrollbars();
   const value = React.useMemo<Settings>(() => ({
     link: link ?? parent.link,
     strings: strings ? withStrings(parent.strings, strings) : parent.strings,
