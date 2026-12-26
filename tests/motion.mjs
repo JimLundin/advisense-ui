@@ -212,7 +212,56 @@ check("sheet: goes with the finger, neither behind it nor ahead", steps.slice(1)
 await touch("touchEnd");
 await finish(phone.page);
 
-/* ---- 7. Less motion: nothing travels ---- */
+/* ---- 7. A conversation: what comes, what goes, and the box at its foot ---- */
+const talk = `h(function X() { const [now, set] = React.useState('asked'); window.__now = set;
+  return h(A.AppShell, {title:'App'}, h(A.Page, {title:'P'}, Array.from({length:20}, (_, i) => h('p', {key:i, id:'m' + i, style:{margin:0, height:60}}, 'Message ' + i)),
+    now === 'asked' && h(A.Question, {key:'q', id:'q', title:'Send it?', description:'They leave the house.', options:[{value:'y',label:'Send it'},{value:'n',label:'Wait'}], onAnswer(){}}),
+    now !== 'asked' && h('p', {key:'new', id:'new', style:{margin:0, height:40}}, 'Sent'), now === 'more' && h('p', {key:'next', id:'next', style:{margin:0, height:90}}, 'Next'),
+    h(A.MessageBar, {key:'b', label:'Ask', onSend(){}}))); })`;
+await phone.render(talk);
+await phone.page.waitForTimeout(700);
+const writing = "[data-adv-message-bar]";
+const stood = await box(phone.page, "#m19"), bottom = await phone.page.$eval(writing, (e) => e.getBoundingClientRect().bottom);
+await phone.page.evaluate(() => window.__act(() => window.__now("sent")));
+await hold(phone.page, 0);
+check("conversation: what stays starts where it was when a question goes", near((await box(phone.page, "#m19")).top, stood.top), JSON.stringify([stood, await box(phone.page, "#m19")]));
+check("conversation: the question goes down behind the box, out of reach", await phone.page.evaluate(() => { const left = document.querySelector("[data-adv-message-bar] > [data-adv-passing]"); return !!left && left.inert && left.textContent.includes("Send it?"); }));
+const kept = [];
+for (const share of [0.1, 0.4, 0.8]) { await hold(phone.page, share); kept.push(await phone.page.$eval(writing, (e) => e.getBoundingClientRect().bottom)); }
+check("conversation: the box stays at the foot all the way", kept.every((at) => near(at, bottom)), JSON.stringify([bottom, ...kept]));
+await finish(phone.page);
+await phone.page.waitForTimeout(100);
+const rests = () => phone.page.evaluate(() => ({ left: document.querySelectorAll("[data-adv-passing]").length, clip: document.querySelector("[data-adv-message-bar]").parentElement.style.overflowY, end: document.documentElement.scrollHeight - innerHeight - scrollY, moving: document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect.target?.matches?.("p")).length }));
+let quiet = await rests();
+check("conversation: it ends at its end, and nothing is left", quiet.left === 0 && quiet.clip === "" && quiet.moving === 0 && near(quiet.end, 0), JSON.stringify(quiet));
+const said = await box(phone.page, "#new");
+await phone.page.evaluate(() => window.__act(() => window.__now("more")));
+await hold(phone.page, 0);
+check("conversation: a new message pushes the others up from where they stood", near((await box(phone.page, "#new")).top, said.top), JSON.stringify([said, await box(phone.page, "#new")]));
+await hold(phone.page, 0.2);
+const goes = (await box(phone.page, "#new")).top;
+await finish(phone.page);
+check("conversation: and they go there, not jump", goes < said.top - 1 && goes > (await box(phone.page, "#new")).top + 1, JSON.stringify([said.top, goes, (await box(phone.page, "#new")).top]));
+
+/* The words sent took two lines: the box gets lower while the message comes in. By its own clock, because the fault stood between two frames. */
+await phone.render(`h(function X() { const [all, set] = React.useState([]); return h(A.AppShell, {title:'App'}, h(A.Page, {title:'P'}, Array.from({length:20}, (_, i) => h('p', {key:i, style:{margin:0, height:60}}, 'Message ' + i)), all.map((t, i) => h('p', {key:'n' + i}, t)), h(A.MessageBar, {key:'b', label:'Ask', actions:h(A.Button, {icon:'attach_file', variant:'ghost', 'aria-label':'File'}), onSend:(t) => set([...all, t])}))); })`);
+await phone.page.fill("textarea", "Thank you, and see you on Monday when all of it is signed.");
+await phone.page.waitForTimeout(700);
+await phone.page.click("[aria-label=Send]");
+await phone.page.waitForTimeout(1500);
+quiet = await rests();
+check("conversation: after a long message it is still at its end", near(quiet.end, 0), JSON.stringify(quiet));
+
+/* Back from a detail that is scrolled: its words don't run over the bar at the top on their way out. */
+await phone.render(`h(function X() { const [n, set] = React.useState(1); window.__go = set; return h(A.AppShell, {title:'App'}, h(A.SplitView, {onBack:() => set(null), placeholder:h('div', null, 'Nothing'), list:h(A.List, null, h(A.ListItem, {title:'Row', onClick:() => set(1)})), detail:n === null ? undefined : h('div', {key:n, id:'detail'}, h('p', {style:{height:3000}}, 'x'))})); })`);
+await phone.page.evaluate(() => scrollTo(0, 1200));
+await phone.page.waitForTimeout(100);
+await phone.page.evaluate(() => window.__act(() => window.__go(null)));
+await hold(phone.page, 0.3);
+check("views: one that goes while it is scrolled ends below the top bar", await phone.page.evaluate(() => [...document.querySelectorAll("[data-adv-passing]")].some((e) => getComputedStyle(e).maskImage.includes("gradient"))));
+await finish(phone.page);
+
+/* ---- 8. Less motion: nothing travels ---- */
 await page.emulateMedia({ reducedMotion: "reduce" });
 const travels = () => page.evaluate(() => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline).flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k))).filter((k) => !["offset", "easing", "composite", "computedOffset", "opacity"].includes(k) && !/color/i.test(k)));
 await render(dialog);
@@ -226,6 +275,10 @@ check("less motion: the mark is there at once", !(await page.$("[data-adv-passin
 await render(`h(function X() { const [rows, set] = React.useState(['One','Two','Three']); window.__rows = set; return h(A.List, null, rows.map((r) => h(A.ListItem, {key:r, title:r}))); })`);
 await page.evaluate(() => window.__act(() => window.__rows(["One", "Three"])));
 check("less motion: a row that left has gone", (await page.$$("li")).length === 2 && (await travels()).length === 0);
+await render(talk);
+await page.waitForTimeout(700);
+await page.evaluate(() => window.__act(() => window.__now("sent")));
+check("less motion: a question that is answered has gone", !(await page.$("[data-adv-passing]")) && (await travels()).length === 0, (await travels()).join(", "));
 
 await browser.close();
 report.done(`${count} outcomes`);

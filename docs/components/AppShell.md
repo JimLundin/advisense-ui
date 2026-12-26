@@ -38,7 +38,7 @@ The frame of an application: top bar, navigation, the view's primary action and 
 
 - **Destinations.** The first section holds the main destinations (3 to 5, each with an icon). They make the bottom bar and the rail. The side column shows every section. When there are more destinations than fit, the bar and rail end with **More**, which opens every section in a drawer. `count` shows as a badge on the icon and as a number in the column.
 - **titleMenu** makes the title a button with a menu, to change what the whole app shows: the client, the workspace. Pass `DropdownMenuRadioItem`s in a `DropdownMenuRadioGroup`, and let `title` be the name of what is chosen. Not for navigation: destinations go in `navigation`.
-- **primaryAction** is the one main action of the current view. In an app where agents work it gives them work, about what the view shows ([Agents do the work](../apps.md#agents-do-the-work)). Leave it out on pages that end in an ActionBar or a MessageBar.
+- **primaryAction** is the one main action of the current view. In an app where agents work it gives them work, about what the view shows ([Agents do the work](../apps.md#agents-do-the-work)). Pass `null` on pages that end in an ActionBar or a MessageBar: its place beside the navigation stays free, so the destinations don't move when one goes on to a page that has it. Leave it out only in an app that never has one.
 - **The end of the top bar is the same in every app:** this app's own `actions`, then `search`, `apps` and `account`. AppShell draws them, so their order, icons and words can't differ.
   - `search` draws the button and the palette ([Command](Command.md)), and opens it on Ctrl K, or ⌘K on Apple devices. Don't add a CommandDialog of your own.
   - `apps` is what belongs together with this app and this person may open, from wherever your access is kept. Home (`homeHref`) comes first by itself. The one with `current` has a check mark; on Home itself none has. Leaving an app out of the list is a convenience: the lock is on the app.
@@ -88,7 +88,7 @@ A foldable is one continuous screen: it gets the size class of whichever screen 
 | `navLabel` | `string` | Accessible name of the navigation. Default: the provider's "Main". |
 | `skipLabel` | `string` | Text of the link that jumps past the shell to the page content. It is the first Tab stop and shows only on keyboard focus. Default "Skip to content". |
 | `sidebarLabel` | `string` | Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". |
-| `primaryAction` | `PrimaryAction` | The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. |
+| `primaryAction` | `PrimaryAction \| null` | The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. `null` on a view that has none, in an app where others do: its place beside the navigation stays free, so the destinations stand still. |
 | `search` | `ShellSearch` | What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. |
 | `apps` | `ShellApp[]` | The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. An app at the address of Home takes its place. |
 | `account` | `ShellAccount` | The person who is signed in. Draws their menu, which ends in "Sign out". |

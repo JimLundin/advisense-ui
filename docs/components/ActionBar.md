@@ -21,7 +21,7 @@ The buttons that finish a task page: Save, Submit, Cancel. Put the primary actio
 </Page>
 ```
 
-- A page with an ActionBar is a task: leave out AppShell's `primaryAction` there, so only one primary action shows.
+- A page with an ActionBar is a task: pass `null` as AppShell's `primaryAction` there, so only one primary action shows.
 - Put it inside a Page. It reaches the Page's edges through the gutter the Page publishes; outside a Page it has no gutter to cross and simply fills its place.
 - For a box to write in under a conversation, use [MessageBar](MessageBar.md).
 - Dialogs have their own footer (DialogFooter), which stacks on phones the same way.

@@ -70,7 +70,7 @@ function useShellClearance(shell: HTMLElement | null): [React.ReactNode, number]
 }
 
 /**
- * The room taken by a bar that a page keeps at the foot of the screen (MessageBar, ActionBar), in px. `count` is the number
+ * The room taken by a bar that a page keeps at the foot of the screen (MessageBar, ActionBar, what fills in a Form), in px. `count` is the number
  * of toasts: a bar that a scroll has moved is measured again when a toast comes or goes, not while one is being read.
  */
 function useBarClearance(count: number): number {
@@ -78,12 +78,14 @@ function useBarClearance(count: number): number {
   const [clear, setClear] = React.useState(0);
   useLayout(() => {
     if (!count || !bars.length) return;
-    const measure = () => setClear(Math.max(0, ...bars.map((bar) => {
-      const { top, bottom, height } = bar.getBoundingClientRect();
-      /* Only where a toast would stand: a short page has its bar further up, with room for the toast under it. */
-      const under = window.innerHeight - bottom;
-      return height && getComputedStyle(bar).position === "sticky" && under >= -1 && under < TOAST_ROOM ? window.innerHeight - top : 0;
-    })));
+    const measure = () => {
+      const all = bars.filter((bar) => getComputedStyle(bar).position === "sticky").map((bar) => bar.getBoundingClientRect()).filter((r) => r.height > 0).sort((a, b) => b.bottom - a.bottom);
+      /* Only where a toast would stand: a short page has its bar further up, with room for the toast under it. Of two that stand over each other the upper one counts from the lower. */
+      setClear(all.reduce((clear, { top, bottom }) => {
+        const under = window.innerHeight - bottom;
+        return under >= -1 && under < Math.max(TOAST_ROOM, clear + TOAST_ROOM / 2) ? Math.max(clear, window.innerHeight - top) : clear;
+      }, 0));
+    };
     const observer = new ResizeObserver(measure);
     for (const bar of bars) observer.observe(bar);
     window.addEventListener("resize", measure);

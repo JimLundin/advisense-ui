@@ -627,7 +627,7 @@ function App() {
     at("team") ? <Team /> :
     at("settings") ? <Settings /> : <Overview />;
   // The main action gives work to an agent, about the risk one looks at. Where one can write already, or fills in a form, it steps aside.
-  const primaryAction = at("new") || at("settings") || at("give") || at("feedback") || ((at("inbox") || at("work")) && sub) ? undefined : { label: "Give a task", icon: "auto_awesome", href: at("risks") && sub ? `#/give/${sub}` : "#/give" };
+  const primaryAction = at("new") || at("settings") || at("give") || at("feedback") || ((at("inbox") || at("work")) && sub) ? null : { label: "Give a task", icon: "auto_awesome", href: at("risks") && sub ? `#/give/${sub}` : "#/give" };
   return (
     <AppShell title="Risk workspace" view={navigation.flatMap((s) => s.items).find((i) => i.current)?.label ?? "Overview"} homeHref={HOME} navigation={navigation} primaryAction={primaryAction}
       actions={<>

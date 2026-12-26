@@ -34,9 +34,9 @@ export function useShell(): HTMLElement | null {
 /* The bars that content keeps at the foot of the screen, which toasts stay clear of. */
 const bars = presence();
 
-/** Announces a bar at the foot of the screen while it is mounted. ActionBar and MessageBar call it. */
-export function useRegisterBar(bar: ElementRef<HTMLElement>): void {
-  useLayout(() => (bar.current ? bars.add(bar.current) : undefined), [bar]);
+/** Announces a bar at the foot of the screen while it is mounted. ActionBar, MessageBar and what fills in a Form call it. `on`: it is one now. */
+export function useRegisterBar(bar: ElementRef<HTMLElement>, on = true): void {
+  useLayout(() => (on && bar.current ? bars.add(bar.current) : undefined), [bar, on]);
 }
 
 /** The bars at the foot of the screen that are on the page now, shown or not. */

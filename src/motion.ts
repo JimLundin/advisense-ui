@@ -5,6 +5,7 @@
  */
 import * as React from "react";
 import { useLayout, type ElementRef } from "./hooks";
+import { scrollerOf } from "./measure";
 
 /** The springs of tokens.json. */
 type Spring = "move" | "quick" | "open" | "edge";
@@ -45,6 +46,20 @@ function useWhileHere<T extends HTMLElement>(start: (el: T) => () => void): Reac
     stop.current?.();
     stop.current = el ? latest.current(el) : undefined;
   }, []);
+}
+
+/**
+ * Looks at something that has just become shorter (or at what is in it) without the page noticing: for that moment the page is shorter
+ * too, and someone at its end would be moved up at once. `tall` is the height it had. Returns how to put the page back, for when it has that height again.
+ */
+function unnoticed(el: HTMLElement, tall: number): () => void {
+  const scroller = scrollerOf(el);
+  /* With the height it had, nothing has moved yet. */
+  const own = [el.style.getPropertyValue("height"), el.style.getPropertyPriority("height")] as const;
+  place(el, { height: `${tall}px` });
+  const top = scroller.scrollTop;
+  el.style.setProperty("height", ...own);
+  return () => { if (scroller.scrollTop < top) scroller.scrollTop = top; };
 }
 
 /* ---------- What was pressed ---------- */
@@ -121,6 +136,7 @@ export function useMorph<T extends HTMLElement>(key: string): ElementRef<T> {
     const inner = el?.firstElementChild as HTMLElement | null | undefined;
     if (!el || !inner || !from) return;
     if (still()) { fadeIn(inner); return; }
+    const back = unnoticed(el, from.height);
     const to = { width: el.offsetWidth, height: el.offsetHeight }, wide = inner.offsetWidth;
     /* What is in it has its place at once and is uncovered: it stands at the foot, in the middle. */
     place(inner, { position: "absolute", bottom: "0", left: "50%", width: `${wide}px`, translate: "-50% 0" });
@@ -128,6 +144,7 @@ export function useMorph<T extends HTMLElement>(key: string): ElementRef<T> {
     fadeIn(inner);
     const px = (b: typeof to) => ({ width: `${b.width}px`, height: `${b.height}px` });
     const moving = run(el, [px(from), px(to)], "open");
+    back();
     const end = () => { moving.onfinish = null; moving.cancel(); for (const name of ["position", "bottom", "left", "width", "translate"]) inner.style.removeProperty(name); el.style.removeProperty("overflow"); };
     moving.onfinish = end;
     return end;
@@ -152,7 +169,11 @@ function toHeight(el: HTMLElement, from: number, to: number, foot = false): Anim
   el.style.overflowY = "clip";
   el.setAttribute("data-adv-resizing", "");
   /* What stands on a foot has something against its upper side that follows by scrolling: whole pixels, and never past the end. */
-  if (foot) el.style.height = "round(var(--adv-tall), 1px)";
+  if (foot) {
+    el.style.height = "round(var(--adv-tall), 1px)";
+    /* The browser may lay out the page once between the end of the movement and the news of it. Without a height it was shorter then, and stayed scrolled up. */
+    el.style.setProperty("--adv-tall", `${to}px`);
+  }
   const moving = foot ? run(el, [{ "--adv-tall": `${from}px` }, { "--adv-tall": `${to}px` }], "edge") : run(el, [{ height: `${from}px` }, { height: `${to}px` }], "move");
   moving.onfinish = () => atHeight(el, moving);
   return moving;
@@ -162,6 +183,7 @@ function atHeight(el: HTMLElement, moving: Animation | undefined): void {
   moving?.cancel();
   el.style.removeProperty("overflow-y");
   el.style.removeProperty("height");
+  el.style.removeProperty("--adv-tall");
   el.removeAttribute("data-adv-resizing");
 }
 
@@ -203,6 +225,8 @@ export function useSmoothHeight<T extends HTMLElement>({ foot = false, swaps = f
       const wasMoving = onItsWay(moving);
       const gone = moving?.currentTime ?? 0;
       if (wasMoving) atHeight(el, moving);
+      /* What stands on a foot is moved by the page itself. */
+      const back = foot ? undefined : unnoticed(el, from);
       const to = el.offsetHeight;
       /* Content that keeps changing without another height (a recording, a counter) doesn't hold it up. */
       if (wasMoving && Math.abs(way.to - to) < 1) { moving = toHeight(el, way.from, to, foot); moving.currentTime = gone; return; }
@@ -215,6 +239,7 @@ export function useSmoothHeight<T extends HTMLElement>({ foot = false, swaps = f
       if (!wasMoving && fresh.length <= MANY) fresh.forEach((part) => fadeIn(part, instead ? time("duration-appear") : 0));
       way = { from, to };
       moving = toHeight(el, from, to, foot);
+      back?.();
     });
     content.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "data-adv-folded"] });
     return () => { size.disconnect(); content.disconnect(); };
@@ -243,6 +268,7 @@ export function useMovingRows<T extends HTMLElement>(): React.RefCallback<T> {
       const before = places;
       const from = seen;
       if (onItsWay(moving)) atHeight(list, moving);
+      const back = unnoticed(list, from);
       note();
       const to = list.offsetHeight;
       const kept = [...places.keys()].some((row) => before.has(row));
@@ -268,7 +294,7 @@ export function useMovingRows<T extends HTMLElement>(): React.RefCallback<T> {
         list.prepend(row);
         run(row, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.96 }], "quick").onfinish = () => row.remove();
       }
-      if (Math.abs(from - to) >= 2 && Math.abs(from - to) < innerHeight) moving = toHeight(list, from, to);
+      if (Math.abs(from - to) >= 2 && Math.abs(from - to) < innerHeight) { moving = toHeight(list, from, to); back(); }
     });
     content.observe(list, { childList: true });
     const size = new ResizeObserver(look);
@@ -325,6 +351,116 @@ export function useRooms<T extends HTMLElement>(): React.RefCallback<T> {
     content.observe(page, { childList: true, subtree: true });
     return () => content.disconnect();
   });
+}
+
+/* ---------- A conversation ---------- */
+
+/** An open Question that is answered in the box of a MessageBar. */
+const JOINS = "[data-adv-joins]";
+/**
+ * What is said in a conversation comes up from the box, and what is above it makes room, instead of everything being somewhere else at
+ * once. A Question that goes when it is answered goes down into the box it lay against. `foot` is the MessageBar, the last part of its
+ * Page. Used after what keeps the conversation at its end: this looks at where the page is once that is done.
+ */
+export function useConversation(foot: ElementRef<HTMLElement>): void {
+  React.useEffect(() => {
+    const bar = foot.current, page = bar?.parentElement;
+    if (!bar || !page || typeof ResizeObserver === "undefined") return;
+    let scroller = scrollerOf(bar);
+    const parts = () => [...page.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c !== bar && !passing(c));
+    /* Where each part stands in the page, and how far the page is scrolled: as last seen. Not measured while someone scrolls. */
+    let places = new Map<HTMLElement, { top: number; height: number }>(), scrolled = 0, tall = 0;
+    let waiting: { frame: number; places: typeof places; scrolled: number } | undefined;
+    const moves = new WeakMap<Element, Animation>();
+    /* What comes from further down makes no room there: else the page could be scrolled past its end, and the box would leave its place. */
+    let away = 0;
+    const holdEnd = (moving: Animation) => {
+      away += 1;
+      page.style.setProperty("overflow-y", "clip", "important");
+      const done = () => { away -= 1; if (away === 0) page.style.removeProperty("overflow-y"); };
+      moving.finished.then(done, done);
+    };
+    const look = () => {
+      scroller = scrollerOf(bar);
+      places = new Map(parts().map((part) => [part, { top: part.offsetTop, height: part.offsetHeight }]));
+      scrolled = scroller.scrollTop;
+      tall = page.offsetHeight;
+    };
+    const go = () => {
+      const before = waiting!;
+      cancelAnimationFrame(before.frame);
+      waiting = undefined;
+      look();
+      const kept = [...places.keys()].filter((part) => before.places.has(part));
+      const fresh = [...places.keys()].filter((part) => !before.places.has(part));
+      /* Another conversation, or the first: it is simply there. */
+      if (!kept.length || !bar.getClientRects().length || fresh.length > MANY) return;
+      const view = scroller.clientHeight;
+      /* From the place in the page to the place on the screen. */
+      const now = (page.offsetParent ?? document.body).getBoundingClientRect().top - (page.offsetParent === scroller ? scrolled : 0);
+      const inSight = ({ top, height }: { top: number; height: number }, shift = 0) => now + top + shift < innerHeight && now + top + height + shift > 0;
+      const slide = (part: HTMLElement, by: number) => {
+        moves.get(part)?.cancel();
+        const moving = run(part, [{ transform: `translateY(${by}px)` }, { transform: "none" }], "edge");
+        moves.set(part, moving);
+        holdEnd(moving);
+      };
+      let last = 0;
+      const shifts = new Map<HTMLElement, number>();
+      for (const [part, at] of places) {
+        const was = before.places.get(part);
+        if (was) last = was.top - before.scrolled - (at.top - scrolled);
+        shifts.set(part, last);
+      }
+      const calm = still();
+      for (const [part, by] of shifts) {
+        const at = places.get(part)!;
+        const isNew = !before.places.has(part);
+        if (isNew && inSight(at)) fadeIn(part);
+        /* A Question that lies against the box is measured by its place (joining.ts). Further than one can see is not a way one can follow. */
+        if (calm || part.matches(JOINS) || part.querySelector(JOINS) || Math.abs(by) > view) continue;
+        const from = by + (onItsWay(moves.get(part)) ? new DOMMatrix(getComputedStyle(part).transform).m42 : 0);
+        const way = isNew && Math.abs(from) < RISE ? RISE : from;
+        if (Math.abs(way) > 0.5 && (inSight(at) || inSight(at, way))) slide(part, way);
+      }
+    };
+    const content = new MutationObserver((records) => {
+      const mine = records.flatMap((r) => [...r.addedNodes, ...r.removedNodes]).filter((n) => n instanceof HTMLElement && !passing(n) && !n.hasAttribute(ROOM));
+      if (!mine.length) return;
+      for (const node of mine) if (!node.isConnected) intoBox(node as HTMLElement, bar);
+      /* The page is put at its end once it has its new height. Where that stays the same, nobody does. */
+      waiting ??= { places, scrolled, frame: requestAnimationFrame(() => { if (waiting && page.offsetHeight === tall) go(); }) };
+    });
+    look();
+    content.observe(page, { childList: true });
+    const size = new ResizeObserver(() => { if (waiting) go(); else look(); });
+    size.observe(page);
+    const follow = (event: Event) => { if ((event.target === document ? document.documentElement : event.target) === scroller) scrolled = scroller.scrollTop; };
+    document.addEventListener("scroll", follow, { capture: true, passive: true });
+    return () => { if (waiting) cancelAnimationFrame(waiting.frame); content.disconnect(); size.disconnect(); document.removeEventListener("scroll", follow, true); };
+  }, [foot]);
+}
+/** How far something new comes up where nothing had to make room for it. */
+const RISE = 16;
+
+/** A question that has gone, shown for one moment more: it goes down behind the box it was one with. React is done with it. */
+function intoBox(card: HTMLElement, bar: HTMLElement): void {
+  if (!card.matches(`${JOINS}[data-adv-joined]`) || still()) return;
+  const box = bar.querySelector<HTMLElement>("[data-adv-write-box]");
+  if (!box) return;
+  pass(card);
+  for (const part of card.querySelectorAll("[role=status]")) part.removeAttribute("role");
+  for (const field of card.querySelectorAll("input")) field.remove();
+  const outer = bar.getBoundingClientRect(), inner = box.getBoundingClientRect();
+  /* A window that ends where the box begins. The shadow at the sides and above is in it. */
+  const window_ = document.createElement("div");
+  pass(window_);
+  place(window_, { position: "absolute", left: `${inner.left - outer.left}px`, width: `${inner.width}px`, bottom: `${outer.bottom - inner.top}px`, "clip-path": "inset(-40px -40px 0)", "pointer-events": "none" });
+  place(card, { margin: "0" });
+  window_.append(card);
+  bar.append(window_);
+  for (const part of card.children) part.animate([{ opacity: 1 }, { opacity: 0 }], { duration: time("duration-appear"), easing: "ease-out", fill: "forwards" });
+  run(card, [{ transform: "none" }, { transform: "translateY(100%)" }], "edge").onfinish = () => window_.remove();
 }
 
 /* ---------- The mark of a choice ---------- */
@@ -449,6 +585,9 @@ export function useViews(root: ElementRef<HTMLElement>, behind: ElementRef<HTMLE
       leaving.prepend(above);
       undo.push(() => above.remove());
       leaving.scrollTop = Math.max(0, before.edge - before.top);
+      /* It went on under the bar at the top, which had a cover for that. The page is at its start again and the cover gone, so it ends there by itself. */
+      const bar = parseFloat(getComputedStyle(frame).scrollMarginTop) || 0;
+      if (bar && before.top < before.edge) set(leaving, { "mask-image": `linear-gradient(transparent ${bar - 28}px, black ${bar}px)` });
       const over = into ? front_ : leaving;
       const under = into ? leaving : back;
       set(over, { "z-index": "1", ...(into ? { position: "relative" } : {}) });

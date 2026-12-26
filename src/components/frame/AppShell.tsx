@@ -62,8 +62,8 @@ export interface AppShellProps extends PartProps {
   skipLabel?: string;
   /** Accessible name of the side column that holds the primary action and the navigation on wide screens. Default "Sidebar". */
   sidebarLabel?: string;
-  /** The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. */
-  primaryAction?: PrimaryAction;
+  /** The primary action of the current view. A floating pill on phones, the top of the rail, or the top of the side column. `null` on a view that has none, in an app where others do: its place beside the navigation stays free, so the destinations stand still. */
+  primaryAction?: PrimaryAction | null;
   /** What the search finds. Draws the search button, opens on Ctrl+K or ⌘K, and closes by itself. */
   search?: ShellSearch;
   /** The apps that belong together with this one and that this person may open. Draws "Your apps", with Home (`homeHref`) first. An empty list shows only Home. An app at the address of Home takes its place. */
@@ -107,6 +107,9 @@ const insets = {
 
 /** Most destinations the bottom bar and rail show before "More" takes over. */
 const MAX_DESTINATIONS = 5;
+
+/** Keeps the place of the primary action, unseen, until the app shows its first one. */
+const noAction: PrimaryAction = { label: "", icon: "add" };
 
 /** Button takes `href` only as a string: this picks the link or the button form of its props. */
 const linkOrButton = (href: string | undefined) => (href !== undefined ? { href } : {});
@@ -171,7 +174,7 @@ export function AppShell({ title, view, titleMenu, homeHref = "/", navigation, n
   /* It stands above the destinations. On a page without one (a form) its place stays, so they don't move away from the pointer that chose one. */
   const lastAction = React.useRef(primaryAction);
   if (primaryAction) lastAction.current = primaryAction;
-  const mainAction = lastAction.current;
+  const mainAction = lastAction.current ?? (primaryAction === null ? noAction : undefined);
   const sections = navigation ?? [];
   const all = sections.flatMap((s) => s.items);
   const hasNav = all.length > 0;

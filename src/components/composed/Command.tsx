@@ -81,7 +81,8 @@ export function Command({ groups, placeholder: placeholderProp, emptyText, onAsk
           )}
         </BaseAutocomplete.List>
       </div>
-      <div id={hintId} className="adv:flex adv:items-center adv:gap-1.5 adv:border-t adv:border-hairline adv:px-3.5 adv:py-2 adv:type-label adv:text-ink-muted">
+      {/* Keys are of no help on a touch screen. */}
+      <div id={hintId} className="adv:flex adv:pointer-coarse:hidden adv:items-center adv:gap-1.5 adv:border-t adv:border-hairline adv:px-3.5 adv:py-2 adv:type-label adv:text-ink-muted">
         <Kbd>↑↓</Kbd> {t.toMove} <Kbd>Enter</Kbd> {t.toRun}{onDone && <> <Kbd>Esc</Kbd> {t.toClose}</>}
       </div>
       </div>

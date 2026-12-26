@@ -29,7 +29,7 @@ The box to write in under a conversation: messages, comments, a chat with an ass
 - **More than one line on a phone:** the words then get the whole width, with the buttons under them, until the field is empty again. Where the buttons take little of the width, they stay beside the words.
 - **Keep the `label` short,** two to four words: it stands in one line on a phone beside up to three buttons. A longer one ends in an ellipsis.
 - **Drafts:** the bar keeps the text itself, and loses it when it leaves the screen. To keep a draft for each conversation, own it with `value` and `onValueChange`.
-- A page with a MessageBar has its main action already: leave out AppShell's `primaryAction` there, as with an [ActionBar](ActionBar.md). They don't go in the same Page.
+- A page with a MessageBar has its main action already: pass `null` as AppShell's `primaryAction` there, as with an [ActionBar](ActionBar.md). They don't go in the same Page.
 - It is not printed.
 
 **MessageBar or [Textarea](Textarea.md)?** A Textarea is one field of a form that is saved with the rest. A MessageBar sends by itself.

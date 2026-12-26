@@ -5,7 +5,7 @@ import { KEYBOARD, promised, sendsNow, useControlled, useLayout, type ElementRef
 import { InBarContext, TextBoxContext, UnsentContext, type DictationState } from "../../contexts";
 import { focusPlace } from "../../focus";
 import { scrollerOf } from "../../measure";
-import { useSmoothHeight } from "../../motion";
+import { useConversation, useSmoothHeight } from "../../motion";
 import { useJoin, useOpenQuestions } from "../../joining";
 import { useRegisterBar } from "../../presence";
 import { useStrings } from "../../provider";
@@ -170,6 +170,7 @@ export function MessageBar({ label, onSend, sendLabel, actions, actionsAfter, ac
   const room = useSmoothHeight<HTMLDivElement>({ foot: true });
   const box = React.useRef<HTMLTextAreaElement>(null);
   const [showNewest, away, leaveEnd] = useNewest(bar, opensAtTop);
+  useConversation(bar);
   useRegisterBar(bar);
   useBarHeight(bar);
   const text = value.trim();

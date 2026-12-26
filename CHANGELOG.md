@@ -2,6 +2,20 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
+## 0.50.0 (2026-12-26)
+
+Every example clicked through, with an eye on how things move. An app changes one thing: `primaryAction={null}` on pages without a main action, where it left the prop out.
+
+### Added
+- **`AppShell`:** `primaryAction` takes `null` on a page that has none, in an app where other pages do. Its place beside the navigation stays free, also when such a page is the first one opened, so the destinations no longer move by 52px on the way to the next.
+
+### Fixed
+- **A conversation (`Page` with a `MessageBar`)** moves as one: what stays goes to its new place when a message or a question comes or goes, and what is new comes up with it. Everything jumped before, by more than 100px after an approval. A question that was one with the box goes down behind it.
+- **`SplitView`, one pane at a time:** a detail that was scrolled no longer runs over the top bar on its way out.
+- **The box that fills in a form, `Dialog`, lists:** when they get smaller at the end of a page, the page no longer jumps up first.
+- **`Toaster`:** notices stand above the box that fills in a form. On a phone they covered it.
+- **`Command`:** the line with keyboard hints is left out on touch screens.
+
 ## 0.49.1 (2026-12-26)
 
 Scrolling no longer hitches on a phone. An app that upgrades changes nothing.

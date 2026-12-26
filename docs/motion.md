@@ -14,11 +14,12 @@ Things move so that one sees where they come from and where they go. All of it i
 | Content that comes or goes in an open dialog or sheet | The surface goes to its new height. |
 | `Question` | Folds to its answer when it is answered, and makes room for one's own words. What it asked fades out, and then the answer fades in. |
 | `MessageBar` | Grows and shrinks at its upper edge for a file, answers or a recording. The field stays where it is, and a `Question` that lies against the box goes along with it. |
+| A conversation: a `Page` with a `MessageBar` | What stays goes to its new place when a message or a question comes or goes, and what is new fades in and comes up with it. A question that was one with the box goes down behind it. |
 | `Alert`, the message under a `Field`, the folded side of `Columns` | What is below goes down to make room, and comes up again. |
 | `List`, `Board`, `FileUpload` | Rows go to their new places. A new one fades in, one that left fades out where it stood. |
 | `Tabs`, `ToggleGroup` | The mark slides from the old choice to the new one. |
 | `Switch`, `Button` | The knob slides. A button gives way a little under a press; one that opens something doesn't, because what opens is measured from it. |
-| `SplitView`, one pane at a time | The detail comes in from the right over the list, and Back takes it out the same way. |
+| `SplitView`, one pane at a time | The detail comes in from the right over the list, and Back takes it out the same way. One that was scrolled fades out under the top bar. |
 
 ## What doesn't
 
@@ -40,7 +41,7 @@ Tables, charts, what is typed and what is scrolled. A list whose whole content i
 | --- | --- |
 | `tokens/tokens.json`, "motion" | The springs and the fades |
 | `src/styles/motion.css` | What CSS can do alone: one utility for each kind (`move-pop`, `move-dialog`, `move-sheet`, `move-scrim`, `move-fold`, `move-turn`, `move-knob`, `move-press`, `move-marks`, `move-in`) |
-| `src/motion.ts` | What has to be measured first: `useGrowth`, `useMorph`, `useSmoothHeight`, `useRooms`, `useMovingRows`, `useSlidingMark`, `useViews` |
+| `src/motion.ts` | What has to be measured first: `useGrowth`, `useMorph`, `useSmoothHeight`, `useRooms`, `useMovingRows`, `useConversation`, `useSlidingMark`, `useViews` |
 | `tests/steady.mjs` | Nothing jumps: opens every menu and list in every preview, and presses through what makes room |
 | `tests/motion.mjs` | Starts where it was, ends where it belongs, can be turned round, leaves nothing behind |
 
