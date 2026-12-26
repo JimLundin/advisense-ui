@@ -10,10 +10,11 @@ This folder is the complete reference for the library. It does not depend on any
 - [Styles](styles.md): the app look, which is the default, and the public look, and which one to use.
 - [Motion](motion.md): what moves, how, and the rules for it.
 - [How our apps behave](apps.md): agents do the work and people give, review and approve it; where things open, how they save, what to show when something is missing, and on a phone.
+- [The check for apps](check.md): one command that says where an app goes around the library.
 - [Conversations and agents](conversations.md): how a chat with an assistant, its steps and its questions are built up from the parts, and which part shows what.
 - [Accessibility and themes](accessibility.md): what is built in, what an app must do, the dark theme, what is tested and what has never been verified.
 - [Components](components/README.md): a guide for each component.
 - Previews: `docs/previews/<Name>.html` are live examples. Run `npm run gallery` and open `dist/gallery/index.html` to see them all, in light and dark.
-- Demo apps: `npm run demo` builds four demo apps and a device lab into `dist/demo/` (see [Screens and form factors](adaptive.md)).
+- Demo apps: `npm run demo` builds five demo apps and a device lab into `dist/demo/` (see [Screens and form factors](adaptive.md)).
 - Tokens: `tokens/tokens.json` holds every design value.
 - Logos: `docs/brand/logos/` has the logo and symbol as SVG, black and white.

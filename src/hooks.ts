@@ -26,6 +26,15 @@ export function promised(result: unknown): PromiseLike<unknown> | undefined {
   return typeof (result as PromiseLike<unknown> | undefined)?.then === "function" ? (result as PromiseLike<unknown>) : undefined;
 }
 
+/** Runs a handler of the app from a button that is busy until it is done. If it fails, the app says so where it keeps the error. */
+export function useBusy(handler: (() => unknown) | undefined): [busy: boolean, run: () => void] {
+  const [busy, setBusy] = React.useState(false);
+  const here = React.useRef(true);
+  React.useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  const done = () => { if (here.current) setBusy(false); };
+  return [busy, () => { const work = promised(handler?.()); if (work) { setBusy(true); work.then(done, done); } }];
+}
+
 /** Whether a key pressed in a box of text sends it: Enter, where there is a mouse. On a touch screen it is a new line, as Shift+Enter is everywhere. */
 export const sendsNow = (event: React.KeyboardEvent): boolean => event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && matchMedia("(pointer: fine)").matches;
 

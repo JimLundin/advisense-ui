@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, ground, ownWidth, tagShape, tagText, tagRemove, text } from "../../recipes";
+import { cx, ground, ownWidth, tagShape, tagText, tagRemove, text, type WorkState } from "../../recipes";
 import { own, type Locked, type PartProps } from "../../lock";
 import { useStrings } from "../../provider";
 
@@ -61,6 +61,20 @@ export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function St
       <span className={asPill ? tagText : "adv:min-w-0"}>{children ?? t.status[level]}</span>
     </span>
   );
+});
+
+const workLevel: Record<WorkState, StatusLevel> = { waiting: "none", asking: "medium", running: "info", done: "low", failed: "high", stopped: "none" };
+export interface WorkStatusProps extends Omit<StatusProps, "level" | "busy" | "children"> {
+  /** Where the work stands: it waits for its turn, needs an answer from a person, is being done, is done, failed, or was stopped. Sets the colour. */
+  state: WorkState;
+  /** What exactly, in a word or two: "Approve", "Choose a way", "Merging". Default: the state's own name. */
+  children?: string;
+}
+
+/** The state of a piece of work, with the same colours and words in every list and on every page. */
+export const WorkStatus = React.forwardRef<HTMLSpanElement, WorkStatusProps>(function WorkStatus({ state, children, ...rest }, ref) {
+  const t = useStrings();
+  return <Status ref={ref} level={workLevel[state]} busy={state === "running"} {...own(rest)}>{children ?? t.state[state]}</Status>;
 });
 
 /** A ring in the colour of the dot that grows and fades. Still under reduced motion, where the label says it alone. */

@@ -58,7 +58,7 @@ Also takes the props of Base UI's `Menu.Item`.
 
 ### DropdownMenuLinkItem
 
-A menu item that navigates.
+A menu item that navigates. With `aria-current` it has a check mark: the place one is at now.
 
 | Prop | Type | |
 | --- | --- | --- |

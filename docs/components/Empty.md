@@ -26,6 +26,7 @@ Empty state for lists, tables and search results with nothing to show.
 | `title` (required) | `string` | What is missing: "No findings yet". |
 | `description` | `string` | Why it is empty, or how to fill it. |
 | `actions` | `React.ReactNode` | Usually one Button. |
+| `titleAs` | `"p" \| "h1" \| "h2"` | The title's element. "h1" when it is all there is on the page. Default "p". The look does not change. |
 
 Also takes `id` and `data-` attributes.
 

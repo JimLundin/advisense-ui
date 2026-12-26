@@ -13,7 +13,7 @@ const sizes = [
 const views = [
   ["workspace", "#/overview"], ["workspace", "#/risks"], ["workspace", "#/risks/R-104"], ["workspace", "#/new"], ["workspace", "#/work/W-22"], ["workspace", "#/give"],
   ["workspace", "#/controls"], ["workspace", "#/reports"], ["workspace", "#/map"],
-  ["workspace", "#/client"], ["workspace", "#/inbox"], ["workspace", "#/inbox/2"], ["workspace", "#/team"], ["workspace", "#/settings"], ["website", "#"],
+  ["workspace", "#/client"], ["workspace", "#/inbox"], ["workspace", "#/inbox/2"], ["workspace", "#/team"], ["workspace", "#/settings"], ["website", "#"], ["home", "#/"], ["home", "#/closed"],
   // The public style has its own sizes and spacing. The website demo is in it already.
   ["workspace", "#/overview", "public"], ["workspace", "#/risks/R-104", "public"], ["workspace", "#/new", "public"], ["workspace", "#/controls", "public"], ["workspace", "#/client", "public"], ["workspace", "#/map", "public"], ["workspace", "#/reports", "public"],
   ["app", "#/today"], ["app", "#/work"], ["app", "#/work/W-38"], ["app", "#/work/W-40"], ["app", "#/work/W-41"], ["app", "#/give"], ["app", "#/feedback"], ["app", "#/agents/planner"], ["app", "#/engagements"], ["app", "#/board"], ["app", "#/engagements/E-318"], ["app", "#/new/3"], ["app", "#/settings/look"], ["app", "#/states"], ["app", "#/signin"],

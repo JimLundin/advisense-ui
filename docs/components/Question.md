@@ -19,7 +19,7 @@ One part for every decision an assistant asks for: a step to approve or refuse, 
 - **`accent`** marks the one that is suggested. Set it only if there is a reason to prefer one.
 - **`multiple`:** checkboxes, sent together with one button.
 - **One's own words are always possible,** so don't add an option like "Other".
-- **`onAnswer`** gets `{ values, text }`. Send both to the assistant as the answer. Words are not a yes: a step that needs approval goes ahead only on the option that approves it. Return a promise, and the option shows that it is on its way. If it fails, everything stays as it was, and the app says why.
+- **`onAnswer`** gets `{ values, text }`. Send both to the assistant as the answer. Words are not a yes: a step that needs approval goes ahead only on the option that approves it. Return a promise, and the option shows that it is on its way. If it fails, everything stays as it was, and the question says so at the buttons. Give `explain` to say why, and no toast or notice of your own.
 - **Show exactly what will happen** as the children, not a summary: the [Facts](Facts.md) of a message, the [FileDiff](FileDiff.md) of a change, the [CodeBlock](Code.md) of a command.
 - **`answer`** says what was decided, by whom and when. The question then folds to one line, which opens to show what it was about. Set `declined` when the answer was no, or came too late.
 - It stays where it was asked. It does not cover the page, and the person can read on first. 
@@ -85,6 +85,7 @@ box with it: the field is the last row, for something else, and the button besid
 | `options` | `QuestionOption[]` | The answers to choose from, two to four. In a Page with a MessageBar they are rows to choose from, and a single one is named on the button of the bar. Elsewhere they are buttons on one line, the main one last, or rows when one has a description. |
 | `multiple` | `boolean` | Several can be chosen, and are sent together. |
 | `onAnswer` | `((answer: QuestionAnswer) => void) \| ((answer: QuestionAnswer) => PromiseLike<unknown>)` | Called with the answer: an option, or the person's own words, which they can always give instead. Return a promise to show that it is on its way. |
+| `explain` | `(error: unknown) => string \| undefined` | Says in the person's words why an answer did not come through, when the promise of `onAnswer` is rejected. It stands at the buttons. Without it, or when it gives undefined: "That did not work. Try again." |
 | `hideOwnWords` | `boolean` | What a person writes is not an answer to this. With a MessageBar it goes to the bar's `onSend` as a message, and the question stays open. Elsewhere it leaves out "In my own words". |
 | `actions` | `React.ReactNode` | In the box for one's own words, under the text: a Dictation. With a MessageBar the bar has it. |
 | `answer` | `string` | What was answered, and by whom: "Sent by Anna Lindqvist, 10:06". The question then folds to one line, and opens to show what it was about. |
@@ -103,6 +104,7 @@ sent, the answers are off, so that nobody approves something when they meant to 
 | `title` (required) | `string` | The question they answer, in the words of the Question: "Send the draft to Lars Holm?". Shown, because the Question itself may be scrolled away. |
 | `options` (required) | `QuestionOption[]` | The answers to choose from, the main one last. Two or three with a short label. A `description` is not shown here. |
 | `onAnswer` (required) | `NonNullable<QuestionProps["onAnswer"]>` | Called with the option, in the same form as from a Question. `text` is always "": words come from the MessageBar's `onSend`. Return a promise to show that it is on its way. |
+| `explain` | `QuestionProps["explain"]` | Says why an answer did not come through, as on a Question. |
 
 Also takes `id` and `data-` attributes.
 

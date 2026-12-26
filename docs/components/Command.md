@@ -4,7 +4,7 @@
 
 A search box over grouped actions. It is built on Base UI Autocomplete, with the first match always highlighted, so Enter runs it.
 
-- **CommandDialog** is the ⌘K palette: Command in a dialog near the top of the screen. Bind the shortcut in the app and control `open`.
+- **CommandDialog** is the ⌘K palette: Command in a dialog near the top of the screen. An app gives its search to [AppShell](AppShell.md) (`search`), which has the button and the shortcut. Use CommandDialog only for a palette of another kind.
 - **`onAsk`** makes it a place to give work as well: what was written stands last in the list, under "Ask an agent", and Enter sends it when nothing else matched. Give it in every app where agents work. What is given there is kept as [feedback](../apps.md#agents-do-the-work), and what is only searched for is not.
 
 ```tsx

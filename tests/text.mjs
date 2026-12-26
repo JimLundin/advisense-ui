@@ -9,13 +9,20 @@ import { root, reporter } from "./lib.mjs";
 const report = reporter("text");
 const outfile = resolve(root, "dist/test/text.mjs");
 await build({
-  stdin: { contents: 'export * from "./src/graph"; export * from "./src/markdown"; export * from "./src/diff";', resolveDir: root, loader: "ts" },
+  stdin: { contents: 'export * from "./src/graph"; export * from "./src/markdown"; export * from "./src/diff"; export * from "./src/format";', resolveDir: root, loader: "ts" },
   bundle: true, format: "esm", outfile, logLevel: "error",
 });
-const { readGraph, mend, readMarkdown, decode, safeHref, parseDiff } = await import(pathToFileURL(outfile).href);
+const { readGraph, mend, readMarkdown, decode, safeHref, parseDiff, formatAmount, agoIn } = await import(pathToFileURL(outfile).href);
 
 let count = 0;
 const check = (name, ok) => { count++; if (!ok) report.fail(name); };
+
+/* Amounts share the unit of what they stand beside, and time passed has one form. */
+const amounts = [[[140_200_000], "140.2M"], [[-2_000_000, { signed: true }], "−2.0M"], [[348_000, { signed: true, among: [-2_000_000, 348_000] }], "+0.3M"], [[348_000], "348.0k"], [[940], "940"], [[0, { signed: true }], "0"], [[-20, { among: [5e6] }], "0.0M"], [[1500, { locale: "sv-SE" }], "1,5k"]];
+for (const [given, written] of amounts) check(`formatAmount(${JSON.stringify(given)}) is ${formatAmount(...given)}, not ${written}`, formatAmount(...given) === written);
+const ages = { now: "now", minutes: (n) => `${n} min`, hours: (n) => `${n} h`, days: (n) => `${n} d` };
+const noon = new Date(2026, 11, 26, 12).getTime();
+for (const [passed, written] of [[20e3, "now"], [-20e3, "now"], [5 * 60e3, "5 min"], [5.9 * 3600e3, "5 h"], [3 * 86400e3, "3 d"], [7 * 86400e3, "2026 / 12 / 19"], [-86400e3, "2026 / 12 / 27"]]) check(`${passed} ms ago is ${agoIn(ages, new Date(noon - passed), noon)}, not ${written}`, agoIn(ages, new Date(noon - passed), noon) === written);
 
 /* A pattern that tries the same signs in several ways takes seconds or minutes for these. A quick one takes a few thousandths. */
 const MOST_MS = 1000;

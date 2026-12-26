@@ -639,3 +639,14 @@ Reported by an app on Windows: a ScrollArea in a dialog showed the browser's arr
 - **The cause was our own rule.** Base UI hides the browser's bar with a small style element. Our base stylesheet gives every scroller a thin bar with the weight of three ids or classes, and won. A strict security policy blocks the style element as well, but the fault was there without one.
 - **What hides a bar stands on the scroller,** as one recipe (`noScrollbar`) for ScrollArea and the rows of tabs. Nothing in the library rests on a style element that a script adds, and a check loads the library under a strict policy to keep it so.
 - **Why no check saw it:** headless Chromium hides all scrollbars. The check now runs with them.
+
+## One frame for all apps, and a check, 0.47.0 (2026-12-26)
+Jim wants the apps that are built on the library to be "better. more cohesive". Apps built on the library looked alike and behaved differently. Our own three examples did too: `actions` took anything, and each filled it in its own way.
+
+- **What every app has is a prop, not a slot.** An app gives the data of its search, its apps and its person. It can't choose the order, the icon or the words. `actions` is left for what only that app has.
+- **The library holds no list of apps.** It draws what it is given. Who may open what is known elsewhere.
+- **Home is where the logo leads.** One address instead of two: with `apps`, `homeHref` is the Home of the apps in the list. Collections of apps that are kept apart each have their own.
+- **The error can't be forgotten.** `Loaded` asks for it in its type. A comment in a guide had not been enough.
+- **A check instead of more guides.** It runs with the app's tests and names what to use instead. It has a way out with a reason, because an app sometimes needs what the library lacks, and the reason tells us what to build.
+- **The check is one file with its parser in it,** since apps copy the library and don't install it.
+- **`explain` instead of the server's text.** What a server says about itself is of no use to the person, and can hold what they shouldn't see.

@@ -13,11 +13,12 @@ import {
   Tabs, TabsList, TabsTrigger, TabsContent, Table, Card,
   Form, Field, Input, InputGroup, InputGroupAddon, InputGroupInput, Combobox, ComboboxChips, ComboboxContent, ComboboxItem, DateRangePicker, Textarea, Select, SelectTrigger, SelectContent, SelectItem, RadioGroup, Radio, DatePicker, Switch, Checkbox, CheckboxGroup, Fieldset,
   Popover, PopoverTrigger, PopoverContent, PopoverTitle,
-  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, Markdown, Question, MessageBar, CommandDialog, Toaster, toast,
+  DataTable, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Facts, Entry, Markdown, Question, MessageBar, Toaster, toast,
   AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, DialogHeader, DialogFooter,
   type StatusLevel, type SideNavSection, type DateRange, type DataTableColumn,
 } from "@advisense/ui";
 import { pretendFill, pretendVoice } from "./filler";
+import { HOME, ourApps } from "./apps";
 import { labButton } from "./lab-button";
 import { Feedback, Kept, saidBefore } from "./feedback";
 import { Give, WorkProvider, useAsk, WorkRows, WorkView, useDesk, waits, works, type Work } from "./work";
@@ -591,7 +592,6 @@ function App() {
   const [view, sub] = useRoute();
   const { all } = useDesk();
   const ask = useAsk();
-  const [search, setSearch] = React.useState(false);
   const [news, setNews] = React.useState(false);
   const at = (v: string) => view === v;
   const navigation: SideNavSection[] = [
@@ -627,10 +627,9 @@ function App() {
   // The main action gives work to an agent, about the risk one looks at. Where one can write already, or fills in a form, it steps aside.
   const primaryAction = at("new") || at("settings") || at("give") || at("feedback") || ((at("inbox") || at("work")) && sub) ? undefined : { label: "Give a task", icon: "auto_awesome", href: at("risks") && sub ? `#/give/${sub}` : "#/give" };
   return (
-    <AppShell title="Risk workspace" homeHref="#/overview" navigation={navigation} primaryAction={primaryAction}
+    <AppShell title="Risk workspace" view={navigation.flatMap((s) => s.items).find((i) => i.current)?.label ?? "Overview"} homeHref={HOME} navigation={navigation} primaryAction={primaryAction}
       actions={<>
         {labButton}
-        <Button variant="ghost" icon="search" aria-label="Search" onClick={() => setSearch(true)} />
         <Popover open={news} onOpenChange={setNews}>
           <PopoverTrigger render={<Button variant="ghost" icon="notifications" aria-label="Notifications" />} />
           <PopoverContent align="end">
@@ -641,14 +640,14 @@ function App() {
             </List>
           </PopoverContent>
         </Popover>
-        <Avatar name="Anna Lindqvist" size="sm" />
-      </>}>
+      </>}
+      apps={ourApps("Risk workspace")}
+      search={{ placeholder: "Find something, or say what you need done…", onAsk: ask, groups: [
+        { label: "Risks", items: risks.slice(0, 4).map((r) => ({ value: r.id, label: `${r.id} ${r.title}`, icon: "warning", onClick: () => go(`risks/${r.id}`) })) },
+        { label: "Go to", items: [{ value: "new", label: "New risk, by hand", icon: "add", onClick: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onClick: () => go("settings") }] },
+      ] }}
+      account={{ name: "Anna Lindqvist", onSignOut: () => { window.location.href = "app.html#/signin"; }, menu: <><DropdownMenuItem icon="settings" onClick={() => go("settings")}>Settings</DropdownMenuItem><DropdownMenuItem icon="chat" onClick={() => go("feedback")}>Your feedback</DropdownMenuItem></> }}>
       {content}
-      <CommandDialog open={search} onOpenChange={setSearch} placeholder="Find something, or say what you need done…" onAsk={ask}
-        groups={[
-          { label: "Risks", items: risks.slice(0, 4).map((r) => ({ value: r.id, label: `${r.id} ${r.title}`, icon: "warning", onClick: () => go(`risks/${r.id}`) })) },
-          { label: "Go to", items: [{ value: "new", label: "New risk, by hand", icon: "add", onClick: () => go("new") }, { value: "settings", label: "Settings", icon: "settings", onClick: () => go("settings") }] },
-        ]} />
       <Toaster />
     </AppShell>
   );

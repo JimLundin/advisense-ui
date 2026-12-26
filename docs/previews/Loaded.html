@@ -1,0 +1,10 @@
+<!-- @dsCard group="Data" height=420 -->
+<div id="root" style="padding:24px;background:var(--adv-ground);min-height:100%;box-sizing:border-box"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Grid,{tile:'md'},
+  h(A.Section,{title:'There'},h(A.Loaded,{data:['Nordic Bank','Fjord Invest'],error:undefined},(all)=>h(A.List,{label:'Clients'},all.map((c)=>h(A.ListItem,{key:c,title:c}))))),
+  h(A.Section,{title:'On its way'},h(A.Loaded,{data:undefined,error:undefined},()=>null)),
+  h(A.Section,{title:'Failed'},h(A.Loaded,{data:undefined,error:true,onRetry(){},explain:()=>'The register didn’t answer.'},()=>null)),
+  h(A.Section,{title:'Failed later'},h(A.Loaded,{data:['Nordic Bank'],error:true,onRetry(){}},(all)=>h(A.List,{label:'Clients'},all.map((c)=>h(A.ListItem,{key:c,title:c})))))));
+</script>

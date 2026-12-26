@@ -81,7 +81,9 @@ export interface GridProps extends Locked<React.HTMLAttributes<HTMLDivElement>> 
 const tileCols = {
   /* Exactly four key figures stand four across or two by two, never three and one: under the width of four, a tile takes half. */
   sm: cx("adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-sm),100%),1fr))] adv:[--adv-tile-four:calc(var(--adv-tile-sm)*4+var(--adv-tile-gap)*3)]",
-    "adv:has-[>:nth-child(4):last-child]:grid-cols-[repeat(auto-fit,minmax(min(clamp(var(--adv-tile-sm),calc((var(--adv-tile-four)-100%)*999),calc(50%-var(--adv-tile-gap)/2-1px)),100%),1fr))]"),
+    "adv:has-[>:nth-child(4):last-child]:grid-cols-[repeat(auto-fit,minmax(min(clamp(var(--adv-tile-sm),calc((var(--adv-tile-four)-100%)*999),calc(50%-var(--adv-tile-gap)/2-1px)),100%),1fr))]",
+    /* Exactly three stand three across, or two and a wide one: never two with a hole beside the third. */
+    "adv:has-[>:nth-child(3):last-child]:flex adv:has-[>:nth-child(3):last-child]:flex-wrap adv:has-[>:nth-child(3):last-child]:*:flex-[1_1_min(var(--adv-tile-sm),100%)]"),
   md: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-md),100%),1fr))]",
   lg: "adv:grid-cols-[repeat(auto-fit,minmax(min(var(--adv-tile-lg),100%),1fr))]",
 } as const;
