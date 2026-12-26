@@ -101,6 +101,7 @@ export function scenes(A, h) {
     files: () => h(A.Attachment, { name: "Outsourcing-register-2027-final-version.pdf", description: "48 kB", onRemove: off }),
     activity: () => h(A.Activity, { label: "Comparing the contracts", since: new Date(), actions: b({ size: "sm", variant: "secondary" }, "Stop") }),
     timeline: () => h(A.Timeline, null, h(A.TimelineItem, { title: "Read the contracts", state: "done" }), h(A.TimelineItem, { title: "Compare", state: "running" })),
+    plan: () => h(A.Plan, { label: "Plan", steps: [{ title: "Read the contracts", state: "done" }, { title: "Compare" }] }),
     skeleton: () => h(A.Skeleton, null),
     markdown: () => h(A.Markdown, { text: "Two things:\n\n- One\n- Two" }),
   };
@@ -137,6 +138,7 @@ export function scenes(A, h) {
     "TimelineItem leading": each(without(signs, "long tag"), (c) => h(A.Timeline, null, h(A.TimelineItem, { title, meta: "10:04", leading: c }, "Said"), h(A.TimelineItem, { title, leading: c }))),
     "TimelineItem content": each(blocks, (c) => h(A.Timeline, null, h(A.TimelineItem, { title }, c), h(A.TimelineItem, { title }))),
     "TimelineItem details": each(blocks, (c) => h(A.Timeline, null, h(A.TimelineItem, { title, state: "done", details: c, defaultOpen: true }), h(A.TimelineItem, { title }))),
+    "Plan details": each(blocks, (c) => h(A.Plan, { label: "Plan", steps: [{ title, state: "done", details: c }, { title: "Compare" }] })),
     "Question content": each(blocks, (c) => h(A.Question, { title: "Send this to Erik Hansen?", description, onAnswer: off, options: [{ value: "n", label: "Don’t send" }, { value: "y", label: "Send", accent: true }] }, c)),
     "Question content, over the bar": each(blocks, (c) => h(A.Page, null, h(A.Question, { title: "Send this to Erik Hansen?", onAnswer: off, options: [{ value: "n", label: "Don’t send" }, { value: "y", label: "Send" }] }, c), h(A.MessageBar, { label: "Reply", onSend: off, actionsAfter: mic() }))),
     "Question actions": each(withMic, (c) => h(A.Question, { title: "Which period?", onAnswer: off, actions: c })),
@@ -186,6 +188,7 @@ export function scenes(A, h) {
       Message: () => h(A.Message, { title: s, meta: s, own: true, attachments: h(A.Attachment, { name: s, description: s }) }, s),
       Activity: () => h(A.Activity, { label: s, description: s, seconds: 65, state: "done", actions: controls.small() }),
       Timeline: () => h(A.Timeline, null, h(A.TimelineItem, { title: s, meta: s, icon: "mail" }, s), h(A.TimelineItem, { title: s, state: "failed", details: s })),
+      Plan: () => h(A.Plan, { label: s, seconds: 65, actions: controls.small(), steps: [{ title: s, state: "flagged", description: s, details: s }, { title: s, state: "failed" }] }),
       Question: () => h(A.Question, { title: s, description: s, onAnswer: off, options: [{ value: "a", label: s }, { value: "b", label: "Send", accent: true }] }),
       "Question rows": () => h(A.Question, { title: s, onAnswer: off, options: [{ value: "a", label: s, description: s, accent: true }, { value: "b", label: "Send", description: s }] }),
       "Question over the bar": () => h(A.Page, null, h(A.Question, { title: s, description: s, onAnswer: off, options: [{ value: "a", label: s, description: s, accent: true }, { value: "b", label: "Send", accent: true }] }), h(A.MessageBar, { label: s, onSend: off, actionsAfter: mic() })),

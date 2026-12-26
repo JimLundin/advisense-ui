@@ -1,0 +1,17 @@
+<!-- @dsCard group="Data" height=560 -->
+<div id="root" style="padding:16px;background:var(--adv-ground)"></div>
+<script>
+const h = React.createElement, A = window.Advisense;
+const titles = ['Find the contracts', 'Read the contracts', 'Compare with the requirements', 'Write the findings'];
+ReactDOM.createRoot(document.getElementById('root')).render(h(A.Grid, null,
+  h(A.Plan, { label: 'Suggested', steps: titles.map((title) => ({ title })) }),
+  h(A.Plan, { label: 'Agreed, and at work', seconds: 74, steps: [
+    { title: titles[0], state: 'done', description: '14 contracts in 3 folders' }, { title: titles[1], state: 'running', description: 'Contract-cloud-hosting-2026.pdf' },
+    { title: titles[2], state: 'waiting' }, { title: titles[3], state: 'waiting' }] }),
+  h(A.Plan, { label: 'Not as it should be', actions: h(A.Button, { size: 'sm', variant: 'secondary' }, 'Try again'), steps: [
+    { title: titles[0], state: 'flagged', description: 'Two contracts are missing' }, { title: titles[1], state: 'skipped', description: 'Read last week' },
+    { title: titles[2], state: 'failed', description: 'The register did not answer' }, { title: titles[3], state: 'waiting' }] }),
+  h(A.Plan, { label: 'Read 14 contracts', seconds: 212, defaultOpen: true, steps: [
+    { title: titles[0], state: 'done', description: '14 contracts' }, { title: titles[1], state: 'done', description: '212 pages' },
+    { title: titles[2], state: 'done', description: '3 have no exit plan' }, { title: titles[3], state: 'done', description: '3 findings' }] })));
+</script>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cx, focusRing, groundMarked, scrollFade, spinning, text, workIcon } from "../../recipes";
+import { cx, focusRing, groundMarked, scrollFade, spinning, text, workIcon, workInk, workQuiet } from "../../recipes";
 import { own, type PartProps } from "../../lock";
 import { useLayout } from "../../hooks";
 import { onFontsLoaded, useScrollEdges } from "../../measure";
@@ -129,9 +129,9 @@ export function NodeGraph({ summary, nodes, links, groups = [], direction = "dow
           {nodes.map((node) => {
             const { kind = "step", state, description } = node;
             const sign = state ? workIcon[state] : signs[kind];
-            const quiet = state === "waiting" || state === "stopped";
+            const quiet = workQuiet(state);
             const p = drawing?.nodes.get(node.id);
-            return <div key={node.id} data-adv-node={node.id} className={cx(box, kinds[kind], state === "asking" && groundMarked)} style={at(p)}>{sign && <span className={cx("adv:flex adv:flex-none", quiet && text.muted, state === "failed" && "adv:text-status-red-text", state === "running" && spinning)}><Icon name={sign} size={16} /></span>}<span className="adv:flex adv:flex-col adv:text-center"><span className={cx(words(node.label), quiet && text.muted)}>{node.label}</span>{description && <span className={cx(text.help, words(description))}>{description}</span>}</span></div>;
+            return <div key={node.id} data-adv-node={node.id} className={cx(box, kinds[kind], state === "asking" && groundMarked)} style={at(p)}>{sign && <span className={cx("adv:flex adv:flex-none", state && state !== "asking" && workInk[state], state === "running" && spinning)}><Icon name={sign} size={16} /></span>}<span className="adv:flex adv:flex-col adv:text-center"><span className={cx(words(node.label), quiet && text.muted)}>{node.label}</span>{description && <span className={cx(text.help, words(description))}>{description}</span>}</span></div>;
           })}
           {links.map((link, i) => link.label && <span key={i} data-adv-link={i} className={cx(text.meta, words(link.label), "adv:absolute adv:w-max adv:max-w-(--adv-node-width) adv:text-center")} style={at(drawing?.links.find((l) => l.index === i)?.label)}>{link.label}</span>)}
         </div></div>

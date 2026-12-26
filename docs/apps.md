@@ -11,8 +11,8 @@ A person gives work, reviews it and approves it. They don't do it. Design for th
 | The person | Where | Built from |
 | --- | --- | --- |
 | **Gives work** in their own words | From everywhere: the box on the start page, the main action on every other page, and the search | [MessageBar](components/MessageBar.md), `primaryAction` in [AppShell](components/AppShell.md), `onAsk` in [Command](components/Command.md) |
-| **Agrees on the plan** before a new piece of work begins | On the page of the work | [Facts](components/Facts.md), a [Timeline](components/Timeline.md) of waiting steps, a [Question](components/Question.md) with "Start" |
-| **Follows it**, if they want to. They can add something or stop it | The same page | [Activity](components/Activity.md) around the Timeline, `onStop` in MessageBar |
+| **Agrees on the plan** before a new piece of work begins | On the page of the work | [Facts](components/Facts.md), a [Plan](components/Plan.md), a [Question](components/Question.md) with "Start" |
+| **Follows it**, if they want to. They can add something or stop it | The same page | The same Plan, whose steps now start, `onStop` in MessageBar |
 | **Reviews** what came out | One list of what waits, the most pressing first, with the open one beside it | [SplitView](components/SplitView.md), [List](components/List.md) with a [Status](components/Status.md) |
 | **Decides** | At the end of what they read | Question. What they write instead goes back to the agent |
 
@@ -111,7 +111,7 @@ Built from [MessageBar](components/MessageBar.md), an [Alert](components/Alert.m
 - Up to about a third of a second: show nothing.
 - The place where content will be: [Loaded](components/Loaded.md) with the `shape` of what is coming. In a DataTable, `loading`.
 - A button that works: its handler returns the promise and the button shows it.
-- Work that goes on for a while, such as an agent: say what is being done and for how long ([Activity](components/Activity.md)), with a way to stop it. Its steps are a [Timeline](components/Timeline.md) with `state`; in a list, a [Status](components/Status.md) with `busy`. *Demo: Agent at work.*
+- Work that goes on for a while, such as an agent: say what is being done and for how long ([Activity](components/Activity.md)), with a way to stop it. Work in steps is a [Plan](components/Plan.md); in a list, a [Status](components/Status.md) with `busy`. *Demo: Agent at work.*
 - Longer than a few seconds, and it is known how far it has come: Progress with a number. If it takes minutes, let the person leave and tell them when it is done.
 - Never cover the whole page. What does not depend on the wait stays usable.
 

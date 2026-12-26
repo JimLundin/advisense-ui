@@ -425,9 +425,33 @@ export const barMoving = "adv:w-1/3 adv:animate-[adv-indeterminate_1.2s_ease-in-
 /** What turns while work goes on. Under reduced motion it fades in and out in its place, so it never looks as if the work has stopped. */
 export const spinning = "adv:inline-flex adv:flex-none adv:animate-spin adv:motion-reduce:animate-pulse";
 
-/** How far a piece of work has come, on its own (Activity) or as one of several (TimelineItem), and the sign for each. */
-export type WorkState = "waiting" | "asking" | "running" | "done" | "failed" | "stopped";
-export const workIcon: Record<WorkState, string> = { waiting: "schedule", asking: "front_hand", running: "progress_activity", done: "check", failed: "error", stopped: "stop_circle" };
+/**
+ * How far a piece of work has come, on its own (Activity) or as one of several (TimelineItem, Plan), and the sign for each. "suggested" is
+ * not agreed on yet, "flagged" is done with something in it that a person should look at, "skipped" was not needed.
+ */
+export type WorkState = "suggested" | "waiting" | "asking" | "running" | "done" | "flagged" | "skipped" | "failed" | "stopped";
+export const workIcon: Record<WorkState, string> = { suggested: "circle", waiting: "schedule", asking: "front_hand", running: "progress_activity", done: "check", flagged: "priority_high", skipped: "skip_next", failed: "error", stopped: "stop_circle" };
+/** The colour of that sign on the ground of the page: the same as the dot of a WorkStatus. Yellow can't be read on white, so what needs a person is told by its ground (workGround) or in ink. */
+export const workInk: Record<WorkState, string> = {
+  suggested: muted, waiting: muted, skipped: muted, stopped: muted, asking: "adv:text-ink", flagged: "adv:text-ink",
+  running: "adv:text-status-blue", done: "adv:text-status-green", failed: "adv:text-status-red-text",
+};
+/** The same sign on a ground of its own. Solid where a person has something to do, a tint where it goes by itself, a dashed ring for what is only suggested. */
+export const workGround: Record<WorkState, string> = {
+  suggested: cx(muted, "adv:border adv:border-dashed adv:border-current"),
+  waiting: cx(muted, "adv:bg-surface-subtle"),
+  skipped: cx(muted, "adv:bg-surface-subtle"),
+  stopped: cx(muted, "adv:bg-surface-subtle"),
+  running: cx(workInk.running, "adv:bg-[color-mix(in_srgb,var(--adv-status-blue)_14%,transparent)]"),
+  done: cx(workInk.done, "adv:bg-[color-mix(in_srgb,var(--adv-status-green)_14%,transparent)]"),
+  flagged: "adv:bg-[color-mix(in_srgb,var(--adv-status-yellow)_45%,transparent)] adv:text-ink",
+  asking: "adv:bg-status-yellow adv:text-on-accent",
+  failed: "adv:bg-status-red adv:text-white",
+};
+/** What is said in quiet text: it has not begun, or it won't be done. */
+export const workQuiet = (state: WorkState | undefined) => state === "waiting" || state === "skipped" || state === "stopped";
+/** Work that is behind one: the line of a Timeline is filled down to the next step. */
+export const workOver = (state: WorkState | undefined) => state === "done" || state === "flagged" || state === "skipped";
 
 /** A list without bullets or space of its own, its items one under the other. */
 export const listPlain = "adv:m-0 adv:flex adv:list-none adv:flex-col adv:p-0";

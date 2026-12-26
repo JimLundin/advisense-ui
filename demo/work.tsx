@@ -5,16 +5,16 @@
  */
 import * as React from "react";
 import {
-  Activity, Button, CopyButton, Dictation, Facts, List, ListItem, Markdown, Message, MessageBar, Page, Question, Section, SplitView, Status, Empty, Timeline, TimelineItem, toast,
-  WorkStatus, type FactsProps, type QuestionOption, type StatusLevel, type TimelineState,
+  Activity, Button, CopyButton, Dictation, Facts, List, ListItem, Markdown, Message, MessageBar, Page, Plan, Question, Section, SplitView, Status, Empty, toast,
+  WorkStatus, type FactsProps, type QuestionOption, type StatusLevel, type WorkState as State,
 } from "@advisense/ui";
 import { Kept, hear, onlySaid, thanks } from "./feedback";
 import { pretendRecorder } from "./recorder";
 
-/** Where a piece of work is. "asking" waits for the person, and so does "planned". */
-export type Stage = "reading" | "planned" | "running" | "asking" | "done" | "stopped";
+/** Where a piece of work is. "asking" waits for the person, and so do "planned" and "failed". */
+export type Stage = "reading" | "planned" | "running" | "asking" | "done" | "stopped" | "failed";
 
-export interface Step { title: string; now: string; about?: string; result: string; details?: React.ReactNode }
+export interface Step { title: string; now: string; about?: string; result: string; details?: React.ReactNode; /** How it ends, when it is not simply done. */ ends?: "flagged" | "skipped"; /** What goes wrong the first time. */ fails?: string }
 /** What the person said about the work, and what came back. `when`: before there was a result, or after the decision. */
 export interface Said {
   text: string; jobs: string[]; over: string; reply: string; when?: "before" | "after";
@@ -48,11 +48,12 @@ export interface Work {
   talk: Said[];
 }
 
-export const waits = (w: Work) => w.stage === "asking" || w.stage === "planned";
+export const waits = (w: Work) => w.stage === "asking" || w.stage === "planned" || w.stage === "failed";
 export const works = (w: Work) => w.stage === "running" || w.stage === "reading";
 
 export function WorkState({ work }: { work: Work }) {
   /* One that is late or urgent has the colour of how serious that is. */
+  if (work.stage === "failed") return <WorkStatus state="failed" />;
   if (waits(work) && work.level) return <Status level={work.level}>{work.needs ?? "Review"}</Status>;
   if (waits(work)) return <WorkStatus state="asking">{work.stage === "planned" ? "Agree on the plan" : work.needs ?? "Review"}</WorkStatus>;
   if (works(work)) return <WorkStatus state="running" />;
@@ -97,6 +98,7 @@ export function WorkProvider({ app, start, understand, children }: WorkProviderP
   React.useEffect(() => {
     const timers = all.filter(works).map((w) => setTimeout(() => {
       if (w.stage === "reading") { change(w.id, { stage: "planned" }); return; }
+      if (w.steps[w.at].fails) { change(w.id, { stage: "failed" }); return; }
       const ready = w.at + 1 >= w.steps.length;
       change(w.id, { at: w.at + 1, ...(ready && { stage: "asking", seconds: Math.round((Date.now() - w.since) / 1000) }) });
       if (ready && !looksAt(w.id)) toast.add({ title: `${w.title} is ready for you`, type: "info", actionProps: { children: "Review", onClick: () => { window.location.hash = `/work/${w.id}`; } } });
@@ -138,12 +140,17 @@ export function WorkView({ selected }: { selected?: string }) {
 
 const words = pretendRecorder("Please say in one line why this matters to the client.");
 
-function Steps({ work }: { work: Work }) {
-  const stateOf = (i: number): TimelineState => (i < work.at ? "done" : i > work.at ? "waiting" : work.stage === "stopped" ? "stopped" : work.stage === "running" ? "running" : "waiting");
+/** The plan of a piece of work. It is the same Plan before the person agrees, while the agent works and when it is over. */
+function WorkPlan({ work }: { work: Work }) {
+  const { change } = useDesk();
+  const { stage, steps, at } = work;
+  const here: Record<Stage, State> = { reading: "suggested", planned: "suggested", running: "running", asking: "done", done: "done", stopped: "stopped", failed: "failed" };
+  const stateOf = (i: number): State => (stage === "planned" ? "suggested" : i < at ? steps[i].ends ?? "done" : i > at ? "waiting" : here[stage]);
+  const goOn = () => change(work.id, (w) => ({ stage: "running", since: Date.now(), steps: w.steps.map((s, i) => (i === w.at ? { ...s, fails: undefined } : s)) }));
   return (
-    <Timeline label="Steps">
-      {work.steps.map((s, i) => <TimelineItem key={s.title} state={stateOf(i)} title={s.title} details={i < work.at && s.details}>{i < work.at ? s.result : undefined}</TimelineItem>)}
-    </Timeline>
+    <Plan label={stage === "asking" || stage === "done" ? work.over : "Plan"} since={new Date(work.since)} seconds={stage === "asking" || stage === "done" ? work.seconds : undefined}
+      steps={steps.map((s, i) => { const state = stateOf(i); return { title: s.title, state, description: i < at ? s.result : state === "running" ? s.about ?? s.now : state === "failed" ? s.fails : undefined, details: i < at && s.details }; })}
+      actions={(stage === "stopped" || stage === "failed") && <Button size="sm" variant="secondary" onClick={goOn}>{stage === "failed" ? "Try again" : "Go on"}</Button>} />
   );
 }
 
@@ -202,11 +209,11 @@ export function WorkPage({ work }: { work: Work }) {
     if (question.undo && !no) toast.add({ title: question.answers[value], type: "success", actionProps: { children: "Undo", onClick: () => change(id, before) } });
   };
 
-  const plan = work.plan && (stage === "planned" || (!work.from && work.given === "Now" && stage !== "reading")) && (
+  const agreed = work.plan && (stage === "planned" || (!work.from && work.given === "Now"));
+  const plan = stage !== "reading" && (
     <Message title={work.agent}>
-      <Markdown text="This is how I understand it:" />
-      <Facts items={work.plan} />
-      {stage === "planned" && <Steps work={work} />}
+      {agreed && <><Markdown text="This is how I understand it:" /><Facts items={work.plan!} /></>}
+      <WorkPlan work={work} />
     </Message>
   );
   const talk = work.talk.slice(0, replied + 1).map((said, i) => ({ when: said.when, part: (
@@ -224,14 +231,7 @@ export function WorkPage({ work }: { work: Work }) {
       {plan}
       {/* In the order it was said: what came before the result stands before it. */}
       {talk.filter((t) => t.when === "before").map((t) => t.part)}
-      {stage === "planned" || stage === "reading" ? null : (
-        <Message title={work.agent}>
-          {stage === "running" ? <Activity key="now" label={work.steps[work.at].now} description={work.steps[work.at].about} since={new Date(work.since)} defaultOpen><Steps work={work} /></Activity>
-            : <Activity key="over" state={stage === "stopped" ? "stopped" : "done"} label={stage === "stopped" ? "You stopped the work. What was found so far is kept." : work.over} seconds={stage === "stopped" ? undefined : work.seconds}
-              actions={stage === "stopped" && <Button size="sm" variant="secondary" onClick={() => change(id, { stage: "running", since: Date.now() })}>Go on</Button>}><Steps work={work} /></Activity>}
-          {(stage === "asking" || stage === "done") && work.result}
-        </Message>
-      )}
+      {(stage === "asking" || stage === "done") && <Message title={work.agent}>{work.result}</Message>}
       {talk.filter((t) => t.when === undefined).map((t) => t.part)}
       {/* The question is always the last thing said. While the agent changes something there is nothing to decide yet. */}
       {stage === "planned" && !answering && <Question title="Start with this plan?" description="You can say what to change, before or while it works." options={[{ value: "start", label: "Start" }]} hideOwnWords onAnswer={() => change(id, { stage: "running", since: Date.now() })} />}

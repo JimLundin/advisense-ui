@@ -281,7 +281,7 @@ const work: Work[] = [
     task: "Which contracts in the register have no exit plan? Draft one for the most urgent.",
     steps: [
       { title: "Searched the client’s documents", now: "Searching", result: "14 contracts in 3 folders", details: <><CodeBlock title="Asked for" code={search} /><CodeBlock title="Found" lines={6} code={hits} /></> },
-      { title: "Read 14 contracts", now: "Reading", result: "212 pages. Two contracts from 2019 are missing, because the old archive was closed" },
+      { title: "Read 14 contracts", now: "Reading", result: "212 pages. Two contracts from 2019 are missing, because the old archive was closed", ends: "flagged" },
       { title: "Drafted a new clause 12.4", now: "Drafting", result: "From the template for exit plans", details: <FileDiff diff={clause} titleAs="h3" /> },
     ], at: 3, since: 0, over: "Read 14 contracts and drafted a clause", seconds: 67,
     result: <Markdown text={finding} />,
@@ -306,6 +306,18 @@ const work: Work[] = [
     ], at: 1, since: Date.now() - 74e3, over: "Read 14 contracts and wrote 3 findings", seconds: 0, needs: "3 findings",
     result: <><Markdown text="**Three of 14 contracts have no exit plan.** Two of them support a critical function, so they need one now. The third can wait for the next review." titleAs="h2" />{outcome}</>,
     question: { title: "Add the three findings to the engagement?", description: "The team sees them. Nothing goes to the client.", options: [{ value: "add", label: "Add them" }], answers: { add: "3 findings added" }, undo: true }, talk: [],
+  },
+  {
+    id: "W-34", title: "Hours reported by Fjord Invest", agent: "Reporter", stage: "failed", given: "08:12", from: "Every Wednesday", needs: "Two days differ",
+    task: "Fetch the hours that Fjord Invest reported last week, and compare them with ours.",
+    steps: [
+      { title: "Read our hours", now: "Reading 5 time sheets", result: "64 hours" },
+      { title: "Read the approved changes", now: "Looking for changes", result: "There were none last week", ends: "skipped" },
+      { title: "Fetch the client’s hours", now: "Opening the client’s portal", result: "61 hours", fails: "The portal of Fjord Invest did not answer. Nothing was changed." },
+      { title: "Compare them", now: "Comparing 5 people", result: "Two days differ", ends: "flagged" },
+    ], at: 2, since: Date.now(), over: "Compared 5 time sheets with the client’s", seconds: 0,
+    result: <Facts items={[{ label: "Ours", value: "64 h" }, { label: "Fjord Invest", value: "61 h" }, { label: "Differs", value: "Tuesday and Thursday, Erik Hansen" }]} />,
+    question: { title: "Ask Erik about the two days?", options: [{ value: "ask", label: "Ask him" }], answers: { ask: "Erik Hansen is asked" }, undo: true }, talk: [],
   },
   {
     id: "W-33", title: "Weekly status report", agent: "Reporter", stage: "done", given: "Monday, 08:00", from: "Every Monday", task: "Write the status report for all engagements and send it to the partners.",

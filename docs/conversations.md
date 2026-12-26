@@ -11,7 +11,7 @@ In our apps a conversation belongs to a piece of work: it begins with the task, 
 | Layer | Parts | Made of |
 | --- | --- | --- |
 | **1. Signs and pieces** | [Icon](components/Icon.md), [Button](components/Button.md), [Spinner, Writing](components/Progress.md), [Code, CodeBlock, CopyButton](components/Code.md), [Attachment](components/Attachment.md), [Collapsible](components/Accordion.md), [Separator](components/ScrollArea.md) | tokens and recipes |
-| **2. One thing that is said or done** | [Markdown](components/Markdown.md): an answer. [Activity](components/Activity.md): a piece of work. [Timeline](components/Timeline.md): its steps. [FileDiff](components/FileDiff.md): a change. [Question](components/Question.md): something to decide | layer 1 |
+| **2. One thing that is said or done** | [Markdown](components/Markdown.md): an answer. [Activity](components/Activity.md): a piece of work. [Plan](components/Plan.md): its steps, from the suggestion to the end. [Timeline](components/Timeline.md): what happened. [FileDiff](components/FileDiff.md): a change. [Question](components/Question.md): something to decide | layer 1 |
 | **3. One turn, and the box to write in** | [Message](components/Message.md), [MessageBar](components/MessageBar.md) | hold layers 1 and 2 |
 | **4. The conversation** | [Page](components/Page.md), or a [SplitView](components/SplitView.md) with the conversations beside it | holds layer 3 |
 
@@ -23,7 +23,8 @@ A part only knows the ones below it, and only by their props. A Message doesn't 
 | --- | --- |
 | Text | `Markdown`, with `busy` while it grows |
 | A graph of boxes and lines | Nothing extra: `Markdown` draws a Mermaid flowchart with [NodeGraph](components/NodeGraph.md). Tell the model that it may write one |
-| A plan whose parts depend on each other | [NodeGraph](components/NodeGraph.md), with a `state` on each box. When the steps only follow each other, the Timeline is enough |
+| A plan whose parts depend on each other | [NodeGraph](components/NodeGraph.md), with a `state` on each box. When the steps only follow each other, a Plan is enough |
+| A plan to agree on | [Plan](components/Plan.md), with a `Question` at the end of the conversation. After the yes the same Plan runs |
 | A tool call | `TimelineItem` with a `state`. Its title says what is done in the person's words. What went in and came out goes in `details` |
 | Several calls after each other | An `Activity` around the `Timeline`. While it works, its `label` is what is being done now. Afterwards it is one quiet line: "Read 14 contracts" |
 | Thinking | An `Activity` with the text inside |
