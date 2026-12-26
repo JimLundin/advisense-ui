@@ -2,7 +2,7 @@
 
 Versions before 0.8.0 are described in the pull requests and in [docs/decisions.md](docs/decisions.md).
 
-## 0.48.0 (2026-12-26)
+## 0.47.0 (2026-12-26)
 
 Bars that lead somewhere, and key figures without a hole in the last row. An app that upgrades changes nothing, and can take out its own rules for the columns of key figures.
 
