@@ -15,6 +15,7 @@ Things move so that one sees where they come from and where they go. All of it i
 | `Question` | Folds to its answer when it is answered, and makes room for one's own words. What it asked fades out, and then the answer fades in. |
 | `MessageBar` | Grows and shrinks at its upper edge for a file, answers or a recording. The field stays where it is, and a `Question` that lies against the box goes along with it. |
 | A conversation: a `Page` with a `MessageBar` | What stays goes to its new place when a message or a question comes or goes, and what is new fades in and comes up with it. A question that was one with the box goes down behind it. |
+| `Plan`, `Timeline` | When a step changes, its sign comes in, the line fills down to the next one, and what it gave makes its own room. New steps fade in. When all is done, a Plan folds to its line. |
 | `Alert`, the message under a `Field`, the folded side of `Columns` | What is below goes down to make room, and comes up again. |
 | `List`, `Board`, `FileUpload` | Rows go to their new places. A new one fades in, one that left fades out where it stood. |
 | `Tabs`, `ToggleGroup` | The mark slides from the old choice to the new one. |

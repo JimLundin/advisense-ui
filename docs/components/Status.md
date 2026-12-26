@@ -46,7 +46,7 @@ The state of a piece of work, with the same colours and words in every list and 
 
 | Prop | Type | |
 | --- | --- | --- |
-| `state` (required) | `"waiting" \| "asking" \| "running" \| "done" \| "failed" \| "stopped"` | Where the work stands: it waits for its turn, needs an answer from a person, is being done, is done, failed, or was stopped. Sets the colour. |
+| `state` (required) | `"suggested" \| "waiting" \| "asking" \| "running" \| "done" \| "flagged" \| "skipped" \| "failed" \| "stopped"` | Where the work stands: it is only suggested, waits for its turn, needs an answer from a person, is being done, is done, is done with something to look at, was skipped, failed, or was stopped. Sets the colour. |
 | `children` | `string` | What exactly, in a word or two: "Approve", "Choose a way", "Merging". Default: the state's own name. |
 | `pill` | `boolean` | Pill ground, for crowded tables and cards. |
 

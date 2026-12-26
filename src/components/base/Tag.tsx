@@ -63,9 +63,9 @@ export const Status = React.forwardRef<HTMLSpanElement, StatusProps>(function St
   );
 });
 
-const workLevel: Record<WorkState, StatusLevel> = { waiting: "none", asking: "medium", running: "info", done: "low", failed: "high", stopped: "none" };
+const workLevel: Record<WorkState, StatusLevel> = { suggested: "none", waiting: "none", asking: "medium", running: "info", done: "low", flagged: "medium", skipped: "none", failed: "high", stopped: "none" };
 export interface WorkStatusProps extends Omit<StatusProps, "level" | "busy" | "children"> {
-  /** Where the work stands: it waits for its turn, needs an answer from a person, is being done, is done, failed, or was stopped. Sets the colour. */
+  /** Where the work stands: it is only suggested, waits for its turn, needs an answer from a person, is being done, is done, is done with something to look at, was skipped, failed, or was stopped. Sets the colour. */
   state: WorkState;
   /** What exactly, in a word or two: "Approve", "Choose a way", "Merging". Default: the state's own name. */
   children?: string;

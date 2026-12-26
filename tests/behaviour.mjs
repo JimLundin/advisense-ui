@@ -961,6 +961,32 @@ await render(`h('div', null, h(A.Spinner), h(A.Activity, {label:'Reading'}), h(A
 check("work going on: under reduced motion nothing turns or grows", same(await page.evaluate(() => [...new Set(document.querySelector("#root").getAnimations({ subtree: true }).map((a) => a.animationName))]), ["pulse"]), await page.evaluate(() => document.querySelector("#root").getAnimations({ subtree: true }).map((a) => a.animationName).join()));
 await page.emulateMedia({ reducedMotion: null });
 
+/* ---- Plan ---- */
+{ const plan = (steps, more = "") => `h(A.Plan, {id:'plan', label:'Plan', ${more} steps:${JSON.stringify(steps)}})`;
+  const line = () => page.$eval("#plan [role=status]", (e) => e.textContent);
+  const steps = (...states) => states.map((state, i) => ({ title: `Step ${"abcd"[i]}`, state }));
+  await render(plan([{ title: "Step a" }, { title: "Step b" }]));
+  check("plan: steps without a state are suggested", (await line()) === "Plan, 2 steps suggested" && same(await texts("#plan li .adv\\:sr-only"), [", Suggested", ", Suggested"]), await line());
+  const said = [];
+  for (const states of [["waiting", "waiting"], ["done", "running", "waiting"], ["done", "waiting"], ["done", "asking", "waiting"], ["skipped", "failed", "waiting"], ["done", "stopped"], ["done", "skipped"], ["flagged", "done", "skipped"]]) { await render(plan(steps(...states))); said.push(await line()); }
+  check("plan: how far it has come follows from the steps", same(said, ["Plan, 2 steps", "Plan, Step 2 of 3, Step b", "Plan, Step 2 of 2, Step b", "Plan, Step 2 of 3 · Needs an answer", "Plan, Failed at step 2 of 3", "Plan, Stopped at step 2 of 2", "Plan, 2 steps · 1 skipped", "Plan, 3 steps · 1 to check · 1 skipped"]), JSON.stringify(said));
+  /* The same steps, from the suggestion to the end. */
+  await page.evaluate(() => { const h = React.createElement, A = window.Advisense, states = [["suggested", "suggested"], ["running", "waiting"], ["done", "running"], ["done", "done"]];
+    function Run() { const [at, setAt] = React.useState(0); window.__plan = setAt; return h(A.Plan, { id: "plan", label: "Plan", steps: states[at].map((state, i) => ({ title: `Step ${i}`, state })) }); }
+    window.__Run = Run; });
+  await render(`h(window.__Run)`);
+  await page.evaluate(() => { window.__first = document.querySelector("#plan li"); });
+  const to = async (n) => { await page.evaluate((at) => window.__plan(at), n); await page.waitForTimeout(60); };
+  const turns = () => page.evaluate(() => document.querySelectorAll("#plan .adv\\:animate-spin").length);
+  await to(1);
+  check("plan: it starts in the same steps, and one thing turns", (await page.evaluate(() => window.__first === document.querySelector("#plan li") && window.__first.getAttribute("aria-current") === "step")) && (await turns()) === 1);
+  await page.click("#plan button");
+  check("plan: folded, the line turns and says what is done now", (await page.getAttribute("#plan button", "aria-expanded")) === "false" && (await page.textContent("#plan button")).includes("Step 1 of 2 · Step 0"), await page.textContent("#plan button"));
+  await page.click("#plan button");
+  await to(3);
+  check("plan: it folds when all is done", (await page.getAttribute("#plan button", "aria-expanded")) === "false" && (await turns()) === 0);
+}
+
 /* ---- Conversations and agents ---- */
 await render(`h(A.Activity, {label:'Read 14 documents', state:'done', seconds:67.4, actions:h(A.Button, {onClick:() => log('again')}, 'Again')}, h(A.Timeline, null, h(A.TimelineItem, {state:'done', icon:'search', title:'Searched', details:h(A.CodeBlock, {code:'exit'})}, '14 found')))`);
 check("activity: work that is over says how long it took, and nothing turns", (await page.innerText("#root")).includes("1:07") && (await page.evaluate(() => document.querySelector("#root").getAnimations({ subtree: true }).length)) === 0);
